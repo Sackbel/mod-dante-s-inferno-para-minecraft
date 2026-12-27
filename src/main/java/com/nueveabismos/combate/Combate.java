@@ -37,7 +37,7 @@ import org.joml.Vector3f;
 /** Reglas del combate. Todo se decide en el servidor; el cliente solo pide y anima. */
 @EventBusSubscriber(modid = NueveAbismos.ID)
 public final class Combate {
-    public static final int VENTANA_PARRY = 7;
+    public static final int VENTANA_PARRY = 4;
     public static final int CARGA_MINIMA = 12;
     public static final int ALMAS_REMATE = 5;
     public static final float ALCANCE_REMATE = 5;
@@ -53,6 +53,8 @@ public final class Combate {
 
     /** La Furia se llena peleando, dura unos segundos y acelera, fortalece y cura. */
     public static final float FURIA_MAXIMA = 100;
+    /** Ritmo al que se llena la barra con cada golpe, parry o remate. */
+    private static final float GANANCIA_FURIA = 1 / 3F;
     private static final float FURIA_POR_TICK = FURIA_MAXIMA / 160, RAPIDEZ_FURIA = 1.25F, DANO_FURIA = 1.25F, CURA_FURIA = 0.7F;
 
     private static final Map<UUID, Estado> ESTADOS = new HashMap<>();
@@ -239,7 +241,7 @@ public final class Combate {
     private static void ganarFuria(ServerPlayer j, float cantidad) {
         Estado e = estado(j);
         if (e.enFuria || e.furia >= FURIA_MAXIMA) return;
-        e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad);
+        e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad * GANANCIA_FURIA);
         if (e.furia >= FURIA_MAXIMA) sonar(j, SoundEvents.BELL_RESONATE, 0.8F, 1.2F);
         Paquetes.enviar(j, new Paquetes.Furia(e.furia / FURIA_MAXIMA, false));
     }

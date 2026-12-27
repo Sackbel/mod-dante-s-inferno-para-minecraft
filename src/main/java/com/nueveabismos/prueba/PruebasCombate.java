@@ -296,7 +296,9 @@ public final class PruebasCombate {
         Escena e = escena(prueba);
         e.hacer(Tipo.FURIA);
         prueba.assertFalse(Combate.enFuria(e.jugador), "vacía no se activa");
-        for (int i = 0; i < 40; i++) {
+        for (int i = 0; i < 40; i++) Combate.golpeLanzado(e.jugador, e.enemigo, 0);
+        prueba.assertTrue(Combate.furia(e.jugador) < 50, "se llena despacio");
+        for (int i = 0; i < 80; i++) {
             e.enemigo.setHealth(40);
             Combate.golpeLanzado(e.jugador, e.enemigo, 0.1F);
         }

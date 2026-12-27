@@ -21,7 +21,7 @@ import org.joml.Vector4f;
 final class Avisos {
     private static final int BLANCO = 0xFFF4F1E6, ROJO = 0xFFFF3B2E, DORADO = 0xFFFFC23D, AMBAR = 0xFFFFB02E, SOMBRA = 0x90101418;
     /** Radio interior de la banda fija y su grosor, en bloques. El grosor equivale a la ventana de parry. */
-    private static final float INTERIOR = 0.17F, BANDA = 0.17F, CERCA_DE_LA_CAMARA = 1.6F;
+    private static final float INTERIOR = 0.17F, BANDA = 0.1F, CERCA_DE_LA_CAMARA = 1.6F;
     private static final Matrix4f VISTA = new Matrix4f();
     private static Vec3 camara = Vec3.ZERO;
 
