@@ -26,8 +26,11 @@ public final class Cliente {
                 e.registerEntityRenderer(Registros.OLVIDADO.get(), OlvidadoRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(NueveAbismos.id("almas"), Cliente::dibujarAlmas));
+        modBus.addListener((RegisterGuiLayersEvent e) ->
+                e.registerBelowAll(NueveAbismos.id("avisos"), Avisos::dibujar));
         modBus.addListener(Controles::registrarTeclas);
         Controles.registrarEventos();
+        NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Pre<?, ?> e) -> Camara.despejar(e));
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Post<?, ?> e) -> Indicadores.dibujar(e));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
                 MarcadorAlmas.actual = List.of());

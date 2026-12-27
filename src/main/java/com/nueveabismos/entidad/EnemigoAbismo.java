@@ -5,6 +5,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -26,6 +27,10 @@ public abstract class EnemigoAbismo extends Monster {
     /** Ticks desde que empezó la acción actual (en ambos lados). */
     private int tiempo;
     private int ultimoGolpe;
+    /** Pausa breve tras un golpe ligero. */
+    private int frenado;
+    /** Solo cliente: sacudida visual de cada golpe recibido. */
+    public final AnimationState sacudida = new AnimationState();
 
     protected EnemigoAbismo(EntityType<? extends EnemigoAbismo> tipo, Level nivel) { super(tipo, nivel); }
 
@@ -71,7 +76,7 @@ public abstract class EnemigoAbismo extends Monster {
     }
 
     @Override
-    protected boolean isImmobile() { return super.isImmobile() || accion() != Accion.NINGUNA; }
+    protected boolean isImmobile() { return super.isImmobile() || frenado > 0 || accion() != Accion.NINGUNA; }
 
     @Override
     public void aiStep() {
@@ -79,6 +84,7 @@ public abstract class EnemigoAbismo extends Monster {
         Accion a = accion();
         tiempo++;
         if (level().isClientSide || !isAlive()) return;
+        if (frenado > 0) frenado--;
         switch (a) {
             case ATAQUE, ATAQUE_IMPARABLE -> {
                 if (tiempo <= ticksAviso(a) - 3 && getTarget() != null) mirar(getTarget(), 25);
@@ -117,6 +123,8 @@ public abstract class EnemigoAbismo extends Monster {
             playSound(SoundEvents.SHIELD_BREAK, 1, 0.6F);
         } else if (fuerte && !atacaImparable()) {
             iniciar(Accion.TAMBALEO);
+        } else if (!estaAtacando()) {
+            frenado = 7;
         }
     }
 

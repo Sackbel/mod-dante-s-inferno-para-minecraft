@@ -5,6 +5,7 @@ import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.combate.Paquetes.Tipo;
+import com.nueveabismos.entidad.EnemigoAbismo;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -34,9 +36,8 @@ final class Controles {
     static final KeyMapping CAMARA = tecla("camara", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V);
 
     private static final int TICKS_PARA_CARGAR = 5;
-    private static final int ESPERA_ESQUIVA = 14;
-    private static int pesadoPulsado, proximaEsquiva, ultimoTickMov = -1;
-    private static boolean cargando, bloqueando;
+    private static int pesadoPulsado, proximaEsquiva, ventanaVoltereta;
+    private static boolean cargando, bloqueando, avancePendiente;
 
     private Controles() {}
 
@@ -69,6 +70,8 @@ final class Controles {
         });
         bus.addListener(Camara::distancia);
         bus.addListener(Camara::angulos);
+        bus.addListener(Camara::campo);
+        bus.addListener(Avisos::capturar);
         bus.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> Camara.encender(true));
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             Fijado.soltar();
@@ -122,6 +125,7 @@ final class Controles {
         while (FIJAR.consumeClick()) if (combate) Fijado.alternar(j);
         if (!Combate.armado(j)) Fijado.soltar();
         Fijado.tick(j);
+        Camara.tick(j);
 
         boolean bloquear = combate && mc.options.keyUse.isDown();
         if (bloquear != bloqueando) {
@@ -130,7 +134,8 @@ final class Controles {
         }
         pesado(combate);
         if (proximaEsquiva > 0) proximaEsquiva--;
-        while (ESQUIVAR.consumeClick()) if (combate && proximaEsquiva == 0) esquivar(j);
+        if (ventanaVoltereta > 0) ventanaVoltereta--;
+        while (ESQUIVAR.consumeClick()) if (combate) esquivar(j);
         avanzarConElGolpe(j);
     }
 
@@ -152,37 +157,44 @@ final class Controles {
     }
 
     private static void esquivar(LocalPlayer j) {
-        if (AnimacionJugador.movimiento(j) == Movimiento.REMATE || !j.onGround()) return;
-        proximaEsquiva = ESPERA_ESQUIVA;
+        if (AnimacionJugador.movimiento(j) == Movimiento.REMATE) return;
+        boolean voltereta = ventanaVoltereta > 0;
+        if (!voltereta && (proximaEsquiva > 0 || !j.onGround())) return;
+        ventanaVoltereta = voltereta ? 0 : Combate.VENTANA_VOLTERETA;
+        proximaEsquiva = voltereta ? Combate.ESPERA_VOLTERETA : Combate.ESPERA_PASO;
         Input i = j.input;
         float lado = i.left == i.right ? 0 : i.left ? -1 : 1;
         float frente = i.up == i.down ? 0 : i.up ? 1 : -1;
         if (lado == 0 && frente == 0) frente = -1;
         float angulo = (float) (Mth.atan2(lado, frente) * Mth.RAD_TO_DEG);
-        Vec3 d = Vec3.directionFromRotation(0, j.getYRot() + angulo).scale(0.85);
-        j.setDeltaMovement(d.x, 0.12, d.z);
-        enviar(Tipo.ESQUIVAR, angulo);
+        Vec3 d = Vec3.directionFromRotation(0, j.getYRot() + angulo).scale(voltereta ? 0.95 : 0.8);
+        j.setDeltaMovement(d.x, voltereta ? 0.1 : 0, d.z);
+        enviar(voltereta ? Tipo.VOLTERETA : Tipo.ESQUIVAR, angulo);
     }
 
-    /** Impulso corto hacia delante justo antes del impacto; lo mueve el propio cliente para que no haya tirones. */
+    /** Cierra la distancia con el enemigo al golpear; lo mueve el propio cliente para que no haya tirones. */
     private static void avanzarConElGolpe(LocalPlayer j) {
         Movimiento m = AnimacionJugador.movimiento(j);
-        int t = (int) AnimacionJugador.tiempo(j);
-        if (m.avance <= 0 || t != m.golpe - 3 || ultimoTickMov == t || !j.onGround()) {
-            if (t != m.golpe - 3) ultimoTickMov = -1;
-            return;
+        if (!avancePendiente || AnimacionJugador.tiempo(j) < m.golpe - 4) return;
+        avancePendiente = false;
+        if (!j.onGround()) return;
+        LivingEntity o = Fijado.objetivo() != null ? Fijado.objetivo() : Fijado.alFrente(j, 5.5, 45);
+        Vec3 d = Vec3.directionFromRotation(0, j.getYRot());
+        double fuerza = m.avance;
+        if (o != null && j.distanceTo(o) < 6) {
+            d = o.position().subtract(j.position()).multiply(1, 0, 1);
+            // el rozamiento del suelo hace recorrer unas 2,2 veces el impulso
+            fuerza = Mth.clamp((d.length() - 1.7) / 2.2, 0, 1.5);
+            d = d.normalize();
         }
-        ultimoTickMov = t;
-        if (Fijado.objetivo() != null && j.distanceTo(Fijado.objetivo()) < 1.8F) return;
-        Vec3 d = Vec3.directionFromRotation(0, j.getYRot()).scale(m.avance);
-        j.setDeltaMovement(j.getDeltaMovement().add(d.x, 0, d.z));
+        j.setDeltaMovement(d.x * fuerza, j.getDeltaMovement().y, d.z * fuerza);
     }
 
     private static void moverse(MovementInputUpdateEvent e) {
         if (!(e.getEntity() instanceof LocalPlayer j)) return;
         Movimiento m = AnimacionJugador.movimiento(j);
         float f = switch (m) {
-            case NINGUNO, ESQUIVA -> 1;
+            case NINGUNO, PASO, ESQUIVA -> 1;
             case BLOQUEO, CARGANDO -> 0.45F;
             case REMATE -> 0;
             default -> 0.3F;
@@ -201,6 +213,7 @@ final class Controles {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(p.entidad()) instanceof Player j)) return;
         AnimacionJugador.iniciar(j, p.movimiento(), p.angulo());
+        if (j == mc.player) avancePendiente = p.movimiento().avance > 0;
         if (p.movimiento() != Movimiento.NINGUNO) j.yBodyRot = j.yBodyRotO = j.getYRot();
         if (j == mc.player && p.movimiento() == Movimiento.REMATE && Fijado.objetivo() == null) Fijado.alternar(mc.player);
         if (j == mc.player && p.movimiento().esAtaque() && mc.options.getCameraType().isFirstPerson()) {
@@ -211,6 +224,9 @@ final class Controles {
     private static void impacto(Paquetes.Impacto p) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(p.jugador()) instanceof Player j)) return;
+        if (mc.level.getEntity(p.otro()) instanceof EnemigoAbismo e && p.fuerza() != Paquetes.Fuerza.BLOQUEADO) {
+            e.sacudida.start(e.tickCount);
+        }
         AnimacionJugador.pausar(j, p.fuerza(), mc.getTimer().getGameTimeDeltaPartialTick(true));
         if (j == mc.player) Camara.sacudir(p.fuerza());
     }

@@ -10,13 +10,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
-/** Barras de vida y aguante, marca del enemigo fijado y destello que anuncia cada ataque. */
+/** Barras de vida y aguante, y aviso de remate, sobre la cabeza del enemigo. */
 final class Indicadores {
-    private static final int BLANCO = 0xFFF4F1E6, ROJO = 0xFFE5352B, VERDE_ALMA = 0xFF8FE3D0, AMBAR = 0xFFFFB02E;
+    private static final int VERDE_ALMA = 0xFF8FE3D0;
 
     private Indicadores() {}
 
@@ -50,35 +49,6 @@ float mitad = mc.font.width(t) / 2F;
         }
         pose.popPose();
 
-        if (fijado) rombo(mc, pose, buffer, o.getBbHeight() * 0.6F, o.getBbWidth() * 0.5F + 0.35F, 0.11F, AMBAR);
-        if (enemigo != null && enemigo.estaAtacando()) {
-            float falta = enemigo.ticksAviso(enemigo.accion()) - enemigo.tiempoAccion() - e.getPartialTick();
-            if (falta > 0 && falta < 10) {
-                float f = Mth.sin((1 - falta / 10) * Mth.PI);
-                destello(mc, pose, buffer, o.getBbHeight() * 0.92F, 0.25F + 0.5F * f, enemigo.atacaImparable() ? ROJO : BLANCO);
-            }
-        }
-    }
-
-    private static void rombo(Minecraft mc, PoseStack pose, MultiBufferSource b, float alto, float cerca, float r, int color) {
-        pose.pushPose();
-        pose.translate(0, alto, 0);
-        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        pose.translate(0, 0, cerca);
-        cuad(pose, b, 0, -r * 1.6F, r * 1.6F, 0, 0, r * 1.6F, -r * 1.6F, 0, 0, 0xC0101418);
-        cuad(pose, b, 0, -r, r, 0, 0, r, -r, 0, 0.01F, color);
-        pose.popPose();
-    }
-
-    private static void destello(Minecraft mc, PoseStack pose, MultiBufferSource b, float alto, float r, int color) {
-        pose.pushPose();
-        pose.translate(0, alto, 0);
-        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        pose.translate(0, 0, 0.6F);
-        float n = r * 0.12F;
-        cuad(pose, b, 0, -n, r, 0, 0, n, -r, 0, 0, color);
-        cuad(pose, b, 0, -r, n, 0, 0, r, -n, 0, 0.01F, color);
-        pose.popPose();
     }
 
     private static void rect(PoseStack p, MultiBufferSource b, float x0, float y0, float x1, float y1, float z, int c) {

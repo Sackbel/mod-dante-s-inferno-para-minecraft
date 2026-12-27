@@ -49,8 +49,8 @@ public class Olvidado extends EnemigoAbismo {
     }
 
     @Override protected float aguanteMaximo() { return 28; }
-    @Override public int ticksAviso(Accion a) { return a == Accion.ATAQUE ? 14 : 20; }
-    @Override protected int ticksAtaque(Accion a) { return a == Accion.ATAQUE ? 28 : 42; }
+    @Override public int ticksAviso(Accion a) { return a == Accion.ATAQUE ? 17 : 20; }
+    @Override protected int ticksAtaque(Accion a) { return a == Accion.ATAQUE ? 30 : 40; }
 
     @Override
     protected void registerGoals() {
@@ -65,9 +65,10 @@ public class Olvidado extends EnemigoAbismo {
 
     @Override
     public void iniciar(Accion accion) {
+        // Solo un ataque propio reinicia la espera: si no, golpearlo sin parar lo dejaría indefenso.
+        if (accion == Accion.NINGUNA) esperaAtaque = estaAtacando() ? 14 + random.nextInt(18) : Math.max(esperaAtaque, 6);
         super.iniciar(accion);
         yaGolpeo = false;
-        if (accion == Accion.NINGUNA) esperaAtaque = 18 + random.nextInt(22);
     }
 
     @Override
@@ -113,7 +114,8 @@ public class Olvidado extends EnemigoAbismo {
 
     /** Se acerca y elige ataque. Solo dos Olvidados atacan a la vez al mismo jugador. */
     private class Acechar extends Goal {
-        private int recalcular;
+        private int recalcular, cambioLado;
+        private float lado = 0.5F;
 
         Acechar() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
 
@@ -133,14 +135,30 @@ public class Olvidado extends EnemigoAbismo {
             if (o == null || accion() != Accion.NINGUNA) return;
             getLookControl().setLookAt(o, 30, 30);
             double distancia = distanceTo(o);
+            boolean turno = esperaAtaque <= 0 && atacantesDe(o) < ATACANTES_A_LA_VEZ;
+            if (!turno && distancia < 5.5 && hasLineOfSight(o)) {
+                rodear(o, distancia);
+                return;
+            }
             if (distancia < 2) getNavigation().stop();
             else if (--recalcular <= 0) {
                 recalcular = 6;
-                getNavigation().moveTo(o, distancia > 7 ? 1.25 : 1);
+                getNavigation().moveTo(o, distancia > 7 || turno ? 1.35 : 1);
             }
-            if (esperaAtaque > 0 || !hasLineOfSight(o) || atacantesDe(o) >= ATACANTES_A_LA_VEZ) return;
+            if (!turno || !hasLineOfSight(o)) return;
             if (distancia < 2.6) iniciar(random.nextInt(4) == 0 ? Accion.ATAQUE_IMPARABLE : Accion.ATAQUE);
             else if (distancia > 3.5 && distancia < 6 && random.nextInt(25) == 0) iniciar(Accion.ATAQUE_IMPARABLE);
+        }
+
+        /** Se mueve en círculo a media distancia mientras espera su turno. */
+        private void rodear(LivingEntity o, double distancia) {
+            getNavigation().stop();
+            if (--cambioLado <= 0) {
+                cambioLado = 25 + random.nextInt(35);
+                lado = random.nextBoolean() ? 0.9F : -0.9F;
+            }
+            lookAt(o, 30, 30);
+            getMoveControl().strafe(distancia > 3.6 ? 0.8F : distancia < 2.7 ? -0.9F : 0, lado);
         }
 
         private int atacantesDe(LivingEntity o) {

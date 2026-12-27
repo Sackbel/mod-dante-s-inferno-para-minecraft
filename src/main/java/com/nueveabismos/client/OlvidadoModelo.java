@@ -35,13 +35,20 @@ public class OlvidadoModelo extends HierarchicalModel<Olvidado> {
             .addAnimation("torso", rotar(giro(0, 6, -5, 0), giro(0.5F, 6, 5, 0), giro(1, 6, -5, 0)))
             .build();
 
-    // El golpe cae en 0.7 s (tick 14), igual que en Olvidado.ticksAviso
-    private static final AnimationDefinition ZARPAZO = AnimationDefinition.Builder.withLength(1.4F)
-            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.35F, -22, 28, 0), giro(0.6F, -26, 34, 0),
-                    giro(0.7F, 34, -22, 0), giro(0.95F, 34, -26, 0), giro(1.4F, 0, 0, 0)))
-            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.35F, -130, 0, 30), giro(0.6F, -150, 0, 34),
-                    giro(0.7F, -35, 0, -20), giro(0.95F, -25, 0, -22), giro(1.4F, 0, 0, 0)))
-            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.5F, 30, 0, -20), giro(0.75F, -40, 0, -10), giro(1.4F, 0, 0, 0)))
+    // El golpe cae en 0.85 s (tick 17), igual que en Olvidado.ticksAviso
+    private static final AnimationDefinition ZARPAZO = AnimationDefinition.Builder.withLength(1.5F)
+            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.35F, -22, 28, 0), giro(0.74F, -26, 34, 0),
+                    giro(0.85F, 34, -22, 0), giro(1.1F, 34, -26, 0), giro(1.5F, 0, 0, 0)))
+            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.35F, -130, 0, 30), giro(0.74F, -150, 0, 34),
+                    giro(0.85F, -35, 0, -20), giro(1.1F, -25, 0, -22), giro(1.5F, 0, 0, 0)))
+            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.6F, 30, 0, -20), giro(0.88F, -40, 0, -10), giro(1.5F, 0, 0, 0)))
+            .build();
+
+    private static final AnimationDefinition SACUDIDA = AnimationDefinition.Builder.withLength(0.35F)
+            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.05F, -20, 20, 6), giro(0.35F, 0, 0, 0)))
+            .addAnimation("cabeza", rotar(giro(0, 0, 0, 0), giro(0.06F, -14, -26, 12), giro(0.35F, 0, 0, 0)))
+            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.06F, -18, 0, 30), giro(0.35F, 0, 0, 0)))
+            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.06F, -18, 0, -30), giro(0.35F, 0, 0, 0)))
             .build();
 
     // Se recoge durante 1 s (tick 20) y embiste con los dos brazos por delante
@@ -121,6 +128,7 @@ public class OlvidadoModelo extends HierarchicalModel<Olvidado> {
         animate(e.reposo, REPOSO, edad);
         animate(e.zarpazo, ZARPAZO, edad);
         animate(e.embestida, EMBESTIDA, edad);
+        animate(e.sacudida, SACUDIDA, edad);
         animate(e.tambaleo, TAMBALEO, edad);
         animate(e.aturdido, ATURDIDO, edad);
     }

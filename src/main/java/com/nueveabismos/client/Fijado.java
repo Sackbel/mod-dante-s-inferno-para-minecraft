@@ -29,6 +29,12 @@ public final class Fijado {
                 .min(Comparator.comparingDouble(o -> Math.abs(angulo(j, o)) + j.distanceTo(o) * 2)).orElse(null));
     }
 
+    /** Enemigo más cercano dentro de un cono frente al jugador, o null. */
+    static LivingEntity alFrente(LocalPlayer j, double alcance, float cono) {
+        return candidatos(j, o -> j.distanceTo(o) < alcance && Math.abs(angulo(j, o)) < cono).stream()
+                .min(Comparator.comparingDouble(j::distanceToSqr)).orElse(null);
+    }
+
     /** @param sentido 1 busca hacia la derecha, -1 hacia la izquierda */
     static void cambiar(LocalPlayer j, int sentido) {
         List<LivingEntity> otros = candidatos(j, o -> o != objetivo);

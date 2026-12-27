@@ -18,7 +18,7 @@ public final class Paquetes {
     public static Consumer<Impacto> alRecibirImpacto = p -> {};
 
     public enum Tipo {
-        LIGERO, PESADO, CARGA_INICIO, CARGA_FIN, ESQUIVAR, BLOQUEO_INICIO, BLOQUEO_FIN;
+        LIGERO, PESADO, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, BLOQUEO_INICIO, BLOQUEO_FIN;
         private static final Tipo[] TODOS = values();
     }
 
@@ -57,7 +57,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("2");
+        var r = evento.registrar("3");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });

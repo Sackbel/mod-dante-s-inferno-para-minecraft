@@ -25,12 +25,14 @@ abstract class CamaraMixin {
     private void nueveabismos$hombro(BlockGetter nivel, Entity entidad, boolean separada, boolean invertida,
                                      float parcial, CallbackInfo ci) {
         if (!separada || invertida || !Camara.activa()) return;
-        Vec3 lado = new Vec3(getLeftVector()).scale(-1);
-        double margen = 0.2;
-        HitResult choque = entidad.level().clip(new ClipContext(position, position.add(lado.scale(Camara.HOMBRO + margen)),
+        Vec3 mover = Camara.desplazamiento(new Vec3(getLeftVector()).scale(-1));
+        double largo = mover.length(), margen = 0.2;
+        if (largo < 0.01) return;
+        Vec3 rumbo = mover.scale(1 / largo);
+        HitResult choque = entidad.level().clip(new ClipContext(position, position.add(rumbo.scale(largo + margen)),
                 ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entidad));
-        double libre = choque.getType() == HitResult.Type.MISS ? Camara.HOMBRO
+        double libre = choque.getType() == HitResult.Type.MISS ? largo
                 : Math.max(0, choque.getLocation().distanceTo(position) - margen);
-        setPosition(position.add(lado.scale(libre)));
+        setPosition(position.add(rumbo.scale(libre)));
     }
 }

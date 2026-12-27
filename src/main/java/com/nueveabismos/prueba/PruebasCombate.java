@@ -71,6 +71,29 @@ public final class PruebasCombate {
             e.atacar();
             prueba.assertValueEqual(e.jugador.getHealth(), vida, "vida tras parry");
             prueba.assertValueEqual(e.enemigo.accion(), Accion.TAMBALEO, "enemigo");
+            prueba.runAfterDelay(4, () -> e.hacer(Tipo.LIGERO));
+        });
+        prueba.runAfterDelay(LISTO + 5, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.CONTRAATAQUE, "tras el parry");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void unToqueBastaParaElParry(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        prueba.runAfterDelay(LISTO, () -> {
+            e.hacer(Tipo.BLOQUEO_INICIO);
+            e.hacer(Tipo.BLOQUEO_FIN);
+        });
+        prueba.runAfterDelay(LISTO + 4, () -> {
+            float vida = e.jugador.getHealth();
+            e.atacar();
+            prueba.assertValueEqual(e.jugador.getHealth(), vida, "vida tras el toque");
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.PARRY, "movimiento");
+        });
+        prueba.runAfterDelay(LISTO + 30, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.NINGUNO, "la guardia debe bajar");
             e.fin();
         });
     }
@@ -104,6 +127,22 @@ public final class PruebasCombate {
             e.enemigo.iniciar(Accion.ATAQUE_IMPARABLE);
             e.atacar();
             prueba.assertTrue(vida - e.jugador.getHealth() > 3, "el bloqueo no debe pararlo");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void dosToquesHacenVolteretaYAtaqueDeSalida(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.VOLTERETA);
+        prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.NINGUNO, "sin paso previo no hay voltereta");
+        e.hacer(Tipo.ESQUIVAR);
+        prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.PASO, "primer toque");
+        e.hacer(Tipo.VOLTERETA);
+        prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.ESQUIVA, "segundo toque");
+        e.hacer(Tipo.LIGERO);
+        prueba.runAfterDelay(9, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.CORRIENDO, "al salir");
             e.fin();
         });
     }

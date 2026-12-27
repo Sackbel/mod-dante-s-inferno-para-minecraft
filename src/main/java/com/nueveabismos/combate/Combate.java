@@ -36,12 +36,15 @@ import org.joml.Vector3f;
 /** Reglas del combate. Todo se decide en el servidor; el cliente solo pide y anima. */
 @EventBusSubscriber(modid = NueveAbismos.ID)
 public final class Combate {
-    public static final int VENTANA_PARRY = 6;
+    public static final int VENTANA_PARRY = 7;
     public static final int CARGA_MINIMA = 12;
     public static final int ALMAS_REMATE = 5;
     public static final float ALCANCE_REMATE = 5;
-    private static final int INVULNERABLE_ESQUIVA = 8;
-    private static final int ESPERA_ESQUIVA = 14;
+    /** Ticks para pulsar de nuevo y convertir el paso en voltereta. */
+    public static final int VENTANA_VOLTERETA = 7;
+    public static final int ESPERA_PASO = 11, ESPERA_VOLTERETA = 17;
+    private static final int INVULNERABLE_PASO = 5, INVULNERABLE_VOLTERETA = 9;
+    private static final int VENTANA_CONTRAATAQUE = 22;
     private static final int ESPERA_PARRY = 12;
     private static final int MEMORIA_COMBO = 9;
     private static final float DANO_BLOQUEADO = 0.2F;
@@ -52,7 +55,7 @@ public final class Combate {
     private static final class Estado {
         Movimiento movimiento = Movimiento.NINGUNO, ultimo = Movimiento.NINGUNO;
         Tipo pendiente;
-        int inicio, finUltimo, invulnerableHasta, esquivaLista, parryListo, parryHasta;
+        int inicio, finUltimo, invulnerableHasta, esquivaLista, parryListo, parryHasta, volteretaHasta, contraHasta;
         boolean bloqueando;
         EnemigoAbismo rematado;
     }
@@ -73,7 +76,8 @@ public final class Combate {
         Estado e = estado(j);
         if (accion.tipo() == Tipo.BLOQUEO_FIN) {
             e.bloqueando = false;
-            if (e.movimiento == Movimiento.BLOQUEO) iniciar(j, e, Movimiento.NINGUNO, 0);
+            // un toque basta para el parry: la guardia se mantiene hasta que pasa su ventana
+            if (e.movimiento == Movimiento.BLOQUEO && ahora(j) > e.parryHasta) iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
         if (!j.isAlive() || j.isSpectator() || !armado(j)) return;
@@ -86,10 +90,20 @@ public final class Combate {
             case ESQUIVAR -> {
                 if (e.movimiento == Movimiento.REMATE || ahora(j) < e.esquivaLista || !Float.isFinite(accion.angulo())) return;
                 e.pendiente = null;
-                e.invulnerableHasta = ahora(j) + INVULNERABLE_ESQUIVA;
-                e.esquivaLista = ahora(j) + ESPERA_ESQUIVA;
-                iniciar(j, e, Movimiento.ESQUIVA, accion.angulo());
+                e.invulnerableHasta = ahora(j) + INVULNERABLE_PASO;
+                e.esquivaLista = ahora(j) + ESPERA_PASO;
+                e.volteretaHasta = ahora(j) + VENTANA_VOLTERETA + 2;
+                iniciar(j, e, Movimiento.PASO, accion.angulo());
                 sonar(j, SoundEvents.PLAYER_ATTACK_WEAK, 0.7F, 0.7F);
+            }
+            case VOLTERETA -> {
+                if (ahora(j) > e.volteretaHasta || !Float.isFinite(accion.angulo())
+                        || e.movimiento != Movimiento.PASO && e.movimiento != Movimiento.NINGUNO) return;
+                e.volteretaHasta = 0;
+                e.pendiente = null;
+                e.invulnerableHasta = ahora(j) + INVULNERABLE_VOLTERETA;
+                e.esquivaLista = ahora(j) + ESPERA_VOLTERETA;
+                iniciar(j, e, Movimiento.ESQUIVA, accion.angulo());
             }
             case CARGA_FIN -> {
                 if (e.movimiento == Movimiento.CARGANDO) {
@@ -115,7 +129,11 @@ public final class Combate {
             case LIGERO -> {
                 Movimiento previo = e.movimiento != Movimiento.NINGUNO ? e.movimiento
                         : ahora(j) - e.finUltimo <= MEMORIA_COMBO ? e.ultimo : Movimiento.NINGUNO;
-                iniciar(j, e, previo.siguienteLigero(), 0);
+                Movimiento golpe = previo.siguienteLigero();
+                if (ahora(j) <= e.contraHasta) golpe = Movimiento.CONTRAATAQUE;
+                else if (previo == Movimiento.ESQUIVA || previo == Movimiento.NINGUNO && j.isSprinting()) golpe = Movimiento.CORRIENDO;
+                e.contraHasta = 0;
+                iniciar(j, e, golpe, 0);
             }
             case PESADO -> {
                 EnemigoAbismo victima = rematable(j);
@@ -186,7 +204,7 @@ public final class Combate {
         int t = ahora(j) - e.inicio;
         if (m.esAtaque() && t == m.golpe - 2) {
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
-                    0.8F, m.esFuerte() ? 0.6F : 0.85F + 0.1F * m.ordinal());
+                    0.8F, m.esFuerte() ? 0.6F : Math.min(1.4F, 0.9F + 0.12F * m.ordinal()));
         }
         if (t == m.golpe) {
             if (m == Movimiento.REMATE) consumarRemate(j, e);
@@ -195,6 +213,10 @@ public final class Combate {
         if (m == Movimiento.CARGANDO) {
             if (t == CARGA_MINIMA) sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.6F);
             if (t >= m.duracion) iniciar(j, e, Movimiento.CARGADO, 0);
+            return;
+        }
+        if (m == Movimiento.BLOQUEO && !e.bloqueando && ahora(j) > e.parryHasta) {
+            iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
         if (e.pendiente != null && t >= m.enlace) ejecutar(j, e, e.pendiente);
@@ -217,7 +239,7 @@ public final class Combate {
             if (o instanceof EnemigoAbismo enemigo && o.isAlive()) enemigo.perderAguante(m.aguante, m.esFuerte());
             impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
             j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(),
-                    m.esFuerte() ? 14 : 6, 0.2, 0.3, 0.2, 0.3);
+                    m.esFuerte() ? 18 : 9, 0.2, 0.3, 0.2, 0.45);
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.8F);
         }
     }
@@ -299,6 +321,7 @@ public final class Combate {
         if (ahora(j) <= e.parryHasta) {
             evento.setCanceled(true);
             e.parryListo = 0;
+            e.contraHasta = ahora(j) + VENTANA_CONTRAATAQUE;
             iniciar(j, e, Movimiento.PARRY, 0);
             if (enemigo != null) enemigo.sufrirParry(j);
             j.serverLevel().sendParticles(ParticleTypes.END_ROD, frente.x, frente.y, frente.z, 16, 0.1, 0.1, 0.1, 0.18);

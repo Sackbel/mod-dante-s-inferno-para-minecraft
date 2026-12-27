@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Poses del jugador por fotogramas clave, mezcladas con la animación normal del juego. */
 public final class AnimacionJugador {
-    private static final float MEZCLA = 2.5F;
+    private static final float MEZCLA = 1.5F;
     private static final int N = 9;
     private static final Map<Integer, Anim> ACTIVAS = new HashMap<>();
     private static final EnumMap<Movimiento, float[][]> CLAVES = new EnumMap<>(Movimiento.class);
@@ -38,34 +38,44 @@ public final class AnimacionJugador {
     // tick | brazo derecho x,y,z | brazo izquierdo x,y,z | torso giro, inclinación | giro del filo
     static {
         CLAVES.put(Movimiento.LIGERO1, new float[][] {
-                {0, -30, 0, 25, -40, 20, 0, 40, 0, 90}, {3, -28, 0, 35, -45, 25, 0, 62, 4, 90},
-                {6, -14, 0, 5, -42, 20, 0, -45, 12, 90}, {9, -14, 0, 0, -40, 15, 0, -58, 8, 90},
-                {13, -25, 0, 0, -20, 5, 0, -25, 3, 45}});
+                {0, -30, 0, 28, -42, 22, 0, 52, 2, 90}, {1.5F, -26, 0, 38, -45, 25, 0, 68, 2, 90},
+                {3.4F, -12, 0, 2, -42, 20, 0, -52, 16, 90}, {6, -14, 0, 0, -40, 15, 0, -64, 12, 90},
+                {11, -20, 0, 0, -20, 5, 0, -25, 3, 45}});
         CLAVES.put(Movimiento.LIGERO2, new float[][] {
-                {0, -20, 0, 0, -45, 15, 0, -50, 5, -90}, {3, -20, 0, 0, -45, 15, 0, -66, 6, -90},
-                {6, -14, 0, 10, -42, 20, 0, 42, 12, -90}, {9, -16, 0, 20, -42, 20, 0, 58, 8, -90},
-                {13, -25, 0, 5, -20, 5, 0, 25, 3, -45}});
+                {0, -18, 0, 0, -45, 15, 0, -60, 8, -90}, {1.5F, -20, 0, 0, -45, 15, 0, -72, 8, -90},
+                {3.4F, -12, 0, 10, -42, 20, 0, 50, 16, -90}, {6, -16, 0, 22, -42, 20, 0, 66, 12, -90},
+                {11, -22, 0, 5, -20, 5, 0, 25, 3, -45}});
         CLAVES.put(Movimiento.LIGERO3, new float[][] {
-                {0, -80, 0, 40, -60, 25, 0, 45, -4, 60}, {4, -115, 0, 45, -75, 30, 0, 66, -8, 55},
-                {7, -35, 0, -5, -45, 20, 0, -50, 18, 70}, {10, -20, 0, -10, -35, 15, 0, -62, 16, 70},
-                {14, -20, 0, 0, -20, 5, 0, -25, 4, 35}});
+                {0, -80, 0, 40, -60, 25, 0, 50, -4, 60}, {2, -125, 0, 48, -80, 30, 0, 72, -10, 55},
+                {4.4F, -30, 0, -8, -45, 20, 0, -56, 24, 70}, {8, -20, 0, -10, -35, 15, 0, -66, 20, 70},
+                {13, -20, 0, 0, -20, 5, 0, -25, 4, 35}});
         CLAVES.put(Movimiento.LIGERO4, new float[][] {
-                {0, -90, 0, 5, -90, 25, 0, -10, -5, 0}, {6, -178, 0, 8, -170, 22, 0, 6, -16, 0},
-                {9, -45, 0, 0, -48, 28, 0, 0, 26, 0}, {15, -28, 0, 0, -32, 28, 0, 0, 30, 0},
-                {21, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+                {0, -90, 0, 5, -90, 25, 0, -10, -5, 0}, {4.5F, -186, 0, 8, -174, 22, 0, 8, -22, 0},
+                {7.3F, -40, 0, 0, -44, 28, 0, 0, 32, 0}, {13, -30, 0, 0, -34, 28, 0, 0, 34, 0},
+                {20, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+        CLAVES.put(Movimiento.CORRIENDO, new float[][] {
+                {0, -20, 0, 30, -40, 25, 0, 50, 14, 90}, {3, -14, 0, 44, -45, 28, 0, 82, 22, 90},
+                {5.4F, -22, 0, 0, -45, 20, 0, -60, 26, 90}, {10, -30, 0, -6, -40, 15, 0, -78, 20, 90},
+                {17, -20, 0, 0, -15, 0, 0, -15, 3, 45}});
+        CLAVES.put(Movimiento.CONTRAATAQUE, new float[][] {
+                {0, -100, 0, 45, -70, 25, 0, 60, -8, 80}, {2, -70, 0, 50, -60, 28, 0, 84, 2, 90},
+                {4.4F, -12, 0, -4, -42, 20, 0, -66, 28, 90}, {10, -14, 0, -8, -36, 15, 0, -80, 26, 90},
+                {18, -20, 0, 0, -15, 0, 0, -10, 4, 45}});
         CLAVES.put(Movimiento.PESADO, new float[][] {
-                {0, -80, 0, 15, -80, 25, 0, 20, -5, 0}, {8, -185, 0, 14, -172, 20, 0, 28, -18, 0},
-                {11, -42, 0, -4, -46, 28, 0, -12, 30, 0}, {17, -26, 0, -4, -30, 28, 0, -14, 32, 0},
-                {23, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+                {0, -80, 0, 15, -80, 25, 0, 20, -5, 0}, {6.5F, -192, 0, 14, -176, 20, 0, 30, -24, 0},
+                {9.3F, -38, 0, -4, -42, 28, 0, -12, 34, 0}, {15, -26, 0, -4, -30, 28, 0, -14, 36, 0},
+                {21, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
         CLAVES.put(Movimiento.CARGANDO, new float[][] {
                 {0, -40, 0, 20, -40, 20, 0, 30, 4, 90}, {12, -48, 0, 42, -55, 30, 0, 74, 16, 90},
                 {60, -50, 0, 46, -55, 30, 0, 80, 18, 90}});
         CLAVES.put(Movimiento.CARGADO, new float[][] {
                 {0, -48, 0, 42, -55, 30, 0, 70, 14, 90}, {4, -16, 0, 25, -50, 20, 0, 20, 12, 90},
                 {14, -14, 0, 10, -50, 15, 0, -30, 12, 90}, {24, -22, 0, 0, -15, 0, 0, 0, 2, 45}});
+        CLAVES.put(Movimiento.PASO, new float[][] {
+                {0, -30, 0, 15, -30, 10, -10, 0, 10, 0}, {2, -42, 0, 25, -40, 15, -25, 0, 20, 30}, {7, -22, 0, 5, -10, 0, -5, 0, 4, 0}});
         CLAVES.put(Movimiento.ESQUIVA, new float[][] {
                 {0, -30, 0, 10, -30, 0, -10, 0, 10, 0}, {3, -75, 0, 0, -75, 0, 0, 0, 34, 0},
-                {7, -70, 0, 0, -70, 0, 0, 0, 34, 0}, {10, -20, 0, 5, -10, 0, -5, 0, 6, 0}});
+                {7, -70, 0, 0, -70, 0, 0, 0, 34, 0}, {11, -20, 0, 5, -10, 0, -5, 0, 6, 0}});
         CLAVES.put(Movimiento.BLOQUEO, new float[][] {
                 {0, -60, -20, -10, -60, 25, 0, 0, 4, 90}, {2, -78, -35, -20, -82, 38, 0, 10, 8, 90}});
         CLAVES.put(Movimiento.PARRY, new float[][] {
@@ -93,7 +103,7 @@ public final class AnimacionJugador {
         Anim a = ACTIVAS.get(j.getId());
         if (a == null || a.pausaDesde >= 0) return;
         a.pausaDesde = j.tickCount + parcial;
-        a.pausa = switch (fuerza) { case LEVE -> 1; case BLOQUEADO -> 1; case FUERTE, PARRY -> 2.2F; case REMATE -> 3.5F; };
+        a.pausa = switch (fuerza) { case LEVE -> 1.6F; case BLOQUEADO -> 1; case FUERTE -> 3; case PARRY -> 3; case REMATE -> 4.5F; };
     }
 
     static Movimiento movimiento(Player j) {
@@ -112,16 +122,19 @@ public final class AnimacionJugador {
         Anim a = ACTIVAS.computeIfAbsent(j.getId(), i -> new Anim());
         float[] normal = {m.rightArm.xRot, m.rightArm.yRot, m.rightArm.zRot, m.leftArm.xRot, m.leftArm.yRot,
                 m.leftArm.zRot, m.body.yRot, m.body.xRot, 0};
+        // el juego no restaura esta coordenada por su cuenta
+        m.rightLeg.x = -1.9F;
+        m.leftLeg.x = 1.9F;
         float t = a.tiempo(edad);
         float[] pose = normal;
         if (a.movimiento != Movimiento.NINGUNO) {
             pose = muestrear(CLAVES.get(a.movimiento), t);
-        } else if (a.origen == null || t >= MEZCLA * 2) {
+        } else if (a.origen == null || t >= MEZCLA * 3) {
             a.origen = null;
             System.arraycopy(normal, 0, a.ultima, 0, N);
             return;
         }
-        float mezcla = a.origen == null ? 1 : suave(t / (a.movimiento == Movimiento.NINGUNO ? MEZCLA * 2 : MEZCLA));
+        float mezcla = a.origen == null ? 1 : suave(t / (a.movimiento == Movimiento.NINGUNO ? MEZCLA * 3 : MEZCLA));
         for (int i = 0; i < N; i++) {
             a.ultima[i] = a.origen == null ? pose[i] : Mth.lerp(mezcla, a.origen[i], pose[i]);
         }
@@ -135,9 +148,13 @@ public final class AnimacionJugador {
         m.rightArm.x = -Mth.cos(giro) * 5;
         m.leftArm.z = -Mth.sin(giro) * 5;
         m.leftArm.x = Mth.cos(giro) * 5;
-        // las piernas siguen la cadera cuando el torso se inclina
-        float cadera = 12 * Mth.sin(p[7]);
-        m.rightLeg.z = m.leftLeg.z = cadera;
+        // las piernas siguen a la cadera, que se desplaza cuando el torso se inclina y gira a la vez
+        float hundir = 12 * Mth.sin(p[7]);
+        float cx = hundir * Mth.sin(giro), cz = hundir * Mth.cos(giro);
+        m.rightLeg.x = -1.9F + cx;
+        m.leftLeg.x = 1.9F + cx;
+        m.rightLeg.z = m.leftLeg.z = cz;
+        m.rightLeg.y = m.leftLeg.y = 12 * Mth.cos(p[7]) + 0.7F;
         if (a.movimiento == Movimiento.ESQUIVA) {
             m.rightLeg.xRot = -1.1F;
             m.leftLeg.xRot = -0.8F;
@@ -171,7 +188,11 @@ public final class AnimacionJugador {
         Anim a = ACTIVAS.get(j.getId());
         if (a == null) return;
         float t = a.tiempo(edad);
-        if (a.movimiento == Movimiento.ESQUIVA) {
+        if (a.movimiento == Movimiento.PASO) {
+            pose.mulPose(Axis.YP.rotationDegrees(-a.angulo));
+            pose.mulPose(Axis.XP.rotationDegrees(-15 * Mth.sin(Mth.clamp(t / 7, 0, 1) * Mth.PI)));
+            pose.mulPose(Axis.YP.rotationDegrees(a.angulo));
+        } else if (a.movimiento == Movimiento.ESQUIVA) {
             float f = suave(t / 9);
             float centro = 0.75F;
             pose.translate(0, centro - 0.35F * Mth.sin(f * Mth.PI), 0);
