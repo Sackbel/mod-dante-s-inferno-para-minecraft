@@ -4,6 +4,8 @@ Mod cooperativo para dos jugadores de Minecraft Java 1.21.1 (NeoForge). Dos herm
 sepulturero y una campanera, descienden por los nueve círculos del infierno. Es una obra
 original inspirada en la *Divina Comedia*.
 
+El plan completo está en [PLAN.md](PLAN.md).
+
 ## Contenido de la versión 0.4.1 (fase 1)
 
 - **Cámara** en tercera persona sobre el hombro, que se activa al entrar al mundo.
