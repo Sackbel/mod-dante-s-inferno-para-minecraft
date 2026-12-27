@@ -3,5 +3,11 @@
   "item.nueveabismos.segadora": "Segadora",
   "item.nueveabismos.huevo_olvidado": "Generar Olvidado",
   "entity.nueveabismos.olvidado": "Olvidado",
-  "hud.nueveabismos.almas": "Almas: %s"
+  "hud.nueveabismos.almas": "Almas: %s",
+  "hud.nueveabismos.rematar": "[%s] Rematar",
+  "key.categories.nueveabismos": "Nueve Abismos",
+  "key.nueveabismos.fijar": "Fijar enemigo",
+  "key.nueveabismos.pesado": "Ataque pesado / cargado / remate",
+  "key.nueveabismos.esquivar": "Esquivar",
+  "key.nueveabismos.camara": "Cambiar cámara"
 }

@@ -4,12 +4,33 @@ Mod cooperativo para dos jugadores de Minecraft Java 1.21.1 (NeoForge). Dos herm
 sepulturero y una campanera, descienden por los nueve círculos del infierno. Es una obra
 original inspirada en la *Divina Comedia*.
 
-## Contenido de la versión 0.1.0 (fase 0)
+## Contenido de la versión 0.2.0 (fase 1)
 
-- **Segadora:** guadaña de hueso y raíces, irrompible y con un bloque extra de alcance.
-- **Olvidado:** enemigo básico del Limbo, con animaciones de reposo, caminata y ataque.
-- **Almas:** cada Olvidado da 10 almas a quien lo derrota. Se conservan al morir y al guardar.
-- **Marcador:** cada jugador ve sus almas y las de su compañero.
+- **Cámara** en tercera persona sobre el hombro, que se activa al entrar al mundo.
+- **Segadora:** combo de 4 golpes, ataque pesado, ataque cargado en giro, guardia y parry.
+- **Olvidado:** anuncia sus ataques con un destello. **Blanco:** se puede bloquear o hacer
+  parry. **Rojo:** atraviesa la guardia, hay que esquivarlo.
+- **Aguante:** cada golpe vacía la barra amarilla. Al agotarse, el enemigo queda aturdido y
+  se puede rematar. El remate cura 2 corazones y da 5 almas extra.
+- **Almas:** 10 por Olvidado para quien lo derrota. Se conservan al morir y al guardar.
+
+## Controles (con la Segadora en la mano)
+
+| Acción | Tecla |
+|---|---|
+| Golpe ligero y combo | Clic izquierdo |
+| Ataque pesado | `R` |
+| Ataque cargado | Mantener `R` y soltar |
+| Rematar a un enemigo aturdido | `R` cerca de él |
+| Guardia | Mantener clic derecho |
+| Parry | Clic derecho justo antes del golpe |
+| Esquivar | `Alt` izquierdo + dirección |
+| Fijar o soltar enemigo | Clic con la rueda del ratón |
+| Cambiar de enemigo fijado | Girar la rueda |
+| Cambiar entre primera y tercera persona | `V` |
+
+Se pueden cambiar en Opciones > Controles > Nueve Abismos. Con la Segadora en la mano no se
+rompen bloques ni se abren puertas o cofres: cambia de objeto para hacerlo.
 
 ## Instalar (en las dos PC)
 
@@ -18,7 +39,7 @@ original inspirada en la *Divina Comedia*.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Copia ahí `nueveabismos-0.1.0.jar`.
+4. Copia ahí `nueveabismos-0.2.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

@@ -59,8 +59,8 @@ D={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,6,1],'scale':[
 D['thirdperson_lefthand']=D['thirdperson_righthand'];D['firstperson_lefthand']=D['firstperson_righthand']
 json.dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/segadora','particle':'nueveabismos:item/segadora'},'elements':els,'display':D},open(A+'models/item/segadora.json','w'),indent=1)
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
-es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','hud.nueveabismos.almas':'Almas: %s'}
-en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','hud.nueveabismos.almas':'Souls: %s'})
+es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.pesado':'Ataque pesado / cargado / remate','key.nueveabismos.esquivar':'Esquivar','key.nueveabismos.camara':'Cambiar cámara'}
+en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.pesado':'Heavy / charged / finisher','key.nueveabismos.esquivar':'Dodge','key.nueveabismos.camara':'Toggle camera'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

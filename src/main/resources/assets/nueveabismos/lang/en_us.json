@@ -3,5 +3,11 @@
   "item.nueveabismos.segadora": "Reaper of Roots",
   "item.nueveabismos.huevo_olvidado": "Forgotten Spawn Egg",
   "entity.nueveabismos.olvidado": "Forgotten",
-  "hud.nueveabismos.almas": "Souls: %s"
+  "hud.nueveabismos.almas": "Souls: %s",
+  "hud.nueveabismos.rematar": "[%s] Finish",
+  "key.categories.nueveabismos": "Nueve Abismos",
+  "key.nueveabismos.fijar": "Lock on",
+  "key.nueveabismos.pesado": "Heavy / charged / finisher",
+  "key.nueveabismos.esquivar": "Dodge",
+  "key.nueveabismos.camara": "Toggle camera"
 }

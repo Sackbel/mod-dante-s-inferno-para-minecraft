@@ -21,7 +21,7 @@ public final class PruebasFase0 {
     @GameTest(template = "vacio")
     public static void matarDaAlmasSoloAlAutor(GameTestHelper prueba) {
         ServerPlayer autor = prueba.makeMockServerPlayerInLevel();
-        Olvidado enemigo = prueba.spawn(Registros.OLVIDADO.get(), 2, 1, 2);
+        Olvidado enemigo = prueba.spawn(Registros.OLVIDADO.get(), 2, 2, 2);
         int antes = Almas.de(autor);
         enemigo.hurt(prueba.getLevel().damageSources().playerAttack(autor), 1000);
         prueba.assertValueEqual(Almas.de(autor), antes + Olvidado.ALMAS, "almas del autor");
@@ -32,7 +32,7 @@ public final class PruebasFase0 {
     @GameTest(template = "vacio")
     public static void morirSinJugadorNoDaAlmas(GameTestHelper prueba) {
         ServerPlayer testigo = prueba.makeMockServerPlayerInLevel();
-        prueba.spawn(Registros.OLVIDADO.get(), 2, 1, 2).kill();
+        prueba.spawn(Registros.OLVIDADO.get(), 2, 2, 2).kill();
         prueba.assertValueEqual(Almas.de(testigo), 0, "almas del testigo");
         prueba.getLevel().getServer().getPlayerList().remove(testigo);
         prueba.succeed();

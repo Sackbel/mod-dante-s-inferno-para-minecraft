@@ -14,6 +14,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = NueveAbismos.ID, dist = Dist.CLIENT)
@@ -25,6 +26,9 @@ public final class Cliente {
                 e.registerEntityRenderer(Registros.OLVIDADO.get(), OlvidadoRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(NueveAbismos.id("almas"), Cliente::dibujarAlmas));
+        modBus.addListener(Controles::registrarTeclas);
+        Controles.registrarEventos();
+        NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Post<?, ?> e) -> Indicadores.dibujar(e));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
                 MarcadorAlmas.actual = List.of());
     }

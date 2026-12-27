@@ -35,10 +35,37 @@ public class OlvidadoModelo extends HierarchicalModel<Olvidado> {
             .addAnimation("torso", rotar(giro(0, 6, -5, 0), giro(0.5F, 6, 5, 0), giro(1, 6, -5, 0)))
             .build();
 
-    private static final AnimationDefinition ATACAR = AnimationDefinition.Builder.withLength(0.7F)
-            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.15F, 22, 12, 0), giro(0.7F, 0, 0, 0)))
-            .addAnimation("brazo_izq", rotar(giro(0, -120, 0, -12), giro(0.18F, -35, 0, 18), giro(0.7F, 0, 0, 0)))
-            .addAnimation("brazo_der", rotar(giro(0, -150, 0, 12), giro(0.15F, -30, 0, -18), giro(0.7F, 0, 0, 0)))
+    // El golpe cae en 0.7 s (tick 14), igual que en Olvidado.ticksAviso
+    private static final AnimationDefinition ZARPAZO = AnimationDefinition.Builder.withLength(1.4F)
+            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.35F, -22, 28, 0), giro(0.6F, -26, 34, 0),
+                    giro(0.7F, 34, -22, 0), giro(0.95F, 34, -26, 0), giro(1.4F, 0, 0, 0)))
+            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.35F, -130, 0, 30), giro(0.6F, -150, 0, 34),
+                    giro(0.7F, -35, 0, -20), giro(0.95F, -25, 0, -22), giro(1.4F, 0, 0, 0)))
+            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.5F, 30, 0, -20), giro(0.75F, -40, 0, -10), giro(1.4F, 0, 0, 0)))
+            .build();
+
+    // Se recoge durante 1 s (tick 20) y embiste con los dos brazos por delante
+    private static final AnimationDefinition EMBESTIDA = AnimationDefinition.Builder.withLength(2.1F)
+            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.5F, -30, 0, 0), giro(0.95F, -36, 0, 0),
+                    giro(1.05F, 48, 0, 0), giro(1.45F, 52, 0, 0), giro(2.1F, 0, 0, 0)))
+            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.5F, 45, 0, 40), giro(0.95F, 55, 0, 50),
+                    giro(1.05F, -130, 0, -5), giro(1.45F, -120, 0, 0), giro(2.1F, 0, 0, 0)))
+            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.5F, 45, 0, -40), giro(0.95F, 55, 0, -50),
+                    giro(1.05F, -130, 0, 5), giro(1.45F, -120, 0, 0), giro(2.1F, 0, 0, 0)))
+            .build();
+
+    private static final AnimationDefinition TAMBALEO = AnimationDefinition.Builder.withLength(0.7F)
+            .addAnimation("torso", rotar(giro(0, 0, 0, 0), giro(0.12F, -38, 18, 8), giro(0.4F, -20, 8, 4), giro(0.7F, 0, 0, 0)))
+            .addAnimation("cabeza", rotar(giro(0, 0, 0, 0), giro(0.15F, -25, 0, 14), giro(0.7F, 0, 0, 0)))
+            .addAnimation("brazo_der", rotar(giro(0, 0, 0, 0), giro(0.12F, -50, 0, 60), giro(0.7F, 0, 0, 0)))
+            .addAnimation("brazo_izq", rotar(giro(0, 0, 0, 0), giro(0.12F, -50, 0, -60), giro(0.7F, 0, 0, 0)))
+            .build();
+
+    private static final AnimationDefinition ATURDIDO = AnimationDefinition.Builder.withLength(1.6F).looping()
+            .addAnimation("torso", rotar(giro(0, 38, -6, 0), giro(0.8F, 44, 6, 0), giro(1.6F, 38, -6, 0)))
+            .addAnimation("cabeza", rotar(giro(0, 22, 0, -10), giro(0.8F, 26, 0, 10), giro(1.6F, 22, 0, -10)))
+            .addAnimation("brazo_der", rotar(giro(0, -30, 0, 5), giro(0.8F, -24, 0, 9), giro(1.6F, -30, 0, 5)))
+            .addAnimation("brazo_izq", rotar(giro(0, -24, 0, -9), giro(0.8F, -30, 0, -5), giro(1.6F, -24, 0, -9)))
             .build();
 
     private final ModelPart raiz;
@@ -92,6 +119,9 @@ public class OlvidadoModelo extends HierarchicalModel<Olvidado> {
         cabeza.xRot = inclinacion * ((float) Math.PI / 180F) - 0.22F;
         animateWalk(CAMINAR, paso, fuerzaPaso, 1.5F, 2.5F);
         animate(e.reposo, REPOSO, edad);
-        animate(e.ataque, ATACAR, edad);
+        animate(e.zarpazo, ZARPAZO, edad);
+        animate(e.embestida, EMBESTIDA, edad);
+        animate(e.tambaleo, TAMBALEO, edad);
+        animate(e.aturdido, ATURDIDO, edad);
     }
 }
