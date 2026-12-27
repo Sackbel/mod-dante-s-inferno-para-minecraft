@@ -6,6 +6,7 @@ import com.nueveabismos.almas.Almas;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.SegadoraLanzada;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -46,18 +47,31 @@ public final class Combate {
     private static final int INVULNERABLE_PASO = 5, INVULNERABLE_VOLTERETA = 9;
     private static final int VENTANA_CONTRAATAQUE = 22;
     private static final int ESPERA_PARRY = 12;
-    private static final int MEMORIA_COMBO = 9, MEMORIA_BOTON = 10;
+    private static final int MEMORIA_COMBO = 14, PAUSA_MINIMA = 3, MEMORIA_BOTON = 10;
     private static final float DANO_BLOQUEADO = 0.2F;
     private static final DustParticleOptions ESTELA = new DustParticleOptions(new Vector3f(0.56F, 0.89F, 0.82F), 1.1F);
+
+    /** La Furia se llena peleando, dura unos segundos y acelera, fortalece y cura. */
+    public static final float FURIA_MAXIMA = 100;
+    private static final float FURIA_POR_TICK = FURIA_MAXIMA / 160, RAPIDEZ_FURIA = 1.25F, DANO_FURIA = 1.25F, CURA_FURIA = 0.7F;
 
     private static final Map<UUID, Estado> ESTADOS = new HashMap<>();
 
     private static final class Estado {
         Movimiento movimiento = Movimiento.NINGUNO, ultimo = Movimiento.NINGUNO;
+        Movimiento previoCarga = Movimiento.NINGUNO;
         Tipo pendiente;
+        float angulo;
         int inicio, finUltimo, invulnerableHasta, esquivaLista, parryListo, parryHasta, volteretaHasta, contraHasta, pendienteHasta;
         boolean bloqueando;
         EnemigoAbismo rematado;
+        SegadoraLanzada lanzada;
+        float furia, rapidez = 1;
+        boolean enFuria;
+        /** Último tick ya procesado: con la Furia el tiempo avanza a saltos y no debe perderse ningún golpe. */
+        int procesado;
+
+        int t(int ahora) { return (int) ((ahora - inicio) * rapidez); }
     }
 
     private Combate() {}
@@ -65,6 +79,15 @@ public final class Combate {
     public static boolean armado(Player j) { return j.getMainHandItem().is(Registros.SEGADORA.get()); }
 
     public static Movimiento movimiento(ServerPlayer j) { return estado(j).movimiento; }
+
+    public static boolean sinArma(ServerPlayer j) {
+        Estado e = estado(j);
+        return e.lanzada != null && !e.lanzada.isRemoved();
+    }
+
+    public static float furia(ServerPlayer j) { return estado(j).furia; }
+
+    public static boolean enFuria(ServerPlayer j) { return estado(j).enFuria; }
 
     private static Estado estado(ServerPlayer j) { return ESTADOS.computeIfAbsent(j.getUUID(), id -> new Estado()); }
 
@@ -83,7 +106,8 @@ public final class Combate {
         if (!j.isAlive() || j.isSpectator() || !armado(j)
                 || !Float.isFinite(accion.angulo()) || !Float.isFinite(accion.giro())) return;
         if (e.movimiento != Movimiento.REMATE) j.setYRot(Mth.wrapDegrees(accion.giro()));
-        int t = ahora(j) - e.inicio;
+        if (accion.tipo() == Tipo.LANZAR) e.angulo = Mth.clamp(accion.angulo(), -80, 80);
+        int t = e.t(ahora(j));
         switch (accion.tipo()) {
             case BLOQUEO_INICIO -> {
                 e.bloqueando = true;
@@ -112,7 +136,8 @@ public final class Combate {
             }
             case CARGA_FIN -> {
                 if (e.movimiento == Movimiento.CARGANDO) {
-                    iniciar(j, e, t >= CARGA_MINIMA ? Movimiento.CARGADO : Movimiento.PESADO, 0);
+                    iniciar(j, e, sinArma(j) ? Movimiento.PUNO_FUERTE
+                            : t >= CARGA_MINIMA ? Movimiento.CARGADO : e.previoCarga.pesadoTras(), 0);
                 } else if (e.pendiente == Tipo.CARGA_INICIO) {
                     e.pendiente = Tipo.PESADO;
                     e.pendienteHasta = Integer.MAX_VALUE;
@@ -143,15 +168,23 @@ public final class Combate {
         e.pendiente = null;
         switch (tipo) {
             case LIGERO -> {
+                if (e.movimiento == Movimiento.BLOQUEO && e.bloqueando && ahora(j) > e.contraHasta) {
+                    iniciar(j, e, Movimiento.EMPUJON, 0);
+                    return;
+                }
                 Movimiento previo = e.movimiento != Movimiento.NINGUNO ? e.movimiento
                         : ahora(j) - e.finUltimo <= MEMORIA_COMBO ? e.ultimo : Movimiento.NINGUNO;
                 Movimiento golpe = previo.siguienteLigero();
-                if (ahora(j) <= e.contraHasta) golpe = Movimiento.CONTRAATAQUE;
+                boolean pausa = e.movimiento == Movimiento.NINGUNO && ahora(j) - e.finUltimo >= PAUSA_MINIMA
+                        && (previo == Movimiento.LIGERO2 || previo == Movimiento.LIGERO3);
+                if (sinArma(j)) golpe = previo.siguientePuno();
+                else if (pausa) golpe = Movimiento.FINAL_LENTO;
+                else if (ahora(j) <= e.contraHasta) golpe = Movimiento.CONTRAATAQUE;
                 else if (previo == Movimiento.ESQUIVA || previo == Movimiento.NINGUNO && j.isSprinting()) golpe = Movimiento.CORRIENDO;
                 e.contraHasta = 0;
                 iniciar(j, e, golpe, 0);
             }
-            case PESADO -> iniciar(j, e, Movimiento.PESADO, 0);
+            case PESADO -> iniciar(j, e, sinArma(j) ? Movimiento.PUNO_FUERTE : previoReciente(j, e).pesadoTras(), 0);
             case REMATAR -> {
                 EnemigoAbismo victima = rematable(j);
                 if (victima != null) {
@@ -162,7 +195,25 @@ public final class Combate {
                     iniciar(j, e, Movimiento.REMATE, 0);
                 }
             }
-            case CARGA_INICIO -> iniciar(j, e, Movimiento.CARGANDO, 0);
+            case CARGA_INICIO -> {
+                e.previoCarga = previoReciente(j, e);
+                iniciar(j, e, Movimiento.CARGANDO, 0);
+            }
+            case LANZAR -> {
+                if (sinArma(j)) e.lanzada.regresar();
+                else iniciar(j, e, Movimiento.LANZAR, 0);
+            }
+            case FURIA -> {
+                if (e.enFuria || e.furia < FURIA_MAXIMA) return;
+                e.enFuria = true;
+                e.invulnerableHasta = ahora(j) + Movimiento.FURIA.duracion;
+                iniciar(j, e, Movimiento.FURIA, 0);
+                Paquetes.enviar(j, new Paquetes.Furia(1, true));
+                sonar(j, SoundEvents.WARDEN_SONIC_CHARGE, 0.8F, 1.5F);
+                for (LivingEntity o : j.level().getEntitiesOfClass(LivingEntity.class, j.getBoundingBox().inflate(3.5), Combate::golpeable)) {
+                    o.knockback(0.9, j.getX() - o.getX(), j.getZ() - o.getZ());
+                }
+            }
             default -> {}
         }
     }
@@ -174,6 +225,60 @@ public final class Combate {
         if (falta <= 0) return;
         j.setDeltaMovement(d.normalize().scale(falta / 2.2));
         j.hurtMarked = true;
+    }
+
+    private static Movimiento previoReciente(ServerPlayer j, Estado e) {
+        return e.movimiento != Movimiento.NINGUNO ? e.movimiento
+                : ahora(j) - e.finUltimo <= MEMORIA_COMBO ? e.ultimo : Movimiento.NINGUNO;
+    }
+
+    private static boolean golpeable(LivingEntity o) {
+        return o.isAlive() && !(o instanceof Player) && !(o instanceof ArmorStand);
+    }
+
+    private static void ganarFuria(ServerPlayer j, float cantidad) {
+        Estado e = estado(j);
+        if (e.enFuria || e.furia >= FURIA_MAXIMA) return;
+        e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad);
+        if (e.furia >= FURIA_MAXIMA) sonar(j, SoundEvents.BELL_RESONATE, 0.8F, 1.2F);
+        Paquetes.enviar(j, new Paquetes.Furia(e.furia / FURIA_MAXIMA, false));
+    }
+
+    private static void gastarFuria(ServerPlayer j, Estado e) {
+        e.furia -= FURIA_POR_TICK;
+        if (e.furia <= 0 || !j.isAlive()) {
+            e.furia = 0;
+            e.enFuria = false;
+        }
+        if (!e.enFuria || ahora(j) % 5 == 0) Paquetes.enviar(j, new Paquetes.Furia(e.furia / FURIA_MAXIMA, e.enFuria));
+        if (ahora(j) % 3 == 0) {
+            j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.5), j.getZ(), 2, 0.3, 0.5, 0.3, 0.01);
+        }
+    }
+
+    /** Golpe de la Segadora en vuelo, a la ida o a la vuelta. */
+    public static void golpeLanzado(ServerPlayer j, LivingEntity o, float multiplicador) {
+        o.invulnerableTime = 0;
+        if (!o.hurt(j.damageSources().playerAttack(j), (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplicador)) return;
+        if (o instanceof EnemigoAbismo e && o.isAlive()) e.perderAguante(6, false);
+        impacto(j, o, Fuerza.LEVE);
+        ganarFuria(j, 3);
+    }
+
+    public static void atrapar(ServerPlayer j) {
+        Estado e = estado(j);
+        e.lanzada = null;
+        sonar(j, SoundEvents.TRIDENT_RETURN, 1, 1.3F);
+        if (libre(e, e.t(ahora(j)))) iniciar(j, e, Movimiento.ATRAPAR, 0);
+    }
+
+    private static void soltarSegadora(ServerPlayer j, Estado e) {
+        SegadoraLanzada s = Registros.SEGADORA_LANZADA.get().create(j.level());
+        if (s == null) return;
+        s.lanzar(j, Vec3.directionFromRotation(e.angulo, j.getYRot()));
+        j.level().addFreshEntity(s);
+        e.lanzada = s;
+        sonar(j, SoundEvents.TRIDENT_THROW.value(), 1, 0.7F);
     }
 
     private static void bloquear(ServerPlayer j, Estado e) {
@@ -195,7 +300,9 @@ public final class Combate {
         }
         e.movimiento = m;
         e.inicio = ahora(j);
-        Paquetes.difundir(j, new Paquetes.Estado(j.getId(), m, angulo));
+        e.procesado = 0;
+        e.rapidez = e.enFuria && m.esAtaque() && m != Movimiento.REMATE ? RAPIDEZ_FURIA : 1;
+        Paquetes.difundir(j, new Paquetes.Estado(j.getId(), m, angulo, e.rapidez));
     }
 
     // --- Avance por tick -------------------------------------------------------------------
@@ -204,7 +311,9 @@ public final class Combate {
     static void alAvanzar(ServerTickEvent.Post evento) {
         for (ServerPlayer j : evento.getServer().getPlayerList().getPlayers()) {
             Estado e = ESTADOS.get(j.getUUID());
-            if (e != null && e.movimiento != Movimiento.NINGUNO) avanzar(j, e);
+            if (e == null) continue;
+            if (e.enFuria) gastarFuria(j, e);
+            if (e.movimiento != Movimiento.NINGUNO) avanzar(j, e);
         }
     }
 
@@ -216,18 +325,20 @@ public final class Combate {
             return;
         }
         Movimiento m = e.movimiento;
-        int t = ahora(j) - e.inicio;
-        if (m.esAtaque() && t == m.golpe - 2) {
+        int t = e.t(ahora(j)), antes = e.procesado;
+        e.procesado = t;
+        if (m.esAtaque() && antes < m.golpe - 2 && t >= m.golpe - 2) {
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
                     0.8F, m.esFuerte() ? 0.6F : Math.min(1.4F, 0.9F + 0.12F * m.ordinal()));
         }
-        if (t == m.golpe) {
+        if (m.esAtaque() && antes < m.golpe && t >= m.golpe) {
             if (m == Movimiento.REMATE) consumarRemate(j, e);
+            else if (m == Movimiento.LANZAR) soltarSegadora(j, e);
             else golpear(j, m);
         }
         if (m == Movimiento.CARGANDO) {
-            if (t == CARGA_MINIMA) sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.6F);
-            if (t >= m.duracion) iniciar(j, e, Movimiento.CARGADO, 0);
+            if (antes < CARGA_MINIMA && t >= CARGA_MINIMA) sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.6F);
+            if (t >= m.duracion) iniciar(j, e, sinArma(j) ? Movimiento.PUNO_FUERTE : Movimiento.CARGADO, 0);
             return;
         }
         if (m == Movimiento.BLOQUEO && !e.bloqueando && ahora(j) > e.parryHasta) {
@@ -243,16 +354,24 @@ public final class Combate {
     }
 
     private static void golpear(ServerPlayer j, Movimiento m) {
-        estela(j, m);
-        float base = (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (!m.esPuno() && m != Movimiento.EMPUJON) estela(j, m);
+        boolean furia = estado(j).enFuria;
+        float base = (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * (furia ? DANO_FURIA : 1);
         for (LivingEntity o : j.level().getEntitiesOfClass(LivingEntity.class,
                 j.getBoundingBox().inflate(m.alcance + 1, 1.5, m.alcance + 1),
-                o -> o.isAlive() && !(o instanceof Player) && !(o instanceof ArmorStand))) {
+                Combate::golpeable)) {
             if (!alAlcance(j, o, m.alcance, m.arco) || !j.hasLineOfSight(o)) continue;
             o.invulnerableTime = 0;
-            if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano)) continue;
-            o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
-            if (o instanceof EnemigoAbismo enemigo && o.isAlive()) enemigo.perderAguante(m.aguante, m.esFuerte());
+            EnemigoAbismo enemigo = o instanceof EnemigoAbismo x ? x : null;
+            float factor = enemigo != null ? enemigo.factorDano(m, j) : 1;
+            if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano * factor)) continue;
+            if (m.empuje > 0) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
+            if (enemigo != null && o.isAlive()) {
+                enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
+                if (factor == 1) enemigo.reaccionar(m.reaccion, j);
+            }
+            ganarFuria(j, m.esFuerte() ? 6 : 3);
+            if (furia) j.heal(CURA_FURIA);
             impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
             j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(),
                     m.esFuerte() ? 18 : 9, 0.2, 0.3, 0.2, 0.45);
@@ -270,6 +389,7 @@ public final class Combate {
         sonar(j, SoundEvents.TRIDENT_THUNDER.value(), 0.35F, 1.4F);
         sonar(j, SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5F);
         j.heal(4);
+        ganarFuria(j, 15);
         Almas.dar(j, ALMAS_REMATE);
     }
 
@@ -291,7 +411,8 @@ public final class Combate {
     }
 
     private static void estela(ServerPlayer j, Movimiento m) {
-        boolean vertical = m == Movimiento.LIGERO4 || m == Movimiento.PESADO;
+        boolean vertical = m == Movimiento.LIGERO4 || m == Movimiento.PESADO
+                || m == Movimiento.FINAL_LENTO || m == Movimiento.ASCENDENTE;
         for (int i = 0; i <= 14; i++) {
             float f = i / 14F - 0.5F;
             float giro = (j.getYRot() + (vertical ? 0 : f * m.arco)) * Mth.DEG_TO_RAD;
@@ -342,6 +463,7 @@ public final class Combate {
             if (enemigo != null) enemigo.sufrirParry(j);
             j.serverLevel().sendParticles(ParticleTypes.END_ROD, frente.x, frente.y, frente.z, 16, 0.1, 0.1, 0.1, 0.18);
             sonar(j, SoundEvents.ANVIL_LAND, 0.5F, 1.8F);
+            ganarFuria(j, 12);
             impacto(j, atacante, Fuerza.PARRY);
         } else {
             evento.setAmount(evento.getAmount() * DANO_BLOQUEADO);
@@ -362,5 +484,6 @@ public final class Combate {
     static void alSalir(PlayerEvent.PlayerLoggedOutEvent evento) {
         Estado e = ESTADOS.remove(evento.getEntity().getUUID());
         if (e != null && e.rematado != null) e.rematado.soltarRemate();
+        if (e != null && e.lanzada != null) e.lanzada.discard();
     }
 }

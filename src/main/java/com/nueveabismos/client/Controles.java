@@ -39,6 +39,8 @@ final class Controles {
     static final KeyMapping REMATAR = tecla("rematar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E);
     static final KeyMapping CORRER = tecla("correr", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT);
     static final KeyMapping AGACHAR = tecla("agachar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL);
+    static final KeyMapping LANZAR = tecla("lanzar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R);
+    static final KeyMapping FURIA = tecla("furia", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q);
     static final KeyMapping CAMARA = tecla("camara", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V);
 
     private static final int TICKS_PARA_PESADO = 5, MEMORIA_ESQUIVA = 6;
@@ -55,7 +57,7 @@ final class Controles {
     }
 
     static void registrarTeclas(RegisterKeyMappingsEvent e) {
-        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, CAMARA}) e.register(t);
+        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, LANZAR, FURIA, CAMARA}) e.register(t);
     }
 
     static void registrarEventos() {
@@ -84,10 +86,12 @@ final class Controles {
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             Fijado.soltar();
             AnimacionJugador.limpiar();
+            FuriaHud.limpiar();
             bloqueando = cargando = false;
             ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
         Paquetes.alRecibirEstado = Controles::estado;
+        Paquetes.alRecibirFuria = FuriaHud::recibir;
         Paquetes.alRecibirImpacto = Controles::impacto;
     }
 
@@ -117,6 +121,10 @@ final class Controles {
             enviar(j, Tipo.LIGERO, 0);
         }
         if (ESQUIVAR.isActiveAndMatches(tecla) && (ventanaVoltereta > 0 || enPelea(j))) esquivaPendiente = MEMORIA_ESQUIVA;
+        // con el arma en la mano, esa tecla no debe tirarla al suelo
+        if (mc.options.keyDrop.isActiveAndMatches(tecla)) while (mc.options.keyDrop.consumeClick()) { }
+        if (LANZAR.isActiveAndMatches(tecla)) enviar(j, Tipo.LANZAR, apuntar(j));
+        if (FURIA.isActiveAndMatches(tecla)) enviar(j, Tipo.FURIA, 0);
         if (REMATAR.isActiveAndMatches(tecla)) {
             LivingEntity victima = rematable(j);
             if (victima == null && !enPelea(j)) return;
@@ -126,6 +134,18 @@ final class Controles {
             mirar(j, victima);
             enviar(j, Tipo.REMATAR, 0);
         }
+    }
+
+    /** Encara al enemigo fijado, al más centrado en la vista o, si no hay, al frente. Devuelve la inclinación del tiro. */
+    private static float apuntar(LocalPlayer j) {
+        LivingEntity o = Fijado.objetivo() != null ? Fijado.objetivo() : Fijado.haciaRumbo(j, Camara.giro(j), 18, 18);
+        if (o == null) {
+            j.setYRot(Camara.giro(j));
+            return Camara.inclinacion(j);
+        }
+        mirar(j, o);
+        double plano = Math.sqrt(Mth.square(o.getX() - j.getX()) + Mth.square(o.getZ() - j.getZ()));
+        return (float) (Mth.atan2(j.getEyeY() - 0.3 - o.getY(0.6), plano) * Mth.RAD_TO_DEG);
     }
 
     static LivingEntity rematable(LocalPlayer j) {
@@ -296,7 +316,7 @@ final class Controles {
     private static void estado(Paquetes.Estado p) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(p.entidad()) instanceof Player j)) return;
-        AnimacionJugador.iniciar(j, p.movimiento(), p.angulo());
+        AnimacionJugador.iniciar(j, p.movimiento(), p.angulo(), p.rapidez());
         if (j == mc.player) avancePendiente = p.movimiento().avance > 0;
         if (p.movimiento() != Movimiento.NINGUNO) j.yBodyRot = j.yBodyRotO = j.getYRot();
         if (j == mc.player && p.movimiento().esAtaque() && mc.options.getCameraType().isFirstPerson()) {

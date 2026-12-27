@@ -20,18 +20,18 @@ public final class AnimacionJugador {
 
     private static final class Anim {
         Movimiento movimiento = Movimiento.NINGUNO;
-        float inicio, angulo, pausaDesde = -1, pausa;
+        float rapidez = 1, inicio, angulo, pausaDesde = -1, pausa;
         /** Pose mostrada en el último fotograma y pose de la que parte la mezcla. */
         final float[] ultima = new float[N];
         float[] origen;
 
         float tiempo(float edad) {
             if (pausaDesde >= 0) {
-                if (edad < pausaDesde + pausa) return Math.max(0, pausaDesde - inicio);
+                if (edad < pausaDesde + pausa) return Math.max(0, pausaDesde - inicio) * rapidez;
                 inicio += pausa;
                 pausaDesde = -1;
             }
-            return Math.max(0, edad - inicio);
+            return Math.max(0, edad - inicio) * rapidez;
         }
     }
 
@@ -65,6 +65,46 @@ public final class AnimacionJugador {
                 {0, -80, 0, 15, -80, 25, 0, 20, -5, 0}, {6.5F, -192, 0, 14, -176, 20, 0, 30, -24, 0},
                 {9.3F, -38, 0, -4, -42, 28, 0, -12, 34, 0}, {15, -26, 0, -4, -30, 28, 0, -14, 36, 0},
                 {21, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+        CLAVES.put(Movimiento.FINAL_LENTO, new float[][] {
+                {0, -60, 0, 30, -70, 25, 0, 50, 0, 40}, {7, -198, 0, 16, -182, 20, 0, 48, -28, 0},
+                {10.3F, -30, 0, -6, -36, 28, 0, -20, 40, 0}, {17, -24, 0, -6, -30, 28, 0, -24, 42, 0},
+                {24, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+        CLAVES.put(Movimiento.BARRIDO, new float[][] {
+                {0, -20, 0, 10, -42, 20, 0, 40, 8, 90}, {5, -10, 0, 50, -48, 28, 0, 96, 14, 90},
+                {7.4F, -14, 0, 0, -44, 20, 0, -50, 22, 90}, {12, -16, 0, -10, -38, 15, 0, -92, 18, 90},
+                {20, -20, 0, 0, -15, 0, 0, -10, 3, 45}});
+        CLAVES.put(Movimiento.ASCENDENTE, new float[][] {
+                {0, -20, 0, 0, -40, 20, 0, -30, 20, 180}, {5, 25, 0, 10, -30, 25, 0, 40, 38, 180},
+                {7.4F, -110, 0, 5, -100, 25, 0, -10, 0, 180}, {12, -175, 0, 0, -150, 20, 0, -24, -20, 180},
+                {21, -20, 0, 0, -10, 0, 0, 0, 0, 0}});
+        CLAVES.put(Movimiento.EMPUJON, new float[][] {
+                {0, -78, -35, -20, -82, 38, 0, 10, 8, 90}, {1.5F, -50, -30, -10, -50, 38, 0, 22, -6, 90},
+                {3.3F, -92, -28, -10, -94, 30, 0, -14, 26, 90}, {7, -90, -28, -10, -90, 30, 0, -10, 22, 90},
+                {12, -40, 0, 0, -30, 10, 0, 0, 4, 60}});
+        CLAVES.put(Movimiento.LANZAR, new float[][] {
+                {0, -70, 0, 20, -50, 0, 0, 30, 0, 45}, {3.5F, -190, 0, 30, -80, 0, 0, 58, -14, 90},
+                {5.4F, -70, 0, -5, 10, 0, 0, -40, 26, 90}, {9, -40, 0, -10, 20, 0, 0, -46, 22, 90},
+                {13, -10, 0, 0, 0, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.ATRAPAR, new float[][] {
+                {0, -95, 0, 10, -10, 0, 0, -20, 0, 0}, {2, -100, 0, 35, -10, 0, 0, 34, -8, 60}, {8, -20, 0, 0, -10, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.PUNO1, new float[][] {
+                {0, -60, 0, 10, -70, 0, 0, 24, 4, 0}, {1.3F, -40, 0, 20, -75, 0, 0, 40, 4, 0},
+                {3.3F, -92, -6, 0, -50, 0, -10, -46, 14, 0}, {9, -40, 0, 0, -50, 0, 0, -10, 4, 0}});
+        CLAVES.put(Movimiento.PUNO2, new float[][] {
+                {0, -70, 0, 0, -60, 0, -10, -24, 4, 0}, {1.3F, -75, 0, 0, -40, 0, -20, -44, 4, 0},
+                {3.3F, -50, 0, 10, -92, 6, 0, 46, 14, 0}, {9, -50, 0, 0, -40, 0, 0, 10, 4, 0}});
+        CLAVES.put(Movimiento.PUNO3, new float[][] {
+                {0, -50, 0, 10, -70, 0, 0, 20, 10, 0}, {2.6F, 20, 0, 10, -70, 0, 0, 46, 26, 0},
+                {5.3F, -135, 0, 0, -40, 0, -10, -34, -8, 0}, {9, -150, 0, 0, -30, 0, -10, -36, -12, 0},
+                {14, -20, 0, 0, -20, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.PUNO_FUERTE, new float[][] {
+                {0, -80, 0, 15, -80, 0, -15, 10, -4, 0}, {4.8F, -180, 0, 14, -180, 0, -14, 0, -26, 0},
+                {7.3F, -55, -14, 0, -55, 14, 0, 0, 38, 0}, {12, -45, -14, 0, -45, 14, 0, 0, 38, 0},
+                {18, -10, 0, 0, -10, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.FURIA, new float[][] {
+                {0, -30, 0, 10, -30, 0, -10, 0, 14, 0}, {4, -50, 0, 0, -50, 0, 0, 0, 34, 0},
+                {7, -30, 0, 85, -30, 0, -85, 0, -24, 0}, {12, -34, 0, 80, -34, 0, -80, 0, -22, 0},
+                {16, -20, 0, 5, -10, 0, -5, 0, 0, 0}});
         CLAVES.put(Movimiento.CARGANDO, new float[][] {
                 {0, -40, 0, 20, -40, 20, 0, 30, 4, 90}, {12, -48, 0, 42, -55, 30, 0, 74, 16, 90},
                 {60, -50, 0, 46, -55, 30, 0, 80, 18, 90}});
@@ -89,10 +129,11 @@ public final class AnimacionJugador {
 
     private AnimacionJugador() {}
 
-    static void iniciar(Player j, Movimiento m, float angulo) {
+    static void iniciar(Player j, Movimiento m, float angulo, float rapidez) {
         Anim a = ACTIVAS.computeIfAbsent(j.getId(), i -> new Anim());
         a.movimiento = m;
         a.angulo = angulo;
+        a.rapidez = rapidez;
         a.inicio = j.tickCount;
         a.pausaDesde = -1;
         a.origen = a.ultima.clone();

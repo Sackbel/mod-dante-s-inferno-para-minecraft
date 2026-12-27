@@ -31,6 +31,33 @@ for x in range(28):
     for k in range(random.randint(0,4)): t.putpixel((x,49-k),(0,0,0,0))
 for u in(28,40): box(t,u,36,3,9,2,(44,50,57))
 t.save(A+'textures/entity/olvidado.png'); g.save(A+'textures/entity/olvidado_brillo.png')
+# Lapidario
+PIEDRA=(98,96,92);BARRO=(74,64,54);BRASA=(224,154,60)
+t=Image.new('RGBA',(128,128)); g=Image.new('RGBA',(128,128))
+box(t,0,0,16,18,9,BARRO); noise(t,9,9,16,4,(58,50,43)); noise(t,34,9,16,4,(58,50,43))
+box(t,52,0,8,8,8,(112,104,94))
+box(t,0,28,6,18,6,(92,82,70)); box(t,24,28,6,18,6,(92,82,70))
+for u in(0,24):
+    noise(t,u,46,24,6,(60,52,45))
+box(t,0,54,6,11,6,(56,48,42)); box(t,24,54,6,11,6,(56,48,42))
+box(t,52,54,8,5,8,PIEDRA,12)
+box(t,52,20,14,24,3,PIEDRA,12); box(t,52,48,10,2,3,PIEDRA,12)
+def brasa(x,y,k=1.0):
+    c=tuple(int(v*k) for v in BRASA)+(255,); t.putpixel((x,y),c); g.putpixel((x,y),c)
+for x,y in((16,14),(17,15),(17,16),(16,17),(15,18),(16,19),(17,20),(18,21),(18,16),(14,19),(19,22)): brasa(x,y)   # grieta del pecho
+for x in(62,63,65,66): brasa(x,12)                       # ojos hundidos
+for x in range(61,67): t.putpixel((x,11),(52,46,40,255))
+for x in range(56,68):                                   # marco de la lápida
+    for y in(24,45): t.putpixel((x,y),(62,60,58,255))
+for y in range(24,46):
+    for x in(56,67): t.putpixel((x,y),(62,60,58,255))
+for y in(28,31,34):                                      # nombre borrado a golpes
+    for x in range(58,66):
+        if random.random()<.7: brasa(x,y,.75) if random.random()<.35 else t.putpixel((x,y),(50,48,46,255))
+for k in range(9): t.putpixel((58+k//2+random.randint(0,1),36+k),(48,46,44,255))
+for _ in range(60):                                      # musgo
+    x,y=random.randint(52,85),random.randint(40,46); t.putpixel((x,y),(70,86,52,255)) if t.getpixel((x,y))[3] else None
+t.save(A+'textures/entity/lapidario.png'); g.save(A+'textures/entity/lapidario_brillo.png')
 # Segadora: cuatro materiales en franjas de 8 px
 s=Image.new('RGBA',(32,32))
 noise(s,0,0,8,32,(74,52,38),12); noise(s,8,0,8,32,(214,203,176),10); noise(s,16,0,8,32,(143,227,208),14); noise(s,24,0,8,32,(48,66,46),12)
@@ -59,8 +86,9 @@ D={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,6,1],'scale':[
 D['thirdperson_lefthand']=D['thirdperson_righthand'];D['firstperson_lefthand']=D['firstperson_righthand']
 json.dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/segadora','particle':'nueveabismos:item/segadora'},'elements':els,'display':D},open(A+'models/item/segadora.json','w'),indent=1)
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
-es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
-en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
+json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_lapidario.json','w'))
+es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.lanzar':'Lanzar / recuperar la Segadora','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
+en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','item.nueveabismos.huevo_lapidario':'Gravebearer Spawn Egg','entity.nueveabismos.lapidario':'Gravebearer','entity.nueveabismos.segadora_lanzada':'Reaper of Roots','hud.nueveabismos.furia':'[%s] Soul Fury','key.nueveabismos.lanzar':'Throw / recall the Reaper','key.nueveabismos.furia':'Soul Fury','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

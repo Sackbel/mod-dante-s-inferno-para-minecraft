@@ -4,17 +4,23 @@ Mod cooperativo para dos jugadores de Minecraft Java 1.21.1 (NeoForge). Dos herm
 sepulturero y una campanera, descienden por los nueve círculos del infierno. Es una obra
 original inspirada en la *Divina Comedia*.
 
-## Contenido de la versión 0.3.1 (fase 1)
+## Contenido de la versión 0.4.0 (fase 1)
 
 - **Cámara** en tercera persona sobre el hombro, que se activa al entrar al mundo.
 - **Segadora:** combo de 4 golpes, ataque pesado, ataque cargado en giro, guardia y parry.
 - **Olvidado:** un anillo se cierra sobre su luz antes de cada ataque. **Blanco:** se puede
   bloquear; cuando el anillo entra en la banda y se vuelve **dorado**, es el momento del parry.
-  **Rojo:** atraviesa la guardia, hay que esquivarlo.
+  **Rojo:** atraviesa la guardia, hay que esquivarlo. Solo lo usan los enemigos pesados y los jefes.
+- **Lapidario:** enemigo pesado que se cubre con su lápida. El empujón, el ataque cargado o un
+  parry le abren la guardia.
+- **Reacciones:** según el golpe, los enemigos ligeros se desplazan, caen o salen por el aire;
+  si chocan con una pared u otro enemigo reciben daño extra.
+- **Segadora lanzada:** clava e inmoviliza a un enemigo ligero hasta que la llamas de vuelta.
+- **Furia de Ánimas:** se llena peleando; durante 8 segundos golpeas más rápido y fuerte y recuperas vida.
 - **Flechas:** avisan de los ataques que vienen de fuera de la pantalla.
 - **Aguante:** cada golpe vacía la barra amarilla. Al agotarse, el enemigo queda aturdido y
   se puede rematar. El remate cura 2 corazones y da 5 almas extra.
-- **Almas:** 10 por Olvidado para quien lo derrota. Se conservan al morir y al guardar.
+- **Almas:** 10 por Olvidado y 40 por Lapidario para quien los derrota. Se conservan al morir y al guardar.
 
 ## Controles (con la Segadora en la mano)
 
@@ -30,6 +36,11 @@ original inspirada en la *Divina Comedia*.
 | Saltar | `Espacio`, si no la hay |
 | Ataque en carrera | Clic izquierdo corriendo o al salir de la voltereta |
 | Rematar a un enemigo aturdido | `E` cerca de él (sin pelea, abre el inventario) |
+| Pesados del combo | Mantener clic tras el 2.º golpe (barrido) o el 3.º (ascendente, lanza por el aire) |
+| Final lento | Pausa breve tras el 2.º o 3.er golpe y clic izquierdo |
+| Empujón | Clic izquierdo con la guardia alta; rompe la guardia del Lapidario |
+| Lanzar / recuperar la Segadora | `R`; mientras tanto se pelea con los puños |
+| Furia de Ánimas | `Q` con la barra llena |
 | Correr / agacharse | `Shift` / `Ctrl` |
 | Fijar o soltar enemigo | Clic con la rueda del ratón |
 | Cambiar de enemigo fijado | Girar la rueda |
@@ -48,7 +59,7 @@ rompen bloques ni se abren puertas o cofres: cambia de objeto para hacerlo.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Copia ahí `nueveabismos-0.3.1.jar`.
+4. Copia ahí `nueveabismos-0.4.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

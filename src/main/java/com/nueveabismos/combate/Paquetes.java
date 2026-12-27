@@ -16,9 +16,10 @@ public final class Paquetes {
     /** Los asigna el cliente al arrancar, para no cargar clases de cliente en el servidor. */
     public static Consumer<Estado> alRecibirEstado = p -> {};
     public static Consumer<Impacto> alRecibirImpacto = p -> {};
+    public static Consumer<Furia> alRecibirFuria = p -> {};
 
     public enum Tipo {
-        LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, BLOQUEO_INICIO, BLOQUEO_FIN;
+        LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, LANZAR, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN;
         private static final Tipo[] TODOS = values();
     }
 
@@ -37,13 +38,21 @@ public final class Paquetes {
     }
 
     /** Servidor a clientes: movimiento que empieza a hacer un jugador. */
-    public record Estado(int entidad, Movimiento movimiento, float angulo) implements CustomPacketPayload {
+    public record Estado(int entidad, Movimiento movimiento, float angulo, float rapidez) implements CustomPacketPayload {
         public static final Type<Estado> TIPO = new Type<>(NueveAbismos.id("estado"));
         static final StreamCodec<RegistryFriendlyByteBuf, Estado> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Estado::entidad,
                 ByteBufCodecs.idMapper(Movimiento::de, Movimiento::ordinal), Estado::movimiento,
-                ByteBufCodecs.FLOAT, Estado::angulo, Estado::new);
+                ByteBufCodecs.FLOAT, Estado::angulo, ByteBufCodecs.FLOAT, Estado::rapidez, Estado::new);
         @Override public Type<Estado> type() { return TIPO; }
+    }
+
+    /** Servidor a su jugador: carga de la Furia, de 0 a 1. */
+    public record Furia(float carga, boolean activa) implements CustomPacketPayload {
+        public static final Type<Furia> TIPO = new Type<>(NueveAbismos.id("furia"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Furia> CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, Furia::carga, ByteBufCodecs.BOOL, Furia::activa, Furia::new);
+        @Override public Type<Furia> type() { return TIPO; }
     }
 
     /** Servidor a clientes: un golpe conectó. */
@@ -57,12 +66,17 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("4");
+        var r = evento.registrar("5");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));
+        r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));
         r.playToClient(Impacto.TIPO, Impacto.CODEC, (p, c) -> alRecibirImpacto.accept(p));
+    }
+
+    static void enviar(ServerPlayer j, CustomPacketPayload paquete) {
+        if (j.connection.hasChannel(paquete.type())) PacketDistributor.sendToPlayer(j, paquete);
     }
 
     static void difundir(ServerPlayer origen, CustomPacketPayload paquete) {

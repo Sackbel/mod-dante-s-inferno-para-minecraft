@@ -2,7 +2,7 @@ package com.nueveabismos.almas;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
-import com.nueveabismos.entidad.Olvidado;
+import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -48,9 +48,9 @@ public final class Almas {
 
     @SubscribeEvent
     static void alMorir(LivingDeathEvent evento) {
-        if (evento.getEntity() instanceof Olvidado enemigo
+        if (evento.getEntity() instanceof EnemigoAbismo enemigo
                 && evento.getSource().getEntity() instanceof ServerPlayer jugador) {
-            dar(jugador, Olvidado.ALMAS);
+            dar(jugador, enemigo.almas());
             jugador.serverLevel().sendParticles(ParticleTypes.SOUL,
                     enemigo.getX(), enemigo.getY(0.6), enemigo.getZ(), 12, 0.3, 0.5, 0.3, 0.04);
         }

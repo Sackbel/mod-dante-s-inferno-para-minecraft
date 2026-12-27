@@ -8,6 +8,7 @@ import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo.Accion;
+import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -192,6 +193,117 @@ public final class PruebasCombate {
         prueba.runAfterDelay(Combate.CARGA_MINIMA + 2, () -> {
             e.hacer(Tipo.CARGA_FIN);
             prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.CARGADO, "movimiento");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio")
+    public static void soloLosPesadosAtacanEnRojo(GameTestHelper prueba) {
+        Olvidado o = prueba.spawnWithNoFreeWill(Registros.OLVIDADO.get(), new Vec3(1.5, 2, 1.5));
+        Lapidario l = prueba.spawnWithNoFreeWill(Registros.LAPIDARIO.get(), new Vec3(3.5, 2, 3.5));
+        boolean rojo = false;
+        for (int i = 0; i < 2000; i++) {
+            prueba.assertFalse(o.elegirAtaque(i % 70 / 10.0) == Accion.ATAQUE_IMPARABLE, "el Olvidado no debe usar el rojo");
+            rojo |= l.elegirAtaque(2) == Accion.ATAQUE_IMPARABLE;
+        }
+        prueba.assertTrue(rojo, "el Lapidario sí");
+        prueba.succeed();
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void elPesadoCambiaSegunElCombo(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.LIGERO);
+        prueba.runAfterDelay(4, () -> e.hacer(Tipo.LIGERO));
+        prueba.runAfterDelay(9, () -> e.hacer(Tipo.PESADO));
+        prueba.runAfterDelay(15, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.BARRIDO, "tras el segundo golpe");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void laPausaDaOtroFinal(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.LIGERO);
+        prueba.runAfterDelay(4, () -> e.hacer(Tipo.LIGERO));
+        prueba.runAfterDelay(24, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.NINGUNO, "pausa");
+            e.hacer(Tipo.LIGERO);
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.FINAL_LENTO, "final");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void elEmpujonRompeLaGuardiaDelLapidario(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.enemigo.discard();
+        Lapidario l = prueba.spawnWithNoFreeWill(Registros.LAPIDARIO.get(), new Vec3(2.5, 2, 3.8));
+        l.setNoAi(false);
+        l.setAggressive(true);
+        l.setYRot(e.jugador.getYRot() + 180);
+        prueba.assertTrue(l.enGuardia(), "empieza cubierto");
+        prueba.assertTrue(l.factorDano(Movimiento.LIGERO1, e.jugador) < 0.5F, "la lápida frena el golpe");
+        e.hacer(Tipo.BLOQUEO_INICIO);
+        prueba.runAfterDelay(10, () -> {
+            l.setYRot(e.jugador.getYRot() + 180);
+            e.hacer(Tipo.LIGERO);
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.EMPUJON, "clic con la guardia alta");
+        });
+        prueba.runAfterDelay(15, () -> {
+            prueba.assertFalse(l.enGuardia(), "guardia rota");
+            prueba.assertValueEqual(l.accion(), Accion.TAMBALEO, "lapidario");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void segadoraLanzadaEnraizaYVuelve(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.LANZAR);
+        prueba.runAfterDelay(12, () -> {
+            prueba.assertTrue(Combate.sinArma(e.jugador), "arma fuera de la mano");
+            prueba.assertValueEqual(e.enemigo.accion(), Accion.ENRAIZADO, "enemigo");
+            e.hacer(Tipo.LIGERO);
+        });
+        prueba.runAfterDelay(16, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.PUNO1, "sin arma, puños");
+            e.hacer(Tipo.LANZAR);
+        });
+        prueba.runAfterDelay(30, () -> {
+            prueba.assertFalse(Combate.sinArma(e.jugador), "arma recuperada");
+            prueba.assertFalse(e.enemigo.accion() == Accion.ENRAIZADO, "raíces sueltas");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void lanzarPorElAireHaceDanoAlChocar(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        Olvidado otro = prueba.spawnWithNoFreeWill(Registros.OLVIDADO.get(), new Vec3(2.5, 2, 4.4));
+        otro.setNoAi(false);
+        e.enemigo.reaccionar(Movimiento.Reaccion.LANZAR, e.jugador);
+        prueba.assertValueEqual(e.enemigo.accion(), Accion.LANZADO, "enemigo");
+        prueba.runAfterDelay(8, () -> {
+            prueba.assertTrue(otro.getHealth() < otro.getMaxHealth(), "el otro recibe el choque");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 400)
+    public static void laFuriaSeLlenaSeActivaYSeAgota(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.FURIA);
+        prueba.assertFalse(Combate.enFuria(e.jugador), "vacía no se activa");
+        for (int i = 0; i < 40; i++) {
+            e.enemigo.setHealth(40);
+            Combate.golpeLanzado(e.jugador, e.enemigo, 0.1F);
+        }
+        e.hacer(Tipo.FURIA);
+        prueba.assertTrue(Combate.enFuria(e.jugador), "llena sí");
+        prueba.runAfterDelay(170, () -> {
+            prueba.assertFalse(Combate.enFuria(e.jugador), "se agota");
             e.fin();
         });
     }
