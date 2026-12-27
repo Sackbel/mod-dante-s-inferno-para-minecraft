@@ -26,7 +26,7 @@ public final class PruebasCombate {
     private PruebasCombate() {}
 
     private record Escena(GameTestHelper prueba, ServerPlayer jugador, Olvidado enemigo) {
-        void hacer(Tipo tipo) { Combate.recibir(jugador, new Paquetes.Accion(tipo, 0)); }
+        void hacer(Tipo tipo) { Combate.recibir(jugador, new Paquetes.Accion(tipo, 0, jugador.getYRot())); }
         void atacar() { jugador.invulnerableTime = 0; jugador.hurt(enemigo.damageSources().mobAttack(enemigo), 4); }
         void fin() {
             prueba.getLevel().getServer().getPlayerList().remove(jugador);
@@ -152,11 +152,35 @@ public final class PruebasCombate {
         Escena e = escena(prueba);
         e.enemigo.perderAguante(1000, true);
         prueba.assertValueEqual(e.enemigo.accion(), Accion.ATURDIDO, "enemigo");
-        e.hacer(Tipo.PESADO);
+        e.hacer(Tipo.REMATAR);
         prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.REMATE, "movimiento");
         prueba.runAfterDelay(Movimiento.REMATE.golpe + 3, () -> {
             prueba.assertFalse(e.enemigo.isAlive(), "debe morir");
             prueba.assertValueEqual(Almas.de(e.jugador), Olvidado.ALMAS + Combate.ALMAS_REMATE, "almas");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void mantenerElClicEncadenaElPesado(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.LIGERO);
+        e.hacer(Tipo.CARGA_INICIO);
+        prueba.runAfterDelay(8, () -> {
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.CARGANDO, "botón mantenido");
+            e.hacer(Tipo.CARGA_FIN);
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.PESADO, "al soltar");
+            e.fin();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void laGuardiaCancelaLaPreparacion(GameTestHelper prueba) {
+        Escena e = escena(prueba);
+        e.hacer(Tipo.PESADO);
+        prueba.runAfterDelay(3, () -> {
+            e.hacer(Tipo.BLOQUEO_INICIO);
+            prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.BLOQUEO, "movimiento");
             e.fin();
         });
     }

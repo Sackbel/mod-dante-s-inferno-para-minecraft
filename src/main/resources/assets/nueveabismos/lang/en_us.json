@@ -7,7 +7,9 @@
   "hud.nueveabismos.rematar": "[%s] Finish",
   "key.categories.nueveabismos": "Nueve Abismos",
   "key.nueveabismos.fijar": "Lock on",
-  "key.nueveabismos.pesado": "Heavy / charged / finisher",
-  "key.nueveabismos.esquivar": "Dodge",
+  "key.nueveabismos.esquiva": "Dodge (in combat)",
+  "key.nueveabismos.rematar": "Finisher",
+  "key.nueveabismos.correr": "Sprint (armed)",
+  "key.nueveabismos.agachar": "Sneak (armed)",
   "key.nueveabismos.camara": "Toggle camera"
 }

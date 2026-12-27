@@ -7,7 +7,9 @@
   "hud.nueveabismos.rematar": "[%s] Rematar",
   "key.categories.nueveabismos": "Nueve Abismos",
   "key.nueveabismos.fijar": "Fijar enemigo",
-  "key.nueveabismos.pesado": "Ataque pesado / cargado / remate",
-  "key.nueveabismos.esquivar": "Esquivar",
+  "key.nueveabismos.esquiva": "Esquivar (en pelea)",
+  "key.nueveabismos.rematar": "Rematar",
+  "key.nueveabismos.correr": "Correr (con arma)",
+  "key.nueveabismos.agachar": "Agacharse (con arma)",
   "key.nueveabismos.camara": "Cambiar cámara"
 }

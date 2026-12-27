@@ -46,7 +46,7 @@ public final class Combate {
     private static final int INVULNERABLE_PASO = 5, INVULNERABLE_VOLTERETA = 9;
     private static final int VENTANA_CONTRAATAQUE = 22;
     private static final int ESPERA_PARRY = 12;
-    private static final int MEMORIA_COMBO = 9;
+    private static final int MEMORIA_COMBO = 9, MEMORIA_BOTON = 10;
     private static final float DANO_BLOQUEADO = 0.2F;
     private static final DustParticleOptions ESTELA = new DustParticleOptions(new Vector3f(0.56F, 0.89F, 0.82F), 1.1F);
 
@@ -55,7 +55,7 @@ public final class Combate {
     private static final class Estado {
         Movimiento movimiento = Movimiento.NINGUNO, ultimo = Movimiento.NINGUNO;
         Tipo pendiente;
-        int inicio, finUltimo, invulnerableHasta, esquivaLista, parryListo, parryHasta, volteretaHasta, contraHasta;
+        int inicio, finUltimo, invulnerableHasta, esquivaLista, parryListo, parryHasta, volteretaHasta, contraHasta, pendienteHasta;
         boolean bloqueando;
         EnemigoAbismo rematado;
     }
@@ -80,15 +80,20 @@ public final class Combate {
             if (e.movimiento == Movimiento.BLOQUEO && ahora(j) > e.parryHasta) iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
-        if (!j.isAlive() || j.isSpectator() || !armado(j)) return;
+        if (!j.isAlive() || j.isSpectator() || !armado(j)
+                || !Float.isFinite(accion.angulo()) || !Float.isFinite(accion.giro())) return;
+        if (e.movimiento != Movimiento.REMATE) j.setYRot(Mth.wrapDegrees(accion.giro()));
         int t = ahora(j) - e.inicio;
         switch (accion.tipo()) {
             case BLOQUEO_INICIO -> {
                 e.bloqueando = true;
-                if (libre(e, t)) bloquear(j, e);
+                if (libre(e, t) || cancelable(e, t)) {
+                    e.pendiente = null;
+                    bloquear(j, e);
+                }
             }
             case ESQUIVAR -> {
-                if (e.movimiento == Movimiento.REMATE || ahora(j) < e.esquivaLista || !Float.isFinite(accion.angulo())) return;
+                if (e.movimiento == Movimiento.REMATE || ahora(j) < e.esquivaLista) return;
                 e.pendiente = null;
                 e.invulnerableHasta = ahora(j) + INVULNERABLE_PASO;
                 e.esquivaLista = ahora(j) + ESPERA_PASO;
@@ -97,7 +102,7 @@ public final class Combate {
                 sonar(j, SoundEvents.PLAYER_ATTACK_WEAK, 0.7F, 0.7F);
             }
             case VOLTERETA -> {
-                if (ahora(j) > e.volteretaHasta || !Float.isFinite(accion.angulo())
+                if (ahora(j) > e.volteretaHasta
                         || e.movimiento != Movimiento.PASO && e.movimiento != Movimiento.NINGUNO) return;
                 e.volteretaHasta = 0;
                 e.pendiente = null;
@@ -110,17 +115,28 @@ public final class Combate {
                     iniciar(j, e, t >= CARGA_MINIMA ? Movimiento.CARGADO : Movimiento.PESADO, 0);
                 } else if (e.pendiente == Tipo.CARGA_INICIO) {
                     e.pendiente = Tipo.PESADO;
+                    e.pendienteHasta = Integer.MAX_VALUE;
                 }
             }
             default -> {
                 if (libre(e, t)) ejecutar(j, e, accion.tipo());
-                else e.pendiente = accion.tipo();
+                else {
+                    e.pendiente = accion.tipo();
+                    // la carga sigue pedida mientras se mantenga el botón
+                    e.pendienteHasta = accion.tipo() == Tipo.CARGA_INICIO ? Integer.MAX_VALUE : ahora(j) + MEMORIA_BOTON;
+                }
             }
         }
     }
 
     private static boolean libre(Estado e, int t) {
         return e.movimiento == Movimiento.NINGUNO || t >= e.movimiento.enlace;
+    }
+
+    /** La guardia corta la preparación y el final de un golpe, pero no el impacto. */
+    private static boolean cancelable(Estado e, int t) {
+        return e.movimiento.esAtaque() && e.movimiento != Movimiento.REMATE
+                && (t < e.movimiento.golpe - 1 || t > e.movimiento.golpe + 1);
     }
 
     private static void ejecutar(ServerPlayer j, Estado e, Tipo tipo) {
@@ -135,11 +151,10 @@ public final class Combate {
                 e.contraHasta = 0;
                 iniciar(j, e, golpe, 0);
             }
-            case PESADO -> {
+            case PESADO -> iniciar(j, e, Movimiento.PESADO, 0);
+            case REMATAR -> {
                 EnemigoAbismo victima = rematable(j);
-                if (victima == null) {
-                    iniciar(j, e, Movimiento.PESADO, 0);
-                } else {
+                if (victima != null) {
                     e.rematado = victima;
                     victima.iniciarRemate(j);
                     acercar(j, victima);
@@ -219,6 +234,7 @@ public final class Combate {
             iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
+        if (e.pendiente != null && ahora(j) > e.pendienteHasta) e.pendiente = null;
         if (e.pendiente != null && t >= m.enlace) ejecutar(j, e, e.pendiente);
         else if (t >= m.duracion) {
             if (e.bloqueando) bloquear(j, e);

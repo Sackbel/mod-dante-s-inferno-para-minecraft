@@ -47,6 +47,11 @@ public final class Registros {
                             .withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE,
                                     new AttributeModifier(NueveAbismos.id("alcance_segadora"), 1.0,
                                             AttributeModifier.Operation.ADD_VALUE),
+                                    EquipmentSlotGroup.MAINHAND)
+                            // sube bloques enteros sin saltar
+                            .withModifierAdded(Attributes.STEP_HEIGHT,
+                                    new AttributeModifier(NueveAbismos.id("paso_segadora"), 0.5,
+                                            AttributeModifier.Operation.ADD_VALUE),
                                     EquipmentSlotGroup.MAINHAND))));
 
     public static final DeferredItem<DeferredSpawnEggItem> HUEVO_OLVIDADO =

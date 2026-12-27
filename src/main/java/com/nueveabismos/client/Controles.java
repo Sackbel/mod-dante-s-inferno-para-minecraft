@@ -6,6 +6,7 @@ import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import java.util.Comparator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -14,6 +15,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -28,16 +31,22 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+/** Controles de combate. Solo actúan con el arma en la mano; sin ella mandan las teclas normales del juego. */
 final class Controles {
     private static final String CATEGORIA = "key.categories.nueveabismos";
     static final KeyMapping FIJAR = tecla("fijar", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE);
-    static final KeyMapping PESADO = tecla("pesado", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R);
-    static final KeyMapping ESQUIVAR = tecla("esquivar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT);
+    static final KeyMapping ESQUIVAR = tecla("esquiva", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_SPACE);
+    static final KeyMapping REMATAR = tecla("rematar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E);
+    static final KeyMapping CORRER = tecla("correr", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT);
+    static final KeyMapping AGACHAR = tecla("agachar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL);
     static final KeyMapping CAMARA = tecla("camara", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V);
 
-    private static final int TICKS_PARA_CARGAR = 5;
-    private static int pesadoPulsado, proximaEsquiva, ventanaVoltereta;
+    private static final int TICKS_PARA_PESADO = 5, MEMORIA_ESQUIVA = 6;
+    private static final double RADIO_PELEA = 10;
+    private static int ataquePulsado, proximaEsquiva, ventanaVoltereta, esquivaPendiente;
     private static boolean cargando, bloqueando, avancePendiente;
+    /** Dirección pedida con las teclas de movimiento, en grados respecto a la cámara; NaN si no hay ninguna. */
+    private static float direccion = Float.NaN;
 
     private Controles() {}
 
@@ -46,10 +55,7 @@ final class Controles {
     }
 
     static void registrarTeclas(RegisterKeyMappingsEvent e) {
-        e.register(FIJAR);
-        e.register(PESADO);
-        e.register(ESQUIVAR);
-        e.register(CAMARA);
+        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, CAMARA}) e.register(t);
     }
 
     static void registrarEventos() {
@@ -66,7 +72,9 @@ final class Controles {
         });
         bus.addListener((RenderFrameEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) Fijado.fotograma(mc.player, e.getPartialTick().getGameTimeDeltaPartialTick(true));
+            if (mc.player == null) return;
+            Camara.actualizarModo(mc.player);
+            Fijado.fotograma(mc.player, e.getPartialTick().getGameTimeDeltaPartialTick(true));
         });
         bus.addListener(Camara::distancia);
         bus.addListener(Camara::angulos);
@@ -77,7 +85,7 @@ final class Controles {
             Fijado.soltar();
             AnimacionJugador.limpiar();
             bloqueando = cargando = false;
-            pesadoPulsado = proximaEsquiva = 0;
+            ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
         Paquetes.alRecibirEstado = Controles::estado;
         Paquetes.alRecibirImpacto = Controles::impacto;
@@ -88,18 +96,59 @@ final class Controles {
                 && Combate.armado(mc.player);
     }
 
-    private static void enviar(Tipo tipo, float angulo) {
-        PacketDistributor.sendToServer(new Paquetes.Accion(tipo, angulo));
+    /** Hay pelea si se ha fijado a alguien o un enemigo cercano ya va a por algún jugador. */
+    private static boolean enPelea(LocalPlayer j) {
+        if (j.getAbilities().flying || j.isInWater() || j.isInLava()) return false;
+        return Fijado.objetivo() != null || !j.level().getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(RADIO_PELEA),
+                o -> o instanceof Enemy && o.isAlive() && (o.isAggressive() || o instanceof EnemigoAbismo e && e.sePuedeRematar())).isEmpty();
+    }
+
+    private static void enviar(LocalPlayer j, Tipo tipo, float angulo) {
+        PacketDistributor.sendToServer(new Paquetes.Accion(tipo, angulo, j.getYRot()));
     }
 
     private static void pulsado(InputConstants.Key tecla, int accion) {
         Minecraft mc = Minecraft.getInstance();
-        if (accion == GLFW.GLFW_PRESS && enCombate(mc) && mc.options.keyAttack.isActiveAndMatches(tecla)) {
-            enviar(Tipo.LIGERO, 0);
+        if (accion != GLFW.GLFW_PRESS || !enCombate(mc)) return;
+        LocalPlayer j = mc.player;
+        if (mc.options.keyAttack.isActiveAndMatches(tecla)) {
+            orientar(j);
+            ataquePulsado = 1;
+            enviar(j, Tipo.LIGERO, 0);
+        }
+        if (ESQUIVAR.isActiveAndMatches(tecla) && (ventanaVoltereta > 0 || enPelea(j))) esquivaPendiente = MEMORIA_ESQUIVA;
+        if (REMATAR.isActiveAndMatches(tecla)) {
+            LivingEntity victima = rematable(j);
+            if (victima == null && !enPelea(j)) return;
+            // la misma tecla abre el inventario: en plena pelea se descarta esa pulsación
+            if (mc.options.keyInventory.isActiveAndMatches(tecla)) while (mc.options.keyInventory.consumeClick()) { }
+            if (victima == null) return;
+            mirar(j, victima);
+            enviar(j, Tipo.REMATAR, 0);
         }
     }
 
-    /** Con la Segadora en la mano, los clics son de combate: no se rompen bloques ni se copia el objeto. */
+    static LivingEntity rematable(LocalPlayer j) {
+        return j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(Combate.ALCANCE_REMATE + 1),
+                        o -> o.sePuedeRematar() && Combate.alAlcance(j, o, Combate.ALCANCE_REMATE, 360) && j.hasLineOfSight(o))
+                .stream().min(Comparator.comparingDouble(j::distanceToSqr)).orElse(null);
+    }
+
+    private static void mirar(LocalPlayer j, LivingEntity o) {
+        j.setYRot((float) (Mth.atan2(o.getZ() - j.getZ(), o.getX() - j.getX()) * Mth.RAD_TO_DEG) - 90);
+    }
+
+    /** Antes de golpear: hacia el enemigo más cercano en la dirección pedida o, si no hay, hacia esa dirección. */
+    private static void orientar(LocalPlayer j) {
+        if (!Camara.libre() || Fijado.objetivo() != null) return;
+        float rumbo = Camara.giro(j) + (Float.isNaN(direccion) ? 0 : direccion);
+        LivingEntity o = Fijado.haciaRumbo(j, rumbo, 6, 65);
+        if (o == null && Float.isNaN(direccion)) o = Fijado.haciaRumbo(j, rumbo, 3.5, 180);
+        if (o != null) mirar(j, o);
+        else j.setYRot(rumbo);
+    }
+
+    /** Con el arma en la mano, los clics son de combate: no se rompen bloques ni se copia el objeto. */
     private static void interaccion(InputEvent.InteractionKeyMappingTriggered e) {
         if (enCombate(Minecraft.getInstance())) {
             e.setCanceled(true);
@@ -128,48 +177,63 @@ final class Controles {
         Camara.tick(j);
 
         boolean bloquear = combate && mc.options.keyUse.isDown();
+        if (bloquear) cubrirse(j);
         if (bloquear != bloqueando) {
             bloqueando = bloquear;
-            enviar(bloquear ? Tipo.BLOQUEO_INICIO : Tipo.BLOQUEO_FIN, 0);
+            enviar(j, bloquear ? Tipo.BLOQUEO_INICIO : Tipo.BLOQUEO_FIN, 0);
         }
-        pesado(combate);
+        mantenerAtaque(j, combate && mc.options.keyAttack.isDown());
         if (proximaEsquiva > 0) proximaEsquiva--;
         if (ventanaVoltereta > 0) ventanaVoltereta--;
-        while (ESQUIVAR.consumeClick()) if (combate) esquivar(j);
+        if (esquivaPendiente > 0) {
+            esquivaPendiente--;
+            if (combate) esquivar(j);
+        }
         avanzarConElGolpe(j);
     }
 
-    private static void pesado(boolean combate) {
-        boolean clic = false;
-        while (PESADO.consumeClick()) clic = true;
-        boolean abajo = combate && PESADO.isDown();
-        if (abajo && (clic || pesadoPulsado > 0)) {
-            if (++pesadoPulsado == TICKS_PARA_CARGAR) {
+    /** Mantener el clic encadena el pesado tras el ligero; aguantarlo más lo convierte en cargado. */
+    private static void mantenerAtaque(LocalPlayer j, boolean abajo) {
+        if (ataquePulsado == 0) return;
+        if (abajo) {
+            if (++ataquePulsado == TICKS_PARA_PESADO) {
                 cargando = true;
-                enviar(Tipo.CARGA_INICIO, 0);
+                enviar(j, Tipo.CARGA_INICIO, 0);
             }
-        } else if (pesadoPulsado > 0 || clic) {
-            if (cargando) enviar(Tipo.CARGA_FIN, 0);
-            else if (combate) enviar(Tipo.PESADO, 0);
-            pesadoPulsado = 0;
-            cargando = false;
+            return;
         }
+        if (cargando) {
+            orientar(j);
+            enviar(j, Tipo.CARGA_FIN, 0);
+        }
+        ataquePulsado = 0;
+        cargando = false;
+    }
+
+    /** Sin fijar a nadie, la guardia se orienta sola hacia quien ataca o, si no, hacia donde mira la cámara. */
+    private static void cubrirse(LocalPlayer j) {
+        if (!Camara.libre() || Fijado.objetivo() != null) return;
+        Movimiento m = AnimacionJugador.movimiento(j);
+        if (m != Movimiento.NINGUNO && m != Movimiento.BLOQUEO) return;
+        LivingEntity o = j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(7),
+                e -> e.isAlive() && e.estaAtacando()).stream()
+                .min(Comparator.comparingDouble(e -> e.ticksAviso(e.accion()) - e.tiempoAccion() < 0 ? 1000 : j.distanceToSqr(e))).orElse(null);
+        if (o == null) o = Fijado.haciaRumbo(j, Camara.giro(j), 6, 65);
+        if (o != null) mirar(j, o);
+        else j.setYRot(Camara.giro(j));
     }
 
     private static void esquivar(LocalPlayer j) {
         if (AnimacionJugador.movimiento(j) == Movimiento.REMATE) return;
         boolean voltereta = ventanaVoltereta > 0;
         if (!voltereta && (proximaEsquiva > 0 || !j.onGround())) return;
+        esquivaPendiente = 0;
         ventanaVoltereta = voltereta ? 0 : Combate.VENTANA_VOLTERETA;
         proximaEsquiva = voltereta ? Combate.ESPERA_VOLTERETA : Combate.ESPERA_PASO;
-        Input i = j.input;
-        float lado = i.left == i.right ? 0 : i.left ? -1 : 1;
-        float frente = i.up == i.down ? 0 : i.up ? 1 : -1;
-        if (lado == 0 && frente == 0) frente = -1;
-        float angulo = (float) (Mth.atan2(lado, frente) * Mth.RAD_TO_DEG);
-        Vec3 d = Vec3.directionFromRotation(0, j.getYRot() + angulo).scale(voltereta ? 0.95 : 0.8);
+        float rumbo = Float.isNaN(direccion) ? j.getYRot() + 180 : Camara.giro(j) + direccion;
+        Vec3 d = Vec3.directionFromRotation(0, rumbo).scale(voltereta ? 0.95 : 0.8);
         j.setDeltaMovement(d.x, voltereta ? 0.1 : 0, d.z);
-        enviar(voltereta ? Tipo.VOLTERETA : Tipo.ESQUIVAR, angulo);
+        enviar(j, voltereta ? Tipo.VOLTERETA : Tipo.ESQUIVAR, Mth.wrapDegrees(rumbo - j.getYRot()));
     }
 
     /** Cierra la distancia con el enemigo al golpear; lo mueve el propio cliente para que no haya tirones. */
@@ -178,7 +242,7 @@ final class Controles {
         if (!avancePendiente || AnimacionJugador.tiempo(j) < m.golpe - 4) return;
         avancePendiente = false;
         if (!j.onGround()) return;
-        LivingEntity o = Fijado.objetivo() != null ? Fijado.objetivo() : Fijado.alFrente(j, 5.5, 45);
+        LivingEntity o = Fijado.objetivo() != null ? Fijado.objetivo() : Fijado.haciaRumbo(j, j.getYRot(), 5.5, 45);
         Vec3 d = Vec3.directionFromRotation(0, j.getYRot());
         double fuerza = m.avance;
         if (o != null && j.distanceTo(o) < 6) {
@@ -192,7 +256,28 @@ final class Controles {
 
     private static void moverse(MovementInputUpdateEvent e) {
         if (!(e.getEntity() instanceof LocalPlayer j)) return;
+        Input i = e.getInput();
+        boolean quieto = Math.abs(i.forwardImpulse) < 0.01F && Math.abs(i.leftImpulse) < 0.01F;
+        direccion = quieto ? Float.NaN : (float) (Mth.atan2(-i.leftImpulse, i.forwardImpulse) * Mth.RAD_TO_DEG);
+        if (!Combate.armado(j)) return;
+
         Movimiento m = AnimacionJugador.movimiento(j);
+        i.shiftKeyDown = AGACHAR.isDown();
+        if (ESQUIVAR.isDown() && i.jumping && (ventanaVoltereta > 0 || enPelea(j))) i.jumping = false;
+
+        if (Camara.libre() && Fijado.objetivo() == null && !quieto) {
+            float rumbo = Camara.giro(j) + direccion;
+            if (m == Movimiento.NINGUNO) j.setYRot(j.getYRot() + Mth.wrapDegrees(rumbo - j.getYRot()) * 0.5F);
+            // el impulso se expresa respecto al cuerpo: se gira para avanzar siempre hacia el rumbo pedido
+            float a = Mth.wrapDegrees(rumbo - j.getYRot()) * Mth.DEG_TO_RAD;
+            float fuerza = Math.min(1, Mth.sqrt(i.forwardImpulse * i.forwardImpulse + i.leftImpulse * i.leftImpulse));
+            i.forwardImpulse = Mth.cos(a) * fuerza;
+            i.leftImpulse = -Mth.sin(a) * fuerza;
+        }
+        if (CORRER.isDown() && !quieto && m == Movimiento.NINGUNO && !i.shiftKeyDown && i.forwardImpulse > 0.5F
+                && (j.getFoodData().getFoodLevel() > 6 || j.getAbilities().mayfly)) {
+            j.setSprinting(true);
+        }
         float f = switch (m) {
             case NINGUNO, PASO, ESQUIVA -> 1;
             case BLOQUEO, CARGANDO -> 0.45F;
@@ -200,7 +285,6 @@ final class Controles {
             default -> 0.3F;
         };
         if (f == 1) return;
-        Input i = e.getInput();
         i.forwardImpulse *= f;
         i.leftImpulse *= f;
         i.jumping = false;
@@ -215,7 +299,6 @@ final class Controles {
         AnimacionJugador.iniciar(j, p.movimiento(), p.angulo());
         if (j == mc.player) avancePendiente = p.movimiento().avance > 0;
         if (p.movimiento() != Movimiento.NINGUNO) j.yBodyRot = j.yBodyRotO = j.getYRot();
-        if (j == mc.player && p.movimiento() == Movimiento.REMATE && Fijado.objetivo() == null) Fijado.alternar(mc.player);
         if (j == mc.player && p.movimiento().esAtaque() && mc.options.getCameraType().isFirstPerson()) {
             j.swing(InteractionHand.MAIN_HAND);
         }

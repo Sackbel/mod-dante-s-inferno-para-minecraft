@@ -125,8 +125,8 @@ public class Olvidado extends EnemigoAbismo {
             return o != null && o.isAlive();
         }
 
-        @Override public void start() { recalcular = 0; }
-        @Override public void stop() { getNavigation().stop(); }
+        @Override public void start() { recalcular = 0; setAggressive(true); }
+        @Override public void stop() { getNavigation().stop(); setAggressive(false); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
 
         @Override

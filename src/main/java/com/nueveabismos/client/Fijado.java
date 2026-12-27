@@ -29,9 +29,9 @@ public final class Fijado {
                 .min(Comparator.comparingDouble(o -> Math.abs(angulo(j, o)) + j.distanceTo(o) * 2)).orElse(null));
     }
 
-    /** Enemigo más cercano dentro de un cono frente al jugador, o null. */
-    static LivingEntity alFrente(LocalPlayer j, double alcance, float cono) {
-        return candidatos(j, o -> j.distanceTo(o) < alcance && Math.abs(angulo(j, o)) < cono).stream()
+    /** Enemigo más cercano dentro de un cono alrededor de un rumbo, o null. */
+    static LivingEntity haciaRumbo(LocalPlayer j, float rumbo, double alcance, float cono) {
+        return candidatos(j, o -> j.distanceTo(o) < alcance && Math.abs(Mth.wrapDegrees(rumboHacia(j, o) - rumbo)) <= cono).stream()
                 .min(Comparator.comparingDouble(j::distanceToSqr)).orElse(null);
     }
 
@@ -52,9 +52,12 @@ public final class Fijado {
                 o -> o instanceof Enemy && o.isAlive() && j.distanceTo(o) <= ALCANCE && filtro.test(o) && j.hasLineOfSight(o));
     }
 
-    private static float angulo(LocalPlayer j, LivingEntity o) {
-        return Mth.wrapDegrees((float) (Mth.atan2(o.getZ() - j.getZ(), o.getX() - j.getX()) * Mth.RAD_TO_DEG) - 90 - j.getYRot());
+    private static float rumboHacia(LocalPlayer j, LivingEntity o) {
+        return (float) (Mth.atan2(o.getZ() - j.getZ(), o.getX() - j.getX()) * Mth.RAD_TO_DEG) - 90;
     }
+
+    /** Ángulo respecto a la cámara, que es lo que ve el jugador. */
+    private static float angulo(LocalPlayer j, LivingEntity o) { return Mth.wrapDegrees(rumboHacia(j, o) - Camara.giro(j)); }
 
     static void tick(LocalPlayer j) {
         if (objetivo == null) return;
@@ -82,5 +85,8 @@ public final class Fijado {
         j.yRotO += cy;
         j.setXRot(j.getXRot() + cx);
         j.xRotO += cx;
+        if (Camara.libre()) {
+            Camara.girar(Mth.wrapDegrees(giro - Camara.giro(j)) * k / 0.15, (inclinacion - Camara.inclinacion(j)) * k / 0.15);
+        }
     }
 }

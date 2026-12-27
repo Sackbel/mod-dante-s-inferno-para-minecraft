@@ -18,7 +18,7 @@ public final class Paquetes {
     public static Consumer<Impacto> alRecibirImpacto = p -> {};
 
     public enum Tipo {
-        LIGERO, PESADO, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, BLOQUEO_INICIO, BLOQUEO_FIN;
+        LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, BLOQUEO_INICIO, BLOQUEO_FIN;
         private static final Tipo[] TODOS = values();
     }
 
@@ -27,12 +27,12 @@ public final class Paquetes {
         private static final Fuerza[] TODAS = values();
     }
 
-    /** Cliente a servidor. {@code angulo}: dirección de la esquiva respecto a la mirada. */
-    public record Accion(Tipo tipo, float angulo) implements CustomPacketPayload {
+    /** Cliente a servidor. {@code angulo}: dirección de la esquiva respecto al cuerpo; {@code giro}: hacia dónde mira el cuerpo. */
+    public record Accion(Tipo tipo, float angulo, float giro) implements CustomPacketPayload {
         public static final Type<Accion> TIPO = new Type<>(NueveAbismos.id("accion"));
         static final StreamCodec<RegistryFriendlyByteBuf, Accion> CODEC = StreamCodec.composite(
                 ByteBufCodecs.idMapper(i -> Tipo.TODOS[Math.floorMod(i, Tipo.TODOS.length)], Tipo::ordinal), Accion::tipo,
-                ByteBufCodecs.FLOAT, Accion::angulo, Accion::new);
+                ByteBufCodecs.FLOAT, Accion::angulo, ByteBufCodecs.FLOAT, Accion::giro, Accion::new);
         @Override public Type<Accion> type() { return TIPO; }
     }
 
@@ -57,7 +57,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("3");
+        var r = evento.registrar("4");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });

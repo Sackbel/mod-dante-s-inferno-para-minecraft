@@ -40,7 +40,7 @@ final class Indicadores {
             rect(pose, buffer, -20, 4, -20 + 40 * (rematable ? 1 : enemigo.aguante()), 6, 0.3F, rematable ? VERDE_ALMA : 0xFFD9C27A);
         }
         if (rematable && o.distanceTo(mc.player) < Combate.ALCANCE_REMATE) {
-            Component t = Component.translatable("hud.nueveabismos.rematar", Controles.PESADO.getTranslatedKeyMessage());
+            Component t = Component.translatable("hud.nueveabismos.rematar", Controles.REMATAR.getTranslatedKeyMessage());
 float mitad = mc.font.width(t) / 2F;
             rect(pose, buffer, -mitad - 3, -15, mitad + 3, -3, 0, 0xD0101418);
             pose.translate(0, 0, 0.6F);

@@ -1,5 +1,6 @@
 package com.nueveabismos.client;
 
+import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.entidad.EnemigoAbismo;
@@ -17,12 +18,44 @@ public final class Camara {
     private static final float CAMPO = 0.86F, RETRASO_MAXIMO = 0.45F;
     private static boolean encendida = true;
     private static float distancia = 2.3F, hombro = 0.8F, sacudida;
-    private static Vec3 seguida;
+    private static Vec3 seguida, anterior;
     private static Vec3 retraso = Vec3.ZERO;
     private static long ultimoFotograma;
     private static int enemigosCerca;
 
+    /** Cámara independiente del cuerpo: solo en tercera persona y con el arma en la mano. */
+    private static boolean libre;
+    private static float giro, inclinacion;
+
     private Camara() {}
+
+    public static boolean libre() { return libre; }
+
+    static float giro(LocalPlayer j) { return libre ? giro : j.getYRot(); }
+
+    static float inclinacion(LocalPlayer j) { return libre ? inclinacion : j.getXRot(); }
+
+    public static void girar(double x, double y) {
+        giro += (float) x * 0.15F;
+        inclinacion = Mth.clamp(inclinacion + (float) y * 0.15F, -75, 75);
+    }
+
+    /** Al entrar o salir del modo libre, cámara y cuerpo se igualan para que la vista no salte. */
+    static void actualizarModo(LocalPlayer j) {
+        boolean ahora = activa() && j.isAlive() && !j.isPassenger() && Combate.armado(j)
+                && Minecraft.getInstance().getCameraEntity() == j;
+        if (ahora && !libre) {
+            giro = j.getYRot();
+            inclinacion = j.getXRot();
+        } else if (!ahora && libre) {
+            j.setYRot(giro);
+            j.setXRot(inclinacion);
+            j.yRotO = giro;
+            j.xRotO = inclinacion;
+        }
+        libre = ahora;
+        if (libre) j.setXRot(inclinacion);
+    }
 
     public static boolean activa() {
         return encendida && Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_BACK;
@@ -43,6 +76,12 @@ public final class Camara {
     }
 
     static void tick(LocalPlayer j) {
+        // tras un teletransporte la vista toma la dirección de llegada
+        if (libre && anterior != null && anterior.distanceToSqr(j.position()) > 64) {
+            giro = j.getYRot();
+            inclinacion = j.getXRot();
+        }
+        anterior = j.position();
         if (j.tickCount % 10 == 0) {
             enemigosCerca = j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(8), EnemigoAbismo::isAlive).size();
         }
@@ -68,6 +107,10 @@ public final class Camara {
         float dt = Math.min(0.1F, (ahora - ultimoFotograma) / 1e9F);
         ultimoFotograma = ahora;
         if (Minecraft.getInstance().player instanceof LocalPlayer j) seguir(j, (float) e.getPartialTick(), dt);
+        if (libre) {
+            e.setYaw(giro);
+            e.setPitch(inclinacion);
+        }
         if (sacudida < 0.01F) return;
         // respeta el ajuste de accesibilidad "efectos de distorsión"
         float s = sacudida * Minecraft.getInstance().options.screenEffectScale().get().floatValue();

@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.nueveabismos.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CamaraMixin", "JugadorModeloMixin", "JugadorRendererMixin", "ObjetoEnManoMixin"],
+  "client": ["CamaraMixin", "JugadorModeloMixin", "JugadorRendererMixin", "ObjetoEnManoMixin", "RatonMixin"],
   "injectors": { "defaultRequire": 1 }
 }
