@@ -1,0 +1,26 @@
+{
+ "carvers": {},
+ "downfall": 0,
+ "effects": {
+  "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
+  "additions_sound": {
+   "sound": "minecraft:ambient.soul_sand_valley.additions",
+   "tick_chance": 0.006
+  },
+  "fog_color": 1317922,
+  "sky_color": 791062,
+  "water_color": 3103322,
+  "water_fog_color": 660500,
+  "particle": {
+   "options": {
+    "type": "minecraft:ash"
+   },
+   "probability": 0.004
+  }
+ },
+ "features": [],
+ "has_precipitation": false,
+ "spawn_costs": {},
+ "spawners": {},
+ "temperature": 1
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "nueveabismos:block/raiz_colgante"
+ }
+}

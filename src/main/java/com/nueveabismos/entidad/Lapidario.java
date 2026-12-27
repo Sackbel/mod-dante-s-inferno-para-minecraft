@@ -62,7 +62,7 @@ public class Lapidario extends EnemigoAbismo {
     @Override
     public float factorDano(Movimiento golpe, Player j) {
         if (!enGuardia() || !Combate.alAlcance(this, j, 8, 150)) return 1;
-        if (golpe == Movimiento.EMPUJON || golpe == Movimiento.CARGADO) {
+        if (golpe.rompeGuardia()) {
             romperGuardia();
             return 1;
         }

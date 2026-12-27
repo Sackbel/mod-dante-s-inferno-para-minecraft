@@ -261,7 +261,7 @@ public final class PruebasCombate {
     @GameTest(template = "vacio", timeoutTicks = 200)
     public static void segadoraLanzadaEnraizaYVuelve(GameTestHelper prueba) {
         Escena e = escena(prueba);
-        e.hacer(Tipo.LANZAR);
+        e.hacer(Tipo.ESPECIAL);
         prueba.runAfterDelay(12, () -> {
             prueba.assertTrue(Combate.sinArma(e.jugador), "arma fuera de la mano");
             prueba.assertValueEqual(e.enemigo.accion(), Accion.ENRAIZADO, "enemigo");
@@ -269,7 +269,7 @@ public final class PruebasCombate {
         });
         prueba.runAfterDelay(16, () -> {
             prueba.assertValueEqual(Combate.movimiento(e.jugador), Movimiento.PUNO1, "sin arma, puños");
-            e.hacer(Tipo.LANZAR);
+            e.hacer(Tipo.ESPECIAL);
         });
         prueba.runAfterDelay(30, () -> {
             prueba.assertFalse(Combate.sinArma(e.jugador), "arma recuperada");

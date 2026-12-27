@@ -1,6 +1,7 @@
 package com.nueveabismos.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
@@ -39,14 +40,14 @@ final class Controles {
     static final KeyMapping REMATAR = tecla("rematar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E);
     static final KeyMapping CORRER = tecla("correr", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT);
     static final KeyMapping AGACHAR = tecla("agachar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL);
-    static final KeyMapping LANZAR = tecla("lanzar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R);
+    static final KeyMapping ESPECIAL = tecla("especial", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R);
     static final KeyMapping FURIA = tecla("furia", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q);
     static final KeyMapping CAMARA = tecla("camara", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V);
 
     private static final int TICKS_PARA_PESADO = 5, MEMORIA_ESQUIVA = 6;
     private static final double RADIO_PELEA = 10;
     private static int ataquePulsado, proximaEsquiva, ventanaVoltereta, esquivaPendiente;
-    private static boolean cargando, bloqueando, avancePendiente;
+    private static boolean cargando, bloqueando, avancePendiente, levantando;
     /** Dirección pedida con las teclas de movimiento, en grados respecto a la cámara; NaN si no hay ninguna. */
     private static float direccion = Float.NaN;
 
@@ -57,7 +58,7 @@ final class Controles {
     }
 
     static void registrarTeclas(RegisterKeyMappingsEvent e) {
-        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, LANZAR, FURIA, CAMARA}) e.register(t);
+        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, ESPECIAL, FURIA, CAMARA}) e.register(t);
     }
 
     static void registrarEventos() {
@@ -87,17 +88,20 @@ final class Controles {
             Fijado.soltar();
             AnimacionJugador.limpiar();
             FuriaHud.limpiar();
-            bloqueando = cargando = false;
+            Gancho.limpiar();
+            Interfaz.limpiar();
+            bloqueando = cargando = levantando = false;
             ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
         Paquetes.alRecibirEstado = Controles::estado;
         Paquetes.alRecibirFuria = FuriaHud::recibir;
         Paquetes.alRecibirImpacto = Controles::impacto;
+        Paquetes.alRecibirGancho = Gancho::recibir;
     }
 
     private static boolean enCombate(Minecraft mc) {
         return mc.player != null && mc.screen == null && mc.player.isAlive() && !mc.player.isSpectator()
-                && Combate.armado(mc.player);
+                && Combate.armado(mc.player) && !Caidos.caido(mc.player);
     }
 
     /** Hay pelea si se ha fijado a alguien o un enemigo cercano ya va a por algún jugador. */
@@ -107,7 +111,7 @@ final class Controles {
                 o -> o instanceof Enemy && o.isAlive() && (o.isAggressive() || o instanceof EnemigoAbismo e && e.sePuedeRematar())).isEmpty();
     }
 
-    private static void enviar(LocalPlayer j, Tipo tipo, float angulo) {
+    static void enviar(LocalPlayer j, Tipo tipo, float angulo) {
         PacketDistributor.sendToServer(new Paquetes.Accion(tipo, angulo, j.getYRot()));
     }
 
@@ -115,6 +119,11 @@ final class Controles {
         Minecraft mc = Minecraft.getInstance();
         if (accion != GLFW.GLFW_PRESS || !enCombate(mc)) return;
         LocalPlayer j = mc.player;
+        if (Gancho.colgado(j)) {
+            if (ESQUIVAR.isActiveAndMatches(tecla)) Gancho.soltar(j, true);
+            else if (ESPECIAL.isActiveAndMatches(tecla)) especial(j);
+            return;
+        }
         if (mc.options.keyAttack.isActiveAndMatches(tecla)) {
             orientar(j);
             ataquePulsado = 1;
@@ -123,9 +132,16 @@ final class Controles {
         if (ESQUIVAR.isActiveAndMatches(tecla) && (ventanaVoltereta > 0 || enPelea(j))) esquivaPendiente = MEMORIA_ESQUIVA;
         // con el arma en la mano, esa tecla no debe tirarla al suelo
         if (mc.options.keyDrop.isActiveAndMatches(tecla)) while (mc.options.keyDrop.consumeClick()) { }
-        if (LANZAR.isActiveAndMatches(tecla)) enviar(j, Tipo.LANZAR, apuntar(j));
+        if (ESPECIAL.isActiveAndMatches(tecla)) especial(j);
         if (FURIA.isActiveAndMatches(tecla)) enviar(j, Tipo.FURIA, 0);
         if (REMATAR.isActiveAndMatches(tecla)) {
+            Player caido = Caidos.cercano(j);
+            if (caido != null) {
+                levantando = true;
+                mirar(j, caido);
+                enviar(j, Tipo.LEVANTAR_INICIO, 0);
+                return;
+            }
             LivingEntity victima = rematable(j);
             if (victima == null && !enPelea(j)) return;
             // la misma tecla abre el inventario: en plena pelea se descarta esa pulsación
@@ -134,6 +150,12 @@ final class Controles {
             mirar(j, victima);
             enviar(j, Tipo.REMATAR, 0);
         }
+    }
+
+    /** Con la Segadora, una raíz a la vista tiene prioridad salvo que haya un enemigo fijado. */
+    private static void especial(LocalPlayer j) {
+        if (Gancho.cercana() != null && Fijado.objetivo() == null) PacketDistributor.sendToServer(new Paquetes.Enganche(Gancho.cercana()));
+        else if (!Gancho.colgado(j)) enviar(j, Tipo.ESPECIAL, apuntar(j));
     }
 
     /** Encara al enemigo fijado, al más centrado en la vista o, si no hay, al frente. Devuelve la inclinación del tiro. */
@@ -170,7 +192,7 @@ final class Controles {
 
     /** Con el arma en la mano, los clics son de combate: no se rompen bloques ni se copia el objeto. */
     private static void interaccion(InputEvent.InteractionKeyMappingTriggered e) {
-        if (enCombate(Minecraft.getInstance())) {
+        if (enCombate(Minecraft.getInstance()) || Interfaz.enPartida()) {
             e.setCanceled(true);
             e.setSwingHand(false);
         }
@@ -180,6 +202,8 @@ final class Controles {
         Minecraft mc = Minecraft.getInstance();
         if (enCombate(mc) && Fijado.objetivo() != null && e.getScrollDeltaY() != 0) {
             Fijado.cambiar(mc.player, e.getScrollDeltaY() < 0 ? 1 : -1);
+            e.setCanceled(true);
+        } else if (Interfaz.enPartida()) {
             e.setCanceled(true);
         }
     }
@@ -209,7 +233,12 @@ final class Controles {
             esquivaPendiente--;
             if (combate) esquivar(j);
         }
+        if (levantando && (!REMATAR.isDown() || !combate)) {
+            levantando = false;
+            enviar(j, Tipo.LEVANTAR_FIN, 0);
+        }
         avanzarConElGolpe(j);
+        Gancho.tick(j, direccion);
     }
 
     /** Mantener el clic encadena el pesado tras el ligero; aguantarlo más lo convierte en cargado. */
@@ -281,8 +310,18 @@ final class Controles {
         direccion = quieto ? Float.NaN : (float) (Mth.atan2(-i.leftImpulse, i.forwardImpulse) * Mth.RAD_TO_DEG);
         if (!Combate.armado(j)) return;
 
+        if (Caidos.caido(j)) {
+            i.jumping = i.shiftKeyDown = false;
+            j.setSprinting(false);
+        }
+        if (Gancho.colgado(j)) {
+            i.forwardImpulse = i.leftImpulse = 0;
+            i.jumping = i.shiftKeyDown = false;
+            j.setSprinting(false);
+            return;
+        }
         Movimiento m = AnimacionJugador.movimiento(j);
-        i.shiftKeyDown = AGACHAR.isDown();
+        i.shiftKeyDown = AGACHAR.isDown() && !Caidos.caido(j);
         if (ESQUIVAR.isDown() && i.jumping && (ventanaVoltereta > 0 || enPelea(j))) i.jumping = false;
 
         if (Camara.libre() && Fijado.objetivo() == null && !quieto) {
@@ -294,14 +333,14 @@ final class Controles {
             i.forwardImpulse = Mth.cos(a) * fuerza;
             i.leftImpulse = -Mth.sin(a) * fuerza;
         }
-        if (CORRER.isDown() && !quieto && m == Movimiento.NINGUNO && !i.shiftKeyDown && i.forwardImpulse > 0.5F
+        if (CORRER.isDown() && !quieto && !Caidos.caido(j) && m == Movimiento.NINGUNO && !i.shiftKeyDown && i.forwardImpulse > 0.5F
                 && (j.getFoodData().getFoodLevel() > 6 || j.getAbilities().mayfly)) {
             j.setSprinting(true);
         }
         float f = switch (m) {
             case NINGUNO, PASO, ESQUIVA -> 1;
             case BLOQUEO, CARGANDO -> 0.45F;
-            case REMATE -> 0;
+            case REMATE, LEVANTAR -> 0;
             default -> 0.3F;
         };
         if (f == 1) return;

@@ -1,0 +1,235 @@
+package com.nueveabismos.juego;
+
+import com.nueveabismos.NueveAbismos;
+import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Caidos;
+import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.entidad.EnemigoAbismo;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.storage.PrimaryLevelData;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Reglas del juego lineal. Solo rigen en las partidas creadas desde el menú del mod, que se reconocen
+ * por su tipo de dimensión; cualquier otro mundo conserva las reglas normales de Minecraft.
+ */
+@EventBusSubscriber(modid = NueveAbismos.ID)
+public final class Partida {
+    public static final ResourceKey<DimensionType> DIMENSION = ResourceKey.create(Registries.DIMENSION_TYPE, NueveAbismos.id("abismo"));
+    public static final ResourceKey<WorldPreset> MUNDO = ResourceKey.create(Registries.WORLD_PRESET, NueveAbismos.id("descenso"));
+    private static final BlockPos ORIGEN = new BlockPos(0, 64, 0);
+    private static final int JUGADORES = 2;
+
+    private static Nivel nivel;
+
+    private Partida() {}
+
+    public static boolean es(Level mundo) { return mundo.dimensionTypeRegistration().is(DIMENSION); }
+
+    /** Exploración, hambre, regeneración, clima y criaturas quedan fuera del juego. */
+    public static GameRules reglas() {
+        GameRules r = new GameRules();
+        for (var clave : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING,
+                GameRules.RULE_NATURAL_REGENERATION, GameRules.RULE_ANNOUNCE_ADVANCEMENTS, GameRules.RULE_DO_TRADER_SPAWNING,
+                GameRules.RULE_DO_PATROL_SPAWNING, GameRules.RULE_DOINSOMNIA, GameRules.RULE_SHOWDEATHMESSAGES,
+                GameRules.RULE_MOBGRIEFING, GameRules.RULE_DOFIRETICK, GameRules.RULE_DOMOBLOOT)) {
+            r.getRule(clave).set(false, null);
+        }
+        r.getRule(GameRules.RULE_KEEPINVENTORY).set(true, null);
+        r.getRule(GameRules.RULE_DO_IMMEDIATE_RESPAWN).set(true, null);
+        r.getRule(GameRules.RULE_SPAWN_RADIUS).set(0, null);
+        return r;
+    }
+
+    // --- Vida de la partida ----------------------------------------------------------------
+
+    @SubscribeEvent
+    static void alArrancar(ServerStartedEvent evento) {
+        MinecraftServer s = evento.getServer();
+        ServerLevel mundo = s.overworld();
+        if (!es(mundo)) return;
+        // evita el aviso de "mundo experimental" cada vez que se continúa la partida
+        if (s.getWorldData() instanceof PrimaryLevelData datos) datos.withConfirmedWarning(true);
+        s.setDifficultyLocked(true);
+        nivel = new Nivel(mundo, ORIGEN, Progreso.de(mundo), () -> activos(s));
+        nivel.construir();
+        mundo.setDefaultSpawnPos(BlockPos.containing(nivel.puntoDeControl(0)), 0);
+    }
+
+    @SubscribeEvent
+    static void alParar(ServerStoppedEvent evento) { nivel = null; }
+
+    /** Jugadores que ya han elegido hermano. */
+    private static List<ServerPlayer> activos(MinecraftServer s) {
+        return s.getPlayerList().getPlayers().stream().filter(j -> Hermano.de(j) != Hermano.NINGUNO).toList();
+    }
+
+    @SubscribeEvent
+    static void alAvanzar(ServerTickEvent.Post evento) {
+        if (nivel == null) return;
+        MinecraftServer s = evento.getServer();
+        for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
+            equipar(j);
+            j.getFoodData().setFoodLevel(20);
+            if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
+            if (j.getY() < ORIGEN.getY() - 14) {
+                Combate.detener(j);
+                colocar(j);
+                j.hurt(j.damageSources().fall(), 4);
+            }
+        }
+        nivel.tick();
+    }
+
+    @SubscribeEvent
+    static void alEntrar(PlayerEvent.PlayerLoggedInEvent evento) {
+        if (nivel == null || !(evento.getEntity() instanceof ServerPlayer j)) return;
+        List<ServerPlayer> otros = j.server.getPlayerList().getPlayers().stream().filter(o -> o != j).toList();
+        if (otros.size() >= JUGADORES) {
+            j.connection.disconnect(Component.translatable("juego.nueveabismos.completa"));
+            return;
+        }
+        // si alguien ya ocupa su hermano, vuelve a elegir
+        if (otros.stream().anyMatch(o -> Hermano.de(o) == Hermano.de(j))) j.setData(Registros.HERMANO, Hermano.NINGUNO);
+        j.setGameMode(GameType.ADVENTURE);
+        j.setHealth(j.getMaxHealth());
+        colocar(j);
+        equipar(j);
+        if (Hermano.de(j) == Hermano.NINGUNO) pedirEleccion(j);
+    }
+
+    /** Con una pelea en marcha se llega junto al hermano; si no, al punto de control. */
+    private static void colocar(ServerPlayer j) {
+        Vec3 p = nivel.puntoDeControl(j);
+        if (nivel.peleando()) {
+            for (ServerPlayer o : activos(j.server)) if (o != j && o.getY() >= ORIGEN.getY()) p = o.position();
+        }
+        mover(j, p);
+    }
+
+    private static void mover(ServerPlayer j, Vec3 p) {
+        j.teleportTo((ServerLevel) j.level(), p.x, p.y, p.z, 0, 0);
+        j.setDeltaMovement(Vec3.ZERO);
+        j.hurtMarked = true;
+        j.resetFallDistance();
+    }
+
+    /** Los dos vuelven al último punto de control, curados. */
+    public static void volverAlPunto(MinecraftServer s) {
+        List<ServerPlayer> todos = List.copyOf(s.getPlayerList().getPlayers());
+        for (ServerPlayer j : todos) {
+            Combate.detener(j);
+            Caidos.ponerEnPie(j);
+            j.setHealth(j.getMaxHealth());
+            if (nivel == null) mover(j, s.overworld().getSharedSpawnPos().getBottomCenter());
+        }
+        if (nivel == null) return;
+        nivel.reiniciarZona();
+        for (ServerPlayer j : todos) {
+            colocar(j);
+            j.displayClientMessage(Component.translatable("juego.nueveabismos.volver"), true);
+        }
+    }
+
+    static void reunir(List<ServerPlayer> jugadores) {
+        for (ServerPlayer j : jugadores) {
+            Combate.detener(j);
+            colocar(j);
+        }
+    }
+
+    // --- Elección y equipo -----------------------------------------------------------------
+
+    private static Hermano ocupado(ServerPlayer j) {
+        for (ServerPlayer o : j.server.getPlayerList().getPlayers()) if (o != j && Hermano.de(o) != Hermano.NINGUNO) return Hermano.de(o);
+        return Hermano.NINGUNO;
+    }
+
+    private static void pedirEleccion(ServerPlayer j) { Paquetes.enviar(j, new Paquetes.Elegir(ocupado(j).ordinal())); }
+
+    /** Devuelve si la elección es válida: no se puede repetir hermano ni cambiarlo después. */
+    public static boolean elegir(ServerPlayer j, Hermano h) {
+        if (h == Hermano.NINGUNO || Hermano.de(j) != Hermano.NINGUNO || ocupado(j) == h) return false;
+        j.setData(Registros.HERMANO, h);
+        equipar(j);
+        if (nivel != null) colocar(j);
+        for (ServerPlayer o : j.server.getPlayerList().getPlayers()) if (Hermano.de(o) == Hermano.NINGUNO && nivel != null) pedirEleccion(o);
+        return true;
+    }
+
+    /** El inventario no existe como tal: solo el arma propia, siempre en la mano. */
+    public static void equipar(ServerPlayer j) {
+        Inventory inv = j.getInventory();
+        Hermano h = Hermano.de(j);
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            boolean propia = i == 0 && h.arma != null;
+            if (propia && !inv.getItem(0).is(h.arma.objeto())) inv.setItem(0, h.arma.objeto().getDefaultInstance());
+            else if (!propia && !inv.getItem(i).isEmpty()) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        if (inv.selected != 0) {
+            inv.selected = 0;
+            j.connection.send(new ClientboundSetCarriedItemPacket(0));
+        }
+    }
+
+    @SubscribeEvent
+    static void alTirar(ItemTossEvent evento) { if (es(evento.getPlayer().level())) evento.setCanceled(true); }
+
+    @SubscribeEvent
+    static void alCaer(LivingFallEvent evento) {
+        if (evento.getEntity() instanceof Player j && es(j.level())) evento.setCanceled(true);
+    }
+
+    /** Cada zona crea sus enemigos: los que quedaron guardados de otra sesión sobran. */
+    @SubscribeEvent
+    static void alAparecer(EntityJoinLevelEvent evento) {
+        if (evento.loadedFromDisk() && evento.getEntity() instanceof EnemigoAbismo && es(evento.getLevel())) evento.setCanceled(true);
+    }
+
+    // --- Campanas --------------------------------------------------------------------------
+
+    /** El Badajo hace sonar las campanas a su alcance. */
+    public static void golpearCampanas(ServerPlayer j, float radio, float arco) {
+        BlockPos centro = j.blockPosition();
+        int r = Mth.ceil(radio);
+        for (BlockPos p : BlockPos.betweenClosed(centro.offset(-r, -1, -r), centro.offset(r, 4, r))) {
+            if (!j.level().getBlockState(p).is(Registros.CAMPANA.get())) continue;
+            double dx = p.getX() + 0.5 - j.getX(), dz = p.getZ() + 0.5 - j.getZ();
+            float giro = Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - j.getYRot());
+            if (dx * dx + dz * dz > radio * radio || Math.abs(giro) > arco / 2) continue;
+            j.level().playSound(null, p, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.5F, 0.55F);
+            j.level().playSound(null, p, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.5F, 0.8F);
+            j.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 24, 0.5, 0.5, 0.5, 0.12);
+            if (nivel != null) nivel.sonar(p.immutable());
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "pulsada=false": {
+   "model": "nueveabismos:block/losa"
+  },
+  "pulsada=true": {
+   "model": "nueveabismos:block/losa_pulsada"
+  }
+ }
+}

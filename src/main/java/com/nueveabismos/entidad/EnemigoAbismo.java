@@ -1,5 +1,7 @@
 package com.nueveabismos.entidad;
 
+import com.nueveabismos.NueveAbismos;
+import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import java.util.EnumSet;
@@ -8,12 +10,14 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -51,6 +55,9 @@ public abstract class EnemigoAbismo extends Monster {
     private int proyectado;
     private Player proyectadoPor;
     protected int esperaAtaque = 20;
+    /** Ticks que le quedan bajo el efecto de la campanada. */
+    private int campana;
+    private static final ResourceLocation FRENO = NueveAbismos.id("campanada");
     /** Solo cliente: sacudida visual de cada golpe recibido. */
     public final AnimationState sacudida = new AnimationState();
 
@@ -130,7 +137,9 @@ public abstract class EnemigoAbismo extends Monster {
         tiempo++;
         if (level().isClientSide || !isAlive()) return;
         if (frenado > 0) frenado--;
-        if (esperaAtaque > 0) esperaAtaque--;
+        if (campana > 0 && --campana == 0) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FRENO);
+        // aturdido por la campana espera más entre ataques, pero los que ya ha empezado conservan su ritmo
+        if (esperaAtaque > 0 && (campana == 0 || campana % (esPesado() ? 3 : 2) != 0)) esperaAtaque--;
         if (proyectado > 0) {
             proyectado--;
             comprobarChoque();
@@ -212,6 +221,10 @@ public abstract class EnemigoAbismo extends Monster {
                 proyectar(fuera.scale(0.75).add(0, 0.62, 0), 24, j);
                 iniciar(Accion.LANZADO);
             }
+            case BATEAR -> {
+                proyectar(fuera.scale(1.35).add(0, 0.34, 0), 20, j);
+                iniciar(Accion.LANZADO);
+            }
             default -> {}
         }
     }
@@ -239,6 +252,20 @@ public abstract class EnemigoAbismo extends Monster {
         e.hurt(proyectadoPor != null ? damageSources().playerAttack(proyectadoPor) : damageSources().generic(), DANO_CHOQUE);
         if (e.isAlive()) e.perderAguante(8, true);
     }
+
+    /** La campanada del Badajo lo frena; a los pesados, la mitad. */
+    public void frenarConCampana(int ticks) {
+        campana = ticks;
+        esperaAtaque = Math.max(esperaAtaque, 12);
+        getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(
+                new AttributeModifier(FRENO, esPesado() ? -0.3 : -0.6, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    public boolean frenadoPorCampana() { return campana > 0; }
+
+    /** Los jugadores caídos dejan de ser una presa. */
+    @Override
+    public boolean canAttack(LivingEntity o) { return super.canAttack(o) && !(o instanceof Player j && Caidos.caido(j)); }
 
     /** La Segadora clavada echa raíces y sujeta a los enemigos ligeros. */
     public void enraizar() {
@@ -287,7 +314,7 @@ public abstract class EnemigoAbismo extends Monster {
         @Override
         public boolean canUse() {
             LivingEntity o = getTarget();
-            return o != null && o.isAlive();
+            return o != null && o.isAlive() && canAttack(o);
         }
 
         @Override public void start() { recalcular = 0; setAggressive(true); }

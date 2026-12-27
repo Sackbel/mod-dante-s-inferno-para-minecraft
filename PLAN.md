@@ -11,6 +11,12 @@ referencia de ritmo y sensación: no se copian movimientos, personajes, diseños
 - Cada versión se publica en `descargas/` (se reemplaza la anterior) y se sube a `main`.
 - Debe ir fluido en un equipo con gráficos integrados.
 
+## Juego 100 % lineal
+
+El mod convierte Minecraft en otro juego: sin exploración, construcción, fabricación, inventario,
+hambre, clima ni mundo abierto. Hay menú propio y un único camino de niveles hechos a mano, que se
+avanza zona por zona. Los mundos normales no se tocan.
+
 ## Historia
 
 Dos hermanos, un sepulturero y una campanera, descienden para recuperar las almas de su pueblo,
@@ -22,7 +28,7 @@ vendidas en un pacto que uno de los dos oculta.
 |---|---|---|
 | 0 | Base técnica | Hecha |
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
-| 2 | Dos hermanos, cuatro armas y cooperación básica | **Siguiente** |
+| 2 | Dos hermanos, cuatro armas y cooperación básica | En curso: 0.5.0 hecha, **sigue la 0.6.0** |
 | 3 | Almas y mejora de habilidades | Pendiente |
 | 4 | Cooperativo completo: puntos de control, reparto de almas, desconexiones | Pendiente |
 | 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
@@ -47,10 +53,10 @@ Los controles son los mismos con todas las armas; solo `R` cambia. Las armas se 
 
 | Arma | Ligero y pesado | `R` |
 |---|---|---|
-| Segadora | Combo actual | Lanzarla y recuperarla |
-| Badajo | 3 golpes lentos; el pesado crea una onda en el suelo | Campanada que frena a los enemigos cercanos |
-| Farol | Ánimas que persiguen; el pesado lanza una grande | Dejarlo en el suelo: cura a los dos (espera larga) |
-| Arco | Flechas rápidas; tensar una que explota | Lluvia de ceniza sobre una zona |
+| **Segadora:** guadaña larga de hueso y raíces, rápida | 4 golpes; pesados que derriban, barren o lanzan por el aire; giro cargado | Lanzarla: clava con raíces y vuelve |
+| **Badajo:** pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos | 3 golpes lentos; el pesado crea una onda que rompe guardias, o un batazo tras el 2.º; el cargado salta y aplasta | Campanada: frena 4 s a los enemigos en 7 bloques (espera de 12 s) |
+| **Farol:** farol de hierro con cadena corta y almas dentro | Una, una y dos ánimas que persiguen y marcan; el pesado lanza una grande que atraviesa; el cargado crea un anillo de ánimas a su alrededor | Dejarlo en el suelo: cura a los dos en su luz (espera larga) y él pelea con los puños |
+| **Arco:** arco grande de madera quemada; crea sus flechas | Dos flechas rápidas y una doble; el pesado explota, más fuerte contra marcados; el cargado perfora toda la fila | Lluvia de ceniza sobre una zona |
 
 Farol y Arco hacen menos daño de cerca. Combinaciones:
 
@@ -71,8 +77,8 @@ Los círculos 8 y 9 mezclan las ocho funciones.
 
 ### Entregas
 
-- **0.5.0:** elegir hermano, Badajo, levantar al compañero, balanceo, campanas y sala de prueba para dos.
-- **0.6.0:** Farol, Arco, sus funciones, ataques combinados y otra sala de prueba.
+- **0.5.0 (hecha):** menú y juego lineal, elegir hermano, Badajo, levantar al compañero, balanceo, campanas y primer nivel para dos.
+- **0.6.0:** Farol, Arco, sus funciones, ataques combinados y otro nivel.
 
 Los desbloqueos y mejoras por historia llegan al construir cada círculo.
 

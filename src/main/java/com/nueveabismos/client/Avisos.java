@@ -78,7 +78,7 @@ final class Avisos {
     }
 
     /** Flecha alrededor del centro: arriba es delante, abajo es detrás. */
-    private static void flecha(GuiGraphics g, Minecraft mc, LivingEntity e, int color) {
+    static void flecha(GuiGraphics g, Minecraft mc, LivingEntity e, int color) {
         double dx = e.getX() - mc.player.getX(), dz = e.getZ() - mc.player.getZ();
         float a = ((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.gameRenderer.getMainCamera().getYRot()) * Mth.DEG_TO_RAD;
         float sx = Mth.sin(a), sy = -Mth.cos(a), r = g.guiHeight() * 0.34F;

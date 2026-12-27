@@ -127,6 +127,52 @@ public final class AnimacionJugador {
                 {27, -30, 0, 0, -34, 28, 0, 0, 34, 0}, {34, -20, 0, 0, -10, 0, 0, 0, 0, 0}});
     }
 
+    // El Badajo pesa: más recogida atrás, el torso acompaña y la vuelta es lenta
+    static {
+        CLAVES.put(Movimiento.BADAJO1, new float[][] {
+                {0, -40, 0, 30, -60, 24, 0, 55, 0, 90}, {3, -34, 0, 48, -62, 30, 0, 92, -4, 90},
+                {5.4F, -24, 0, 0, -50, 22, 0, -48, 24, 90}, {9, -20, 0, -6, -46, 18, 0, -80, 20, 90},
+                {16, -30, 0, 0, -30, 10, 0, -30, 6, 45}});
+        CLAVES.put(Movimiento.BADAJO2, new float[][] {
+                {0, -24, 0, 0, -50, 18, 0, -76, 14, -90}, {3, -30, 0, -8, -54, 20, 0, -96, 4, -90},
+                {5.4F, -22, 0, 12, -50, 24, 0, 48, 24, -90}, {9, -24, 0, 26, -50, 24, 0, 80, 18, -90},
+                {16, -30, 0, 8, -30, 10, 0, 30, 6, -45}});
+        CLAVES.put(Movimiento.BADAJO3, new float[][] {
+                {0, -90, 0, 14, -90, 25, 0, 24, 0, 0}, {8, -204, 0, 12, -190, 20, 0, 18, -32, 0},
+                {11.3F, -30, 0, 0, -36, 28, 0, 0, 44, 0}, {19, -26, 0, 0, -32, 28, 0, 0, 46, 0},
+                {27, -30, 0, 0, -20, 8, 0, 0, 6, 0}});
+        CLAVES.put(Movimiento.BADAJO_CORRIENDO, new float[][] {
+                {0, -60, 0, 20, -70, 24, 0, 30, 10, 0}, {5, -196, 0, 14, -184, 20, 0, 34, -22, 0},
+                {8.3F, -28, 0, 0, -36, 28, 0, -10, 44, 0}, {15, -24, 0, 0, -32, 28, 0, -10, 46, 0},
+                {23, -30, 0, 0, -20, 8, 0, 0, 6, 0}});
+        CLAVES.put(Movimiento.BADAJO_CONTRA, new float[][] {
+                {0, -90, 0, 45, -76, 25, 0, 60, -8, 80}, {3.5F, -60, 0, 54, -64, 30, 0, 98, 0, 90},
+                {6.4F, -26, 0, -4, -48, 22, 0, -64, 32, 90}, {13, -22, 0, -10, -42, 18, 0, -90, 28, 90},
+                {23, -30, 0, 0, -20, 8, 0, -10, 6, 45}});
+        CLAVES.put(Movimiento.ONDA, new float[][] {
+                {0, -60, 0, 24, -80, 25, 0, 40, 4, 0}, {8, -210, 0, 16, -194, 20, 0, 40, -36, 0},
+                {11.3F, -24, 0, 0, -30, 28, 0, -8, 52, 0}, {20, -22, 0, 0, -28, 28, 0, -8, 52, 0},
+                {27, -30, 0, 0, -20, 8, 0, 0, 6, 0}});
+        CLAVES.put(Movimiento.BATAZO, new float[][] {
+                {0, -30, 0, 26, -56, 26, 0, 70, 8, 90}, {6.5F, -44, 0, 60, -70, 34, 0, 118, 4, 90},
+                {9.4F, -48, 0, 4, -62, 24, 0, -40, 14, 90}, {15, -70, 0, -14, -56, 16, 0, -104, 4, 90},
+                {24, -30, 0, 0, -20, 8, 0, -10, 6, 45}});
+        CLAVES.put(Movimiento.BADAJO_CARGADO, new float[][] {
+                {0, -50, 0, 40, -60, 30, 0, 60, 16, 60}, {5, -170, 0, 10, -164, 22, 0, 10, -16, 0},
+                {10, -208, 0, 10, -196, 20, 0, 0, -36, 0}, {13.3F, -20, 0, 0, -26, 28, 0, 0, 56, 0},
+                {23, -20, 0, 0, -26, 28, 0, 0, 56, 0}, {31, -30, 0, 0, -20, 8, 0, 0, 6, 0}});
+        CLAVES.put(Movimiento.CAMPANADA, new float[][] {
+                {0, -50, 0, 14, -60, 22, 0, 16, 8, 0}, {5, -165, 0, 10, -165, 14, 0, 0, -18, 0},
+                {8, -176, 0, 10, -172, 14, 0, 0, -24, 0}, {10.4F, -86, 0, 0, -90, 24, 0, 0, 18, 0},
+                {12, -100, 0, 0, -100, 24, 0, 0, 10, 0}, {14, -88, 0, 0, -92, 24, 0, 0, 16, 0},
+                {19, -92, 0, 0, -94, 24, 0, 0, 12, 0}, {26, -30, 0, 0, -20, 8, 0, 0, 4, 0}});
+        CLAVES.put(Movimiento.LEVANTAR, new float[][] {
+                {0, -40, 0, 0, -40, 0, 0, 0, 30, 0}, {5, -52, -16, 0, -52, 16, 0, 0, 58, 0},
+                {30, -60, -20, 0, -46, 20, 0, 8, 62, 0}, {60, -52, -16, 0, -58, 16, 0, -8, 56, 0}});
+        CLAVES.put(Movimiento.BALANCEO, new float[][] {
+                {0, -120, 0, 0, -60, 0, 0, 0, 4, 0}, {3, -178, 0, 6, -168, 10, 0, 0, 6, 0}, {4, -178, 0, 6, -168, 10, 0, 0, 6, 0}});
+    }
+
     private AnimacionJugador() {}
 
     static void iniciar(Player j, Movimiento m, float angulo, float rapidez) {
@@ -199,6 +245,13 @@ public final class AnimacionJugador {
         if (a.movimiento == Movimiento.ESQUIVA) {
             m.rightLeg.xRot = -1.1F;
             m.leftLeg.xRot = -0.8F;
+        } else if (a.movimiento == Movimiento.BALANCEO) {
+            float vaiven = Mth.sin(edad * 0.18F) * 0.2F;
+            m.rightLeg.xRot = 0.25F + vaiven;
+            m.leftLeg.xRot = -0.15F + vaiven;
+        } else if (a.movimiento == Movimiento.LEVANTAR) {
+            m.rightLeg.xRot = 0.5F;
+            m.leftLeg.xRot = -0.9F;
         } else if (a.movimiento.esAtaque() && j.walkAnimation.speed() < 0.3F) {
             m.rightLeg.xRot = 0.35F;
             m.leftLeg.xRot = -0.35F;
@@ -241,6 +294,9 @@ public final class AnimacionJugador {
             pose.mulPose(Axis.XP.rotationDegrees(-360 * f));
             pose.mulPose(Axis.YP.rotationDegrees(a.angulo));
             pose.translate(0, -centro, 0);
+        } else if (a.movimiento == Movimiento.BADAJO_CARGADO) {
+            // salta antes de aplastar
+            pose.translate(0, 1.1F * Mth.sin(Mth.clamp((t - 3) / 10, 0, 1) * Mth.PI), 0);
         } else if (a.movimiento == Movimiento.CARGADO) {
             pose.mulPose(Axis.YP.rotationDegrees(360 * suave((t - 3) / 11)));
         }

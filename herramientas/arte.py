@@ -87,8 +87,47 @@ D['thirdperson_lefthand']=D['thirdperson_righthand'];D['firstperson_lefthand']=D
 json.dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/segadora','particle':'nueveabismos:item/segadora'},'elements':els,'display':D},open(A+'models/item/segadora.json','w'),indent=1)
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_lapidario.json','w'))
-es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.lanzar':'Lanzar / recuperar la Segadora','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
-en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','item.nueveabismos.huevo_lapidario':'Gravebearer Spawn Egg','entity.nueveabismos.lapidario':'Gravebearer','entity.nueveabismos.segadora_lanzada':'Reaper of Roots','hud.nueveabismos.furia':'[%s] Soul Fury','key.nueveabismos.lanzar':'Throw / recall the Reaper','key.nueveabismos.furia':'Soul Fury','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
+es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.especial':'Especial: lanzar la Segadora, engancharse o campanada','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar / levantar al hermano','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
+en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','item.nueveabismos.huevo_lapidario':'Gravebearer Spawn Egg','entity.nueveabismos.lapidario':'Gravebearer','entity.nueveabismos.segadora_lanzada':'Reaper of Roots','hud.nueveabismos.furia':'[%s] Soul Fury','key.nueveabismos.especial':'Special: throw the Reaper, grapple or toll','key.nueveabismos.furia':'Soul Fury','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher / lift your sibling','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
+es.update({'item.nueveabismos.badajo':'Badajo',
+'hermano.nueveabismos.sepulturero':'Sepulturero','hermano.nueveabismos.campanera':'Campanera',
+'hermano.nueveabismos.sepulturero.texto':'Segadora: guadaña rápida de gran alcance. Corta a varios enemigos, los clava a distancia y se balancea en las raíces.',
+'hermano.nueveabismos.campanera.texto':'Badajo: martillo lento y demoledor. Rompe guardias, batea enemigos y mueve puentes y puertas con las campanas.',
+'menu.nueveabismos.elige':'¿Quién desciende?','menu.nueveabismos.ocupado':'Ya lo ha elegido tu hermano.',
+'menu.nueveabismos.continuar':'Continuar','menu.nueveabismos.nueva':'Nueva partida','menu.nueveabismos.unirse':'Unirse al compañero',
+'menu.nueveabismos.opciones':'Opciones','menu.nueveabismos.salir':'Salir','menu.nueveabismos.partida':'Partida %s  ·  %s',
+'menu.nueveabismos.direccion':'Dirección, si no aparece','menu.nueveabismos.conectar':'Conectar',
+'menu.nueveabismos.buscando':'Buscando en la red local...','menu.nueveabismos.encontradas':'Partidas encontradas:',
+'menu.nueveabismos.pausa':'Pausa','menu.nueveabismos.seguir':'Seguir','menu.nueveabismos.guardar':'Guardar y salir','menu.nueveabismos.desconectar':'Salir de la partida',
+'juego.nueveabismos.completa':'Esta partida ya tiene a sus dos hermanos.','juego.nueveabismos.volver':'Vuelven al último punto de control',
+'hud.nueveabismos.caido':'Has caído  ·  %s s','hud.nueveabismos.hermano_caido':'¡Tu hermano ha caído!  %s s  ·  a %s m',
+'hud.nueveabismos.levantar':'Mantén [%s] para levantarlo','hud.nueveabismos.enganchar':'[%s] Engancharse a la raíz','hud.nueveabismos.soltar':'[%s] Soltarse con impulso',
+'nivel.nueveabismos.umbral':'El umbral','nivel.nueveabismos.umbral.sub':'Dejen aquí toda duda',
+'nivel.nueveabismos.abismo':'El abismo','nivel.nueveabismos.abismo.sub':'Dos caminos, un solo paso',
+'nivel.nueveabismos.puerta':'La puerta de los dos','nivel.nueveabismos.puerta.sub':'No se abre para uno',
+'nivel.nueveabismos.final':'El Lapidario','nivel.nueveabismos.final.sub':'Carga con un nombre que no es suyo',
+'nivel.nueveabismos.superado':'Descenso superado','nivel.nueveabismos.superado.sub':'Vayan juntos a la luz para repetirlo',
+'pista.nueveabismos.espera':'Espera a tu hermano','pista.nueveabismos.solo':'Nadie desciende solo: falta tu hermano',
+'pista.nueveabismos.raiz':'Mira a la raíz y pulsa [%s] para cruzar balanceándote','pista.nueveabismos.losa':'Pisa la losa: abre la reja de tu hermana',
+'pista.nueveabismos.reja':'Tu hermano debe cruzar y abrirte la reja','pista.nueveabismos.campana':'Golpea la campana para tender el puente',
+'pista.nueveabismos.cruza':'¡Cruza antes de que se desvanezca!','pista.nueveabismos.losa_puerta':'Quédate en la losa mientras suena la campana',
+'pista.nueveabismos.campana_puerta':'Golpea la campana cuando tu hermano pise la losa','pista.nueveabismos.salida':'Vayan juntos a la luz'})
+en=dict(es,**en)
+en.update({'item.nueveabismos.badajo':'Bell Clapper','hermano.nueveabismos.sepulturero':'Gravedigger','hermano.nueveabismos.campanera':'Bell Ringer',
+'hermano.nueveabismos.sepulturero.texto':'Reaper: a fast, long scythe. Cuts through groups, pins enemies from afar and swings from roots.',
+'hermano.nueveabismos.campanera.texto':'Clapper: a slow, crushing hammer. Breaks guards, bats enemies away and moves bridges and doors with bells.',
+'menu.nueveabismos.elige':'Who descends?','menu.nueveabismos.ocupado':'Your sibling already chose this one.',
+'menu.nueveabismos.continuar':'Continue','menu.nueveabismos.nueva':'New game','menu.nueveabismos.unirse':'Join your partner','menu.nueveabismos.opciones':'Options','menu.nueveabismos.salir':'Quit','menu.nueveabismos.partida':'Game %s  ·  %s',
+'menu.nueveabismos.direccion':'Address, if not listed','menu.nueveabismos.conectar':'Connect','menu.nueveabismos.buscando':'Searching the local network...','menu.nueveabismos.encontradas':'Games found:',
+'menu.nueveabismos.pausa':'Paused','menu.nueveabismos.seguir':'Resume','menu.nueveabismos.guardar':'Save and quit','menu.nueveabismos.desconectar':'Leave game',
+'juego.nueveabismos.completa':'This game already has both siblings.','juego.nueveabismos.volver':'Back to the last checkpoint',
+'hud.nueveabismos.caido':'You are down  ·  %s s','hud.nueveabismos.hermano_caido':'Your sibling is down!  %s s  ·  %s m away','hud.nueveabismos.levantar':'Hold [%s] to lift them','hud.nueveabismos.enganchar':'[%s] Grapple the root','hud.nueveabismos.soltar':'[%s] Leap off',
+'nivel.nueveabismos.umbral':'The Threshold','nivel.nueveabismos.umbral.sub':'Leave all doubt here','nivel.nueveabismos.abismo':'The Abyss','nivel.nueveabismos.abismo.sub':'Two paths, one step',
+'nivel.nueveabismos.puerta':'The Door of Two','nivel.nueveabismos.puerta.sub':'It opens for no one alone','nivel.nueveabismos.final':'The Gravebearer','nivel.nueveabismos.final.sub':'He carries a name that is not his',
+'nivel.nueveabismos.superado':'Descent complete','nivel.nueveabismos.superado.sub':'Walk into the light together to replay',
+'pista.nueveabismos.espera':'Wait for your sibling','pista.nueveabismos.solo':'No one descends alone: your sibling is missing','pista.nueveabismos.raiz':'Look at the root and press [%s] to swing across','pista.nueveabismos.losa':'Step on the slab: it opens your sister\'s gate',
+'pista.nueveabismos.reja':'Your brother must cross and open your gate','pista.nueveabismos.campana':'Strike the bell to raise the bridge','pista.nueveabismos.cruza':'Cross before it fades!','pista.nueveabismos.losa_puerta':'Stay on the slab while the bell rings',
+'pista.nueveabismos.campana_puerta':'Strike the bell while your brother is on the slab','pista.nueveabismos.salida':'Walk into the light together'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas
@@ -99,3 +138,101 @@ i=lambda v:struct.pack('>i',v)
 bl=[L('pos',3,[i(x),i(0),i(z)])+I('state',0)+b'\0' for x in range(5) for z in range(5)]
 nbt=b'\x0a\0\0'+I('DataVersion',3955)+L('size',3,[i(5)]*3)+L('palette',10,[b'\x08'+n('Name')+n('minecraft:stone')+b'\0'])+L('blocks',10,bl)+L('entities',10,[])+b'\0'
 gzip.open(R+'/data/nueveabismos/structure/vacio.nbt','wb').write(nbt)
+
+# --- 0.5.0: Badajo y piezas de los niveles ------------------------------------------------
+import os
+for d in('textures/block','models/block','blockstates'): os.makedirs(A+d,exist_ok=True)
+def dump(o,ruta): json.dump(o,open(ruta,'w'),indent=1)
+# Badajo: hierro viejo, bronce, cuero y la fisura encendida
+s=Image.new('RGBA',(32,32))
+noise(s,0,0,8,32,(62,60,64),12); noise(s,8,0,8,32,(150,106,52),14); noise(s,16,0,8,32,(78,48,34),10); noise(s,24,0,8,32,(238,168,72),16)
+for y in range(0,32,3):
+    for x in range(16,24): s.putpixel((x,min(31,y+(x-16)//4)),(48,28,20,255))
+for y in(2,3,16,17,29,30):
+    for x in range(8,16): s.putpixel((x,y),(196,146,78,255) if y%2 else (104,70,34,255))
+for _ in range(46):
+    x,y=random.randint(0,7),random.randint(0,31); s.putpixel((x,y),(104,62,42,255))      # óxido
+s.save(A+'textures/item/badajo.png')
+els=[]
+el([7.2,-10,7.2],[8.8,18,8.8],0)                                   # vástago
+el([6.8,-7,6.8],[9.2,3,9.2],2); el([6.6,8,6.6],[9.4,9.5,9.4],1)    # cuero y abrazadera
+el([6.4,-12.5,6.4],[9.6,-10,9.6],1); el([7.4,-14.5,6],[8.6,-12.5,10],0)  # argolla rota
+el([6,17,6],[10,19,10],1)
+for y0,y1,r in((19,21,3.4),(21,24,4.8),(24,28,5.8),(28,30,4.8),(30,31.5,3)): el([8-r,y0,8-r],[8+r,y1,8+r],0)
+el([1.9,25.2,1.9],[14.1,26.8,14.1],1)                              # faja de bronce
+el([7.4,20,2.6],[8.6,29,3.4],3); el([7.4,20,12.6],[8.6,29,13.4],3); el([1.6,25.7,7.2],[14.4,26.3,8.8],3)  # fisura
+DB=dict(D,gui={'rotation':[25,20,-42],'translation':[-1.4,-1.8,0],'scale':[.42,.42,.42]})
+dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/badajo','particle':'nueveabismos:item/badajo'},'elements':els,'display':DB},A+'models/item/badajo.json')
+def textura(nombre,f):
+    im=Image.new('RGBA',(16,16)); f(im); im.save(A+f'textures/block/{nombre}.png')
+def cubo(a,b,tex,uv=None,lados=('north','south','east','west','up','down')):
+    return {'from':a,'to':b,'faces':{k:dict({'texture':'#'+tex},**({'uv':uv} if uv else {'uv':[0,0,16,16]})) for k in lados}}
+def bloque(nombre,modelo,estados=None):
+    dump(modelo,A+f'models/block/{nombre}.json')
+    if estados is not False: dump({'variants':estados or {'':{'model':f'nueveabismos:block/{nombre}'}}},A+f'blockstates/{nombre}.json')
+# campana de bronce agrietada, mayor que un bloque
+def bronce(im):
+    noise(im,0,0,16,16,(158,112,56),12)
+    for y,c in((2,(204,154,84)),(3,(112,76,38)),(12,(204,154,84)),(13,(112,76,38))):
+        for x in range(16): im.putpixel((x,y),c+(255,))
+    for x,y in((9,4),(9,5),(10,6),(9,7),(8,8),(9,9),(9,10),(10,11)): im.putpixel((x,y),(255,196,96,255))
+    for _ in range(14): im.putpixel((random.randint(0,15),random.randint(0,15)),(96,132,104,255))   # verdín
+textura('campana',bronce)
+capas=((-6,-3,14),(-3,3,11),(3,9,9),(9,13,6.5),(13,16,3))
+bloque('campana',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/campana','particle':'nueveabismos:block/campana'},
+ 'elements':[cubo([8-r,y0,8-r],[8+r,y1,8+r],'t') for y0,y1,r in capas]})
+# raíz colgante con brotes de luz
+def raiz(im):
+    for x0 in(4,7,8,11):
+        x=x0
+        for y in range(16):
+            if random.random()<.3: x=max(1,min(14,x+random.choice((-1,1))))
+            im.putpixel((x,y),(92,66,46,255)); im.putpixel((x+1,y),(62,44,32,255))
+    for x,y in((5,5),(10,8),(7,12),(12,13),(3,10)):
+        im.putpixel((x,y),(143,227,208,255)); im.putpixel((x,y+1),(84,160,146,255))
+textura('raiz_colgante',raiz)
+bloque('raiz_colgante',{'parent':'minecraft:block/cross','textures':{'cross':'nueveabismos:block/raiz_colgante'}})
+# losa funeraria, apagada y pisada
+def losa(c):
+    def f(im):
+        noise(im,0,0,16,16,(74,72,76),7)
+        for k in range(16):
+            for x,y in((k,0),(0,k)): im.putpixel((x,y),(104,102,104,255))
+            for x,y in((k,15),(15,k)): im.putpixel((x,y),(42,40,44,255))
+        for x in range(4,12):
+            for y in(4,11): im.putpixel((x,y),c)
+        for y in range(4,12):
+            for x in(4,11): im.putpixel((x,y),c)
+        for x,y in((7,7),(8,7),(7,8),(8,8)): im.putpixel((x,y),c)
+    return f
+textura('losa',losa((92,140,130,255))); textura('losa_pulsada',losa((170,255,236,255)))
+for n in('losa','losa_pulsada'): bloque(n,{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/{n}'}},False)
+dump({'variants':{'pulsada=false':{'model':'nueveabismos:block/losa'},'pulsada=true':{'model':'nueveabismos:block/losa_pulsada'}}},A+'blockstates/losa.json')
+# reja de hierro
+def reja(im):
+    for x in(2,3,7,8,12,13):
+        for y in range(16): im.putpixel((x,y),(58,56,62,255) if x in(2,7,12) else (34,32,38,255))
+    for x in range(16):
+        im.putpixel((x,7),(82,78,84,255)); im.putpixel((x,8),(40,38,44,255))
+    for x in(2,7,12): im.putpixel((x,7),(170,122,62,255)); im.putpixel((x+1,7),(170,122,62,255))
+textura('reja',reja)
+bloque('reja',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/reja','particle':'nueveabismos:block/reja'},
+ 'elements':[cubo([0,0,6],[16,16,6],'t',lados=('north','south')),cubo([0,0,10],[16,16,10],'t',lados=('north','south'))]})
+# puente de ánimas
+def puente(im):
+    for x in range(16):
+        for y in range(16):
+            d=random.randint(-14,14); borde=x in(0,15) or y in(0,15)
+            im.putpixel((x,y),(110+d,210+d,192+d,235 if borde else 150))
+textura('puente',puente)
+bloque('puente',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/puente'}})
+# mundo de la partida: vacío, sin día, clima ni criaturas
+DT=R+'/data/nueveabismos/'
+for d in('dimension_type','worldgen/biome','worldgen/world_preset'): os.makedirs(DT+d,exist_ok=True)
+dump({'ambient_light':.42,'bed_works':False,'coordinate_scale':1.0,'effects':'nueveabismos:abismo','has_ceiling':False,'has_raids':False,'has_skylight':False,
+ 'height':256,'infiniburn':'#minecraft:infiniburn_overworld','logical_height':256,'min_y':0,'fixed_time':18000,'monster_spawn_block_light_limit':0,'monster_spawn_light_level':0,
+ 'natural':False,'piglin_safe':False,'respawn_anchor_works':False,'ultrawarm':False},DT+'dimension_type/abismo.json')
+dump({'carvers':{},'downfall':0,'effects':{'ambient_sound':'minecraft:ambient.soul_sand_valley.loop','additions_sound':{'sound':'minecraft:ambient.soul_sand_valley.additions','tick_chance':.006},
+ 'fog_color':0x141C22,'sky_color':0x0C1216,'water_color':0x2F5A5A,'water_fog_color':0x0A1414,'particle':{'options':{'type':'minecraft:ash'},'probability':.004}},
+ 'features':[],'has_precipitation':False,'spawn_costs':{},'spawners':{},'temperature':1},DT+'worldgen/biome/abismo.json')
+dump({'dimensions':{'minecraft:overworld':{'type':'nueveabismos:abismo','generator':{'type':'minecraft:flat','settings':{'biome':'nueveabismos:abismo','features':False,'lakes':False,'layers':[],'structure_overrides':[]}}}}},DT+'worldgen/world_preset/descenso.json')

@@ -2,6 +2,7 @@ package com.nueveabismos.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nueveabismos.client.AnimacionJugador;
+import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.entidad.SegadoraLanzada;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -17,11 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemInHandLayer.class)
 abstract class ObjetoEnManoMixin {
-    /** Mientras la Segadora está lanzada, la mano se ve vacía. */
+    /** Mientras la Segadora está lanzada, o si el jugador ha caído, la mano se ve vacía. */
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void nueveabismos$ocultar(LivingEntity e, ItemStack objeto, ItemDisplayContext contexto, HumanoidArm brazo,
                                       PoseStack pose, MultiBufferSource buffer, int luz, CallbackInfo ci) {
-        if (e instanceof Player j && brazo == j.getMainArm() && SegadoraLanzada.fueraDeLaMano(j)) ci.cancel();
+        if (e instanceof Player j && brazo == j.getMainArm() && (SegadoraLanzada.fueraDeLaMano(j) || Caidos.caido(j))) ci.cancel();
     }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",

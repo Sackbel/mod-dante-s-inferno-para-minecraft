@@ -1,7 +1,11 @@
 package com.nueveabismos.combate;
 
 import com.nueveabismos.NueveAbismos;
+import com.nueveabismos.juego.Hermano;
+import com.nueveabismos.juego.Partida;
+import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,9 +21,14 @@ public final class Paquetes {
     public static Consumer<Estado> alRecibirEstado = p -> {};
     public static Consumer<Impacto> alRecibirImpacto = p -> {};
     public static Consumer<Furia> alRecibirFuria = p -> {};
+    public static Consumer<Espera> alRecibirEspera = p -> {};
+    public static Consumer<Caido> alRecibirCaido = p -> {};
+    public static Consumer<Gancho> alRecibirGancho = p -> {};
+    public static Consumer<Elegir> alRecibirElegir = p -> {};
 
     public enum Tipo {
-        LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, LANZAR, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN;
+        LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, ESPECIAL, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN,
+        LEVANTAR_INICIO, LEVANTAR_FIN, SOLTAR;
         private static final Tipo[] TODOS = values();
     }
 
@@ -65,17 +74,75 @@ public final class Paquetes {
         @Override public Type<Impacto> type() { return TIPO; }
     }
 
+    /** Servidor a su jugador: ticks que faltan para repetir el ataque especial. */
+    public record Espera(int ticks) implements CustomPacketPayload {
+        public static final Type<Espera> TIPO = new Type<>(NueveAbismos.id("espera"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Espera> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Espera::ticks, Espera::new);
+        @Override public Type<Espera> type() { return TIPO; }
+    }
+
+    /** Servidor a clientes: jugador caído, ticks que le quedan (-1 si ya está en pie) y cuánto lo han levantado, de 0 a 1. */
+    public record Caido(int entidad, int quedan, float progreso) implements CustomPacketPayload {
+        public static final Type<Caido> TIPO = new Type<>(NueveAbismos.id("caido"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Caido> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Caido::entidad, ByteBufCodecs.INT, Caido::quedan, ByteBufCodecs.FLOAT, Caido::progreso, Caido::new);
+        @Override public Type<Caido> type() { return TIPO; }
+    }
+
+    /** Servidor a clientes: raíz de la que se cuelga un jugador, o vacío si se suelta. */
+    public record Gancho(int entidad, Optional<BlockPos> raiz) implements CustomPacketPayload {
+        public static final Type<Gancho> TIPO = new Type<>(NueveAbismos.id("gancho"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Gancho> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Gancho::entidad, ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Gancho::raiz, Gancho::new);
+        @Override public Type<Gancho> type() { return TIPO; }
+    }
+
+    /** Cliente a servidor: engancharse a una raíz. */
+    public record Enganche(BlockPos raiz) implements CustomPacketPayload {
+        public static final Type<Enganche> TIPO = new Type<>(NueveAbismos.id("enganche"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Enganche> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Enganche::raiz, Enganche::new);
+        @Override public Type<Enganche> type() { return TIPO; }
+    }
+
+    /** Servidor a su jugador: debe elegir hermano; {@code ocupado} es el que ya tiene el otro. */
+    public record Elegir(int ocupado) implements CustomPacketPayload {
+        public static final Type<Elegir> TIPO = new Type<>(NueveAbismos.id("elegir"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Elegir> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Elegir::ocupado, Elegir::new);
+        @Override public Type<Elegir> type() { return TIPO; }
+    }
+
+    /** Cliente a servidor: hermano elegido. */
+    public record Eleccion(int hermano) implements CustomPacketPayload {
+        public static final Type<Eleccion> TIPO = new Type<>(NueveAbismos.id("eleccion"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Eleccion> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Eleccion::hermano, Eleccion::new);
+        @Override public Type<Eleccion> type() { return TIPO; }
+    }
+
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("5");
+        var r = evento.registrar("6");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });
+        r.playToServer(Enganche.TIPO, Enganche.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer j) Combate.enganchar(j, p.raiz());
+        });
+        r.playToServer(Eleccion.TIPO, Eleccion.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer j) Partida.elegir(j, Hermano.de(p.hermano()));
+        });
+        r.playToClient(Espera.TIPO, Espera.CODEC, (p, c) -> alRecibirEspera.accept(p));
+        r.playToClient(Caido.TIPO, Caido.CODEC, (p, c) -> alRecibirCaido.accept(p));
+        r.playToClient(Gancho.TIPO, Gancho.CODEC, (p, c) -> alRecibirGancho.accept(p));
+        r.playToClient(Elegir.TIPO, Elegir.CODEC, (p, c) -> alRecibirElegir.accept(p));
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));
         r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));
         r.playToClient(Impacto.TIPO, Impacto.CODEC, (p, c) -> alRecibirImpacto.accept(p));
     }
 
-    static void enviar(ServerPlayer j, CustomPacketPayload paquete) {
+    public static void enviar(ServerPlayer j, CustomPacketPayload paquete) {
         if (j.connection.hasChannel(paquete.type())) PacketDistributor.sendToPlayer(j, paquete);
     }
 

@@ -31,9 +31,23 @@ public enum Movimiento {
     ESQUIVA(11, -1, 7, 0, 0, 0, 0, 0, 0),
     BLOQUEO(Integer.MAX_VALUE, -1, 0, 0, 0, 0, 0, 0, 0),
     PARRY(9, -1, 3, 0, 0, 0, 0, 0, 0),
-    REMATE(34, 19, 34, 0, 0, 0, 0, 0, 0);
+    REMATE(34, 19, 34, 0, 0, 0, 0, 0, 0),
+    // Badajo: más lento, más daño y mucho más aguante
+    BADAJO1(16, 5, 9, 1.05F, 3.2F, 130, 11, 0.3F, 0.25F),
+    BADAJO2(16, 5, 9, 1.05F, 3.2F, 130, 11, 0.3F, 0.25F),
+    BADAJO3(27, 11, 20, 1.9F, 3.5F, 90, 22, 0.4F, 0.40F, Reaccion.DERRIBO),
+    BADAJO_CORRIENDO(23, 8, 16, 1.7F, 3.4F, 100, 18, 0.4F, 0.75F, Reaccion.DERRIBO),
+    BADAJO_CONTRA(23, 6, 16, 2.3F, 3.6F, 140, 24, 0.5F, 0.40F),
+    /** Golpe al suelo cuya onda avanza en línea recta y rompe guardias. */
+    ONDA(27, 11, 21, 1.6F, 5.5F, 44, 26, 0.3F, 0.20F, Reaccion.DERRIBO),
+    BATAZO(24, 9, 17, 1.9F, 3.6F, 160, 20, 0, 0.40F, Reaccion.BATEAR),
+    BADAJO_CARGADO(31, 13, 25, 2.5F, 4.8F, 360, 32, 0, 0.30F, Reaccion.LANZAR),
+    CAMPANADA(26, 10, 21, 0, 0, 0, 0, 0, 0),
+    /** Duran hasta que se sueltan. */
+    LEVANTAR(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0),
+    BALANCEO(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0);
 
-    public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR }
+    public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 
     private static final Movimiento[] TODOS = values();
 
@@ -70,29 +84,16 @@ public enum Movimiento {
 
     public boolean esPuno() { return this == PUNO1 || this == PUNO2 || this == PUNO3 || this == PUNO_FUERTE; }
 
-    /** Pesado que corresponde según el golpe del combo tras el que se pide. */
-    Movimiento pesadoTras() {
-        return switch (this) {
-            case LIGERO2 -> BARRIDO;
-            case LIGERO3 -> ASCENDENTE;
-            default -> PESADO;
-        };
-    }
+    public boolean esDeBadajo() { return ordinal() >= BADAJO1.ordinal() && ordinal() <= CAMPANADA.ordinal(); }
+
+    /** Golpes que apartan un escudo o una lápida. */
+    public boolean rompeGuardia() { return this == EMPUJON || this == CARGADO || this == ONDA || this == BADAJO_CARGADO; }
 
     Movimiento siguientePuno() {
         return switch (this) {
             case PUNO1 -> PUNO2;
             case PUNO2 -> PUNO3;
             default -> PUNO1;
-        };
-    }
-
-    Movimiento siguienteLigero() {
-        return switch (this) {
-            case LIGERO1, CORRIENDO, CONTRAATAQUE -> LIGERO2;
-            case LIGERO2 -> LIGERO3;
-            case LIGERO3 -> LIGERO4;
-            default -> LIGERO1;
         };
     }
 }

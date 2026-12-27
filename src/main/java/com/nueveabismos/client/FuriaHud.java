@@ -39,12 +39,14 @@ final class FuriaHud {
             g.fillGradient(0, h - h / 6, w, h, 0x003FBFA8, color);
         }
         if (!Combate.armado(mc.player)) return;
-        int x = 8, y = h - 14;
+        boolean partida = Interfaz.enPartida();
+        int x = partida ? Interfaz.MARGEN : 8, y = h - 14;
         boolean llena = !activa && carga >= 1;
         g.fill(x - 1, y - 1, x + ANCHO + 1, y + 6, 0xB0101418);
         g.fill(x, y, x + Math.round(ANCHO * mostrada), y + 5, activa || llena ? VERDE : APAGADO);
         if (llena) {
             Component t = Component.translatable("hud.nueveabismos.furia", Controles.FURIA.getTranslatedKeyMessage());
+            if (partida) y -= 18;
             g.fill(x - 1, y - 14, x + 5 + mc.font.width(t), y - 2, 0xB0101418);
             g.drawString(mc.font, t, x + 2, y - 12, VERDE);
         }

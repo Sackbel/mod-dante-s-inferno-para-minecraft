@@ -1,0 +1,17 @@
+{
+ "dimensions": {
+  "minecraft:overworld": {
+   "type": "nueveabismos:abismo",
+   "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+     "biome": "nueveabismos:abismo",
+     "features": false,
+     "lakes": false,
+     "layers": [],
+     "structure_overrides": []
+    }
+   }
+  }
+ }
+}
