@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
 /** Barras de vida y aguante, marca del enemigo fijado y destello que anuncia cada ataque. */
 final class Indicadores {
-    private static final int BLANCO = 0xFFF4F1E6, ROJO = 0xFFE5352B, VERDE_ALMA = 0xFF8FE3D0;
+    private static final int BLANCO = 0xFFF4F1E6, ROJO = 0xFFE5352B, VERDE_ALMA = 0xFF8FE3D0, AMBAR = 0xFFFFB02E;
 
     private Indicadores() {}
 
@@ -42,12 +42,15 @@ final class Indicadores {
         }
         if (rematable && o.distanceTo(mc.player) < Combate.ALCANCE_REMATE) {
             Component t = Component.translatable("hud.nueveabismos.rematar", Controles.PESADO.getTranslatedKeyMessage());
-            mc.font.drawInBatch(t, -mc.font.width(t) / 2F, -13, VERDE_ALMA, false, pose.last().pose(), buffer,
-                    Font.DisplayMode.NORMAL, 0x90101418, LightTexture.FULL_BRIGHT);
+float mitad = mc.font.width(t) / 2F;
+            rect(pose, buffer, -mitad - 3, -15, mitad + 3, -3, 0, 0xD0101418);
+            pose.translate(0, 0, 0.6F);
+            mc.font.drawInBatch(t, -mitad, -13, VERDE_ALMA, false, pose.last().pose(), buffer,
+                    Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();
 
-        if (fijado) rombo(mc, pose, buffer, o.getBbHeight() * 0.6F, o.getBbWidth() * 0.5F + 0.35F, 0.09F, VERDE_ALMA);
+        if (fijado) rombo(mc, pose, buffer, o.getBbHeight() * 0.6F, o.getBbWidth() * 0.5F + 0.35F, 0.11F, AMBAR);
         if (enemigo != null && enemigo.estaAtacando()) {
             float falta = enemigo.ticksAviso(enemigo.accion()) - enemigo.tiempoAccion() - e.getPartialTick();
             if (falta > 0 && falta < 10) {
