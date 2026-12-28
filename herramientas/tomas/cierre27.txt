@@ -1,0 +1,47 @@
+# Nivel 12: la escena que lo cierra.
+1: /nivel 12
+espera 60
+1: /salta 60
+espera 150
+1: /salta 0
+1: /solas
+1: /pelea ojo
+espera 40
+1: /escena segundo.cierre
+espera 30
+espera 62
+foto c01
+espera 62
+foto c02
+espera 62
+foto c03
+espera 62
+foto c04
+espera 62
+foto c05
+espera 62
+foto c06
+espera 62
+foto c07
+espera 62
+foto c08
+espera 62
+foto c09
+espera 62
+foto c10
+espera 62
+foto c11
+espera 62
+foto c12
+espera 62
+foto c13
+espera 62
+foto c14
+espera 62
+foto c15
+espera 62
+foto c16
+espera 62
+foto c17
+espera 62
+foto c18

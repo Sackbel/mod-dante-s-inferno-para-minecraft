@@ -63,6 +63,7 @@ final class EscenasSegundo {
         Ganchos.escena("segundo.caballero", EscenasSegundo::caballero);
         Ganchos.escena(MENCIA, EscenasSegundo::mencia);
         Ganchos.escena(SILLA, EscenasSegundo::silla);
+        Ganchos.escena(CierreSegundo.ID, c -> new CierreSegundo(c).escena());
         // «java figura quien sala x z giro»: alguien que ya está ahí, a la vista, cuando llegan a la escena siguiente
         Ganchos.accion("figura", () -> deUnaVez((c, d) -> {
             Vec3 p = c.en(d.get(1), Integer.parseInt(d.get(2)), 0, Integer.parseInt(d.get(3)));

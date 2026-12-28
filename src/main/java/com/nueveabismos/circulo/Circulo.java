@@ -161,7 +161,8 @@ public final class Circulo extends Mapa {
         Sala s = obra.salas.get(sala);
         levantarCerca(new BlockPos(s.x, s.y, s.z));
     }
-    private void recoger() {
+    /** Se lleva todo lo que ha puesto una escena. */
+    void recoger() {
         utileria.forEach(Entity::discard);
         utileria.clear();
         luz = null;

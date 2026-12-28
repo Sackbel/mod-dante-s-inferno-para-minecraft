@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.26.0
+
+- **Cinco escenas nuevas en el segundo círculo,** repartidas por el recorrido. Los dos las viven a la vez, aunque no siempre lo mismo.
+- **Decisiones que cuentan:** se guardan, y alguna cambia lo que viene después. No siempre deciden los dos.
+- **Conversaciones por el camino** y avisos a gritos en las peleas. Alguna depende de lo que se hiciera en el primer círculo.
+- **El viento se ve cruzar** las escenas.
+- Todavía sin el jefe del segundo círculo: llega en la próxima versión.
+
 ## 0.25.0
 
 - **Los dos combates especiales del segundo círculo,** con enemigos, animaciones y ataques nuevos. Cada uno tiene sus propias reglas, y a mitad de la pelea se complican.

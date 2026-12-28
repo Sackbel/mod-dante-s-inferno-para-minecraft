@@ -5,7 +5,7 @@ body{margin:0;background:#15161a;overflow:hidden}canvas{display:block}
 h1{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font:34px C;color:#e2d6bd;letter-spacing:3px;text-shadow:0 2px 8px #000}</style>
 <body><h1></h1><script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
 <script type=module>
-// Los dos hermanos, con piezas de caja. ?v=david|daniel|juntos|olvidado|lapidario|rastrero|cantero|escribano|partera|alguacil|pretendiente|novia|juez|enemigos los dibuja; window.exportar(nombre) da los huesos, las caras y la textura.
+// Los dos hermanos, con piezas de caja. ?v=david|daniel|juntos|olvidado|lapidario|rastrero|cantero|escribano|partera|alguacil|pretendiente|novia|reina|consorte|juez|enemigos los dibuja; window.exportar(nombre) da los huesos, las caras y la textura.
 // Medidas en dieciseisavos de bloque, con los pies en y = 0 y el frente hacia +z. Cada hueso gira alrededor de su origen.
 import * as T from 'three';
 const Q=new URLSearchParams(location.search),V=Q.get('v')||'juntos',W=innerWidth,H=innerHeight,D=2;
@@ -706,6 +706,72 @@ async function vecino(o){const g=new T.Group(),C=gr(hs(g,'cadera',[0,13,0]),[0,-
   if(o.espada){caja(m,[0,.2,0],[3.4,3.2,3.5],M.aceroO);if(s<0){const v=hs(m,'espada',[0,-.2,.4]);caja(v,[0,0,-3.4],[1.9,1.9,1.5],M.bronce);caja(v,[0,0,-.4],[1.1,1.1,4.8],M.cueroO);caja(v,[0,0,2.4],[7.4,1.3,1.2],M.aceroO);caja(v,[0,0,14],[2.3,.6,22.4],M.acero);caja(v,[0,0,13],[.7,.8,18],M.aceroO);caja(v,[0,0,25.8],[1.2,.5,1.6],M.acero)}}
   if(o.baston&&s<0){const v=hs(m,'baston',[0,0,0]);caja(v,[0,0,-4],[1,1,17],M.cana);caja(v,[0,0,4.8],[1.6,1.6,1.4],M.cana)}}
  return g}
+// --- el jefe del segundo círculo: son dos
+Object.assign(M,{noche:{c:[74,54,104],n:8,e:'tela'}, nocheO:{c:[42,30,64],n:7,e:'tela'}, bruma:{c:[158,152,184],n:8,e:'tela'}, plata:{c:[188,194,208],n:14,e:'metal'}, plataO:{c:[116,120,140],n:12,e:'metal'},
+ ciclon:{c:[206,222,255],n:8,e:'',luz:1}, vidrio:{c:[134,176,206],n:16,e:'metal'}, porcelana:{c:[226,218,216],n:5,e:'piel'}, puntada:{c:[255,206,104],n:12,e:'',luz:1}, ventisca:{c:[206,208,226],n:9,e:'pelo'}, ventiscaO:{c:[146,146,178],n:9,e:'pelo'},
+ remiendo:{c:[122,58,54],n:9,e:'tela'}, remiendo2:{c:[76,96,72],n:9,e:'tela'}, remiendo3:{c:[150,122,78],n:9,e:'tela'}, remiendo4:{c:[62,78,112],n:9,e:'tela'}, carne:{c:[178,152,142],n:7,e:'piel'}, carneO:{c:[132,108,112],n:7,e:'piel'}});
+const cose=(g,x,y,z,n,dx,dy)=>{for(let i=0;i<n;i++)caja(g,[x+dx*i,y+dy*i,z],[.4,1.5,.35],M.puntada,{r:[0,0,(i%2?.5:-.5)+(dx?0:1.57)]})};
+async function reina(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,21,0]),[0,-21,0]),B=gr(hs(C,'torso',[0,21.8,0],[-.06,-.1,0]),[0,-21.8,0]);
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*2.1,20.6,0],[s<0?.06:-.1,0,s*.03]);caja(l,[0,-4.8,0],[3.2,10,3.4],M.nocheO);const r=hs(l,'pierna'+k,[0,-9.8,0],[.06,0,0]);caja(r,[0,-4.2,0],[2.5,9.2,2.7],M.porcelana);for(let i=0;i<3;i++)caja(r,[0,-1.6-i*2.6,0],[2.8,.5,3],M.plataO);const p=hs(r,'pie'+k,[0,-9.2,0]);caja(p,[0,-.6,1],[2.4,1.3,5.2],M.plata);caja(p,[0,-.9,-1.4],[.8,1.6,.8],M.plataO)}
+ // falda: por dentro es tormenta y por fuera, vestido
+ [[-4.2,5,5.4,19.6,-.3],[0,5.4,5,18.4,-.34],[4.2,5,5.4,19.2,-.3],[-4.2,-5,5.4,20,.32],[0,-5.4,5.4,20.4,.36],[4.2,-5,5.4,20,.32]].forEach(([x,z,w,h,rx],i)=>{const t=i<3?1:-1,f=hs(C,'faldon'+(i+1),[x*.8,22,z*.8],[0,0,0],[rx,0,x*.045]);
+  caja(f,[0,-h/2,0],[w,h,.8],i%2?M.nocheO:M.noche,{roto:3,f:i});caja(f,[0,-h*.32,t*.6],[w*.8,h*.62,.6],i%2?M.noche:M.bruma,{roto:4,f:i+2});caja(f,[0,-1.2,t*.9],[w*.9,1.4,.7],M.plataO);caja(f,[(i%3-1)*.6,-h*.66,t*.62],[.5,h*.5,.4],M.plata,{r:[0,0,(i%3-1)*.05]})});
+ for(const s of[-1,1]){const f=hs(C,'faldon'+(s<0?7:8),[s*5.2,22,0],[0,0,0],[0,0,s*.36]);caja(f,[0,-9.8,0],[.8,19.6,9.6],M.noche,{roto:3,f:s+4});caja(f,[s*.6,-6.4,0],[.6,12.4,7.4],M.bruma,{roto:4,f:s+7});caja(f,[s*.9,-1.2,0],[.7,1.4,8.6],M.plataO);
+  // paniers de plata: la jaula asoma por las caderas
+  for(let i=0;i<3;i++)caja(C,[s*(6.4+i*.5),23.4-i*1.9,0],[.7,.7,7.4-i],M.plata,{r:[0,0,s*.2]});for(const z of[-3,0,3])caja(C,[s*6.6,21.6,z],[.6,5,.6],M.plataO,{r:[0,0,s*.3]})}
+ caja(C,[0,22.4,0],[8.2,2,6.4],M.nocheO);caja(C,[0,23,3.4],[3.4,3.4,.8],M.plata,{r:[0,0,.785]});caja(C,[0,23,3.9],[1.4,1.4,.5],M.ciclon,{r:[0,0,.785]});
+ // el talle es una jaula, y dentro no hay nadie: solo sopla
+ caja(B,[0,24,0],[5.8,2.4,4.4],M.noche);const lu=hs(B,'luz',[0,27.8,0]);caja(lu,[0,0,0],[2.4,5.4,2.2],M.ciclon);caja(lu,[.9,1.4,.4],[1.4,2.6,1.6],M.ciclon,{r:[.3,.4,.5]});
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;caja(B,[Math.sin(a)*3,27.6,Math.cos(a)*2.4],[.65,7,.65],M.plata,{r:[Math.cos(a)*.1,0,-Math.sin(a)*.12]})}for(const y of[25.6,28,30.2])for(let i=0;i<8;i++){const a=i*Math.PI/4;caja(B,[Math.sin(a)*(2.7+(y-25)*.12),y,Math.cos(a)*(2.2+(y-25)*.08)],[2.4,.4,.5],M.plataO,{r:[0,a,0]})}
+ caja(B,[0,32.8,-.2],[9.2,4,5.6],M.noche);caja(B,[0,32.2,2.7],[5,2.6,.8],M.porcelana);for(const s of[-1,1]){caja(B,[s*3.4,33.4,2.8],[3,1,.8],M.plata,{r:[0,0,s*.5]});caja(B,[s*5.4,34.6,0],[4.4,2.4,5.4],M.bruma,{r:[0,0,-s*.35],roto:1,f:s+2});caja(B,[s*6.6,35.4,-.4],[1.2,4.4,3.6],M.plata,{r:[0,0,-s*.6]})}
+ caja(B,[0,36,0],[2.7,3.6,2.8],M.porcelana);caja(B,[0,35.2,0],[3.4,1,3.5],M.plata);
+ // gola de vidrios rotos, como el rosetón de una ventana que ha reventado
+ for(let i=0;i<9;i++){const a=(i-4)*.36,h=9.5+((i*5)%4)*1.4;caja(B,[Math.sin(a)*(4.4+h*.42),35.4+Math.cos(a)*(h*.42+1),-3.4-Math.cos(a)*.6],[2,h,.5],i%3==1?M.vidrio:i%3?M.noche:M.plata,{r:[-.22,0,-a]});if(i%2==0)caja(B,[Math.sin(a)*(4.4+h*.9),35.4+Math.cos(a)*(h*.9+1),-3.9],[.9,2.6,.4],M.ciclon,{r:[-.22,0,-a]})}
+ // cola del vestido, que el viento nunca deja caer
+ [[-4.4,27],[-1.5,33],[1.5,34],[4.4,28]].forEach(([x,l],i)=>{const q=hs(B,'capa'+i,[x,33,-3.6],[0,0,0],[.56,0,x*.05]);caja(q,[0,-l/2,0],[3.2,l,.5],i%2?M.noche:M.nocheO,{roto:6,f:i+1});caja(q,[0,-l*.4,-.4],[1.8,l*.7,.4],M.bruma,{roto:6,f:i+4})});
+ // cabeza de porcelana, agrietada de tanto llamar
+ const c=hs(B,'cabeza',[0,37.4,.3],[.1,.12,0]);caja(c,[0,4.4,0],[5.8,7.6,5.6],M.porcelana,{p:{4:(f,a,b)=>{for(const x of[1,a-5]){f('#1c1426',x,5,4,3);f('#4c3a5c',x+1,8,1,b-9);f('#4c3a5c',x+2,8,1,b-11)}f('#a08a96',a/2-1|0,8,2,2);f('#5a1830',4,12,a-8,1);f('#2a0c1c',5,13,a-10,1);f('#6a5a70',7,0,1,3);f('#6a5a70',8,2,1,2);f('#6a5a70',9,3,1,1);f('#6a5a70',a-2,9,1,4)}}});
+ for(const s of[-1,1])caja(c,[s*1.5,5.5,2.95],[1.1,.6,.25],M.ciclon,{r:[0,0,s*.18]});caja(c,[0,8.2,-1],[6.6,2.2,5.6],M.ventisca);caja(c,[0,4.6,-3],[6.4,8,1.4],M.ventiscaO);for(const s of[-1,1])caja(c,[s*3.2,3.4,-.8],[.9,8.4,3.2],M.ventisca,{roto:3,f:s+2});
+ // el pelo se le va hacia arriba, como en el agua
+ [[-2.4,0,-.5],[2.4,1,-.6],[0,1.6,-.9],[-1.6,-1.6,-1.2],[1.8,-1.4,-1.1],[0,-2.6,-1.5]].forEach(([x,z,rx],i)=>{const h=8+(i*3)%4,a=hs(c,'pelo'+i,[x,8.6,z-1],[0,0,0],[rx,0,-x*.13]);caja(a,[0,h/2-1,0],[2.4,h,2],i%2?M.ventiscaO:M.ventisca);const d=hs(a,'punta'+i,[0,h-1.4,0],[0,0,0],[-.35,0,x*.1]);caja(d,[0,3.4,0],[1.7,8,1.4],i%2?M.ventisca:M.ventiscaO);caja(d,[.2,8,0],[.8,4,.7],M.ventisca,{r:[0,0,.15]})});
+ // corona de esquirlas que no llega a tocarla
+ const co=hs(c,'corona',[0,11,-.6]);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,h=3+(i*4)%5;caja(co,[Math.sin(a)*4.6,h/2,Math.cos(a)*4.4],[1.3,h,.5],i%3?M.plata:M.vidrio,{r:[Math.cos(a)*.2,a,-Math.sin(a)*.2]});caja(co,[Math.sin(a)*4.5,0,Math.cos(a)*4.3],[3,.8,.6],M.plataO,{r:[0,a,0]})}
+ // brazos larguísimos, hechos a no llegar
+ for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*5.8,33.4,0],s<0?[-.9,0,-.5]:[-.4,0,.6]);caja(b,[0,-4.6,0],[2.6,10,2.8],M.nocheO);caja(b,[0,-1,0],[3.6,4,3.8],M.noche);caja(b,[0,-6.6,0],[3,.8,3.2],M.plata);const a=hs(b,'codo'+k,[0,-9.2,0],[-.6,0,0]);
+  caja(a,[0,-4.2,0],[2,9,2.2],M.porcelana);caja(a,[0,-1.4,0],[2.8,3.4,3],M.noche,{roto:1,f:s+3});for(const y of[-4,-6.4])caja(a,[0,y,0],[2.3,.5,2.5],M.plata);
+  const j=hs(a,'jiron'+k,[0,-1,-1.2],s<0?[1.5,0,0]:[1.1,0,0]);caja(j,[0,-7.4,0],[4,15,.5],M.noche,{roto:5,f:s+6});caja(j,[0,-5.6,-.4],[2.6,11,.4],M.bruma,{roto:5,f:s+8});
+  const m=hs(a,'mano'+k,[0,-9,0]);caja(m,[0,-1,0],[1.9,2.6,2.8],M.porcelana);for(let i=0;i<4;i++){caja(m,[0,-3.6,-1.1+i*.8],[.65,3.4,.55],M.porcelana,{r:[(1.5-i)*.1,0,s*.08]});caja(m,[-s*.3,-6.4,(-1.1+i*.8)*1.3],[.45,3.4,.45],M.plata,{r:[(1.5-i)*.14,0,-s*.12]})}}
+ // él, puesto: la abraza por la espalda y le tapa media cara
+ const y=hs(B,'suyo',[0,33,-3]);caja(y,[0,-1.6,-.8],[8.4,8.4,2.6],M.remiendo4);caja(y,[2,-2,-2.2],[3.4,5,.6],M.remiendo);cose(y,-3,1.6,-2.3,5,1.4,0);
+ for(const s of[-1,1]){caja(y,[s*5.6,-1.4,1],[3,3.4,7],s<0?M.carne:M.plataO,{r:[.2,s*.2,0]});caja(y,[s*5.2,-4.4,4.2],[2.8,3,6],s<0?M.remiendo3:M.remiendo2,{r:[.5,-s*.5,0]});caja(y,[s*2.2,-6.2,6.6],[6,2.6,2.6],s<0?M.carne:M.carneO,{r:[0,s*.2,s*.12]});for(let i=0;i<4;i++)caja(y,[-s*(1.4+i*.1),-7.2+i*.85,8],[3.4,.65,1],s<0?M.carne:M.carneO,{r:[0,s*.4,s*.1]});caja(y,[s*5.4,-3,2.6],[3.4,.5,3.4],M.puntada)}
+ const h=hs(c,'antifaz',[0,4.6,0]);caja(h,[-1.7,.4,2.4],[3.2,8,1.6],M.carne,{p:{4:(f,a,b)=>{f('#20141c',1,4,4,3);f('#8a5a58',2,8,1,5);f('#6a3a40',1,b-4,a-2,1)}}});caja(h,[-1.6,1.7,3.3],[1.3,.7,.3],M.puntada);cose(h,.1,-3.2,3.3,6,0,1.4);caja(h,[-3,4.4,-.2],[2.2,3.4,5.4],M.castano,{roto:1,f:3});
+ return g}
+async function consorte(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,20,0]),[0,-20,0]),B=gr(hs(C,'torso',[0,20.8,0],[.14,.08,.05]),[0,-20.8,0]);
+ // dos piernas de dos hombres distintos, y ninguna entera
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*2.9,19.6,0],[s<0?-.16:.14,0,s*.05]),W=s<0;caja(l,[0,-3.4,0],W?[4.4,8,4.6]:[3.8,7.4,4],W?M.remiendo4:M.remiendo3);caja(l,[0,-8,0],[2,2.4,2],M.ciclon);cose(l,-1.4,-2.6,W?2.45:2.15,3,1.3,0);
+  const r=hs(l,'pierna'+k,[0,-9.4,0],[.12,0,0]);if(W){caja(r,[0,-4,0],[4.2,8,4.4],M.plataO);caja(r,[0,-.4,1.2],[4.6,2.6,3.4],M.plata)}else{caja(r,[0,-3.6,0],[3.2,7,3.4],M.carneO);for(let i=0;i<4;i++)caja(r,[0,-1-i*1.7,0],[3.5,.6,3.7],M.remiendo)}caja(r,[0,-7.6,0],[1.5,1.6,1.5],M.ciclon);
+  const p=hs(r,'pie'+k,[0,-8.8,0]);caja(p,[0,-.6,1],W?[4.4,2.2,7.4]:[3.2,1.8,6.2],W?M.plataO:M.cueroO)}
+ // faldones de cinco capas ajenas
+ [[-3.8,3.8,4.4,9.6,-.16],[0,4.2,3.8,8,-.2],[3.8,3.8,4.4,10.4,-.16],[-3.8,-3.8,4.4,12,.16],[0,-4.2,4.4,13,.2],[3.8,-3.8,4.4,11.4,.16]].forEach(([x,z,w,h,rx],i)=>caja(hs(C,'faldon'+(i+1),[x*.8,21.4,z*.8],[0,0,0],[rx,0,x*.03]),[0,-h/2,0],[w,h,.8],[M.remiendo,M.remiendo3,M.remiendo2,M.remiendo4,M.remiendo,M.remiendo3][i],{roto:3.4,f:i}));
+ for(const s of[-1,1])caja(hs(C,'faldon'+(s<0?7:8),[s*4.6,21.4,0],[0,0,0],[0,0,s*.2]),[0,-5.4,0],[.8,10.8,6.6],s<0?M.remiendo2:M.remiendo4,{roto:3.4,f:s+4});
+ caja(C,[0,21.4,0],[9.4,2,6.6],M.cueroO);caja(C,[-2,21.4,3.6],[2.4,2.4,.7],M.bronce);
+ // el pecho no le cierra: entre parche y parche se ve lo que lo mueve
+ const lu=hs(B,'luz',[0,29,0]);caja(lu,[0,0,0],[5.6,11,4],M.ciclon);
+ for(const[p,s,m,r]of[[[-3.4,25,.2],[4.2,5.6,6.4],M.remiendo3,.05],[[2.6,24.4,0],[5.2,4.6,6],M.remiendo2,-.06],[[-3.6,32,.1],[5.6,6.6,7.2],M.remiendo4,.08],[[3.8,31.4,-.2],[4.8,7.4,7],M.remiendo,-.05],[[0,35.4,-.3],[9.6,2,6],M.cueroO,0],[[.4,28.4,-3],[6,9,1.4],M.remiendo3,.1]])caja(B,p,s,m,{r:[0,0,r]});
+ cose(B,-5,28.4,3.7,4,1.2,.1);cose(B,1.4,27.8,3.6,4,1.1,-.1);cose(B,.1,33.6,3.6,3,0,-1.5);caja(B,[-4.4,33,3.7],[2,2,.4],M.oro,{r:[0,0,.785]});
+ caja(B,[6.8,35,0],[6,3,8],M.plata,{r:[0,0,-.3]});caja(B,[7.6,33.2,0],[5,2.2,7],M.plataO,{r:[0,0,-.3]});caja(B,[-6.4,35.2,0],[4.4,2.6,6.4],M.remiendo,{r:[0,0,.35],roto:1,f:2});caja(B,[0,37,0],[3.4,3,3.4],M.carneO);caja(B,[0,37.4,0],[3.8,.7,3.8],M.puntada);
+ [[-4.2,22],[-1.4,27],[1.4,25],[4.2,20]].forEach(([x,l],i)=>caja(hs(B,'capa'+i,[x,34.4,-3.8],[0,0,0],[.2,0,x*.03]),[0,-l/2,0],[3,l,.6],[M.remiendo2,M.remiendo,M.remiendo4,M.remiendo3][i],{roto:6,f:i+1}));
+ // la cara: media es de uno, media es de otro, y no le puso boca
+ const c=hs(B,'cabeza',[0,38.2,.4],[.18,-.14,.16]);caja(c,[-1.6,4.4,0],[3.4,8,6.2],M.carne,{p:{4:(f,a,b)=>{f('#20141c',2,5,4,3);f('#8a5a58',3,9,1,b-11)}}});caja(c,[1.8,4.6,.2],[3,8.4,6],M.porcelana,{p:{4:(f,a,b)=>{f('#1c1426',1,5,4,3);f('#8a7a90',4,9,1,4);f('#8a7a90',3,1,1,3)}}});
+ caja(c,[-1.5,5.6,3.2],[1.2,.8,.3],M.ciclon);caja(c,[1.6,5.6,3.3],[1.2,.8,.3],M.ciclon);cose(c,.1,.8,3.3,6,0,1.35);caja(c,[0,1.6,3],[4.4,2,.8],M.remiendo3);cose(c,-1.6,1.6,3.5,4,1.1,0);
+ caja(c,[-1.8,8.8,-.4],[3.6,2,6.4],M.castano);caja(c,[1.8,9,-.6],[3.4,2,6],M.trigo);caja(c,[-1.6,4.6,-3.2],[3.4,7.6,1.4],M.castano);caja(c,[1.7,4,-3.2],[3.2,9.6,1.4],M.trigo,{roto:2,f:2});caja(c,[3.4,5.6,-.8],[.8,6,3.6],M.trigo,{roto:2,f:4});
+ // un brazo de herrero y otro de galán, sueltos por el codo
+ for(const s of[-1,1]){const k=s<0?'D':'I',W=s<0,b=hs(B,'brazo'+k,[s*7.4,34,0],s<0?[-1,0,-.24]:[-.8,0,.24]);caja(b,[0,-3.6,0],W?[4.4,8.4,4.6]:[3.4,8,3.6],W?M.carne:M.remiendo4);if(W)caja(b,[0,-1.2,0],[4.9,3.4,5.1],M.remiendo,{roto:1,f:5});caja(b,[0,-8.4,0],[1.8,2.4,1.8],M.ciclon);cose(b,-1.2,-5.6,W?2.45:1.95,3,1.2,0);
+  const a=hs(b,'codo'+k,[0,-9.6,0],s<0?[-.5,0,0]:[-.7,0,0]);caja(a,[0,-3.4,0],W?[4.6,7,4.8]:[3,7,3.2],W?M.plataO:M.carneO);if(W)for(const y of[-1.4,-4])caja(a,[0,y,0],[5,1,5.2],M.plata);else caja(a,[0,-5,0],[3.8,3,4],M.bruma,{roto:1,f:3});caja(hs(a,'jiron'+k,[0,-1,-1.8],s<0?[1.4,0,0]:[1.4,0,0]),[0,-4.6,0],[3,9.6,.5],W?M.remiendo2:M.remiendo3,{roto:4,f:s+6});
+  const m=hs(a,'mano'+k,[0,-8.4,0]);caja(m,[0,.4,0],[1.6,1.4,1.6],M.ciclon);caja(m,[0,-1.6,0],W?[3.4,3.4,4.6]:[2.4,3.2,3.6],W?M.carne:M.porcelana);for(let i=0;i<4;i++)caja(m,[0,-4.8,(-1.5+i)*(W?1.15:.95)],W?[1.1,3.6,.9]:[.8,3.8,.7],W?M.carne:M.porcelana,{r:[(1.5-i)*.12,0,s*.1]});caja(m,[-s*1.4,-2.4,2],[1,2.6,1],W?M.carne:M.porcelana,{r:[-.5,0,0]});cose(m,-1,-.3,W?2.4:1.9,3,1,0)}
+ // lo que aún no le ha encontrado sitio
+ [[-10,30,2],[9.6,26,-3],[-8,40,-4],[10.4,42,1],[0,24,-9],[-2,46,-2]].forEach(([x,y,z],i)=>{const t=hs(B,'trozo'+i,[x,y,z]);caja(t,[0,0,0],[[2,3,1.6],[2.6,1.4,2.6],[1.2,3.6,1.2],[1.8,1.8,.6],[3,2,1],[1,2.4,1]][i],[M.carne,M.plataO,M.remiendo,M.oro,M.remiendo2,M.porcelana][i],{r:[i,.4*i,.7]})});
+ return g}
 async function perro(){const g=new T.Group(),c=hs(g,'cuerpo',[0,6.4,0]);caja(c,[0,0,-1],[4.6,4.4,9.6],M.can);caja(c,[0,.3,3.6],[5.2,5,3.4],M.canO);caja(c,[0,2.1,-1],[3.4,.8,8.6],M.canO);
  const h=hs(c,'cabeza',[0,2.6,5]);caja(h,[0,1,1],[4.4,4.2,4],M.can,{p:{4:(f,a,b)=>{f('#1a1210',1,3,2,2);f('#1a1210',a-3,3,2,2)}}});caja(h,[0,.1,4],[2.3,2,2.8],M.canO);caja(h,[0,.8,5.5],[1.1,.8,.5],M.hueco);for(const s of[-1,1])caja(h,[s*2.1,2.2,.2],[1,2.8,1.8],M.canO,{r:[0,0,s*.3]});
  const q=hs(c,'cola',[0,1.4,-5.6]);caja(q,[0,1.4,-1],[1.1,4,1.1],M.canO,{r:[-.7,0,0]});
@@ -719,7 +785,7 @@ function escena(calida){const s=new T.Scene();s.background=new T.Color('#3a3e47'
  const c=new T.DirectionalLight(calida?'#ff9a4a':'#5fe0cf',1.9);c.position.set(30,24,-34);s.add(c);
  const f=new T.Mesh(new T.CircleGeometry(170,48),new T.MeshStandardMaterial({color:'#4a4a4e',roughness:1}));f.rotation.x=-Math.PI/2;f.position.y=.05;f.receiveShadow=true;s.add(f);return s}
 function vista(s,x,w,pos,mira,fov,y=0,h=H){const c=new T.PerspectiveCamera(fov,w/h,1,400);c.position.set(...pos);c.lookAt(...mira);r.setViewport(x,H-y-h,w,h);r.setScissor(x,H-y-h,w,h);r.render(s,c)}
-const nom={juez:'Jefe del primer círculo',david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',amante:'El Amante de Viento',celosa:'La Celosa',lecho:'El Lecho',pretendiente:'Jefe menor del segundo círculo',novia:'Jefe menor del segundo círculo',partera:'La Partera de Lápidas',alguacil:'El Alguacil Sin Rostro',enemigos:'Tamaños en el juego',vecinos:'Vecinos',vecinos2:'Vecinos',vecinos3:'Vecinos'};document.querySelector('h1').textContent=nom[V];
+const nom={juez:'Jefe del primer círculo',david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',amante:'El Amante de Viento',celosa:'La Celosa',lecho:'El Lecho',pretendiente:'Jefe menor del segundo círculo',novia:'Jefe menor del segundo círculo',reina:'Jefe del segundo círculo',consorte:'Jefe del segundo círculo',partera:'La Partera de Lápidas',alguacil:'El Alguacil Sin Rostro',enemigos:'Tamaños en el juego',vecinos:'Vecinos',vecinos2:'Vecinos',vecinos3:'Vecinos'};document.querySelector('h1').textContent=nom[V];
 if(V=='juntos'){const s=escena(true),a=await david(),b=await daniel();a.position.set(14,0,0);a.rotation.y=-.14;b.position.set(-9,0,1);b.rotation.y=.1;s.add(a,b);vista(s,0,W,[0,23,98],[-1,20.5,0],32)}
 else if(V=='enemigos'){const s=escena(true);let i=0;for(const[f,x,r]of[[rastrero,-76,.3],[olvidado,-50,.2],[daniel,-24,.08],[david,-2,-.04],[cantero,23,-.1],[escribano,48,-.16],[lapidario,80,-.24]]){const p=await f();p.position.set(x,0,0);p.rotation.y=r;s.add(p)}s.fog.near=200;s.fog.far=330;vista(s,0,W,[2,31,212],[2,20,0],34)}
 else if(V=='olvidado'||V=='lapidario'){const o=V=='olvidado',s=escena(!o),g=await(o?olvidado:lapidario)(),u=W/100;if(!o){s.fog.near=145;s.fog.far=240}s.add(g);
@@ -729,6 +795,7 @@ else if(V=='olvidado'||V=='lapidario'){const o=V=='olvidado',s=escena(!o),g=awai
  vista(s,73*u,27*u,...a,o?24:32,0,H/2);vista(s,73*u,27*u,...b,o?26:32,H/2,H/2)}
 else if(V=='juez'){const s=escena(false),g=await juez(),u=W/100;s.fog.near=250;s.fog.far=400;s.add(g);vista(s,0,38*u,[-46,40,170],[0,32,0],30);g.rotation.y=Math.PI;vista(s,38*u,35*u,[-46,40,170],[0,32,0],30);g.rotation.y=0;vista(s,73*u,27*u,[14,56,62],[0,52,4],36,0,H/2);vista(s,73*u,27*u,[-70,34,60],[-16,24,8],36,H/2,H/2)}
 else if(V=='novia'){const s=escena(false);s.fog.near=200;s.fog.far=320;for(let i=0;i<3;i++){const p=await novia(i);p.position.set((i-1)*36,0,0);p.rotation.y=(1-i)*.2;s.add(p)}vista(s,0,W,[0,34,118],[0,22,0],36)}
+else if(V=='reina'||V=='consorte'){const s=escena(false),g=await(V=='reina'?reina:consorte)(),u=W/100;s.fog.near=230;s.fog.far=360;s.add(g);for(const n of['suyo','antifaz']){const o=g.getObjectByName(n);if(o)o.visible=false}vista(s,0,36*u,[-40,34,140],[0,28,0],34);g.rotation.y=Math.PI;vista(s,36*u,30*u,[-40,34,140],[0,28,0],34);g.rotation.y=0;vista(s,66*u,34*u,[10,46,54],[0,42,2],32,0,H/2);for(const n of['suyo','antifaz']){const o=g.getObjectByName(n);if(o)o.visible=true}vista(s,66*u,34*u,[-34,40,62],[0,34,3],36,H/2,H/2)}
 else if({partera,alguacil,pretendiente}[V]){const s=escena(false),g=await{partera,alguacil,pretendiente}[V](),u=W/100;s.fog.near=170;s.fog.far=260;s.add(g);const z=128,y=26;vista(s,0,38*u,[-z*.3,y+6,z],[0,y-2,0],37);g.rotation.y=Math.PI;vista(s,38*u,35*u,[-z*.3,y+6,z],[0,y-2,0],37);g.rotation.y=0;vista(s,73*u,27*u,[8,46,52],[0,V=='partera'?37:39,4],30,0,H/2);vista(s,73*u,27*u,[-50,30,44],[-6,22,8],34,H/2,H/2)}
 else if({rastrero,cantero,escribano}[V]){const s=escena(false),g=await{rastrero,cantero,escribano}[V](),u=W/100;s.add(g);
  const[y,z,a,b]={rastrero:[6,74,[[11,17,46],[0,7,10]],[[-46,26,8],[0,4,1]]],cantero:[19,80,[[7,30,42],[0,30,6]],[[-20,34,-40],[0,26,-5]]],escribano:[22,94,[[6,38,42],[0,38,4]],[[-22,30,42],[0,25,8]]]}[V];
@@ -742,8 +809,8 @@ else{const f=V=='david'?david:daniel,s=escena(V=='david'),g=await f();s.add(g);c
  g.rotation.y=Math.PI;vista(s,38*u,35*u,[-x0-20,25,82],[-x0-1,20.5,0],37);g.rotation.y=0;
  const X=V=='david'?[17,32,56]:[7,31,V=='daniel'?34:30];vista(s,73*u,27*u,X,V=='david'?[0,28.5,0]:[0,27.6,0],V=='david'?30:28,0,V=='daniel'?H/2:H);
  if(V=='daniel'){const s2=escena(false),q=await daniel(true);s2.add(q);vista(s2,73*u,27*u,X,[0,27.6,0],28,H/2,H/2)}}
-window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,amante,celosa,lecho,pretendiente,novia:()=>novia(),partera,alguacil,juez,piedra:pedrada,perro})[nombre]?.()??await vecino(VECINOS[nombre]);quieto=false;g.updateMatrixWorld(true);
- const enemigo=!['david','daniel','perro'].includes(nombre)&&!VECINOS[nombre],L=['pretendiente','novia','lecho','lapidario','partera','alguacil','juez'].includes(nombre)?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
+window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,amante,celosa,lecho,pretendiente,novia:()=>novia(),reina,consorte,partera,alguacil,juez,piedra:pedrada,perro})[nombre]?.()??await vecino(VECINOS[nombre]);quieto=false;g.updateMatrixWorld(true);
+ const enemigo=!['david','daniel','perro'].includes(nombre)&&!VECINOS[nombre],L=['reina','consorte','pretendiente','novia','lecho','lapidario','partera','alguacil','juez'].includes(nombre)?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
  g.traverse(o=>{if(o.name)hu.push(o)});const de=o=>{while(o&&!o.name)o=o.parent;return o};
  const piezas=[];if(enemigo)g.traverse(o=>{if(o.isMesh&&o.material.every(q=>q.visible&&!q.alphaTest)){const{width:a,height:b,depth:c}=o.geometry.parameters;piezas.push({o,h:de(o),i:o.matrixWorld.clone().invert(),t:[a/2,b/2,c/2]})}});
  const oculta=(o,h,k)=>{const P=o.geometry.attributes.position,e=[0,1,2,3].map(j=>new T.Vector3().fromBufferAttribute(P,k*4+j).applyMatrix4(o.matrixWorld));

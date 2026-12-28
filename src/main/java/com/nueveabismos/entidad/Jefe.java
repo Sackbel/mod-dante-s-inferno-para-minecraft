@@ -32,6 +32,8 @@ public abstract class Jefe extends EnemigoAbismo {
     }
 
     public int fase() { return entityData.get(FASE); }
+    /** Sin pasar por el cambio: para el cuerpo que sale a mitad de la pelea. */
+    protected void ponerFase(int f) { entityData.set(FASE, (byte) f); }
     /** Si su vida va en la barra de arriba. */
     public boolean enBarra() { return true; }
     protected abstract SoundEvent rugido();

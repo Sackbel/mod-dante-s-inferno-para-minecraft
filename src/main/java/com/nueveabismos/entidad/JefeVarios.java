@@ -44,6 +44,13 @@ public abstract class JefeVarios extends Jefe {
         return si;
     }
 
+    /** Solo para una escena: ni pelea, ni cuenta, ni se le puede herir. */
+    public void figurar() {
+        entityData.set(COPIA, true);
+        setNoAi(true);
+        setInvulnerable(true);
+    }
+
     /** La vida es una sola: a quien hay que curar es al de verdad. */
     protected void curar(float vida) { (original != null ? original : this).heal(vida); }
 

@@ -42,6 +42,7 @@ final class JefesSegundo {
     static void apuntar() {
         Ganchos.accion("pretendiente", Sortijas::new);
         Ganchos.accion("novias", Plantadas::new);
+        Ganchos.accion("reina", ReinaSegundo::new);
     }
 
     // --- El Pretendiente --------------------------------------------------------------------------------

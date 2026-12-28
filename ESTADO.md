@@ -23,22 +23,21 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.24.0) | Círculo 2: enemigos y peleas | Opus |
 | Sí (0.25.0) | Círculo 2: jefes menores | Opus |
 | Sí (0.26.0) | Círculo 2: escenas y conversaciones | Opus |
-| | Círculo 2: jefe | Opus |
+| Sí (0.27.0) | Círculo 2: jefe | Opus |
 | | Añadir aquí las piezas del círculo 3, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
-- El círculo 2 es el nivel 12: `circulos/segundo/` y `circulo/Segundo.java` (destripan). En `zonas.txt`, «# JEFE» marca dónde van el que falta y el cierre del círculo. Sus escenas: `circulo/EscenasSegundo.java`; para el cierre, el modelo es `Cierre` en `EscenasPrimero.java`.
-- El cierre ha de tener en cuenta lo ya decidido (`segundo.mencia`, `segundo.silla/sepulturero`) y las almas perdidas. Textos nuevos en `segundo/textos.txt`, sin repetir claves.
-- Un personaje nuevo: `herramientas/hermanos.js` (necesita `three@0.160` en una copia aparte) y un `Quien` en `entidad/Vecino`.
+- El círculo 3 está sin empezar. Primero, dividirlo en la cola como el 2 (escenario, enemigos y peleas, jefes menores, escenas, jefe). Los modelos para copiar son `circulos/segundo/`, `circulo/Segundo.java`, `EscenasSegundo`, `CierreSegundo` y `ReinaSegundo` (destripan). Cómo se escribe: `circulos/LEEME.md`.
+- Del círculo 2 quedan guardadas decisiones que los siguientes han de recordar: `segundo.mencia`, `segundo.silla/sepulturero` y `segundo.reina` (`unida`, `rematada` o `desacuerdo`). Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
-- Reglas de pelea nuevas en `circulo/ReglasPalacio.java`. `Rastrero.sujetar/soltar` deja clavado a un hermano; `Efecto` HILO, PLATO y LAZO unen o marcan sitios.
-- Atrezo nuevo: bloques `amantes novia retrato cortina banquete carne` (arte al final de `arte.py`). Zona con `farol`: solo Daniel. `java vendaval` y `java velado`.
-- El círculo 1: `circulos/primero/`; un jefe nuevo hereda de `entidad/Jefe` y de `Pelea` (ver `circulo/JefesPrimero` y `JefesSegundo`); si son varios cuerpos con una vida, de `JefeVarios`. Salen uno tras otro, no a la vez. Cómo se escribe: `circulos/LEEME.md`.
+- Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`); si son varios cuerpos con una vida, de `JefeVarios`. Los refuerzos salen uno tras otro, no a la vez (`recoger` en `ReinaSegundo`).
+- Tras fallar un botón, la escena se vuelve a crear y sigue por ese paso: cada paso con botones ha de colocar todo lo que necesita, y la pelea ha de llamar a `c.recoger()`. Prueba modelo: `fallarUnBotonDelFinalNoDejaNadaEnElAire`.
+- Un personaje nuevo: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). Las animaciones se escriben más corto con `ReinaModelo.animar`.
 - `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/` y lo nuevo.
-- Para verlo: `/pelea sala`, `/gesto enemigo accion` (uno quieto delante; guiones `peleas12b.txt` y `peleas22.txt`), `/bajar` y `/solas`, `/nivel 12`, `/zona n`, `/sala`, `tomas/nivel12.txt` y `nivel12b.txt`. `/ver` mide desde (-1000, 64, 0) en décimas; el nivel 12 está en x=12000, y=90+.
+- Para verlo: `/nivel 12`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/solas`, `/escena id`. `/salta n` acelera hasta el paso n y sigue puesto: quitarlo con `/salta 0`, o fallan los botones. Guiones: `peleas27.txt`, `escenas27.txt` y `cierre27.txt`.
 - Si Maven Central responde 429, un `init.d` de Gradle que apunte a `maven-central.storage-download.googleapis.com/maven2/`.
 
 ## Por comprobar al final
@@ -59,3 +58,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las peleas del segundo círculo: dificultad, que a oscuras se intuya lo justo a los enemigos, que dé tiempo a llegar al aro de luz y que agarres e hilos se sientan bien con retraso de red.
 - Las escenas del segundo círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas, y la escena con una pantalla distinta para cada uno, en dos PC de verdad.
 - Los dos combates especiales del segundo círculo: vida, tiempos de cada regla, que se entiendan a la primera y que cruzarse a tiempo salga bien con retraso de red.
+- El jefe del segundo círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que dé tiempo a coordinarse con retraso de red y que las escenas de botones salgan bien en dos PC de verdad.

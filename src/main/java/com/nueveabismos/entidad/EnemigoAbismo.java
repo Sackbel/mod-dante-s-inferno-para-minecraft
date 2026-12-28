@@ -474,6 +474,7 @@ public abstract class EnemigoAbismo extends Monster {
         entityData.set(MARCADO, true);
     }
 
+    public ServerPlayer marcadoPor() { return marcadoPor; }
     public boolean marcado() { return entityData.get(MARCADO); }
 
     // --- Nombre escrito por un Escribano -----------------------------------------------------

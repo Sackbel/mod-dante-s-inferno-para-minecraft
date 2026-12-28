@@ -266,5 +266,9 @@ zona ojo farol
   charla ojo 0 -16 9 calma.1.daniel calma.2.urraca calma.3.david calma.4.urraca
   punto ojo 0 -18 0
   titulo segundo.ojo
-  # JEFE
+  pelea ojo
+    java reina
+    java avisa 700 avisa.7.urraca avisa.8.urraca
+    oleada reina@-5,7 consorte@5,7
+  cita segundo.cierre ojo 0 2
   salida ojo 0 10

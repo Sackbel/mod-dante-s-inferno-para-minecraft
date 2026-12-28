@@ -1,0 +1,28 @@
+# Nivel 12: los golpes de cerca con «/gesto» y la última pelea, por fases.
+1: /nivel 12
+espera 100
+1: /salta 40
+espera 200
+1: /salta 0
+1: /inmunes
+2: /inmunes
+1: /sala porton 9 -9 0
+2: /sala porton -5 -9 0
+espera 20
+mira 0 8
+1: /gesto reina ataque
+2: /gesto consorte ataque
+espera 23
+foto p1
+1: /gesto reina carga
+2: /gesto consorte ataque_imparable
+espera 32
+foto p2
+1: /gesto reina conjurar
+2: /gesto consorte ataque_doble
+espera 20
+foto p3
+1: /gesto reina ataque_imparable
+2: /gesto consorte agarrar
+espera 36
+foto p4

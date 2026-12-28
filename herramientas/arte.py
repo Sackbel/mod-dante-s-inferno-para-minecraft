@@ -444,8 +444,8 @@ en.update({
  'dialogo.nueveabismos.solo.2.daniel':'Both of us or neither.',
 })
 # --- 0.20.0 ----------------------------------------------------------------------------------
-es.update({'entity.nueveabismos.partera':'La Partera de Lápidas','entity.nueveabismos.alguacil':'El Alguacil Sin Rostro','entity.nueveabismos.juez':'El Juez de las Mil Balanzas','entity.nueveabismos.pretendiente':'El Pretendiente','entity.nueveabismos.novia':'Las Tres Novias'})
-en.update({'entity.nueveabismos.partera':'The Midwife of Headstones','entity.nueveabismos.alguacil':'The Faceless Bailiff','entity.nueveabismos.juez':'The Judge of a Thousand Scales','entity.nueveabismos.pretendiente':'The Suitor','entity.nueveabismos.novia':'The Three Brides'})
+es.update({'entity.nueveabismos.partera':'La Partera de Lápidas','entity.nueveabismos.alguacil':'El Alguacil Sin Rostro','entity.nueveabismos.juez':'El Juez de las Mil Balanzas','entity.nueveabismos.pretendiente':'El Pretendiente','entity.nueveabismos.novia':'Las Tres Novias','entity.nueveabismos.reina':'La Reina del Huracán','entity.nueveabismos.consorte':'Su Consorte'})
+en.update({'entity.nueveabismos.partera':'The Midwife of Headstones','entity.nueveabismos.alguacil':'The Faceless Bailiff','entity.nueveabismos.juez':'The Judge of a Thousand Scales','entity.nueveabismos.pretendiente':'The Suitor','entity.nueveabismos.novia':'The Three Brides','entity.nueveabismos.reina':'The Hurricane Queen','entity.nueveabismos.consorte':'Her Consort'})
 # --- 0.19.0: consejos y reglas de las peleas --------------------------------------------------
 es.update({'pista.nueveabismos.leccion.golpe':'[%s] golpea y encadena. Mantenlo y suéltalo para un golpe pesado',
 'pista.nueveabismos.leccion.parry':'Pulsa [%s] cuando se cierre el anillo dorado: paras el golpe. Mantenlo para cubrirte',

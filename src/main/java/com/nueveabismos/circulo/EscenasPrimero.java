@@ -48,7 +48,8 @@ import org.joml.Vector3f;
 /** ALTO: destripa la historia. Guion técnico de las escenas del primer círculo; los textos, en {@code primero/textos.txt}. */
 final class EscenasPrimero {
     /** A oscuras, lo que tarda en llegar un sitio lejano; y lo que duran las dos visiones, que es lo mismo para los dos. */
-    private static final int CARGA = 40, VISION = 800;
+    static final int CARGA = 40;
+    private static final int VISION = 800;
     static final Hermano[] DOS = {SEPULTURERO, CAMPANERO};
     static final String CONTAR = Paso.CONTAR, CALLAR = Paso.CALLAR, MENTIR = Paso.MENTIR;
 
