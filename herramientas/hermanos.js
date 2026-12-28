@@ -1,7 +1,8 @@
 // Modelos y texturas de los dos hermanos, y sus bocetos. Necesita Node, playwright y three 0.160 (npm i three@0.160).
-// Uso: node herramientas/hermanos.js src/main/resources <carpeta node_modules de three> [bocetos]
+// Uso: node herramientas/hermanos.js src/main/resources <carpeta node_modules de three> [bocetos [vistas]]
+// Con vistas (por ejemplo olvidado,lapidario,enemigos) solo dibuja esos bocetos y no toca el juego.
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const [res, modulos, bocetos] = process.argv.slice(2), A = path.resolve(res, 'assets/nueveabismos');
+const [res, modulos, bocetos, vistas] = process.argv.slice(2), A = path.resolve(res, 'assets/nueveabismos');
 const servidor = http.createServer((q, a) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   const f = u.startsWith('/res/') ? path.join(A, u.slice(5)) : u.startsWith('/three/') ? path.join(modulos, u) : path.join(__dirname, 'hermanos.html');
@@ -17,8 +18,8 @@ const servidor = http.createServer((q, a) => {
     await p.waitForFunction(() => document.title == 'listo', null, {timeout: 60000});
     return p;
   };
-  const p = await abrir('david');
-  for (const n of ['david', 'daniel']) {
+  const p = vistas ? null : await abrir('david');
+  for (const n of vistas ? [] : ['david', 'daniel']) {
     const m = await p.evaluate(x => window.exportar(x), n);
     fs.writeFileSync(`${A}/textures/entity/${n}.png`, Buffer.from(m.png.split(',')[1], 'base64'));
     // número de huesos; por hueso: nombre, padre, origen y caras (normal y cuatro vértices con su textura)
@@ -33,6 +34,6 @@ const servidor = http.createServer((q, a) => {
     fs.writeFileSync(`${A}/hermanos/${n}.bin`, Buffer.concat(trozos));
     console.log(n, m.huesos.length, 'huesos,', m.huesos.reduce((s, h) => s + h.caras.length, 0), 'caras, textura hasta la fila', m.uso, '\n ', m.huesos.map(h => h.nombre).join(' '));
   }
-  if (bocetos) for (const v of ['david', 'daniel', 'juntos']) await (await abrir(v)).screenshot({path: `${bocetos}/${v}.png`});
+  if (bocetos) for (const v of vistas ? vistas.split(',') : ['david', 'daniel', 'juntos']) await (await abrir(v)).screenshot({path: `${bocetos}/${v}.png`});
   await b.close(); servidor.close();
 });

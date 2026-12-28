@@ -179,7 +179,7 @@ Va después del guion, que define cómo son los personajes, y antes de construir
 círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban antes de programar.
 
 - **Los dos hermanos (hecho en la 0.10.0):** aspecto y animaciones propios, según los bocetos aprobados de `bocetos/`. Daniel va sin capucha en las escenas y fuera de las peleas, y con ella puesta al pelear.
-- **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan.
+- **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan. Bocetos en `bocetos/`, pendientes de aprobación.
 - **Efectos propios:** hechizos, golpes, sangre y almas, en lugar de las partículas de Minecraft. Deben ir fluidos con
   gráficos integrados.
 - **Peleas:** animaciones, ritmo y variedad de enemigos.
