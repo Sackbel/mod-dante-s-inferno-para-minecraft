@@ -24,13 +24,22 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.25.0) | Círculo 2: jefes menores | Opus |
 | Sí (0.26.0) | Círculo 2: escenas y conversaciones | Opus |
 | Sí (0.27.0) | Círculo 2: jefe | Opus |
-| | Añadir aquí las piezas del círculo 3, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 3: repartirlo en piezas | Sonnet |
+| | Círculo 3: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| | Círculo 3: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
+| | Círculo 3: enemigos y peleas | Opus |
+| | Círculo 3: jefes menores | Opus |
+| | Círculo 3: escenas y conversaciones | Opus |
+| | Círculo 3: jefe | Opus |
+| | Añadir aquí las piezas del círculo 4, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
-- El círculo 3 está sin empezar. Primero, dividirlo en la cola como el 2 (escenario, enemigos y peleas, jefes menores, escenas, jefe). Los modelos para copiar son `circulos/segundo/`, `circulo/Segundo.java`, `EscenasSegundo`, `CierreSegundo` y `ReinaSegundo` (destripan). Cómo se escribe: `circulos/LEEME.md`.
+- Círculo 3: diseño en `guion/circulo-3.md` (destripa). Modelos para copiar: `circulos/segundo/`, `circulo/Segundo.java`, `EscenasSegundo`, `CierreSegundo`, `ReinaSegundo`. Cómo se escribe: `circulos/LEEME.md`.
+- El Arco, sus flechas y `prender brasero-o-zarza` ya existen. Falta que una zona lo entregue (mirar cómo lo hace `farol` en el 2) y lo que frene al andar, si el guion lo pide.
+- El escenario va en dos chats porque las dos mitades no se parecen en nada: el primero deja el círculo jugable hasta donde llega y el segundo lo completa.
 - Del círculo 2 quedan guardadas decisiones que los siguientes han de recordar: `segundo.mencia`, `segundo.silla/sepulturero` y `segundo.reina` (`unida`, `rematada` o `desacuerdo`). Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
 - Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`); si son varios cuerpos con una vida, de `JefeVarios`. Los refuerzos salen uno tras otro, no a la vez (`recoger` en `ReinaSegundo`).
