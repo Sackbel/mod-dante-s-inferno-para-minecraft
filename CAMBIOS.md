@@ -2,6 +2,16 @@
 
 La última está en el [README](README.md).
 
+## 0.16.0
+
+- **Prólogo completo:** las partidas nuevas empiezan aquí. Es un tramo de historia, sin combates, para jugarlo con calma: se camina, se
+  escucha y se hacen cosas entre los dos. Hacen falta los dos desde el primer momento.
+- **Un lugar nuevo**, con su propia luz y su gente, muy distinto de los niveles de prueba.
+- **Conversaciones al pasar:** saltan solas cuando los dos están cerca. Si se alejan, se cortan; no hay prisa.
+- **Tareas:** cuando a un hermano le toca hacer algo, ve la tecla sobre ello.
+- **Las partidas anteriores no cambian:** siguen en el nivel donde estaban. Para ver el prólogo hay que empezar una nueva.
+- Al terminarlo se pasa, de momento, a los dos niveles de prueba.
+
 ## 0.15.0
 
 - **Escenas para los dos:** cuando aparece el aviso, los dos se acercan y pulsan `E`. Ven la misma escena, con la cámara, las franjas

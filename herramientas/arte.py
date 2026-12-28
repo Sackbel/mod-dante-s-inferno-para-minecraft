@@ -129,7 +129,7 @@ es.update({'dificultad.nueveabismos.penitente':'Penitente','dificultad.nueveabis
 'dificultad.nueveabismos.condena.texto':'Difícil. Los enemigos aguantan un 30 % más, hieren un 40 % más y atacan de tres en tres. En las escenas de botones hay menos tiempo y se machaca más.\n\n15 segundos para levantar al hermano caído.',
 'dificultad.nueveabismos.abismo.texto':'Muy difícil. Más vida, casi el doble de daño y apenas un respiro entre ataques. Las escenas de botones apenas perdonan.\n\n10 segundos para levantar al hermano caído.',
 'menu.nueveabismos.dificultad':'Elige la dificultad','menu.nueveabismos.dificultad.nota':'Vale para los dos hermanos y no se puede cambiar después.','menu.nueveabismos.dificultad.actual':'Dificultad: %s',
-'menu.nueveabismos.partidas':'Partidas','menu.nueveabismos.partida':'Partida %s','menu.nueveabismos.partida.lugar':'Nivel %s  ·  %s  ·  %s','menu.nueveabismos.partida.detalle':'%s  ·  %s',
+'menu.nueveabismos.partidas':'Partidas','menu.nueveabismos.partida':'Partida %s','menu.nueveabismos.partida.circulo':'Círculo %s  ·  %s  ·  %s','menu.nueveabismos.partida.lugar':'Nivel %s  ·  %s  ·  %s','menu.nueveabismos.partida.detalle':'%s  ·  %s',
 'menu.nueveabismos.sin_partidas':'No quedan partidas guardadas.','menu.nueveabismos.pagina':'%s de %s','menu.nueveabismos.siguiente':'Más antiguas','menu.nueveabismos.anterior':'Más recientes',
 'menu.nueveabismos.borrar':'Borrar','menu.nueveabismos.borrar.titulo':'¿Borrar la partida %s?','menu.nueveabismos.borrar.texto':'Se perderán el progreso, las almas y las mejoras de los dos hermanos. No se puede deshacer.',
 'menu.nueveabismos.borrar.si':'Borrar para siempre','menu.nueveabismos.borrar.no':'Conservarla','menu.nueveabismos.borrar.error':'No se pudo borrar la partida %s. ¿Está abierta?',
@@ -145,7 +145,7 @@ en.update({'dificultad.nueveabismos.penitente':'Penitent','dificultad.nueveabism
 'dificultad.nueveabismos.condena.texto':'Hard. Enemies have 30% more health, deal 40% more damage and attack in threes. Button scenes are quicker and need more mashing.\n\n15 seconds to lift your fallen brother.',
 'dificultad.nueveabismos.abismo.texto':'Very hard. More health, almost double damage and barely a pause between attacks. Button scenes barely forgive.\n\n10 seconds to lift your fallen brother.',
 'menu.nueveabismos.dificultad':'Choose the difficulty','menu.nueveabismos.dificultad.nota':'It applies to both brothers and cannot be changed later.','menu.nueveabismos.dificultad.actual':'Difficulty: %s',
-'menu.nueveabismos.partidas':'Saved games','menu.nueveabismos.partida':'Game %s','menu.nueveabismos.partida.lugar':'Level %s  ·  %s  ·  %s',
+'menu.nueveabismos.partidas':'Saved games','menu.nueveabismos.partida':'Game %s','menu.nueveabismos.partida.circulo':'Circle %s  ·  %s  ·  %s','menu.nueveabismos.partida.lugar':'Level %s  ·  %s  ·  %s',
 'menu.nueveabismos.sin_partidas':'No saved games left.','menu.nueveabismos.pagina':'%s of %s','menu.nueveabismos.siguiente':'Older','menu.nueveabismos.anterior':'Newer',
 'menu.nueveabismos.borrar':'Delete','menu.nueveabismos.borrar.titulo':'Delete game %s?','menu.nueveabismos.borrar.texto':'Both brothers will lose their progress, souls and upgrades. This cannot be undone.',
 'menu.nueveabismos.borrar.si':'Delete forever','menu.nueveabismos.borrar.no':'Keep it','menu.nueveabismos.borrar.error':'Game %s could not be deleted. Is it open?',
@@ -443,6 +443,17 @@ en.update({
  'dialogo.nueveabismos.solo.1.david':"Where do you think you're going alone?",
  'dialogo.nueveabismos.solo.2.daniel':'Both of us or neither.',
 })
+# los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
+from pathlib import Path
+for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
+    for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):
+        if not l.strip() or l.startswith('#'): continue
+        clave,_,texto=l.partition(' = '); a,_,b=texto.partition(' | ')
+        clase,_,resto=clave.strip().partition('.')
+        if not (resto and a.strip() and b.strip()): sys.exit(f'{t}:{i}: debe ser «clave = español | inglés»')
+        k=f'{clase}.nueveabismos.{resto}'
+        if k in es: sys.exit(f'{t}:{i}: ya existe {k}')
+        es[k],en[k]=a.strip(),b.strip()
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

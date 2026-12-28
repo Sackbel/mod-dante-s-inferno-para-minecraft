@@ -1,0 +1,72 @@
+# Cómo se escribe un círculo
+
+Una carpeta por círculo. `circulo.txt` es el primero y dice qué otros se leen (`incluye temas.txt salas.txt zonas.txt`). El ejemplo completo es `feria/`, que es inventado.
+Lo que cuelga de una línea va debajo, metido con espacios. `#` es un comentario. Si algo está mal, el error dice archivo y línea.
+Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mide desde su centro; `giro` 0 mira a +Z, 90 a −X, −90 a +X.
+
+**Para añadir uno:** la carpeta, su línea en `circulo/Circulos.java` (el primero es el nivel 11) y, si tiene algo propio, una clase como `circulo/Feria.java`.
+**Para comprobarlo:** `python3 herramientas/probar.py PruebasCirculos` (15 s: lo levanta, lo anda, lo juega entero y vuelve a cada punto de control).
+**Para verlo:** `/nivel 11`, `/zona n` y `/sala nombre x z giro` en un guion de `ver.py`; de modelo, `herramientas/tomas/circulo.txt`.
+
+## circulo.txt
+
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima` · `siguiente nivel` · `incluye archivos...`
+
+## Temas y piezas
+
+`tema nombre` lleva debajo las nueve partes, cada una con sus bloques: `suelo hondo muro pilar remate techo luz escalon baranda`.
+`stone*4 gravel` reparte cuatro a uno, a manchas. Los bloques del mod llevan `na:` delante (`na:reja`); los estados, entre corchetes.
+
+`pieza nombre`: atrezo dibujado. `letra m oak_planks` y luego `capa mm|m.` de abajo arriba, con las filas separadas por `|`. El punto no toca lo que haya.
+`capa*3` repite; `bajo` sustituye el suelo.
+
+## Salas
+
+| Línea | Qué hace |
+|---|---|
+| `en x y z` | Centro; `y` es el suelo |
+| `forma rectangular\|ochavada\|redonda\|irregular\|cruz ancho largo` | Medidas del centro al muro, de 4 a 60 |
+| `tema t` · `muro 8` (0: abierta al vacío) · `techo` · `pilares 8` (cada cuánto; 0, ninguno) · `roto 3` (muros desiguales) · `hondo 3` (grosor) | |
+| `pon pieza x z [giro 0-3] [alto]` · `esparce pieza cuántas [separación]` | El suelto respeta caminos y sitios que se usan |
+| `tarima x z x z alto` · `foso x z x z hondo` | Con escalones: siempre se sube |
+| `vacio x z x z` | Agujero al abismo |
+| `bloques x y z x y z suelo` | A mano: una parte del tema o bloques |
+| `altar x z` · `losa nombre x z` · `campana nombre x z` · `brasero nombre x z alto` · `raiz x z alto` | |
+| `adorno nombre` | Escrito en Java |
+
+## Uniones: `union a b tipo`
+
+- `pasillo` cerrado, `sendero` sobre el vacío, `puente NOMBRE` que aparece y desaparece, `raices` para balancearse y `caida x z` (agujero en el suelo de `a`, encima de `b`).
+- Debajo: `por x z` (puntos de paso, medidos desde el origen del círculo), `ancho 5`, `alto 5`, `baranda`, `tema t`.
+- `puerta nombre [reja|zarza|roca] [principio|medio] [abierta]`. En una caída es una trampilla. Sin decir dónde, va al final.
+
+## Zonas: `zona nombre [segundas]`
+
+Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llevan la segunda arma. Lo primero es `punto`; la última zona acaba en `salida`.
+
+| Línea | Se cumple |
+|---|---|
+| `punto sala x z giro` | Al momento. A media zona, cambia adónde se vuelve al caer |
+| `titulo t` · `hablar frases...` · `abrir puertas...` · `cerrar puertas...` | Al momento |
+| `escuchar` · `pausa ticks` | Al callar las voces, o al pasar ese tiempo |
+| `llegar sala [x z radio]` | Cuando están los dos |
+| `pelea sala` | Al caer todos. Debajo, `oleada [dura] olvidado*3 lapidario@4,-2` y, si hace falta, `java nombre` |
+| `tarea boton sala x z texto veces` | Cuando cada uno lo ha hecho esas veces. Botón: `accion`, `golpe`, `guardia` o `salto` |
+| `pisar losa [losa]` | Con las dos a la vez |
+| `tocar campana [mientras losa] [tiende puente ticks]` | Al tocarla. El puente se puede volver a tender el resto de la zona |
+| `prender brasero-o-zarza` | Con una flecha |
+| `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso |
+| `java nombre datos...` | Cuando lo diga la clase |
+| `separados` | Debajo, `sepulturero` y `campanero`, cada uno con su lista; se cumple cuando acaban los dos |
+
+Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
+
+## Textos
+
+En `textos.txt`, `clave = español | inglés`; `herramientas/arte.py` los lleva a los idiomas (después, descartar los cambios de `textures/` y `vacio.nbt`, que solo son ruido).
+Clases: `nivel.x` y `nivel.x.sub` (títulos), `pista.x`, `faena.x`, `dialogo.x.quien`, `voz.quien`, y `zona.11.0`, `zona.11.1`... (para el menú).
+
+## Lo que caza el comprobador
+
+Salas montadas, cuestas imposibles, sitios a los que no se llega, puertas que se cierran entre el punto de control y lo que toca, hoyos sin salida y atajos por los que un hermano
+se quedaría solo. No cuenta con los saltos, así que es algo más estricto que el juego. Arreglo habitual: un `punto` nuevo antes de cerrar, o una puerta en el atajo.

@@ -43,6 +43,9 @@ public final class Lectura {
         return textos().has(FRASE + clave) && (voz(clave).equals("nadie") || textos().has(VOZ + voz(clave)));
     }
 
+    /** Si está ese texto, sea de lo que sea. */
+    public static boolean hay(String clave) { return textos().has(clave); }
+
     public static int ticks(String clave) {
         if (!existe(clave)) throw new IllegalArgumentException("falta el diálogo " + clave);
         return Mth.clamp(20 + Math.round(textos().get(FRASE + clave).getAsString().length() * 1.2F), 34, 160);

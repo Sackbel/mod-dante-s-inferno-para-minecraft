@@ -205,6 +205,11 @@ public final class Registros {
 
     private Registros() {}
 
+    /** Los que pueden salir en una pelea. */
+    public static boolean esEnemigo(EntityType<?> t) {
+        return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get();
+    }
+
     private static BlockBehaviour.Properties pieza(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(-1, 3600000).noLootTable();
     }

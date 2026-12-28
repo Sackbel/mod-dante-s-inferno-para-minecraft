@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -54,7 +55,7 @@ public abstract class Mapa {
     /** Enemigos vivos a la vez, para que siempre vaya fluido y se entienda la pelea. Los demás esperan bajo tierra. */
     public static final int TOPE_VIVOS = 8, TOPE_PESADOS = 2;
     private static final int ENTRE_ENEMIGOS = 5, RESPIRO = 20, RESPIRO_LARGO = 55;
-    private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, double x, double z) {}
+    private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde) {}
     private final List<Pendiente> bajoTierra = new ArrayList<>();
     protected int reloj, oleada;
     protected boolean pelea;
@@ -103,12 +104,21 @@ public abstract class Mapa {
     final void sonar(BlockPos absoluta) { campana(absoluta.subtract(origen)); }
     final void flechazo(BlockPos absoluta) { flecha(absoluta.subtract(origen)); }
 
+    /** Se ha caído del nivel y hay que devolverlo a su punto de control. */
+    public boolean fuera(ServerPlayer j) { return j.getY() < origen.getY() - 14; }
+    /** No está cayendo: se puede aparecer a su lado. */
+    protected boolean enFirme(ServerPlayer j) { return j.getY() >= origen.getY(); }
+    /** Un enemigo que ya no puede volver a la pelea. */
+    protected boolean seCae(Entity e) { return e.getY() < origen.getY() - 6; }
+    /** Lo propio de esa pelea, cada tick. */
+    protected void durantePelea(List<ServerPlayer> todos) {}
+
     public final int zona() { return progreso.zona(); }
     public final boolean peleando() { return pelea; }
     public final List<EnemigoAbismo> enemigos() { return enemigos; }
     public final boolean abierto(Hueco p) { return mundo.getBlockState(origen.offset(p.c()[0], p.c()[1], p.c()[2])).isAir(); }
 
-    public final Vec3 puntoDeControl(int lado) { return local(0.5 + lado * 1.5, 1, inicio(zona()) + 0.5); }
+    public Vec3 puntoDeControl(int lado) { return local(0.5 + lado * 1.5, 1, inicio(zona()) + 0.5); }
 
     /** Cada hermano en su lado. */
     protected Vec3 puntoDeControl(ServerPlayer j) {
@@ -155,10 +165,11 @@ public abstract class Mapa {
     /** A partir del abismo nadie avanza solo. */
     protected static boolean juntos(List<ServerPlayer> todos) { return todos.size() >= 2; }
 
+    /** {@code nombre}: el título que sale, o null. */
     protected void avanzar(int zona, List<ServerPlayer> todos, String nombre) {
         progreso.avanzar(zona);
         for (ServerPlayer j : todos) if (!Caidos.caido(j)) j.setHealth(j.getMaxHealth());
-        titulo(todos, nombre);
+        if (nombre != null) titulo(todos, nombre);
         Partida.guardar(true);
     }
 
@@ -185,13 +196,14 @@ public abstract class Mapa {
         espera = RESPIRO;
         ultimaOleada = 0;
         bajoTierra.clear();
-        cerrar(detras);
+        if (detras != null) cerrar(detras);
         Bendicion.alEmpezarPelea(jugadores.get());
     }
 
     private void pelear(List<ServerPlayer> todos) {
+        durantePelea(todos);
         enemigos.removeIf(e -> {
-            if (e.isAlive() && e.getY() < origen.getY() - 6) e.discard();
+            if (e.isAlive() && seCae(e)) e.discard();
             return !e.isAlive() || e.isRemoved();
         });
         if (salida > 0) salida--;
@@ -254,9 +266,12 @@ public abstract class Mapa {
 
     /** Pide enemigos para esta oleada, en fila a esa altura del camino. Salen de la tierra uno tras otro según haya sitio. */
     protected void aparecer(EntityType<? extends EnemigoAbismo> tipo, int z, int cuantos) {
-        for (int i = 0; i < cuantos; i++) bajoTierra.add(new Pendiente(tipo, 0.5 + (i - (cuantos - 1) / 2.0) * 4.5, z + 0.5 + (i % 2) * 2));
+        for (int i = 0; i < cuantos; i++) aparecer(tipo, new Vec3(0.5 + (i - (cuantos - 1) / 2.0) * 4.5, 1, z + 0.5 + (i % 2) * 2));
         sonido(0, 1, z, SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
     }
+
+    /** {@code donde}: relativo al origen. */
+    protected final void aparecer(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde) { bajoTierra.add(new Pendiente(tipo, donde)); }
 
     private void sacarAlguno() {
         if (bajoTierra.isEmpty() || enemigos.size() >= TOPE_VIVOS) return;
@@ -266,7 +281,7 @@ public abstract class Mapa {
             if (e == null || e.esPesado() && !otroPesado) continue;
             bajoTierra.remove(q);
             e.ajustar(progreso.dificultad());
-            Vec3 p = local(q.x, 1, q.z);
+            Vec3 p = local(q.donde.x, q.donde.y, q.donde.z);
             e.moveTo(p.x, p.y, p.z, 180, 0);
             e.setPersistenceRequired();
             mundo.addFreshEntity(e);
@@ -278,8 +293,9 @@ public abstract class Mapa {
     }
 
     /** Luz del final: cuando los dos están en ella, se pasa al nivel siguiente. */
-    protected final void salida(List<ServerPlayer> todos, double z, int siguiente) {
-        Vec3 s = local(0.5, 1, z);
+    protected final void salida(List<ServerPlayer> todos, double z, int siguiente) { salida(todos, local(0.5, 1, z), siguiente); }
+
+    protected final void salida(List<ServerPlayer> todos, Vec3 s, int siguiente) {
         if (reloj % 20 == 1) Efecto.en(mundo, Efecto.Clase.SALIDA, s, 0, 1, 30);
         if (!juntos(todos) || todos.stream().anyMatch(j -> Caidos.caido(j) || j.distanceToSqr(s) > 9)) return;
         progreso.cambiarNivel(siguiente);
@@ -388,8 +404,10 @@ public abstract class Mapa {
         caja(x - 1, 0, z - 1, x + 1, 0, z + 1, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
         bloque(x, 0, z, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
         bloque(x, 1, z, Registros.ALTAR.get().defaultBlockState());
-        altares.add(new BlockPos(x, 1, z));
+        apuntarAltar(new BlockPos(x, 1, z));
     }
+
+    protected final void apuntarAltar(BlockPos p) { altares.add(p); }
 
     protected void tumba(int x, int z) {
         bloque(x, 1, z, Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState());

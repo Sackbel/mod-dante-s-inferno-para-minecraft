@@ -1,0 +1,20 @@
+package com.nueveabismos.circulo;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Qué círculos hay y qué número de nivel tiene cada uno. El primero es el 11; el 99 es inventado, para probar. */
+public final class Circulos {
+    public static final int BASE = 10, FERIA = 99;
+    private static final Map<Integer, String> NIVELES = new TreeMap<>(Map.of(FERIA, "feria"));
+
+    static { Feria.apuntar(); }
+
+    private Circulos() {}
+
+    public static boolean existe(int nivel) { return NIVELES.containsKey(nivel); }
+    public static String nombre(int nivel) { return NIVELES.get(nivel); }
+    public static Map<Integer, String> todos() { return Map.copyOf(NIVELES); }
+    /** Levantado de nuevo cada vez: las puertas y los puentes lo van cambiando. */
+    public static Obra obra(String nombre) { return Obra.leer(nombre); }
+}

@@ -1,0 +1,5 @@
+# Círculo inventado para probar el constructor: una feria abandonada. No tiene nada que ver con la historia.
+incluye temas.txt salas.txt zonas.txt
+altura 130
+ambiente hondo
+siguiente 0

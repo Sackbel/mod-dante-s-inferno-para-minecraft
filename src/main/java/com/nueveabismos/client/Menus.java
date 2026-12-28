@@ -1,6 +1,7 @@
 package com.nueveabismos.client;
 
 import com.mojang.logging.LogUtils;
+import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.juego.Dificultad;
 import com.nueveabismos.juego.Guardadas;
 import com.nueveabismos.juego.Partida;
@@ -62,6 +63,7 @@ final class Menus {
     private static Component lugar(Progreso p) {
         boolean prologo = p.nivel() == Progreso.PROLOGO;
         Component zona = Component.translatable("zona.nueveabismos." + (prologo ? "prologo" : p.nivel()) + "." + p.zona()), dificultad = Component.translatable(p.dificultad().clave());
+        if (p.nivel() > Circulos.BASE) return t("partida.circulo", p.nivel() - Circulos.BASE, zona, dificultad);
         return prologo ? t("partida.prologo", zona, dificultad) : t("partida.lugar", p.nivel() + 1, zona, dificultad);
     }
 

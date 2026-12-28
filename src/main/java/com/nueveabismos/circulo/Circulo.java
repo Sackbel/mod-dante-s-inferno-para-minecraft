@@ -1,0 +1,504 @@
+package com.nueveabismos.circulo;
+
+import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Efecto;
+import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.escena.Cita;
+import com.nueveabismos.escena.Faena;
+import com.nueveabismos.juego.Ambiente;
+import com.nueveabismos.juego.Brasero;
+import com.nueveabismos.juego.Hermano;
+import com.nueveabismos.juego.Mapa;
+import com.nueveabismos.juego.Partida;
+import com.nueveabismos.juego.Progreso;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
+
+/** Un círculo descrito en archivos: lo pasa del {@link Lienzo} al mundo y hace que se cumplan las órdenes de cada zona. */
+public final class Circulo extends Mapa {
+    /** Trozos de mundo que se levantan de golpe junto al punto de control, y tiempo por tick para el resto. */
+    private static final int CERCA = 5;
+    private static final long POR_TICK = 6_000_000;
+    private static final int CAIDA = 14, ENTRE_TOQUES = 6;
+
+    /** Una lista de órdenes en marcha: la de los dos o, separados, la de cada uno. */
+    private final class Hilo {
+        final List<Orden> ordenes;
+        final Hermano solo;
+        int i, reloj;
+        boolean empezada;
+        /** Veces que ha pulsado cada uno, y si ya ha acabado lo suyo. */
+        final Map<Hermano, Integer> veces = new EnumMap<>(Hermano.class);
+        boolean hecha;
+        Ganchos.Accion accion;
+        Hilo a, b;
+
+        Hilo(List<Orden> ordenes, Hermano solo) {
+            this.ordenes = ordenes;
+            this.solo = solo;
+        }
+
+        Orden actual() { return i < ordenes.size() ? ordenes.get(i) : null; }
+        boolean acabado() { return i >= ordenes.size(); }
+
+        void soltar() {
+            if (accion != null) accion.acabar(Circulo.this);
+            accion = null;
+            if (a != null) a.soltar();
+            if (b != null) b.soltar();
+            a = b = null;
+        }
+
+        void siguiente() {
+            Orden o = actual();
+            soltar();
+            if (o.tipo() == Orden.Tipo.TAREA) for (Hermano h : quienes()) faena(h, null);
+            i++;
+            reloj = 0;
+            veces.clear();
+            empezada = hecha = false;
+        }
+
+        List<Hermano> quienes() { return solo == null ? List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO) : List.of(solo); }
+
+        /** Hace seguidas todas las que no esperan a nada. */
+        void tick(List<ServerPlayer> todos) {
+            while (!acabado() && !pelea) {
+                int antes = i;
+                Orden o = actual();
+                if (!empezada) {
+                    empezada = true;
+                    empezar(o, this, todos);
+                }
+                reloj++;
+                if (pelea || !hecha && !cumplida(o, this, todos)) return;
+                // una orden puede haber cambiado de zona
+                if (acabado() || i != antes || principal != this && principal.a != this && principal.b != this) return;
+                siguiente();
+            }
+        }
+
+        /** Lo que tiene entre manos ese hermano, o null si ya ha acabado. */
+        Hilo de(Hermano h) { return a == null ? this : h == Hermano.CAMPANERO ? b : a; }
+    }
+
+    private final Obra obra;
+    private final Recorrido.Suelos suelos;
+    private final Long2ObjectOpenHashMap<LongArrayList> pendientes;
+    /** Puertas abiertas al empezar cada zona. */
+    private final List<Set<String>> estados;
+    private final Map<String, Boolean> abiertas = new HashMap<>();
+    /** Puentes que cuentan atrás, y campanas que los vuelven a tender. */
+    private final Map<Puerta, Integer> tendidos = new HashMap<>();
+    private final Map<BlockPos, Orden> repiten = new HashMap<>();
+    private final Map<Hermano, Vec3> puntos = new EnumMap<>(Hermano.class);
+    private final Map<Hermano, Float> giros = new EnumMap<>(Hermano.class);
+    private final Map<UUID, Double> pisado = new HashMap<>();
+    private final Set<String> oidas = new HashSet<>();
+    private Hilo principal;
+
+    public Circulo(ServerLevel mundo, BlockPos origen, Progreso progreso, Supplier<List<ServerPlayer>> jugadores, Obra obra) {
+        super(mundo, origen.atY(obra.altura), progreso, jugadores);
+        this.obra = obra;
+        estados = Recorrido.estados(obra);
+        for (Puerta p : obra.puertas.values()) obra.poner(p, true);
+        suelos = new Recorrido.Suelos(obra.lienzo);
+        pendientes = obra.lienzo.trozos(this.origen);
+        obra.altares.forEach(this::apuntarAltar);
+        if (zona() >= obra.zonas.size()) avanzar(obra.zonas.size() - 1, List.of(), null);
+        principal = new Hilo(zonaActual().ordenes, null);
+    }
+
+    private Zona zonaActual() { return obra.zonas.get(zona()); }
+
+    // --- Para lo escrito en Java --------------------------------------------------------------
+
+    public ServerLevel mundo() { return mundo; }
+    public BlockPos origen() { return origen; }
+    public Progreso progreso() { return progreso; }
+    public List<ServerPlayer> hermanos() { return jugadores.get(); }
+    /** Punto del mundo sobre el suelo de una sala, medido desde su centro. */
+    public Vec3 en(String sala, double x, double alto, double z) {
+        Sala s = obra.salas.get(sala);
+        return local(s.x + x + 0.5, s.y + 1 + alto, s.z + z + 0.5);
+    }
+    public void abrir(String puerta) { mover(obra.puertas.get(puerta), true, true); }
+    public void cerrar(String puerta) { mover(obra.puertas.get(puerta), false, true); }
+    public boolean abierta(String puerta) { return abiertas.get(puerta); }
+    public void cita(Cita c) { citar(c); }
+    public void dar(Hermano h, Faena f) { faena(h, f); }
+    public void hablar(String... frases) { voces.decir(q -> {}, frases); }
+    /** Trae enemigos de más a la pelea en marcha. */
+    public void refuerzo(net.minecraft.world.entity.EntityType<? extends EnemigoAbismo> tipo, Vec3 local) { aparecer(tipo, local); }
+
+    // --- Lo que pregunta la partida ------------------------------------------------------------
+
+    @Override public Ambiente ambiente() { return obra.ambiente; }
+    @Override public boolean segundasArmas() { return zonaActual().segundas; }
+    @Override protected int inicio(int zona) { return obra.zonas.get(zona).punto.getZ(); }
+    @Override public Vec3 puntoDeControl(int lado) { return alLado(centro(zonaActual().punto), zonaActual().giro, lado * 0.9); }
+
+    private static Vec3 suma(Vec3 v, BlockPos o) { return v.add(o.getX(), o.getY(), o.getZ()); }
+    private Vec3 centro(BlockPos p) { return suma(new Vec3(p.getX() + 0.5, p.getY(), p.getZ() + 0.5), origen); }
+    /** A la derecha o a la izquierda de quien mira hacia ese giro. */
+    private static Vec3 alLado(Vec3 p, float giro, double lado) {
+        float r = giro * Mth.DEG_TO_RAD;
+        return p.add(-Mth.cos(r) * lado, 0, -Mth.sin(r) * lado);
+    }
+
+    @Override
+    protected Vec3 puntoDeControl(ServerPlayer j) {
+        Vec3 p = puntos.get(Hermano.de(j));
+        return p != null ? p : super.puntoDeControl(j);
+    }
+
+    @Override protected float giroDeControl(ServerPlayer j) { return giros.getOrDefault(Hermano.de(j), (float) zonaActual().giro); }
+
+    /** Se ha caído del camino: bajo él no queda nada en que caer, o lo ha atravesado. */
+    @Override
+    public boolean fuera(ServerPlayer j) {
+        if (j.onGround()) pisado.put(j.getUUID(), j.getY());
+        double y = j.getY() - origen.getY(), ultimo = pisado.getOrDefault(j.getUUID(), j.getY()) - origen.getY();
+        int bajo = suelos.bajo(j.getBlockX() - origen.getX(), j.getBlockZ() - origen.getZ());
+        boolean si = bajo == Integer.MAX_VALUE ? y < ultimo - CAIDA : y < bajo - 5;
+        // al volver arriba o abajo se empieza a contar de nuevo
+        if (si) pisado.remove(j.getUUID());
+        return si;
+    }
+
+    @Override protected boolean enFirme(ServerPlayer j) { return j.getY() > pisado.getOrDefault(j.getUUID(), j.getY()) - 1.5; }
+
+    @Override
+    protected boolean seCae(Entity e) {
+        Orden o = principal.actual();
+        return o != null && o.sala() != null && e.getY() < origen.getY() + o.sala().bajo() - 4;
+    }
+
+    // --- Construcción ----------------------------------------------------------------------
+
+    @Override public void construir() { reiniciarZona(); }
+
+    /** Lo de alrededor de un sitio, ya mismo. */
+    private void levantarCerca(BlockPos p) {
+        int cx = origen.getX() + p.getX() >> 4, cz = origen.getZ() + p.getZ() >> 4;
+        for (int x = -CERCA; x <= CERCA; x++) for (int z = -CERCA; z <= CERCA; z++) levantar(ChunkPos.asLong(cx + x, cz + z));
+    }
+
+    private void levantar(long trozo) {
+        LongArrayList l = pendientes.remove(trozo);
+        if (l != null) for (long p : l) super.bloque(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p), obra.lienzo.en(p));
+    }
+
+    /** El resto, poco a poco y empezando por lo más cercano a quien juega. */
+    private void seguirObra(List<ServerPlayer> todos) {
+        long fin = System.nanoTime() + POR_TICK;
+        while (!pendientes.isEmpty() && System.nanoTime() < fin) {
+            long mejor = 0;
+            double nota = Double.MAX_VALUE;
+            for (long t : pendientes.keySet()) for (ServerPlayer j : todos) {
+                double d = Mth.square(ChunkPos.getX(t) - j.chunkPosition().x) + Mth.square(ChunkPos.getZ(t) - j.chunkPosition().z);
+                if (d < nota) {
+                    nota = d;
+                    mejor = t;
+                }
+            }
+            levantar(mejor);
+        }
+    }
+
+    public boolean levantado() { return pendientes.isEmpty(); }
+
+    @Override
+    protected void bloque(int x, int y, int z, net.minecraft.world.level.block.state.BlockState s) {
+        obra.lienzo.poner(x, y, z, s);
+        if (!pendientes.containsKey(Lienzo.trozo(origen, x, z))) super.bloque(x, y, z, s);
+    }
+
+    private void mover(Puerta p, boolean abierta, boolean suena) {
+        if (abierta == abiertas.getOrDefault(p.id, !abierta)) return;
+        abiertas.put(p.id, abierta);
+        for (long c : p.celdas) bloque(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), p.bloque(abierta));
+        if (!suena) return;
+        long c = p.celdas.getLong(p.celdas.size() / 2);
+        SoundEvent s = switch (p.tipo) {
+            case REJA -> abierta ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE;
+            case ZARZA -> abierta ? SoundEvents.FIRECHARGE_USE : SoundEvents.VINE_PLACE;
+            case ROCA -> SoundEvents.DEEPSLATE_BREAK;
+            case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
+        };
+        sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
+    }
+
+    // --- Zonas -----------------------------------------------------------------------------
+
+    @Override
+    public void reiniciarZona() {
+        principal.soltar();
+        limpiarPelea();
+        principal = new Hilo(zonaActual().ordenes, null);
+        tendidos.clear();
+        repiten.clear();
+        puntos.clear();
+        giros.clear();
+        pisado.clear();
+        Set<String> abre = estados.get(zona());
+        for (Puerta p : obra.puertas.values()) mover(p, abre.contains(p.id), false);
+        obra.braseros.forEach((n, p) -> brasero(p, abre.contains(n)));
+        levantarCerca(zonaActual().punto);
+    }
+
+    private void brasero(BlockPos p, boolean arde) {
+        bloque(p.getX(), p.getY(), p.getZ(), Registros.BRASERO.get().defaultBlockState().setValue(Brasero.ENCENDIDO, arde));
+    }
+
+    @Override
+    protected void avanzarZona(List<ServerPlayer> todos) {
+        seguirObra(todos);
+        puentes();
+        if (reloj % 10 == 0) charlas(todos);
+        if (!juntos(todos)) return;
+        principal.tick(todos);
+        if (!principal.acabado() || zona() + 1 >= obra.zonas.size()) return;
+        avanzar(zona() + 1, todos, null);
+        // las puertas se quedan como estén: solo cambian si hay que volver a este punto
+        principal = new Hilo(zonaActual().ordenes, null);
+        repiten.clear();
+        puntos.clear();
+        giros.clear();
+        levantarCerca(zonaActual().punto);
+    }
+
+    private void puentes() {
+        for (Puerta p : List.copyOf(tendidos.keySet())) {
+            int queda = tendidos.merge(p, -1, Integer::sum);
+            long c = p.celdas.getLong(p.celdas.size() / 2);
+            if (queda <= 0) {
+                tendidos.remove(p);
+                mover(p, false, true);
+            } else if (queda <= 60 && queda % 15 == 0) sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5F, 0.6F);
+        }
+    }
+
+    private void charlas(List<ServerPlayer> todos) {
+        if (!voces.calladas()) return;
+        for (Zona.Charla c : zonaActual().charlas) {
+            Vec3 p = centro(c.donde());
+            if (oidas.contains(c.frases().get(0)) || !todos.stream().allMatch(j -> j.position().distanceTo(p) <= c.radio())) continue;
+            oidas.add(c.frases().get(0));
+            hablar(c.frases().toArray(String[]::new));
+            return;
+        }
+    }
+
+    // --- Órdenes ---------------------------------------------------------------------------
+
+    private void empezar(Orden o, Hilo h, List<ServerPlayer> todos) {
+        switch (o.tipo()) {
+            case TITULO -> titulo(todos, o.nombre());
+            case HABLAR -> hablar(o.claves().toArray(String[]::new));
+            case ABRIR -> o.claves().forEach(this::abrir);
+            case CERRAR -> o.claves().forEach(this::cerrar);
+            case PUNTO -> {
+                for (Hermano x : h.quienes()) {
+                    puntos.put(x, alLado(centro(o.donde()), o.n(), h.solo != null ? 0 : x == Hermano.SEPULTURERO ? -0.9 : 0.9));
+                    giros.put(x, (float) o.n());
+                }
+            }
+            case PELEA -> {
+                if (o.nombre() != null) h.accion = accion(o, List.of());
+                empezarPelea(null);
+            }
+            case TAREA -> {
+                for (Hermano x : h.quienes()) faena(x, new Faena(centro(o.donde()), Orden.RADIO_TAREA, o.boton(), Component.translatable("faena.nueveabismos." + o.nombre()), true, j -> pulsada(o, h, j)));
+            }
+            case TOCAR -> { if (o.claves().get(1) != null) repiten.put(obra.campanas.get(o.nombre()), o); }
+            case CITA -> {
+                var escena = Ganchos.escena(o.nodo(), o.nombre());
+                Cita c = Cita.en(centro(o.donde()), () -> escena.apply(this), () -> h.hecha = true);
+                citar(o.n() == 1 ? c.sinAviso() : c);
+            }
+            case JAVA -> h.accion = accion(o, o.claves());
+            case SEPARADOS -> {
+                h.a = new Hilo(o.sepulturero(), Hermano.SEPULTURERO);
+                h.b = new Hilo(o.campanero(), Hermano.CAMPANERO);
+            }
+            default -> { }
+        }
+    }
+
+    private Ganchos.Accion accion(Orden o, List<String> datos) {
+        Ganchos.Accion a = Ganchos.accion(o.nodo(), o.nombre()).get();
+        a.empezar(this, datos);
+        return a;
+    }
+
+    private void pulsada(Orden o, Hilo h, ServerPlayer j) {
+        if (h.actual() != o || h.reloj < 0) return;
+        Hermano x = Hermano.de(j);
+        int antes = h.veces.getOrDefault(x, 0);
+        Integer ultima = ultimas.put(x, reloj);
+        if (ultima != null && reloj - ultima < ENTRE_TOQUES) {
+            ultimas.put(x, ultima);
+            return;
+        }
+        h.veces.put(x, antes + 1);
+        BlockPos p = o.donde();
+        sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.CHAIN_PLACE, 1.2F, 0.7F + 0.5F * (antes + 1) / o.n());
+        if (antes + 1 >= o.n()) faena(x, null);
+    }
+
+    private final Map<Hermano, Integer> ultimas = new EnumMap<>(Hermano.class);
+
+    private boolean cumplida(Orden o, Hilo h, List<ServerPlayer> todos) {
+        List<ServerPlayer> suyos = h.solo == null ? todos : todos.stream().filter(j -> Hermano.de(j) == h.solo).toList();
+        return switch (o.tipo()) {
+            case TITULO, HABLAR, ABRIR, CERRAR, PUNTO -> true;
+            case ESCUCHAR -> voces.calladas();
+            case PAUSA -> h.reloj > o.n();
+            case LLEGAR -> !suyos.isEmpty() && suyos.stream().allMatch(j -> haLlegado(o, j));
+            case PELEA, CITA, TOCAR, PRENDER -> false;
+            case TAREA -> h.quienes().stream().allMatch(x -> h.veces.getOrDefault(x, 0) >= o.n());
+            case PISAR -> {
+                boolean si = true;
+                for (String l : o.claves()) si &= pisada(suyos, obra.losas.get(l));
+                yield si;
+            }
+            case JAVA -> h.accion.tick(this, suyos);
+            case SEPARADOS -> {
+                h.a.tick(todos);
+                if (h.b != null && !pelea) h.b.tick(todos);
+                yield h.a != null && h.a.acabado() && h.b.acabado();
+            }
+            case SALIDA -> {
+                salida(todos, centro(o.donde()), obra.siguiente);
+                yield false;
+            }
+        };
+    }
+
+    boolean haLlegado(Orden o, ServerPlayer j) {
+        Vec3 p = j.position().subtract(origen.getX(), origen.getY(), origen.getZ());
+        if (o.donde() != null) return centro(o.donde()).distanceTo(j.position()) <= o.n();
+        return o.sala().contiene(p.x, p.y, p.z) && o.sala().borde(Mth.floor(p.x), Mth.floor(p.z)) < -1;
+    }
+
+    private List<Hilo> hilos() { return principal.a == null ? List.of(principal) : List.of(principal.a, principal.b); }
+
+    @Override
+    public void campana(BlockPos p) {
+        Orden r = repiten.get(p);
+        if (r != null) {
+            Puerta puente = obra.puertas.get(r.claves().get(1));
+            mover(puente, true, true);
+            tendidos.put(puente, r.n());
+        }
+        for (Hilo h : hilos()) {
+            Orden o = h.actual();
+            if (o == null || o.tipo() != Orden.Tipo.TOCAR || !p.equals(obra.campanas.get(o.nombre()))) continue;
+            if (o.claves().get(0) == null || pisada(jugadores.get(), obra.losas.get(o.claves().get(0)))) h.hecha = true;
+        }
+    }
+
+    @Override
+    public void flecha(BlockPos p) {
+        for (Hilo h : hilos()) {
+            Orden o = h.actual();
+            if (o == null || o.tipo() != Orden.Tipo.PRENDER) continue;
+            Puerta z = obra.puertas.get(o.nombre());
+            if (p.equals(obra.braseros.get(o.nombre()))) {
+                brasero(p, true);
+                sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, 1.6F, 0.8F);
+                h.hecha = true;
+            } else if (z != null && z.celdas.contains(p.asLong())) {
+                Efecto.en(mundo, Efecto.Clase.INCENDIO, centro(p), 6);
+                mover(z, true, true);
+                h.hecha = true;
+            }
+        }
+    }
+
+    // --- Peleas ----------------------------------------------------------------------------
+
+    private List<Orden.Oleada> oleadas() { return principal.actual().oleadas(); }
+
+    @Override protected boolean oleadaDura(int numero) { return numero <= oleadas().size() && oleadas().get(numero - 1).dura(); }
+
+    @Override
+    protected boolean oleada(int numero) {
+        if (numero > oleadas().size()) return false;
+        List<BlockPos> usados = new ArrayList<>();
+        for (Orden.Grupo g : oleadas().get(numero - 1).grupos()) for (int i = 0; i < g.cuantos(); i++) {
+            BlockPos p = g.donde() != null && i == 0 ? g.donde() : sitio(principal.actual().sala(), usados);
+            usados.add(p);
+            aparecer(g.tipo(), new Vec3(p.getX() + 0.5, p.getY(), p.getZ() + 0.5));
+        }
+        BlockPos p = usados.get(0);
+        sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
+        return true;
+    }
+
+    /** Ni encima de un hermano ni en la otra punta, y separado de los demás. */
+    private BlockPos sitio(Sala s, List<BlockPos> usados) {
+        BlockPos mejor = null;
+        double nota = -Double.MAX_VALUE;
+        for (int k = 0; k < 24; k++) {
+            BlockPos p = BlockPos.of(s.claros.getLong(azar.nextInt(s.claros.size())));
+            double cerca = 99, junto = 99;
+            for (ServerPlayer j : jugadores.get()) cerca = Math.min(cerca, centro(p).distanceTo(j.position()));
+            for (BlockPos u : usados) junto = Math.min(junto, Math.sqrt(u.distSqr(p)));
+            double n = Math.min(junto, 4) * 2 - (cerca < 6 ? (6 - cerca) * 6 : cerca > 14 ? cerca - 14 : 0);
+            if (n > nota) {
+                nota = n;
+                mejor = p;
+            }
+        }
+        return mejor;
+    }
+
+    @Override protected void durantePelea(List<ServerPlayer> todos) {
+        seguirObra(todos);
+        if (principal.accion != null) principal.accion.tick(this, todos);
+    }
+
+    @Override protected void peleaGanada(List<ServerPlayer> todos) { principal.hecha = true; }
+
+    // --- Textos ----------------------------------------------------------------------------
+
+    @Override
+    protected Component pista(ServerPlayer j, List<ServerPlayer> todos) {
+        if (!juntos(todos)) return texto("solo");
+        Hilo h = principal.de(Hermano.de(j));
+        Orden o = h.actual();
+        if (o == null) return h == principal ? null : texto("espera");
+        if (o.tipo() == Orden.Tipo.LLEGAR && haLlegado(o, j)) return h.solo == null ? texto("espera") : null;
+        if (o.tipo() == Orden.Tipo.TAREA && h.solo == null && h.veces.getOrDefault(Hermano.de(j), 0) >= o.n()) return texto("espera");
+        String p = o.pistas().get(Hermano.de(j));
+        if (p == null) return o.tipo() == Orden.Tipo.SALIDA ? texto("salida") : null;
+        return p.equals("raiz") ? Component.translatable("pista.nueveabismos.raiz", Component.keybind("key.nueveabismos.especial")) : texto(p);
+    }
+
+    // --- Para las pruebas --------------------------------------------------------------------
+
+    /** Lo que tiene que hacer ahora ese hermano, o null si ya ha acabado lo suyo. */
+    Orden pendiente(Hermano h) { return principal.de(h).actual(); }
+    Obra obra() { return obra; }
+}

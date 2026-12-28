@@ -58,7 +58,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `guion/` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.16.0) |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.17.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -199,14 +199,11 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
 
 ### Entregas siguientes
 
-1. **Constructor de círculos.** Antes del primer círculo, para no escribir a mano más de 600 líneas de Java por escenario.
-   - Un círculo se describe en archivos cortos de `data/nueveabismos/circulos/`: salas y sus uniones, tema de bloques, atrezo, puntos de
-     control, oleadas, pistas, conversaciones, tareas y citas con escenas. Se comprueban al cargar, con errores que digan archivo y línea.
-   - Una clase que hereda de `Mapa` lo levanta y lleva las zonas. Aprovecha `sala`, `caja`, `aparecer`, `citar` y `faena`, que ya existen.
-   - Lo único de cada círculo (mecánicas propias, jefe, momentos clave) sigue siendo Java, enganchado por nombre. El constructor ahorra lo
-     repetido; no debe hacer que dos círculos se parezcan.
-   - Pruebas para cualquier círculo: se carga, se recorre de principio a fin, ninguna sala deja atrapado y cada punto de control funciona.
-   - Se estrena con un círculo inventado, ajeno a la historia. Los niveles actuales y el prólogo no se tocan.
+1. **Constructor de círculos (hecho en la 0.17.0).** Paquete `circulo`; cómo se usa está en `data/nueveabismos/circulos/LEEME.md`.
+   - Los archivos describen salas, uniones, atrezo y zonas. `Obra` los lee y levanta el círculo en memoria (`Lienzo`), `Recorrido` lo anda para comprobar que
+     nadie se queda atrapado y `Circulo`, que hereda de `Mapa`, lo pasa al mundo poco a poco y lleva las zonas.
+   - Lo único de cada círculo (mecánicas propias, jefe, momentos clave) sigue siendo Java, enganchado por nombre con `Ganchos`.
+   - `PruebasCirculos` vale para cualquiera que se añada: se anda, se juega entero y se vuelve a cada punto de control.
 2. **Primer círculo**, en varias entregas: escenario y recorrido; enemigos y peleas; escenas y conversaciones; jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
 
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.

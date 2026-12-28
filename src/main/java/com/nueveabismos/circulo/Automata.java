@@ -1,0 +1,90 @@
+package com.nueveabismos.circulo;
+
+import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.escena.Escenas;
+import com.nueveabismos.escena.Paso.Boton;
+import com.nueveabismos.escena.PaquetesEscena;
+import com.nueveabismos.juego.Hermano;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/** Juega cualquier círculo sin manos: lleva a cada hermano a donde le toca y hace lo que se le pide. Solo para las pruebas. */
+public final class Automata {
+    private final Circulo c;
+    private final List<ServerPlayer> todos;
+    private int reloj, pulsado = -9;
+    /** Enemigos que han salido, y los más que ha habido a la vez. */
+    public int enemigos, vivos;
+
+    public Automata(Circulo c, List<ServerPlayer> todos) {
+        this.c = c;
+        this.todos = todos;
+    }
+
+    /** Un tick de partida. */
+    public void tick() {
+        reloj++;
+        if (Escenas.activa()) {
+            escena();
+            return;
+        }
+        pulsado = -9;
+        if (c.peleando()) {
+            vivos = Math.max(vivos, c.enemigos().size());
+            if (reloj % 30 == 0) for (EnemigoAbismo e : List.copyOf(c.enemigos())) {
+                enemigos++;
+                e.discard();
+            }
+        } else for (ServerPlayer j : todos) obrar(j);
+        c.tick();
+    }
+
+    private void escena() {
+        int n = Escenas.marcha().numero();
+        for (ServerPlayer j : todos) {
+            Escenas.latido(j);
+            if (n != pulsado && Escenas.activa()) Escenas.pulsar(j, n, Boton.ACCION, true);
+        }
+        pulsado = n;
+        Escenas.tick();
+    }
+
+    private void obrar(ServerPlayer j) {
+        Orden o = c.pendiente(Hermano.de(j));
+        if (o == null) return;
+        switch (o.tipo()) {
+            case LLEGAR -> llevar(j, o.donde() != null ? o.donde() : BlockPos.of(o.sala().claros.getLong(o.sala().claros.size() / 2)));
+            case TAREA -> {
+                llevar(j, o.donde());
+                var f = c.faena(Hermano.de(j));
+                if (f != null && f.alcanza(j)) f.alPulsar().accept(j);
+            }
+            case PISAR -> { if (o.claves().size() == 1 || Hermano.de(j) == Hermano.SEPULTURERO) llevar(j, c.obra().losas.get(o.claves().get(0))); else llevar(j, c.obra().losas.get(o.claves().get(1))); }
+            case TOCAR -> {
+                BlockPos p = c.obra().campanas.get(o.nombre());
+                if (Hermano.de(j) == Hermano.CAMPANERO) {
+                    llevar(j, p.below());
+                    c.campana(p);
+                } else if (o.claves().get(0) != null) llevar(j, c.obra().losas.get(o.claves().get(0)));
+            }
+            case PRENDER -> {
+                if (Hermano.de(j) != Hermano.CAMPANERO) return;
+                BlockPos p = c.obra().braseros.get(o.nombre());
+                c.flecha(p != null ? p : BlockPos.of(c.obra().puertas.get(o.nombre()).celdas.getLong(0)));
+            }
+            case CITA -> {
+                llevar(j, o.donde());
+                Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);
+            }
+            case SALIDA -> llevar(j, o.donde());
+            default -> { }
+        }
+    }
+
+    private void llevar(ServerPlayer j, BlockPos p) {
+        Vec3 v = Vec3.atBottomCenterOf(c.origen().offset(p));
+        j.moveTo(v.x, v.y, v.z, 0, 0);
+    }
+}

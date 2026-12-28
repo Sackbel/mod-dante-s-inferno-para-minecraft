@@ -1,0 +1,89 @@
+# ---- arriba ----
+sala taquilla
+  en 0 0 0
+  forma irregular 17 14
+  tema feria
+  roto 3
+  altar 6 -3
+  pon caseta -6 2 1
+  esparce farola 2
+  esparce cajas 2
+
+sala plaza
+  en 0 0 38
+  forma ochavada 17 16
+  tema feria
+  muro 9
+  roto 2
+  tarima -3 -2 3 4 2
+  adorno banderines
+  esparce caseta 2
+  esparce cajas 3
+
+sala mirador
+  en 0 0 80
+  forma redonda 15 12
+  tema feria
+  muro 7
+  pilares 6
+  roto 3
+  campana puente 9 3
+  esparce farola 2
+
+sala carpa
+  en 0 0 124
+  forma cruz 18 15
+  tema feria
+  muro 10
+  techo
+  losa verja -11 -2
+  esparce cajas 5
+
+union taquilla plaza pasillo
+  puerta entrada
+union plaza mirador sendero
+  por 6 60
+  baranda
+  puerta patio principio
+union mirador carpa raices
+  por -9 102
+  puerta verja_raices principio
+union mirador carpa puente tablones
+  por 9 102
+  ancho 4
+union carpa pozo caida 0 9
+  ancho 5
+  puerta trampilla
+
+# ---- abajo ----
+sala pozo
+  en 0 -30 130
+  forma irregular 19 18
+  tema pozo
+  muro 12
+  techo
+  hondo 5
+  foso -12 -6 -8 -2 2
+  esparce cajas 5
+
+sala noria
+  en 46 -24 150
+  forma redonda 17 17
+  tema pozo
+  muro 11
+  brasero brasa 0 12 6
+  vacio 9 -9 11 -7
+
+sala fin
+  en 46 -24 190
+  forma rectangular 7 8
+  tema pozo
+  altar -4 -4
+
+union pozo noria pasillo
+  por 26 130
+  alto 6
+  puerta reja_noria medio
+union noria fin sendero
+  tema feria
+  puerta zarzal zarza principio

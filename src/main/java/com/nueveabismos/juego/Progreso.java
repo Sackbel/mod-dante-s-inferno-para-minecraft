@@ -1,5 +1,6 @@
 package com.nueveabismos.juego;
 
+import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.escena.Memoria;
 import java.util.Map;
 import java.util.Set;
@@ -75,8 +76,9 @@ public final class Progreso extends SavedData implements Memoria {
     /** Las partidas anteriores a la 0.8.0 no guardaban dificultad ni si ya estaban los dos. */
     public static Progreso leer(CompoundTag datos) {
         Progreso p = new Progreso();
-        p.nivel = Math.clamp(datos.getInt("nivel"), PROLOGO, 1);
-        p.zona = Math.clamp(datos.getInt("zona"), 0, p.nivel == PROLOGO ? Prologo.FOSA : Nivel.SUPERADO);
+        int n = datos.getInt("nivel");
+        p.nivel = Circulos.existe(n) ? n : Math.clamp(n, PROLOGO, 1);
+        p.zona = Math.clamp(datos.getInt("zona"), 0, p.nivel > 1 ? 99 : p.nivel == PROLOGO ? Prologo.FOSA : Nivel.SUPERADO);
         if (datos.contains("dificultad")) p.dificultad = Dificultad.de(datos.getInt("dificultad"));
         p.juntos = datos.getBoolean("juntos") || p.nivel > 0 || p.nivel == 0 && p.zona > Nivel.ABISMO;
         CompoundTag d = datos.getCompound("decisiones");

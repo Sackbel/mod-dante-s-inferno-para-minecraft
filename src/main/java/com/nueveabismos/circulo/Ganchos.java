@@ -1,0 +1,41 @@
+package com.nueveabismos.circulo;
+
+import com.nueveabismos.escena.Escena;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Lo que un círculo tiene de único y no cabe en sus archivos: escenas, mecánicas, jefes y adornos. Se escribe en Java y los archivos lo llaman
+ * por su nombre. Cada círculo apunta lo suyo en {@link Circulos}.
+ */
+public final class Ganchos {
+    /** Una mecánica propia. Se crea de nuevo cada vez que se llega a ella. */
+    public interface Accion {
+        /** {@code datos}: lo que sigue a su nombre en el archivo. */
+        default void empezar(Circulo c, List<String> datos) {}
+        /** Cada tick. Devuelve si ha terminado; en una pelea, nadie lo mira: acaba con el último enemigo. */
+        boolean tick(Circulo c, List<ServerPlayer> todos);
+        /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
+        default void acabar(Circulo c) {}
+    }
+
+    public interface Adorno { void poner(Obra o, Sala s); }
+
+    private static final Map<String, Function<Circulo, Escena>> ESCENAS = new TreeMap<>();
+    private static final Map<String, Supplier<Accion>> ACCIONES = new TreeMap<>();
+    private static final Map<String, Adorno> ADORNOS = new TreeMap<>();
+
+    private Ganchos() {}
+
+    public static void escena(String nombre, Function<Circulo, Escena> e) { ESCENAS.put(nombre, e); }
+    public static void accion(String nombre, Supplier<Accion> a) { ACCIONES.put(nombre, a); }
+    public static void adorno(String nombre, Adorno a) { ADORNOS.put(nombre, a); }
+
+    static Function<Circulo, Escena> escena(Nodo n, String nombre) { return Obra.buscar(ESCENAS, n, nombre, "la escena"); }
+    static Supplier<Accion> accion(Nodo n, String nombre) { return Obra.buscar(ACCIONES, n, nombre, "la acción de Java"); }
+    static Adorno adorno(Nodo n, String nombre) { return Obra.buscar(ADORNOS, n, nombre, "el adorno"); }
+}

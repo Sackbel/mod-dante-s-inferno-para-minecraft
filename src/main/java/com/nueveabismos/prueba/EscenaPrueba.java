@@ -118,12 +118,12 @@ public final class EscenaPrueba {
             }
             return 1;
         })));
-        e.getDispatcher().register(Commands.literal("zona").then(Commands.argument("n", IntegerArgumentType.integer(0, 5)).executes(x -> {
+        e.getDispatcher().register(Commands.literal("zona").then(Commands.argument("n", IntegerArgumentType.integer(0, 40)).executes(x -> {
             Partida.irAZona(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "n"));
             return 1;
         })));
-        // «nivel n»: -1 es el prólogo
-        e.getDispatcher().register(Commands.literal("nivel").then(Commands.argument("n", IntegerArgumentType.integer(-1, 20)).executes(x -> {
+        // «nivel n»: -1 es el prólogo, 99 el círculo inventado
+        e.getDispatcher().register(Commands.literal("nivel").then(Commands.argument("n", IntegerArgumentType.integer(-1, 99)).executes(x -> {
             Partida.irANivel(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "n"));
             return 1;
         })));
@@ -135,6 +135,16 @@ public final class EscenaPrueba {
             if (que.equals("sitio")) j.teleportTo(j.serverLevel(), o.x + c[0], o.y + c[1], o.z + c[2], c.length > 3 ? (float) c[3] * 10 : 0, 0);
             else if (c.length < 6) com.nueveabismos.combate.Paquetes.enviar(j, new com.nueveabismos.escena.PaquetesEscena.Fin());
             else com.nueveabismos.combate.Paquetes.enviar(j, new com.nueveabismos.escena.PaquetesEscena.Cuadro(-5, 0, Vista.de(Plano.fijo(o.add(c[0], c[1], c[2]), o.add(c[3], c[4], c[5]))), 0, 0, false, false, List.of(), java.util.Optional.empty()));
+            return 1;
+        })));
+        // «sala nombre x z giro»: dentro de un círculo, a un sitio de una sala, medido desde su centro
+        e.getDispatcher().register(Commands.literal("sala").then(Commands.argument("c", StringArgumentType.greedyString()).executes(x -> {
+            String[] c = StringArgumentType.getString(x, "c").split(" ");
+            if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) {
+                Vec3 p = n.en(c[0], Integer.parseInt(c[1]), 0, Integer.parseInt(c[2]));
+                ServerPlayer j = x.getSource().getPlayerOrException();
+                j.teleportTo(j.serverLevel(), p.x, p.y, p.z, c.length > 3 ? Float.parseFloat(c[3]) : 0, 0);
+            }
             return 1;
         })));
         // «cuantas»: al registro, las entidades de cada tipo

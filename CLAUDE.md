@@ -30,6 +30,7 @@ No jugará hasta que el mod esté terminado: no pedirle que pruebe versiones. Lo
 ## Dónde está cada cosa (`src/main/java/com/nueveabismos/`)
 
 - `juego/`: `Partida` (vida de la partida, equipo, puntos de control), `Mapa` (base de los niveles: zonas, oleadas, citas, salas), `Progreso` (lo que se guarda).
+- `circulo/`: constructor de círculos (`Obra` levanta, `Recorrido` comprueba, `Circulo` lo juega). Se escriben en archivos: leer `data/nueveabismos/circulos/LEEME.md`.
 - `combate/`: `Combate` (servidor), `Movimiento` (datos de cada golpe), `Paquetes` (red), `Efecto` (aviso de efectos), `Magia`, `Disparos`, `Caidos`.
 - `entidad/`: `EnemigoAbismo` (base: acciones, aguante, turnos, parry) y una clase por enemigo.
 - `escena/`: `Escena` y `Paso` (cómo se escribe), `Marcha` (servidor), `Cita` (el aviso), `Lectura` y `Voces` (conversaciones), `Faena` (tareas).

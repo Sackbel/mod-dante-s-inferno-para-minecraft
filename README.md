@@ -7,15 +7,13 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.16.0 (fase 5, prólogo)
+## Contenido de la versión 0.17.0 (fase 5, constructor de círculos)
 
-- **Prólogo completo:** las partidas nuevas empiezan aquí. Es un tramo de historia, sin combates, para jugarlo con calma: se camina, se
-  escucha y se hacen cosas entre los dos. Hacen falta los dos desde el primer momento.
-- **Un lugar nuevo**, con su propia luz y su gente, muy distinto de los niveles de prueba.
-- **Conversaciones al pasar:** saltan solas cuando los dos están cerca. Si se alejan, se cortan; no hay prisa.
-- **Tareas:** cuando a un hermano le toca hacer algo, ve la tecla sobre ello.
-- **Las partidas anteriores no cambian:** siguen en el nivel donde estaban. Para ver el prólogo hay que empezar una nueva.
-- Al terminarlo se pasa, de momento, a los dos niveles de prueba.
+- **Constructor de círculos:** cada círculo se describe en unos pocos archivos de texto (salas, caminos, puertas, peleas, tareas y
+  conversaciones) y el mod lo levanta solo, poco a poco para que no dé tirones.
+- **Comprobación automática:** antes de publicar, el ordenador anda y juega entero cada círculo, y avisa si alguien pudiera quedarse atrapado.
+- **Caídas mejor medidas:** se puede saltar a un piso de más abajo sin que el juego lo tome por una caída al vacío.
+- Al jugar no cambia nada todavía: es la base de los nueve círculos. Se ha probado con uno inventado, que no sale en las partidas.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -68,7 +66,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.16.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.17.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -96,6 +94,8 @@ python3 herramientas/ver.py herramientas/tomas/ejemplo.txt   # dos juegos conect
 
 Con `-Ppruebas`, los dos clientes tienen una escena inventada, ajena a la historia: `/feria toda`, `/feria botones`, `/feria jefe` y `/bajar`
 (deja a los enemigos sin apenas vida). En el juego normal esas órdenes no existen.
+
+Cómo se escribe un círculo: `src/main/resources/data/nueveabismos/circulos/LEEME.md`.
 
 Las texturas, los modelos y los textos se generan con cinco programas (necesitan Pillow y NumPy):
 

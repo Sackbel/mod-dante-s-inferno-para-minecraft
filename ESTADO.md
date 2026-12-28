@@ -12,7 +12,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 | Hecha | Pieza | Modelo |
 |---|---|---|
-| | Constructor de círculos | Opus |
+| Sí (0.17.0) | Constructor de círculos | Opus |
 | | Círculo 1: escenario y recorrido | Opus |
 | | Círculo 1: enemigos y peleas | Opus |
 | | Círculo 1: escenas y conversaciones | Opus |
@@ -24,7 +24,11 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
-- El diseño del constructor está en `PLAN.md`, «Entregas siguientes». Se estrena con un círculo inventado.
+- Cómo se escribe un círculo: `src/main/resources/data/nueveabismos/circulos/LEEME.md`. Ejemplo completo, en `feria/` al lado.
+- El primer círculo es el nivel 11: su carpeta y una línea en `circulo/Circulos.java`. `NivelDos` acaba hoy en el nivel 0; el prólogo debe pasar al 11 cuando esté.
+- En la pieza de escenario basta con salas, uniones y zonas con `llegar`; las peleas y las `cita` se añaden en las piezas siguientes.
+- Los archivos de los círculos de verdad destripan la historia, sobre todo `textos.txt`: aviso en la primera línea.
+- Un círculo dura 1 hora como mínimo: conviene partirlo en varios archivos de salas, uno por tramo.
 
 ## Por comprobar al final
 

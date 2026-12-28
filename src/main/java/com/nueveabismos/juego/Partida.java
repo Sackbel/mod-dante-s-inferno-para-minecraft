@@ -5,6 +5,8 @@ import com.nueveabismos.Registros;
 import com.nueveabismos.almas.Almas;
 import com.nueveabismos.almas.Arbol;
 import com.nueveabismos.almas.Mejora;
+import com.nueveabismos.circulo.Circulo;
+import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
@@ -119,7 +121,8 @@ public final class Partida {
         nivel = switch (p.nivel()) {
             case Progreso.PROLOGO -> new Prologo(mundo, origen, p, () -> activos(s));
             case 0 -> new Nivel(mundo, origen, p, () -> activos(s));
-            default -> new NivelDos(mundo, origen, p, () -> activos(s));
+            case 1 -> new NivelDos(mundo, origen, p, () -> activos(s));
+            default -> new Circulo(mundo, origen, p, () -> activos(s), Circulos.obra(Circulos.nombre(p.nivel())));
         };
         nivel.construir();
         mundo.setDefaultSpawnPos(BlockPos.containing(nivel.puntoDeControl(0)), 0);
@@ -134,6 +137,9 @@ public final class Partida {
         encuentro = new Encuentro();
         porGuardar = false;
     }
+
+    /** El que está en marcha, o null. */
+    public static Mapa nivel() { return nivel; }
 
     public static Dificultad dificultad() { return nivel == null ? Dificultad.DESCENSO : nivel.progreso.dificultad(); }
     /** -1 si falta un hermano, ticks de la cuenta atrás tras su regreso, o 0 si se juega. */
@@ -154,7 +160,7 @@ public final class Partida {
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
-            if (j.getY() < ORIGEN.getY() - 14 && !Escenas.en(j)) {
+            if (nivel.fuera(j) && !Escenas.en(j)) {
                 Combate.detener(j);
                 colocar(j);
                 j.hurt(j.damageSources().fall(), 4);
@@ -244,7 +250,7 @@ public final class Partida {
     private static void colocar(ServerPlayer j) {
         Vec3 p = nivel.puntoDeControl(j);
         if (nivel.peleando()) {
-            for (ServerPlayer o : activos(j.server)) if (o != j && o.getY() >= ORIGEN.getY()) p = o.position();
+            for (ServerPlayer o : activos(j.server)) if (o != j && nivel.enFirme(o)) p = o.position();
         }
         mover(j, p, nivel.giroDeControl(j));
     }

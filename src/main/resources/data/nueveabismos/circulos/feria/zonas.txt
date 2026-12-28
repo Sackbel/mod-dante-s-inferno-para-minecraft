@@ -1,0 +1,62 @@
+zona entrada
+  punto taquilla 0 -6 0
+  titulo feria.entrada
+  charla taquilla 0 0 12 feria.1.feriante feria.2.nadie
+  abrir entrada
+  llegar plaza
+  cerrar entrada
+  pelea plaza
+    oleada olvidado*3 rastrero
+    oleada olvidado*2 cantero escribano
+    oleada dura lapidario@0,8 olvidado*2
+  abrir patio entrada
+  llegar mirador
+
+zona dos_orillas
+  punto mirador 0 -4 0
+  titulo feria.orillas
+  abrir verja_raices
+  separados
+    sepulturero
+      llegar carpa
+        pista raiz
+      punto carpa -11 -6 0
+      pisar verja
+        pista losa
+      hablar feria.3.feriante
+    campanero
+      tocar puente tiende tablones 260
+        pista campana
+      llegar carpa
+        pista cruza
+  abrir trampilla
+  llegar pozo
+    pista feria.salta
+
+zona abajo segundas
+  punto pozo 8 4 90
+  titulo feria.abajo
+  pausa 10
+  pelea pozo
+    java confeti
+    oleada olvidado*4 cantero*2
+    oleada dura lapidario*2 rastrero*2
+  abrir reja_noria
+  llegar noria
+  punto noria -10 0 -90
+  separados
+    sepulturero
+      tarea accion noria -6 6 feria.manivela 4
+        pista feria.manivela
+    campanero
+      prender brasa
+        pista feria.brasa
+      prender zarzal
+        pista feria.zarza
+  java contar 20
+  cita feria.brindis noria 0 0
+
+zona salida segundas
+  punto fin 0 -5 0
+  escuchar
+  salida fin 0 5

@@ -1,0 +1,45 @@
+tema feria
+  suelo packed_mud*5 mud_bricks*3 coarse_dirt*2 brown_terracotta
+  hondo packed_mud*3 coarse_dirt*2 dripstone_block
+  muro red_terracotta*4 white_terracotta*3 red_nether_bricks
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo red_wool*3 white_wool*2
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema pozo
+  suelo tuff*4 tuff_bricks*3 gravel
+  hondo tuff*3 deepslate
+  muro tuff_bricks*4 polished_tuff*2 tuff
+  pilar chiseled_tuff_bricks
+  remate polished_tuff
+  techo tuff*3 dripstone_block
+  luz ochre_froglight
+  escalon tuff_brick_slab
+  baranda tuff_brick_wall
+
+pieza caseta
+  letra m dark_oak_planks
+  letra p dark_oak_fence
+  letra r red_wool
+  letra b white_wool
+  letra f lantern
+  bajo mmmmm|mmmmm|mmmmm
+  capa mmmmm|m...m|m...m
+  capa*2 p...p|.....|p...p
+  capa rbrbr|rbfbr|rbrbr
+  capa .....|rbrbr|.....
+
+pieza farola
+  letra p dark_oak_fence
+  letra f lantern
+  capa*3 p
+  capa f
+
+pieza cajas
+  letra b barrel
+  letra h hay_block
+  capa bh|.b
+  capa b.|..

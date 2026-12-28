@@ -1,0 +1,25 @@
+# El círculo inventado, sin nada de la historia: sus salas de principio a fin.
+1: /nivel 99
+espera 160
+foto entrada
+1: /sala plaza 0 -13 0
+2: /sala plaza -12 6 -110
+espera 60
+foto plaza
+1: /zona 1
+espera 80
+1: /sala mirador 0 0 0
+2: /sala mirador 8 -2 0
+espera 40
+foto orillas
+1: /sala carpa 0 -12 0
+2: /sala carpa 14 0 90
+espera 50
+foto carpa
+1: /zona 2
+espera 60
+foto pozo
+1: /sala noria -12 0 -90
+2: /sala noria 0 -13 0
+espera 60
+foto noria
