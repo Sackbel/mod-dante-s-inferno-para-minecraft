@@ -183,8 +183,9 @@ zona grua
 zona nido
   punto nido -16 8 -95
   cerrar trampilla
-  pausa 20
-  # PELEA 11: nido (jefe menor)
+  pelea nido
+    java partera
+    oleada partera@0,4
   abrir nido_sale
   llegar escombrera
 
@@ -411,8 +412,9 @@ zona alguacil
   ambiente archivo
   punto alguacil 0 -16 0
   cerrar alguacil_entra
-  pausa 20
-  # PELEA 19: alguacil (jefe menor)
+  pelea alguacil
+    java alguacil
+    oleada alguacil@0,4
   abrir alguacil_sale
   llegar vispera
 

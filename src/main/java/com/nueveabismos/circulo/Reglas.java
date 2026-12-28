@@ -58,9 +58,9 @@ final class Reglas {
         };
     }
 
-    private static void decir(ServerPlayer j, String clave, Object... con) { j.displayClientMessage(Component.translatable("pista.nueveabismos." + clave, con), true); }
-    private static void sonar(Circulo c, Vec3 p, SoundEvent s, float volumen, float tono) { c.mundo().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono); }
-    private static boolean enPie(List<ServerPlayer> todos) { return todos.size() >= 2 && todos.stream().noneMatch(Caidos::caido); }
+    static void decir(ServerPlayer j, String clave, Object... con) { j.displayClientMessage(Component.translatable("pista.nueveabismos." + clave, con), true); }
+    static void sonar(Circulo c, Vec3 p, SoundEvent s, float volumen, float tono) { c.mundo().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono); }
+    static boolean enPie(List<ServerPlayer> todos) { return todos.size() >= 2 && todos.stream().noneMatch(Caidos::caido); }
 
     /** «java leccion [espera] golpe parry...»: consejos uno tras otro. El de rematar sale solo cuando hay a quién. */
     static final class Leccion implements Ganchos.Accion {
@@ -121,7 +121,7 @@ final class Reglas {
         }
 
         /** El suelo despejado de la sala más cercano a ese punto. */
-        private static Vec3 claro(Circulo c, Vec3 p) {
+        static Vec3 claro(Circulo c, Vec3 p) {
             Vec3 mejor = null;
             for (long l : c.campo().claros) {
                 Vec3 q = Vec3.atBottomCenterOf(BlockPos.of(l).offset(c.origen()));
@@ -130,7 +130,7 @@ final class Reglas {
             return mejor;
         }
 
-        private static void caer(Circulo c, Vec3 suelo) {
+        static void caer(Circulo c, Vec3 suelo) {
             Efecto.en(c.mundo(), Efecto.Clase.SOMBRA, suelo, 0, RADIO, AVISO);
             sonar(c, suelo, SoundEvents.POINTED_DRIPSTONE_LAND, 1.4F, 0.5F);
             Piedra.soltar(c.mundo(), suelo, ALTO, AVISO, p -> golpear(c, p));

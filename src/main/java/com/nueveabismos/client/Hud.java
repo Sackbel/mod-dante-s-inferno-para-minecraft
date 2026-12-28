@@ -8,15 +8,18 @@ import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Magia;
 import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.entidad.Jefe;
 import com.nueveabismos.juego.Hermano;
 import java.util.Arrays;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
@@ -27,6 +30,9 @@ final class Hud {
     private static final float CALMA = 0.5F;
     private static float furia, furiaVista, brillo, magia = 1, magiaVista = 1, vidaVista = 1, vidaAntes = 1, viveza = CALMA;
     private static boolean enFuria, pelea;
+    /** El que tiene la barra de arriba, y lo que se ve de ella. */
+    private static Jefe jefe;
+    private static float jefeVista, jefeAntes, jefeSale;
     /** Ticks que faltan para repetir cada hechizo equipado y el especial de cada arma. */
     private static final int[] HECHIZOS = new int[Arbol.HUECOS], ESPECIALES = new int[Arma.values().length];
 
@@ -54,13 +60,50 @@ final class Hud {
         magia = magiaVista = vidaVista = vidaAntes = 1;
         viveza = CALMA;
         enFuria = pelea = false;
+        jefe = null;
+        jefeSale = 0;
         Arrays.fill(HECHIZOS, 0);
         Arrays.fill(ESPECIALES, 0);
     }
 
     static void tick(LocalPlayer j) {
         for (int[] esperas : new int[][] {HECHIZOS, ESPECIALES}) for (int i = 0; i < esperas.length; i++) if (esperas[i] > 0) esperas[i]--;
+        if (j != null && j.tickCount % 5 == 0) buscarJefe(j);
         if (j != null && j.tickCount % 4 == 0) pelea = !AlmasHud.estado.libre() || Controles.enPelea(j);
+    }
+
+    private static void buscarJefe(LocalPlayer j) {
+        Jefe mejor = null;
+        for (Entity e : ((ClientLevel) j.level()).entitiesForRendering()) if (e instanceof Jefe b && b.enBarra() && b.isAlive() && b.distanceToSqr(j) < 60 * 60) mejor = b;
+        if (mejor == null || mejor == jefe) return;
+        jefe = mejor;
+        jefeVista = jefeAntes = 0;
+        jefeSale = 0;
+    }
+
+    /** Nombre, vida, aguante y una muesca donde cambia la pelea. Al morir se vacía y se va. */
+    private static void jefe(GuiGraphics g, float w, float dt) {
+        if (jefe == null) return;
+        boolean vive = jefe.isAlive() && !jefe.isRemoved();
+        jefeSale = Mth.lerp(dt * 0.5F, jefeSale, vive ? 1 : 0);
+        if (!vive && jefeSale < 0.02F) {
+            jefe = null;
+            return;
+        }
+        float vida = vive ? jefe.getHealth() / jefe.getMaxHealth() : 0;
+        jefeVista = Mth.lerp(dt, jefeVista, vida);
+        jefeAntes = vida > jefeAntes ? vida : Mth.lerp(dt * 0.2F, jefeAntes, vida);
+        Lamina.opacidad = jefeSale;
+        float largo = 620, x = (w - largo) / 2, y = 78;
+        Lamina.centrado(g, jefe.getType().getDescription(), w / 2, y - 14, 30, Lamina.HUESO);
+        Lamina.rect(g, x - 5, y - 5, largo + 10, 28, 0xC0101418);
+        Lamina.rect(g, x - 5, y - 5, largo + 10, 1.5F, 0xFF7D7468);
+        Lamina.rect(g, x - 5, y + 21.5F, largo + 10, 1.5F, 0xFF7D7468);
+        Lamina.rect(g, x, y, largo * Mth.clamp(jefeAntes, 0, 1), 12, 0xC0E8D9B0);
+        Lamina.rect(g, x, y, largo * jefeVista, 12, 0xFFB3392F);
+        Lamina.rect(g, x, y, largo * jefeVista, 4, 0x30FFFFFF);
+        Lamina.rect(g, x, y + 14, largo * (jefe.sePuedeRematar() ? 1 : jefe.aguante()), 4, jefe.sePuedeRematar() ? Lamina.VERDE : 0xFFD9C27A);
+        Lamina.opacidad = 1;
     }
 
     static void dibujar(GuiGraphics g, DeltaTracker reloj) {
@@ -87,6 +130,7 @@ final class Hud {
         if (Interfaz.enPartida()) {
             g.pose().scale(k, k, 1);
             hermanos(g, mc, j);
+            jefe(g, w / k, dt);
             Lamina.opacidad = viveza;
             g.pose().translate(44, h / k - 248, 0);
             propio(g, mc, j);

@@ -1,0 +1,45 @@
+# Nivel 11: las escenas que cierran las dos peleas, jugadas solas.
+1: /nivel 11
+espera 150
+mira 0 8
+1: /solas
+1: /pelea nido
+espera 40
+1: /bajar
+espera 60
+1: /bajar
+espera 45
+foto r1
+espera 45
+foto r2
+espera 40
+foto r3
+espera 45
+foto r4
+espera 45
+foto r5
+espera 40
+foto r6
+espera 45
+foto r7
+espera 40
+foto r8
+1: /pelea alguacil
+espera 45
+1: /bajar
+espera 90
+1: /bajar
+espera 50
+foto s1
+espera 50
+foto s2
+espera 50
+foto s3
+espera 45
+foto s4
+espera 45
+foto s5
+espera 45
+foto s6
+espera 45
+foto s7

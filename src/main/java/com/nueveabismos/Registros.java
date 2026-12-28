@@ -2,9 +2,11 @@ package com.nueveabismos;
 
 import com.mojang.serialization.Codec;
 import com.nueveabismos.entidad.FarolPuesto;
+import com.nueveabismos.entidad.Alguacil;
 import com.nueveabismos.entidad.Cantero;
 import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Partera;
 import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.Olvidado;
@@ -74,6 +76,14 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Escribano>> ESCRIBANO =
             ENTIDADES.register("escribano", () -> EntityType.Builder.of(Escribano::new, MobCategory.MONSTER)
                     .sized(0.75F, 2.35F).eyeHeight(2.05F).clientTrackingRange(8).build("escribano"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Partera>> PARTERA =
+            ENTIDADES.register("partera", () -> EntityType.Builder.of(Partera::new, MobCategory.MONSTER)
+                    .sized(1.4F, 2.9F).eyeHeight(2.4F).clientTrackingRange(8).build("partera"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Alguacil>> ALGUACIL =
+            ENTIDADES.register("alguacil", () -> EntityType.Builder.of(Alguacil::new, MobCategory.MONSTER)
+                    .sized(1, 3).eyeHeight(2.7F).clientTrackingRange(8).build("alguacil"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Vecino>> VECINO =
             ENTIDADES.register("vecino", () -> EntityType.Builder.of(Vecino::new, MobCategory.MISC)
@@ -225,7 +235,8 @@ public final class Registros {
 
     /** Los que pueden salir en una pelea. */
     public static boolean esEnemigo(EntityType<?> t) {
-        return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get();
+        return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get()
+                || t == PARTERA.get() || t == ALGUACIL.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -259,6 +270,8 @@ public final class Registros {
             e.put(CANTERO.get(), Cantero.crearAtributos().build());
             e.put(ESCRIBANO.get(), Escribano.crearAtributos().build());
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
+            e.put(PARTERA.get(), Partera.crearAtributos().build());
+            e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });
     }

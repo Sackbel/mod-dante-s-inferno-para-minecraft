@@ -46,7 +46,9 @@ public abstract class EnemigoAbismo extends Monster {
         NINGUNA, ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE, TAMBALEO, ATURDIDO, REMATADO, DERRIBADO, LANZADO, ENRAIZADO,
         ATAQUE_DOBLE, CARGA, SURGIR, AGARRAR, ESCRIBIR,
         /** Un jefe sin fuerzas que espera la escena de botones. */
-        RENDIDO
+        RENDIDO,
+        /** Lo que un jefe prepara a la vista de todos, y el paso de una fase a otra. */
+        CONJURAR, CAMBIAR
     }
 
     private static final Accion[] ACCIONES = Accion.values();
@@ -153,6 +155,8 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Los pesados no se derriban, ni se lanzan, ni se tambalean con golpes normales. */
     public boolean esPesado() { return false; }
+    /** Si los golpes de ese jugador dan en su guardia y no en él. También lo sabe el cliente. */
+    public boolean cubierto(Player j) { return false; }
     /** Multiplicador del daño de un golpe. Permite defensas propias de cada enemigo. */
     public float factorDano(Movimiento golpe, Player j) { return 1; }
     /** Daño del remate. Los más fuertes devuelven solo una parte de su vida. */

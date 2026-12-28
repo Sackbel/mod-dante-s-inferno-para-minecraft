@@ -13,6 +13,7 @@ import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Partera;
 import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
@@ -162,9 +163,9 @@ public final class Efectos {
             case LEVE, FUERTE -> {
                 boolean fuerte = p.fuerza() == Paquetes.Fuerza.FUERTE;
                 Arma arma = Arma.de(j);
-                if (o instanceof Lapidario l) {
+                if (o instanceof EnemigoAbismo l && (l instanceof Lapidario || l instanceof Partera || l.cubierto(j))) {
                     nube(Mota.ESQUIRLA, fuerte ? 7 : 4, c, 0.15F, 0.2F, 0.12F, 0.08F, 1);
-                    if (l.enGuardia()) {
+                    if (l.cubierto(j)) {
                         chispas(c, giro + 180, 8, 0.2F);
                         nube(Mota.POLVO, 2, c, 0.1F, 0.1F, 0.03F, 0, 0.8F);
                         return;
@@ -404,6 +405,18 @@ public final class Efectos {
                 yield quien == null || igual != null ? null : new Nombre(quien, e.ticks(), f, firmas);
             }
             case LLAMADO -> quien == null ? null : new Llamado(quien, e.ticks());
+            case ARRANCAR -> quien == null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Arranque(quien, a, null, e.ticks());
+            case MIRADA -> {
+                // el servidor la repite: la que ya se ve solo se alarga
+                Mirada igual = null;
+                for (Trazo t : TRAZOS) if (t instanceof Mirada v && v.quien == quien && v.visto.getId() == (int) f) igual = v;
+                if (igual != null) {
+                    igual.vida = igual.edad + e.ticks();
+                    igual.firme = e.giro() > 0;
+                }
+                yield quien == null || igual != null || !(mundo.getEntity((int) f) instanceof Player a) ? null : new Mirada(quien, a, e.ticks(), e.giro() > 0);
+            }
+            case SIN_NOMBRE -> quien == null ? null : new Arranque(quien, null, p, e.ticks());
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -613,6 +626,84 @@ public final class Efectos {
             float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t);
             p.aro(Pincel.RAYOS, x, y + 0.03F, z, 1.05F, 0, 0.75F, 3.4F, t * 0.02F, Mth.TWO_PI, 2, ORO, a * 0.35F, true);
             p.aro(Pincel.ONDA, x, y + 0.04F, z, 0.9F, 0, 1.25F, 0, -t * 0.05F, Mth.TWO_PI, 4, ORO, a, true);
+        }
+    }
+
+    /**
+     * Las letras del nombre de un hermano, que se le van por un hilo: hacia quien se lo arranca, cada vez con menos letras alrededor,
+     * o hacia la lápida donde ha quedado escrito, que se va llenando.
+     */
+    private static final class Arranque extends Trazo.Pegado {
+        private final LivingEntity ladrona;
+        private final Vec3 lapida;
+        private final int largo;
+
+        Arranque(Entity quien, LivingEntity ladrona, Vec3 lapida, int vida) {
+            super(quien, vida);
+            this.ladrona = ladrona;
+            this.lapida = lapida;
+            largo = vida;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (ladrona != null && !ladrona.isAlive()) cesar();
+            Vec3 de = quien.position().add(0, 1.1, 0), a = ladrona != null ? ladrona.position().add(0, ladrona.getBbHeight() * 0.7, 0) : lapida.add(0, 1.2, 0), v = a.subtract(de).scale(0.05);
+            for (int i = n(ladrona != null ? 1.4F : 0.35F); i > 0; i--) mota(Mota.LLAMA_ALMA, de.x + azar(0.3F), de.y + azar(0.5F), de.z + azar(0.3F), v.x, v.y, v.z, 0.9F);
+            if (lapida != null && edad % 4 == 0) nube(Mota.ANIMA, 1, a, 0.4F, 0.5F, 0.01F, 0.02F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t), hecho = Math.min(1, t / largo);
+            Vec3 c = cuerpo(quien, p, t), d = ladrona != null ? cuerpo(ladrona, p, t).add(0, ladrona.getBbHeight() * 0.7, 0) : new Vec3(lapida.x - p.cx, lapida.y + 1.2 - p.cy, lapida.z - p.cz);
+            if (ladrona != null) p.aro(Pincel.RUNAS, (float) c.x, (float) c.y + 1.1F, (float) c.z, 0.75F, -0.16F, 0.75F, 0.16F, -t * 0.09F, Mth.TWO_PI * (1 - hecho), 2, VERDE, a, true);
+            else {
+                // cuanto más lleno el renglón, menos le falta para echar a andar
+                p.aro(Pincel.RUNAS, (float) d.x, (float) d.y + 0.2F, (float) d.z, 1.0F, -0.2F, 1.0F, 0.2F, t * 0.06F, Mth.TWO_PI * Math.max(0.06F, hecho), 2, hecho > 0.7F ? ORO : VERDE, a, true);
+                p.aro(Pincel.RAYOS, (float) d.x, (float) d.y - 1.17F, (float) d.z, 1.1F, 0, 0.7F, 4.5F, t * 0.02F, Mth.TWO_PI, 2, VERDE, a * 0.45F, true);
+                p.aro(Pincel.ONDA, (float) c.x, (float) c.y + 0.04F, (float) c.z, 0.5F, 0, 0.85F, 0, -t * 0.06F, Mth.TWO_PI, 3, VERDE_HONDO, a * 0.8F, true);
+            }
+            for (int i = 0; i < 12; i++) {
+                float f = i / 11F;
+                PUNTOS[i * 3] = (float) Mth.lerp(f, c.x, d.x);
+                PUNTOS[i * 3 + 1] = (float) Mth.lerp(f, c.y + 1.1, d.y) + Mth.sin(f * Mth.PI) * 0.5F + Mth.sin(f * 14 - t * 0.5F) * 0.06F;
+                PUNTOS[i * 3 + 2] = (float) Mth.lerp(f, c.z, d.z);
+            }
+            cinta(p, PUNTOS, 12, ladrona != null ? 0.06F + 0.06F * hecho : 0.05F, VERDE, a * (ladrona != null ? 0.45F + 0.4F * hecho : 0.4F), true);
+        }
+    }
+
+    /** Un haz de farol, del que mira al mirado, y el cerco a sus pies. Del color del hermano; pálido y roto mientras está abierto. */
+    private static final class Mirada extends Trazo.Pegado {
+        private final Player visto;
+        private final int color;
+        private boolean firme;
+
+        Mirada(Entity quien, Player visto, int vida, boolean firme) {
+            super(quien, vida);
+            this.visto = visto;
+            this.firme = firme;
+            color = com.nueveabismos.juego.Hermano.de(visto) == com.nueveabismos.juego.Hermano.CAMPANERO ? BRONCE : VERDE;
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t) * (firme ? 1 : 0.25F + 0.15F * Mth.sin(t * 1.3F));
+            Vec3 c = cuerpo(quien, p, t), d = cuerpo(visto, p, t);
+            float alto = quien.getBbHeight();
+            for (int i = 0; i < 10; i++) {
+                float f = i / 9F;
+                PUNTOS[i * 3] = (float) Mth.lerp(f, c.x, d.x);
+                PUNTOS[i * 3 + 1] = (float) Mth.lerp(f, c.y + alto * 0.9, d.y + 1.2);
+                PUNTOS[i * 3 + 2] = (float) Mth.lerp(f, c.z, d.z);
+            }
+            cinta(p, PUNTOS, 10, 0.16F, color, a * 0.22F, true);
+            cinta(p, PUNTOS, 10, 0.04F, color, a * 0.7F, true);
+            p.aro(Pincel.ONDA, (float) d.x, (float) d.y + 0.05F, (float) d.z, 0.55F, 0, 1.05F, 0, t * 0.05F, Mth.TWO_PI, 3, color, a * 0.85F, true);
+            // sobre él, el mismo color: a quién no debe esperar
+            p.aro(Pincel.RUNAS, (float) c.x, (float) c.y + alto + 0.35F, (float) c.z, 0.55F, -0.13F, 0.55F, 0.13F, t * 0.05F, Mth.TWO_PI, 2, color, a * 0.95F, true);
         }
     }
 

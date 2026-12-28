@@ -12,6 +12,7 @@ public final class Circulos {
         Reglas.apuntar();
         Feria.apuntar();
         Primero.apuntar();
+        JefesPrimero.apuntar();
     }
 
     private Circulos() {}

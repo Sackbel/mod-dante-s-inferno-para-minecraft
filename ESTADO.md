@@ -15,7 +15,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.17.0) | Constructor de círculos | Opus |
 | Sí (0.18.0) | Círculo 1: escenario y recorrido | Opus |
 | Sí (0.19.0) | Círculo 1: enemigos y peleas | Opus |
-| | Círculo 1: los dos jefes menores (peleas 11 y 19) | Opus |
+| Sí (0.20.0) | Círculo 1: los dos jefes menores (peleas 11 y 19) | Opus |
 | | Círculo 1: escenas y conversaciones | Opus |
 | | Círculo 1: jefe | Opus |
 | | Círculo 1: repaso (recorrido completo automático, dificultad, duración, fluidez) | Sonnet |
@@ -26,12 +26,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 ## Notas para la siguiente
 
 - El primer círculo es el nivel 11: `src/main/resources/data/nueveabismos/circulos/primero/` (destripa). Cómo se escribe: `circulos/LEEME.md`, al lado.
-- Faltan en `primero/zonas.txt` las `# PELEA` 11 y 19 (jefes menores) y la 20 (jefe). Se cambian por `pelea sala` con sus oleadas, y se quita la `pausa 20` de encima.
-- Reglas de pelea que ya hay, para combinar con ellos: `circulo/Reglas.java`. Las de un solo combate van en `Primero.java`, con `Ganchos.accion`.
-- Un jefe se rinde y se remata con `EnemigoAbismo.limitar`, `rendir`, `vencer` y `Cita.jefe`; ejemplo en `prueba/EscenaPrueba.java` (`/feria jefe`).
-- Modelo de enemigo: `herramientas/hermanos.html`, `Registros`, una clase en `entidad/` y su `*Modelo` en `client/`.
-- `# ESCENA` marca dónde van las citas y decisiones. Las `charla` están sin poner. El 11 acaba en el nivel 0, de prueba, hasta que haya círculo 2.
-- Para verlo: `herramientas/tomas/peleas11.txt` (minuto y medio); la orden `/pelea sala` lleva a los dos a una pelea y la empieza.
+- En `primero/zonas.txt`, `# ESCENA` marca dónde van las citas y decisiones. Las `charla` están sin poner. Falta la `# PELEA` 20 (jefe).
+- Escenas de ejemplo: `circulo/JefesPrimero.java` (`Foro` pone cámara y hermanos alrededor de un punto) y `juego/EscenasPrologo.java`. Los textos, en `primero/textos.txt`; después, `arte.py`.
+- `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/`.
+- Para el jefe: heredar de `entidad/Jefe` (fases, barra de arriba) y seguir `Pelea` en `JefesPrimero.java` (cambio de fase y cita).
+- Modelos nuevos: `hermanos.html` y `hermanos.js`, con `three@0.160` instalado fuera del repositorio.
+- Para verlo: `herramientas/tomas/remates12.txt`; la orden `/solas` juega sola la escena de un jefe rendido, y `/bajar` le quita la vida.
 - Las pruebas se pueden pasar en dos mitades a la vez, cada una en una copia de la carpeta.
 
 ## Por comprobar al final
@@ -43,3 +43,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Dos PC de verdad en LAN.
 - Duración del primer círculo jugando de verdad: debe pasar de 1 hora. Andando se recorren unos 2 km; el resto son peleas, escenas y tareas.
 - Dificultad de las peleas y de las reglas nuevas jugando de verdad: aquí solo se comprueba que funcionan y se acaban.
+- Vida, daño y tiempos de los dos combates especiales, y lo que cuesta su escena de botones con retraso de red de verdad.

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.Jefe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -40,7 +41,8 @@ final class Indicadores {
         }
         boolean rematable = enemigo != null && enemigo.sePuedeRematar();
         if (enemigo != null && o.distanceToSqr(mc.player) < 24 * 24
-                && (fijado || o.getHealth() < o.getMaxHealth() || enemigo.aguante() < 1 || enemigo.reforzado())) {
+                && (fijado || o.getHealth() < o.getMaxHealth() || enemigo.aguante() < 1 || enemigo.reforzado())
+                && !(enemigo instanceof Jefe)) {
             // con su nombre escrito, la barra lleva un marco verde: ahora mismo aguanta el doble
             if (enemigo.reforzado()) rect(pose, buffer, -22.5F, -2.5F, 22.5F, 8.5F, -0.2F, VERDE_ALMA);
             rect(pose, buffer, -21, -1, 21, 7, 0, enemigo.reforzado() ? 0xFF101418 : 0xB0101418);

@@ -1,0 +1,23 @@
+# Nivel 11: las dos peleas que faltaban, con sus fases y su escena.
+1: /nivel 11
+espera 150
+mira 0 8
+1: /pelea nido
+espera 60
+foto p1
+espera 175
+foto p2
+espera 60
+foto p3
+1: /bajar
+espera 36
+foto p4
+1: /pelea alguacil
+espera 90
+foto p5
+1: /bajar
+espera 120
+foto p6
+1: /bajar
+espera 20
+foto p7

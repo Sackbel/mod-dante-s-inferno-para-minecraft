@@ -64,6 +64,8 @@ public class Lapidario extends EnemigoAbismo {
         return accion() == Accion.CARGA || entityData.get(GUARDIA_ROTA) == 0 && accion() == Accion.NINGUNA && isAggressive();
     }
 
+    @Override public boolean cubierto(Player j) { return enGuardia(); }
+
     @Override
     public float factorDano(Movimiento golpe, Player j) {
         if (!enGuardia() || !Combate.alAlcance(this, j, 8, 150)) return 1;

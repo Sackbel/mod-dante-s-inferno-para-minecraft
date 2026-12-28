@@ -443,6 +443,9 @@ en.update({
  'dialogo.nueveabismos.solo.1.david':"Where do you think you're going alone?",
  'dialogo.nueveabismos.solo.2.daniel':'Both of us or neither.',
 })
+# --- 0.20.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.partera':'La Partera de Lápidas','entity.nueveabismos.alguacil':'El Alguacil Sin Rostro'})
+en.update({'entity.nueveabismos.partera':'The Midwife of Headstones','entity.nueveabismos.alguacil':'The Faceless Bailiff'})
 # --- 0.19.0: consejos y reglas de las peleas --------------------------------------------------
 es.update({'pista.nueveabismos.leccion.golpe':'[%s] golpea y encadena. Mantenlo y suéltalo para un golpe pesado',
 'pista.nueveabismos.leccion.parry':'Pulsa [%s] cuando se cierre el anillo dorado: paras el golpe. Mantenlo para cubrirte',

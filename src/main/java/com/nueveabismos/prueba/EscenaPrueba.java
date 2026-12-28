@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -179,26 +180,56 @@ public final class EscenaPrueba {
             j.teleportTo(j.serverLevel(), -1000 + a[0], j.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), a[1], (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[1] - a[1])), 0);
             return 1;
         })));
+        // «solas»: las escenas de los jefes se juegan solas
+        e.getDispatcher().register(Commands.literal("solas").executes(x -> {
+            solas = true;
+            return 1;
+        }));
         e.getDispatcher().register(Commands.literal("bajar").executes(x -> {
             for (EnemigoAbismo m : x.getSource().getLevel().getEntitiesOfClass(EnemigoAbismo.class, x.getSource().getPlayerOrException().getBoundingBox().inflate(30))) m.setHealth(1);
             return 1;
         }));
     }
 
+    /** Va hasta el jefe rendido y juega su escena sin fallar, un segundo después de que se pida cada botón. */
+    private static void solas(ServerLevel mundo, List<ServerPlayer> todos) {
+        enPaso++;
+        if (!Escenas.activa()) {
+            if (enPaso % 20 != 0) return;
+            for (ServerPlayer j : todos) for (EnemigoAbismo m : mundo.getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(40), m -> m.accion() == EnemigoAbismo.Accion.RENDIDO)) {
+                j.teleportTo(mundo, m.getX() + (Hermano.de(j) == Hermano.CAMPANERO ? 1.5 : -1.5), m.getY(), m.getZ() - 1.5, 0, 0);
+                Escenas.pulsar(j, com.nueveabismos.escena.PaquetesEscena.Pulsa.CITA, ACCION, true);
+            }
+            return;
+        }
+        if (enPaso < 20) return;
+        for (ServerPlayer j : todos) {
+            if (!Escenas.activa()) return;
+            int n = Escenas.marcha().numero();
+            for (var k : Escenas.marcha().cuadro(Hermano.de(j)).teclas()) if (k.tuyo()) {
+                boolean abajo = k.gesto() == Paso.Gesto.MANTENER || enPaso % 2 == 0;
+                if (Escenas.activa() && Escenas.marcha().numero() == n) Escenas.pulsar(j, n, k.boton(), abajo);
+            }
+        }
+    }
+
     /** Los dos juegos de prueba entran sin cuenta. */
     @SubscribeEvent
     static void alAbrir(ServerStartedEvent e) { if (ENCENDIDA) e.getServer().setUsesAuthentication(false); }
 
-    private static int visto = -1;
+    private static int visto = -1, enPaso;
+    private static boolean solas;
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post e) {
         if (!ENCENDIDA) return;
         List<ServerPlayer> todos = e.getServer().getPlayerList().getPlayers().stream().filter(j -> Hermano.de(j) != Hermano.NINGUNO).toList();
         if (cita != null) cita.tick(todos, PROGRESO, Partida.dificultad());
+        if (solas) solas(e.getServer().overworld(), todos);
         int ahora = Escenas.activa() ? Escenas.marcha().numero() : 0;
         if (ahora == visto) return;
         visto = ahora;
+        enPaso = 0;
         LogUtils.getLogger().info("FERIA paso {} vida {} jefe {}", ahora == 0 ? "ninguno" : Escenas.marcha().indice(),
                 todos.stream().map(j -> Math.round(j.getHealth())).toList(), jefe == null ? "-" : Math.round(jefe.getHealth()));
     }

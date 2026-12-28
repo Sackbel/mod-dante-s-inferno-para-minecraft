@@ -34,7 +34,11 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Donde va a caer una piedra. */
         SOMBRA(true),
         /** A quien le ha tocado el turno. */
-        LLAMADO(true);
+        LLAMADO(true),
+        /** A un hermano se le va el nombre hacia quien se lo arranca ({@code fuerza}: su entidad), y después hacia la lápida donde está escrito. */
+        ARRANCAR(true), SIN_NOMBRE(true),
+        /** Unos ojos que no se apartan de un hermano ({@code fuerza}: su entidad; {@code giro}: 1 mientras no puede hacer daño a quien lo mira). */
+        MIRADA(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;
@@ -65,7 +69,7 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
     public static void en(ServerLevel mundo, Clase c, Vec3 p, float fuerza) { en(mundo, c, p, 0, fuerza, 0); }
 
     /** En un sitio, pero de alguien: cesa con los demás suyos de la misma clase. */
-    static void de(ServerPlayer j, Clase c, Vec3 p, float giro, float fuerza, int ticks) { enviar(j.serverLevel(), new Efecto(c, j.getId(), (float) p.x, (float) p.y, (float) p.z, giro, fuerza, ticks)); }
+    public static void de(ServerPlayer j, Clase c, Vec3 p, float giro, float fuerza, int ticks) { enviar(j.serverLevel(), new Efecto(c, j.getId(), (float) p.x, (float) p.y, (float) p.z, giro, fuerza, ticks)); }
 
     /** Sobre alguien, a la altura de sus pies. */
     public static void sobre(Entity e, Clase c, float giro, float fuerza, int ticks) {
