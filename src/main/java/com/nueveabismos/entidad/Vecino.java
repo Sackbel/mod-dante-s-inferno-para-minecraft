@@ -20,14 +20,16 @@ public class Vecino extends Mob {
         INES(0.64F), NINO(0.6F), NINA(0.55F), PERRO(1),
         /** Los dos hermanos, cuando una escena necesita a uno donde no está su jugador. */
         DAVID(1), DANIEL(1),
-        URRACA(0.93F), NADIE(1.02F);
+        URRACA(0.93F), NADIE(1.02F),
+        /** El marido de Mencía, que se trasluce, y el del yelmo cerrado. */
+        MARIDO(1.03F), CABALLERO(1.05F);
         static final Quien[] TODOS = values();
         public final float escala;
         Quien(float escala) { this.escala = escala; }
     }
 
     /** {@code EN_VELA}: de pie, con los ojos abiertos y sin ver. */
-    public enum Postura { DE_PIE, SENTADO, TUMBADO, EN_VELA, LEYENDO, OFRECIENDO, TRABAJANDO; static final Postura[] TODAS = values(); }
+    public enum Postura { DE_PIE, SENTADO, TUMBADO, EN_VELA, LEYENDO, OFRECIENDO, TRABAJANDO, BAILANDO, SENALANDO, CAYENDO; static final Postura[] TODAS = values(); }
 
     private static final EntityDataAccessor<Byte> QUIEN = SynchedEntityData.defineId(Vecino.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> POSTURA = SynchedEntityData.defineId(Vecino.class, EntityDataSerializers.BYTE);
@@ -36,6 +38,9 @@ public class Vecino extends Mob {
     private final Deque<Vec3> camino = new ArrayDeque<>();
     private double paso = 0.12;
     private Entity mira;
+    /** Alrededor de dónde baila, y en qué lado de la pareja. */
+    private Vec3 pista;
+    private double fase, deriva;
     private java.util.UUID soloPara;
 
     public Vecino(EntityType<? extends Vecino> tipo, Level mundo) {
@@ -75,6 +80,22 @@ public class Vecino extends Mob {
         for (Vec3 p : puntos) camino.add(p);
     }
 
+    /** Da vueltas con su pareja, que es la de la {@code fase} opuesta. {@code deriva}: cuánto recorren la sala. Con null, deja de bailar. */
+    public void bailar(Vec3 centro, double fase, double deriva) {
+        pista = centro;
+        this.fase = fase;
+        this.deriva = deriva;
+        postura(centro == null ? Postura.DE_PIE : Postura.BAILANDO);
+    }
+
+    private void vuelta() {
+        long t = level().getGameTime();
+        double g = t * 0.055 + fase, d = t * 0.012;
+        Vec3 c = pista.add(Math.cos(d) * deriva, 0, Math.sin(d) * deriva);
+        setPos(c.add(Math.cos(g) * 0.4, 0, Math.sin(g) * 0.4));
+        encarar(c);
+    }
+
     public boolean andando() { return !camino.isEmpty(); }
 
     /** Vuelve la cabeza hacia alguien; con null, al frente. */
@@ -93,6 +114,10 @@ public class Vecino extends Mob {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (pista != null) {
+            vuelta();
+            return;
+        }
         Vec3 meta = camino.peek();
         if (meta != null) {
             Vec3 d = meta.subtract(position());

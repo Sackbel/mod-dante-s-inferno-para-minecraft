@@ -54,7 +54,11 @@ final class Rodaje {
             carpeta = mc.gameDirectory.toPath().toAbsolutePath().normalize().getParent();
         }
         if (mc.player == null || mc.getConnection() == null) {
-            if (!entrando && mc.screen != null && mc.getOverlay() == null) entrar(mc);
+            // el otro juego ha acabado y ha cerrado la partida: no queda nada que retratar
+            if (empezado) {
+                hecho = true;
+                mc.stop();
+            } else if (!entrando && mc.screen != null && mc.getOverlay() == null) entrar(mc);
             return;
         }
         var servidor = mc.getSingleplayerServer();

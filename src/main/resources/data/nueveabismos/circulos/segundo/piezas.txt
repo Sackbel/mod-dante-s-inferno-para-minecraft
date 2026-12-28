@@ -101,7 +101,7 @@ pieza mesa_chica
   letra b na:banquete[facing=north,tipo=0]
   letra c na:banquete[facing=north,tipo=2]
   capa mmm
-  capa bcb
+  capa cb.
 
 pieza regalos
   letra g gold_block

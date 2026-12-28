@@ -75,6 +75,8 @@ hermanos; hacen falta los dos) y `lecho` (pesado: agarra).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
+`java figura quien sala x z giro` (alguien que ya está ahí al llegar; la escena siguiente lo aprovecha), `java bailan sala x z` y, en una pelea, `java avisa tick frase...`
+(lo que grita la compañía desde el Farol: la primera en ese tick, y luego una por minuto).
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).
@@ -86,6 +88,8 @@ Debajo de `pelea`, `hablar` o `charla`, `si` pone una condición (varias: todas)
 
 Se escriben en Java, en una clase como `circulo/JefesPrimero.java` o `JefesSegundo.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar
 o si se corta; `luz(...)` cambia la luz mientras dure. Al viajar lejos, esperar unos 30 ticks a oscuras antes de crear a nadie: ese trozo de mundo aún no está en marcha.
+Escenas de camino con conversación, elecciones y viento: `circulo/EscenasSegundo.java`. Para verlas, `/solas`, `/escena id` y `/salta n`: `tomas/escenas11*.txt` y `escenas12*.txt`
+(cortos, y con `espera` tras cada `foto`, o el segundo juego se queda atrás).
 Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
 
 ## Textos

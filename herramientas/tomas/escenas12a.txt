@@ -1,0 +1,33 @@
+# Nivel 12: escenas del recorrido, primera parte.
+1: /nivel 12
+espera 160
+1: /solas
+1: /escena segundo.llegada
+espera 60
+1: /salta 1
+espera 10
+toma 40
+foto l1
+espera 24
+1: /salta 2
+espera 10
+toma 40
+foto l2
+espera 24
+1: /escena segundo.farol
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto f0
+espera 24
+1: /salta 2
+espera 10
+toma 40
+foto f2
+espera 24
+1: /salta 7
+espera 10
+toma 28
+foto f7
+espera 24

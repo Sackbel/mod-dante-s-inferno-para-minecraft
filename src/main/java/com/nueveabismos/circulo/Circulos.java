@@ -16,6 +16,7 @@ public final class Circulos {
         EscenasPrimero.apuntar();
         Segundo.apuntar();
         JefesSegundo.apuntar();
+        EscenasSegundo.apuntar();
     }
 
     private Circulos() {}

@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.25.0
+
+- **Los dos combates especiales del segundo círculo,** con enemigos, animaciones y ataques nuevos. Cada uno tiene sus propias reglas, y a mitad de la pelea se complican.
+- **Hacen falta los dos:** lo que un hermano consigue lo tiene que rematar el otro, y descuidar a alguien sale caro.
+- **Cada uno acaba con su escena de botones.** Si se falla, duele, y hay que volver a la carga.
+- Todavía sin escenas ni jefe del segundo círculo: llegan en las próximas versiones.
+
 ## 0.24.0
 
 - **El segundo círculo ya se juega:** dieciséis peleas repartidas por todo el recorrido, más difíciles según se avanza.

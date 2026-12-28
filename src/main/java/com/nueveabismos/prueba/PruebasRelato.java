@@ -35,7 +35,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(NueveAbismos.ID)
 @PrefixGameTestTemplate(false)
 public final class PruebasRelato {
-    private static final int NIVEL = Circulos.BASE + 1, FERETRO = 3, ISLAS = 4, NOMBRES = 15, JUZGADO = 19;
+    private static final int NIVEL = Circulos.BASE + 1, FERETRO = 3, ISLAS = 4, NOMBRES = 15, JUZGADO = 19,
+            SEGUNDO = Circulos.BASE + 2, CAPILLA = 1, GALERIA = 2, APOSENTOS = 4, ESCALERA = 5;
 
     private PruebasRelato() {}
 
@@ -271,6 +272,90 @@ public final class PruebasRelato {
         });
     }
 
+    // --- Segundo círculo ---------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "relato7", timeoutTicks = 400)
+    public static void elBaileDecideUnoSolo(GameTestHelper prueba) {
+        jugar(prueba, SEGUNDO, APOSENTOS, primero -> {
+            int[] nacen = new int[2];
+            for (int k = 0; k < 2; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEGUNDO, APOSENTOS);
+                j.a.deDavid = k;
+                // lo que quiera el otro no cuenta
+                j.a.deDaniel = 1 - k;
+                j.hasta("segundo.mencia");
+                int bailan = 0;
+                for (Vecino v : j.vecinos()) if (v.postura() == Vecino.Postura.BAILANDO) bailan++;
+                prueba.assertValueEqual(bailan, 2, "la pareja ya estaba en la sala, y no se repite");
+                j.acabarEscena();
+                prueba.assertValueEqual(j.p.decision("segundo.mencia"), k == 0 ? "verdad" : "baile", "lo que dice el mayor");
+                int antes = j.a.enemigos;
+                for (int i = 0; i < 20_000 && j.p.zona() == APOSENTOS; i++) j.a.tick();
+                nacen[k] = j.a.enemigos - antes;
+                prueba.assertTrue(j.p.zona() == ESCALERA && j.vecinos().isEmpty(), "se sigue, y no queda nadie bailando");
+            }
+            prueba.assertValueEqual(nacen[0] - nacen[1], 4, "los que trae decir la verdad");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato8", timeoutTicks = 600)
+    public static void soloUnoVeAlDeLaSilla(GameTestHelper prueba) {
+        jugar(prueba, SEGUNDO, ESCALERA, primero -> {
+            String[] que = {Paso.CONTAR, Paso.CALLAR, Paso.MENTIR};
+            for (int k = 0; k < 3; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEGUNDO, ESCALERA);
+                j.a.deDaniel = k;
+                j.hasta("segundo.silla");
+                j.a.salta = false;
+                int distintos = 0, visto = 0;
+                while (Escenas.activa()) {
+                    var m = Escenas.marcha();
+                    var suyo = m.cuadro(Hermano.SEPULTURERO);
+                    var otro = m.cuadro(Hermano.CAMPANERO);
+                    prueba.assertTrue(suyo.ticks() == otro.ticks(), "duran lo mismo");
+                    if (!suyo.vista().equals(otro.vista())) distintos++;
+                    prueba.assertFalse(otro.vista().toString().contains("voz.nueveabismos.notario"), "el otro no lee lo que dice");
+                    for (Vecino v : j.vecinos()) {
+                        prueba.assertTrue(v.broadcastToPlayer(j.daniel) && !v.broadcastToPlayer(j.david), "ni lo ve");
+                        visto++;
+                    }
+                    j.a.tick();
+                }
+                prueba.assertTrue(distintos > 300 && visto > 300, "un buen rato: " + distintos);
+                prueba.assertTrue(que[k].equals(j.p.decision("segundo.silla/sepulturero")) && j.p.decision("segundo.silla/campanero") == null, "solo responde quien lo ha visto");
+                prueba.assertTrue(j.vecinos().isEmpty(), "y ya no está");
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato9", timeoutTicks = 600)
+    public static void lasDelSegundoCortadasNoDejanNada(GameTestHelper prueba) {
+        jugar(prueba, SEGUNDO, CAPILLA, primero -> {
+            String[] escenas = {"segundo.farol", "segundo.caballero", "segundo.mencia", "segundo.silla"};
+            int[] zonas = {CAPILLA, GALERIA, APOSENTOS, ESCALERA};
+            for (int k = 0; k < zonas.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEGUNDO, zonas[k]);
+                var luz = j.c.ambiente();
+                for (int paso : new int[] {0, 3, 6}) {
+                    j.hasta(escenas[k]);
+                    j.a.salta = false;
+                    while (Escenas.activa() && Escenas.marcha().indice() < paso) j.a.tick();
+                    for (int i = 0; i < 6; i++) j.a.tick();
+                    Escenas.cortar();
+                    j.c.reiniciarZona();
+                    j.a.salta = true;
+                    prueba.assertTrue(j.vecinos().isEmpty(), "no queda nadie al cortar " + escenas[k] + " en " + paso + ": " + j.vecinos());
+                    prueba.assertTrue(j.c.ambiente() == luz && j.p.decision("segundo.mencia") == null, "ni la luz ni lo a medio decidir");
+                }
+                j.hasta(escenas[k]);
+                j.acabarEscena();
+                for (int i = 0; i < 20_000 && j.p.zona() == zonas[k]; i++) j.a.tick();
+                prueba.assertTrue(j.p.zona() > zonas[k], "y después se sigue");
+                prueba.assertTrue(k > 0 || j.vecinos().isEmpty(), "la que iba a pie ya no va");
+            }
+        });
+    }
+
     private static void limpiar(ServerLevel nivel) {
         Partida.usar(null);
         Escenas.cortar();
@@ -289,4 +374,10 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato5") public static void tras5(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato6") public static void antes6(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato6") public static void tras6(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato7") public static void antes7(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato7") public static void tras7(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato8") public static void antes8(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato8") public static void tras8(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato9") public static void antes9(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato9") public static void tras9(ServerLevel n) { limpiar(n); }
 }

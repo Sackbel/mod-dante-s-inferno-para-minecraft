@@ -49,7 +49,7 @@ import org.joml.Vector3f;
 final class EscenasPrimero {
     /** A oscuras, lo que tarda en llegar un sitio lejano; y lo que duran las dos visiones, que es lo mismo para los dos. */
     private static final int CARGA = 40, VISION = 800;
-    private static final Hermano[] DOS = {SEPULTURERO, CAMPANERO};
+    static final Hermano[] DOS = {SEPULTURERO, CAMPANERO};
     static final String CONTAR = Paso.CONTAR, CALLAR = Paso.CALLAR, MENTIR = Paso.MENTIR;
 
     private EscenasPrimero() {}
@@ -76,22 +76,22 @@ final class EscenasPrimero {
     // --- Ayudas ------------------------------------------------------------------------------------
 
     /** Sitios y planos medidos desde un punto de una sala. */
-    private record Plato(Circulo c, String sala, double x, double z) {
+    record Plato(Circulo c, String sala, double x, double z) {
         Vec3 p(double a, double alto, double b) { return c.en(sala, x + a, alto, z + b); }
         Plano fijo(double... d) { return Plano.fijo(p(d[0], d[1], d[2]), p(d[3], d[4], d[5])); }
         Plano entre(double... d) { return Plano.entre(p(d[0], d[1], d[2]), p(d[3], d[4], d[5]), p(d[6], d[7], d[8]), p(d[9], d[10], d[11])); }
         void colocar(Marcha m, Hermano h, double a, double b, double miraA, double miraB) { m.colocar(h, p(a, 0, b), p(miraA, 0, miraB)); }
     }
 
-    private static Paso negro(int ticks) { return Paso.toma(ticks).negro(ticks * 20, 0); }
-    private static void los(Marcha m, Movimiento que) { for (Hermano h : DOS) m.representar(h, que); }
-    private static void sonarles(Marcha m, SoundEvent s, float volumen, float tono) { for (Hermano h : DOS) sonarle(m, h, s, volumen, tono); }
+    static Paso negro(int ticks) { return Paso.toma(ticks).negro(ticks * 20, 0); }
+    static void los(Marcha m, Movimiento que) { for (Hermano h : DOS) m.representar(h, que); }
+    static void sonarles(Marcha m, SoundEvent s, float volumen, float tono) { for (Hermano h : DOS) sonarle(m, h, s, volumen, tono); }
     /** Solo lo oye uno. */
-    private static void sonarle(Marcha m, Hermano h, SoundEvent s, float volumen, float tono) { m.jugador(h).playNotifySound(s, SoundSource.BLOCKS, volumen, tono); }
-    private static void motas(Marcha m, Hermano h, ParticleOptions que, Vec3 p, int cuantas, double ancho, double alto, double prisa) {
+    static void sonarle(Marcha m, Hermano h, SoundEvent s, float volumen, float tono) { m.jugador(h).playNotifySound(s, SoundSource.BLOCKS, volumen, tono); }
+    static void motas(Marcha m, Hermano h, ParticleOptions que, Vec3 p, int cuantas, double ancho, double alto, double prisa) {
         m.mundo.sendParticles(m.jugador(h), que, true, p.x, p.y, p.z, cuantas, ancho, alto, ancho, prisa);
     }
-    private static Component texto(String clave) { return Component.translatable("escena.nueveabismos." + clave); }
+    static Component texto(String clave) { return Component.translatable("escena.nueveabismos." + clave); }
 
     /** Contarlo, callarlo o mentir: la misma pregunta para los dos, y ninguno ve la respuesta del otro. */
     private static Paso contar(String id) {

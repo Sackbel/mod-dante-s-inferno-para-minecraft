@@ -19,7 +19,7 @@ const servidor = http.createServer((q, a) => {
     return p;
   };
   const p = vistas ? null : await abrir('david');
-  const vecinos = ['ines', 'nino', 'nina', 'sancha', 'gil', 'beltran', 'viejo1', 'viejo2', 'mencia', 'hombre', 'mujer', 'perro', 'urraca', 'nadie'];
+  const vecinos = ['ines', 'nino', 'nina', 'sancha', 'gil', 'beltran', 'viejo1', 'viejo2', 'mencia', 'hombre', 'mujer', 'perro', 'urraca', 'nadie', 'caballero'];
   for (const n of vistas ? [] : ['david', 'daniel', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'pretendiente', 'novia', 'partera', 'alguacil', 'juez', 'piedra', ...vecinos]) {
     const enemigo = n != 'david' && n != 'daniel' && !vecinos.includes(n), carpeta = enemigo ? 'enemigos' : vecinos.includes(n) ? 'vecinos' : 'hermanos';
     const m = await p.evaluate(x => window.exportar(x), n);

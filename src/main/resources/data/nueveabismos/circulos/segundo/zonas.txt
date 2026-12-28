@@ -1,10 +1,14 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
 # Cada zona es un punto de control. En las peleas se cierra la puerta por la que se ha entrado y se abre la de salida al acabar.
-# Falta el jefe grande («JEFE»).
+# Falta el jefe grande y el cierre («JEFE»).
 
 # ---- 1. La calzada ----
 zona calzada
+  compania urraca segundo.llegada
+  charla arribada 0 6 8 estatuas.1.daniel estatuas.2.urraca estatuas.3.daniel estatuas.4.urraca
+  charla porton -11 2 7 colosos.1.david colosos.2.urraca
   punto arribada 0 -10 0
+  cita segundo.llegada arribada 0 -8 sola
   titulo segundo.calzada
   llegar porton
     pista segundo.llegada
@@ -31,6 +35,10 @@ zona calzada
 
 # ---- 2. La capilla ----
 zona capilla
+  compania urraca segundo.llegada
+  charla atrio 0 2 9 manga.1.urraca manga.2.david manga.3.urraca
+  charla nave 6 13 8 invitados.1.daniel invitados.2.urraca invitados.3.david invitados.4.urraca
+  charla sacristia 0 -6 6 pasos.1.david pasos.2.daniel pasos.3.david pasos.4.daniel
   punto atrio 0 -6 0
   ambiente palacio
   titulo segundo.capilla
@@ -53,9 +61,12 @@ zona capilla
     campanero
       tocar viento
         pista segundo.campana
+  cita segundo.farol sacristia 0 1 sola
 
 # ---- 3. La galería ----
 zona galeria farol
+  charla cortinas -4 16 8 bambolea.1.urraca bambolea.2.daniel bambolea.3.urraca
+  charla retratos 0 11 6 cuadros.1.david cuadros.2.urraca cuadros.3.urraca
   punto sacristia 0 -7 0
   ambiente palacio
   titulo segundo.galeria
@@ -70,6 +81,7 @@ zona galeria farol
   cerrar sacristia_sale
   pelea cortinas
     java velados
+    java avisa 300 avisa.1.urraca
     oleada amante*4 celosa
     oleada olvidado*4 cantero*2
     oleada dura amante*4 celosa rastrero*2
@@ -82,8 +94,10 @@ zona galeria farol
     oleada celosa rastrero*3
     oleada dura celosa amante*6
   abrir retratos_sale
+  java figura caballero mirador 0 -11 180
   llegar balcon
   punto balcon 0 -4 0
+  cita segundo.caballero balcon 0 5
   java velado velo mirador 0 -4
     pista sepulturero segundo.alumbra
     pista campanero segundo.sigue
@@ -92,6 +106,9 @@ zona galeria farol
 
 # ---- 4. El gabinete ----
 zona gabinete farol
+  charla mirador 8 4 6 polvo.1.daniel polvo.2.david polvo.3.daniel
+  charla gabinete 0 11 6 regalos.1.daniel regalos.2.urraca
+  charla salon -8 14 9 dedos.1.daniel dedos.2.david dedos.3.urraca
   punto mirador 0 0 0
   ambiente palacio
   titulo segundo.gabinete
@@ -105,6 +122,7 @@ zona gabinete farol
   cerrar mirador_sale
   pelea gabinete
     java leccion 60 lecho rojo
+    java avisa 340 avisa.2.urraca
     oleada lecho amante*2
     oleada amante*4 celosa
     oleada dura lecho celosa amante*2 olvidado!*2
@@ -120,6 +138,8 @@ zona gabinete farol
 
 # ---- 5. Los aposentos ----
 zona aposentos farol
+  charla pasillo_puertas 0 -4 9 tarde.1.daniel tarde.2.david tarde.3.daniel tarde.4.david tarde.5.daniel
+  charla alcoba 0 11 6 cama.1.daniel cama.2.david
   punto pasillo_puertas 0 -12 0
   ambiente palacio
   titulo segundo.aposentos
@@ -132,10 +152,19 @@ zona aposentos farol
     oleada lecho amante*4
     oleada dura lecho*2 celosa
   abrir alcoba_sale
+  java bailan comedor 0 -2
   llegar comedor
   punto comedor 0 -11 0
   cerrar alcoba_sale
+  cita segundo.mencia comedor 0 -7
+  # si ella lo suelta, el que se queda solo no se lo toma bien
   pelea comedor
+    si segundo.mencia verdad
+    oleada amante@0,-2 amante olvidado*2
+    oleada celosa olvidado*4 rastrero*2
+    oleada dura lecho amante!*2 amante*2 cantero*2
+  pelea comedor
+    si segundo.mencia baile
     oleada celosa olvidado*4 rastrero*2
     oleada dura lecho amante!*2 amante*2 cantero*2
   abrir comedor_sale
@@ -143,10 +172,20 @@ zona aposentos farol
 
 # ---- 6. La escalera ----
 zona escalera farol
+  charla pie 10 1 7 uno.1.daniel uno.2.david uno.3.daniel uno.4.david
+    si segundo.mencia verdad
+  charla pie 10 1 7 dos.1.david dos.2.daniel dos.3.urraca
+    si segundo.mencia baile
+  charla rellano_uno -7 8 6 abajo.1.david abajo.2.daniel abajo.3.david
+  charla rellano_dos 4 10 6 mano.1.david mano.2.daniel mano.3.david
+    si vinculo 55
+  charla rellano_dos 4 10 6 puedo.1.daniel puedo.2.david puedo.3.daniel
+    si vinculo -47
   punto pie 0 -8 0
   titulo segundo.escalera
   pelea pie
     java rafagas
+    java avisa 240 avisa.3.urraca
     oleada amante*4 celosa
     oleada dura lecho amante*4 cantero*2
   abrir pie_sale
@@ -167,6 +206,7 @@ zona escalera farol
   cerrar uno_sale
   pelea rellano_dos
     java rafagas viento_torre
+    java avisa 260 avisa.4.urraca
     oleada amante*6
     oleada dura celosa*2 rastrero*4
   abrir dos_sale
@@ -177,9 +217,18 @@ zona escalera farol
     java rafagas
     oleada lecho amante*2 cantero*2
     oleada dura lecho celosa amante!*2 amante*2
+  cita segundo.silla rellano_tres 0 -1 sola
 
 # ---- 7. El salón ----
 zona salon farol
+  charla rellano_tres -7 7 9 contado.1.david contado.2.daniel contado.3.david contado.4.daniel
+    si segundo.silla/sepulturero contar
+  charla rellano_tres -7 7 9 callado.1.david callado.2.daniel callado.3.david
+    si segundo.silla/sepulturero callar
+  charla rellano_tres -7 7 9 mentido.1.david mentido.2.daniel mentido.3.david
+    si segundo.silla/sepulturero mentir
+  charla banquete 0 19 6 banquete.1.daniel banquete.2.david banquete.3.urraca
+  charla novias 0 16 7 novios.1.daniel novios.2.david novios.3.daniel novios.4.urraca
   punto rellano_tres 0 0 0
   ambiente palacio
   titulo segundo.salon
@@ -189,6 +238,7 @@ zona salon farol
   cerrar vestidor_entra
   pelea vestidor
     java baile 420
+    java avisa 360 avisa.5.urraca
     oleada amante*6
     oleada dura celosa lecho amante*4
   abrir vestidor_sale
@@ -206,12 +256,14 @@ zona salon farol
   cerrar banquete_sale
   pelea novias
     java novias
+    java avisa 300 avisa.6.urraca
     oleada novia@0,6 novia@-6,6 novia@6,6
   abrir novias_sale
   llegar ojo 0 -18 6
 
 # ---- 8. El ojo ----
 zona ojo farol
+  charla ojo 0 -16 9 calma.1.daniel calma.2.urraca calma.3.david calma.4.urraca
   punto ojo 0 -18 0
   titulo segundo.ojo
   # JEFE

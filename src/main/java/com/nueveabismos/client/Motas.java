@@ -32,6 +32,8 @@ final class Motas {
         SOMBRA(Pincel.HUMO, 4, 16, 28, 0.24F, 0.42F, 0x3A0A0A, 0x080204, 0.6F, 0, -0.002F, 0.94F),
         ALIENTO(Pincel.HUMO, 4, 20, 34, 0.05F, 0.26F, 0xE8EEF2, 0xC8D2D8, 0.34F, 0, -0.0012F, 0.90F),
         LLUVIA(Pincel.CHISPA, 1, 9, 11, 0.05F, 0.05F, 0xB8CCE0, 0x8CA4BC, 0.42F, LUZ | ESTIRA, 0, 1),
+        /** Rayas largas y finas que cruzan el plano. */
+        VIENTO(Pincel.CHISPA, 1, 14, 20, 0.045F, 0.03F, 0xF0E4EA, 0xC8B4C0, 0.5F, LUZ | ESTIRA, 0, 1),
         MANO(Pincel.MANO, 1, 15, 24, 0.42F, 0.42F, 0xC07870, 0x501818, 1, DE_PIE, 0, 1);
 
         final int dibujo, variantes, vida, vidaMas, color0, color1, rasgos;
@@ -217,7 +219,7 @@ final class Motas {
         float n = Mth.sqrt(ax * ax + ay * ay + az * az);
         if (n < 1e-4F) return;
         n = t / n;
-        float h = t * (1 + v * 5);
+        float h = t * (1 + v * (CLASE[i] == Mota.VIENTO ? 26 : 5));
         p.eje(x, y, z, ax * n, ay * n, az * n, bx * h, by * h, bz * h);
     }
 

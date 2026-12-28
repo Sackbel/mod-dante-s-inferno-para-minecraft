@@ -34,7 +34,7 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
 
     VecinoRenderer(EntityRendererProvider.Context c) {
         super(c);
-        for (Quien q : Quien.values()) modelos.put(q, new HermanoModelo(q == Quien.DAVID || q == Quien.DANIEL ? "hermanos" : "vecinos", q.name().toLowerCase(Locale.ROOT), Hermano.NINGUNO, c.getResourceManager()));
+        for (Quien q : Quien.values()) modelos.put(q, new HermanoModelo(q == Quien.DAVID || q == Quien.DANIEL ? "hermanos" : "vecinos", q == Quien.MARIDO ? "hombre" : q.name().toLowerCase(Locale.ROOT), Hermano.NINGUNO, c.getResourceManager()));
         shadowRadius = 0.4F;
     }
 
@@ -46,7 +46,7 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
         Cuerpo c = cuerpos.computeIfAbsent(e, k -> new Cuerpo());
         float edad = e.tickCount + parcial, cuerpo = Mth.rotLerp(parcial, e.yRotO, e.getYRot());
         shadowRadius = 0.4F * e.quien().escala;
-        float quiere = e.postura() == Postura.TUMBADO ? 1 : 0, dt = Mth.clamp(edad - c.antes, 0, 5);
+        float quiere = e.postura() == Postura.TUMBADO || e.postura() == Postura.CAYENDO ? 1 : 0, dt = Mth.clamp(edad - c.antes, 0, 5);
         c.antes = edad;
         // al levantarse de la cama se ve el movimiento entero
         c.tumbado = c.tumbado < 0 ? quiere : Mth.approach(c.tumbado, quiere, dt / 26F);
@@ -58,7 +58,8 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
         pose.translate(0, -1.501F, 0);
         if (e.quien() == Quien.PERRO) posarPerro(m, e, edad, parcial);
         else posar(c, m, e, edad, parcial, cuerpo);
-        m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(m.textura)), luz, OverlayTexture.NO_OVERLAY, -1);
+        boolean trasluce = e.quien() == Quien.MARIDO;
+        m.renderToBuffer(pose, buffer.getBuffer(trasluce ? RenderType.entityTranslucent(m.textura) : RenderType.entityCutoutNoCull(m.textura)), trasluce ? Math.max(luz, 0xA0) : luz, OverlayTexture.NO_OVERLAY, trasluce ? 0x90B8D0E8 : -1);
         pose.popPose();
     }
 
@@ -103,9 +104,18 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
                 brazos(d, -62 + t * 16, 12, -58 - t * 12, t * 5, 12);
                 d.mirarAbajo += 18;
             }
+            // cogidos: una mano en alto, a un lado, y la otra a la espalda del otro
+            case BAILANDO -> {
+                boolean ella = e.quien() != Quien.MARIDO;
+                angulos(d, ella ? -34 : -52, ella ? 0 : -24, ella ? 72 : 4, ella ? -52 : -34, ella ? 24 : 0, ella ? -4 : -72, 0, 2);
+                d.mirarLado = 0;
+                d.mirarAbajo = ella ? -8 : 12;
+            }
+            case SENALANDO -> angulos(d, -90, 4, 0, -6, 0, -10, -12, 2);
+            case CAYENDO -> angulos(d, -24, 0, 78, -24, 0, -78, 0, 0);
             default -> { if (e.vela()) d.pose[0] = -58 * Mth.DEG_TO_RAD; }
         }
-        HermanoModelo.Hueso vela = m.hueso("vela"), baston = m.hueso("baston"), silla = m.hueso("silla");
+        HermanoModelo.Hueso vela = m.hueso("vela"), baston = m.hueso("baston"), silla = m.hueso("silla"), espada = m.hueso("espada");
         if (vela != null) vela.visible = e.vela();
         if (baston != null) baston.visible = p != Postura.TUMBADO;
         if (silla != null) {
@@ -114,6 +124,8 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
         }
         c.esqueleto.resolver(d, m);
         if (vela != null) vela.seguir().rotateX(-Mth.HALF_PI * 0.35F);
+        // en alto, sigue al brazo; si no, la lleva baja
+        if (espada != null) espada.seguir().rotateX(p == Postura.SENALANDO ? Mth.HALF_PI : 0.42F);
         if (baston != null) {
             // siempre a plomo
             baston.seguir();
@@ -125,6 +137,11 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
     private static void brazos(Esqueleto.Datos d, float derecho, float dentro, float izquierdo, float giro, float inclina) {
         float[] p = {derecho, -dentro, 4, izquierdo, dentro, -4, giro, inclina, 0};
         for (int i = 0; i < p.length; i++) d.pose[i] = p[i] * Mth.DEG_TO_RAD;
+    }
+
+    private static void angulos(Esqueleto.Datos d, float... p) {
+        for (int i = 0; i < p.length; i++) d.pose[i] = p[i] * Mth.DEG_TO_RAD;
+        d.pose[8] = 0;
     }
 
     private static void posarPerro(HermanoModelo m, Vecino e, float edad, float parcial) {
