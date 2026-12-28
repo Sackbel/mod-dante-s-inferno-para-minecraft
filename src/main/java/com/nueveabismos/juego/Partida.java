@@ -8,12 +8,12 @@ import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Magia;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
@@ -332,7 +332,7 @@ public final class Partida {
     }
 
     public static void flechazo(ServerPlayer j, BlockPos p) {
-        j.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.05);
+        Efecto.en(j.serverLevel(), Efecto.Clase.FUEGO, p.getCenter().add(0, 0.1, 0), 1);
         if (nivel != null) nivel.flechazo(p);
     }
 
@@ -349,7 +349,7 @@ public final class Partida {
             if (dx * dx + dz * dz > radio * radio || Math.abs(giro) > arco / 2) continue;
             j.level().playSound(null, p, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.5F, 0.55F);
             j.level().playSound(null, p, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.5F, 0.8F);
-            j.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 24, 0.5, 0.5, 0.5, 0.12);
+            Efecto.en(j.serverLevel(), Efecto.Clase.LUZ, p.getCenter(), 24);
             if (nivel != null) nivel.sonar(p.immutable());
         }
     }

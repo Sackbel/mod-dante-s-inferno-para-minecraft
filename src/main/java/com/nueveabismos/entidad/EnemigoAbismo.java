@@ -4,14 +4,13 @@ import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.juego.Dificultad;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,7 +35,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Base de los enemigos del mod: ataques anunciados, aguante, aturdimiento, remate y reacciones a los golpes. */
@@ -171,9 +169,6 @@ public abstract class EnemigoAbismo extends Monster {
         super.aiStep();
         Accion a = accion();
         tiempo++;
-        if (level().isClientSide && marcado() && tickCount % 3 == 0) {
-            level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getRandomX(0.7), getRandomY(), getRandomZ(0.7), 0, 0.03, 0);
-        }
         if (level().isClientSide || !isAlive()) return;
         if (marca > 0 && --marca == 0) gastarMarca();
         if (frenado > 0) frenado--;
@@ -339,6 +334,7 @@ public abstract class EnemigoAbismo extends Monster {
     private void chocar(EnemigoAbismo e, float dano) {
         e.invulnerableTime = 0;
         e.hurt(proyectadoPor != null ? damageSources().playerAttack(proyectadoPor) : damageSources().generic(), dano);
+        Efecto.sobre(e, Efecto.Clase.CHOQUE, e.getYRot() + 180, dano > DANO_CHOQUE ? 1.4F : 0.8F, 0);
         if (e.isAlive()) e.perderAguante(dano > DANO_CHOQUE ? 22 : 8, true);
     }
 
@@ -377,7 +373,7 @@ public abstract class EnemigoAbismo extends Monster {
             level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(SALTO_MARCA), e -> e != this && e.isAlive() && !e.marcado())
                     .stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(e -> {
                         e.marcar(j);
-                        ((ServerLevel) level()).sendParticles(ParticleTypes.SOUL, e.getX(), e.getY(0.6), e.getZ(), 14, 0.3, 0.5, 0.3, 0.05);
+                        Efecto.en((ServerLevel) level(), Efecto.Clase.ANIMAS, e.getBoundingBox().getCenter(), 10);
                     });
         }
         super.die(fuente);
@@ -410,10 +406,7 @@ public abstract class EnemigoAbismo extends Monster {
     public void soltarRaices() { if (isAlive() && accion() == Accion.ENRAIZADO) iniciar(Accion.TAMBALEO); }
 
     private void raices() {
-        if (level() instanceof ServerLevel n) {
-            n.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()),
-                    getX(), getY() + 0.3, getZ(), 10, 0.35, 0.3, 0.35, 0.02);
-        }
+        Efecto.sobre(this, Efecto.Clase.RAICES, 1);
     }
 
     public void sufrirParry(Player j) {

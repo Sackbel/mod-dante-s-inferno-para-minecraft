@@ -2,11 +2,11 @@ package com.nueveabismos.almas;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.juego.Hermano;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -59,8 +59,7 @@ public final class Almas {
         if (evento.getEntity() instanceof EnemigoAbismo enemigo
                 && evento.getSource().getEntity() instanceof ServerPlayer jugador) {
             repartir(jugador, enemigo, enemigo.almas());
-            jugador.serverLevel().sendParticles(ParticleTypes.SOUL,
-                    enemigo.getX(), enemigo.getY(0.6), enemigo.getZ(), 12, 0.3, 0.5, 0.3, 0.04);
+            Efecto.en(jugador.serverLevel(), Efecto.Clase.ANIMAS, enemigo.getBoundingBox().getCenter(), 7);
         }
     }
 

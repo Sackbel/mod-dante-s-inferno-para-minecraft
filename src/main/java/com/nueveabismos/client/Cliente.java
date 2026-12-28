@@ -31,6 +31,7 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.PROYECTIL.get(), ProyectilRenderer::new);
         });
         modBus.addListener(HermanoRenderer::crear);
+        modBus.addListener(Pincel::registrar);
         NeoForge.EVENT_BUS.addListener(HermanoRenderer::sustituir);
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(NueveAbismos.id("almas"), AlmasHud::dibujar));
@@ -55,6 +56,7 @@ public final class Cliente {
         NeoForge.EVENT_BUS.addListener(Menus::fondo);
         NeoForge.EVENT_BUS.addListener(Gancho::dibujar);
         AlmasHud.registrar();
+        Efectos.registrar();
         Controles.registrarEventos();
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Pre<?, ?> e) -> Camara.despejar(e));
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Post<?, ?> e) -> Indicadores.dibujar(e));

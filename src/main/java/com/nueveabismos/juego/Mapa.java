@@ -4,12 +4,12 @@ import com.nueveabismos.Registros;
 import com.nueveabismos.almas.Arbol;
 import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.combate.Caidos;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -181,7 +181,7 @@ public abstract class Mapa {
             e.setPersistenceRequired();
             mundo.addFreshEntity(e);
             enemigos.add(e);
-            mundo.sendParticles(ParticleTypes.SOUL, p.x, p.y + 1, p.z, 25, 0.4, 0.8, 0.4, 0.05);
+            Efecto.sobre(e, Efecto.Clase.ESTALLIDO, 34);
         }
         sonido(0, 1, z, SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
     }
@@ -189,7 +189,7 @@ public abstract class Mapa {
     /** Luz del final: cuando los dos están en ella, se pasa al nivel siguiente. */
     protected final void salida(List<ServerPlayer> todos, double z, int siguiente) {
         Vec3 s = local(0.5, 1, z);
-        if (reloj % 4 == 0) mundo.sendParticles(ParticleTypes.END_ROD, s.x, s.y + 1.5, s.z, 4, 0.5, 1.2, 0.5, 0.01);
+        if (reloj % 20 == 1) Efecto.en(mundo, Efecto.Clase.SALIDA, s, 0, 1, 30);
         if (!juntos(todos) || todos.stream().anyMatch(j -> Caidos.caido(j) || j.distanceToSqr(s) > 9)) return;
         progreso.cambiarNivel(siguiente);
         Partida.siguienteNivel(todos);

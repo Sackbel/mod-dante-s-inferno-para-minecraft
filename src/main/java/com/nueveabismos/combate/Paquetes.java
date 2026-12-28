@@ -149,7 +149,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("10");
+        var r = evento.registrar("11");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });
@@ -168,6 +168,7 @@ public final class Paquetes {
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));
         r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));
         r.playToClient(Magia.TIPO, Magia.CODEC, (p, c) -> alRecibirMagia.accept(p));
+        r.playToClient(Efecto.TIPO, Efecto.CODEC, (p, c) -> Efecto.alRecibir.accept(p));
         r.playToClient(Impacto.TIPO, Impacto.CODEC, (p, c) -> alRecibirImpacto.accept(p));
     }
 

@@ -2,6 +2,7 @@ package com.nueveabismos.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nueveabismos.client.AnimacionJugador;
+import com.nueveabismos.client.Efectos;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.entidad.FueraDeLaMano;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,6 +30,8 @@ abstract class ObjetoEnManoMixin {
             target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
     private void nueveabismos$filo(LivingEntity e, ItemStack objeto, ItemDisplayContext contexto, HumanoidArm brazo,
                                    PoseStack pose, MultiBufferSource buffer, int luz, CallbackInfo ci) {
-        if (e instanceof Player j && brazo == j.getMainArm()) AnimacionJugador.girarArma(j, pose);
+        if (!(e instanceof Player j) || brazo != j.getMainArm()) return;
+        AnimacionJugador.girarArma(j, pose);
+        Efectos.filo(j, objeto, pose);
     }
 }

@@ -1,0 +1,1108 @@
+package com.nueveabismos.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.nueveabismos.Registros;
+import com.nueveabismos.client.Motas.Mota;
+import com.nueveabismos.combate.Arma;
+import com.nueveabismos.combate.Efecto;
+import com.nueveabismos.combate.Movimiento;
+import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.FarolPuesto;
+import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Proyectil;
+import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.juego.Brasero;
+import com.nueveabismos.juego.Partida;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3f;
+
+/**
+ * Efectos propios del juego: sangre, golpes, hechizos y almas, en lugar de las partículas de Minecraft.
+ * El servidor solo dice qué ha pasado; aquí se decide cómo se ve. {@link Motas} lleva las piezas sueltas, {@link Trazo} las formas y {@link Pincel} las dibuja.
+ */
+public final class Efectos {
+    private static final int VERDE = 0x8FF5DE, VERDE_HONDO = 0x2FA892, BRONCE = 0xFFB650, ORO = 0xFFDC8A, FUEGO = 0xFF8A2E, SANGRE = 0xE02A1E, BLANCO = 0xFFFFFF;
+    private static final int TOPE_TRAZOS = 160, TOPE_SANGRE = 90, VIDA_SANGRE = 260;
+
+    private static final List<Trazo> TRAZOS = new ArrayList<>();
+    /** La sangre del suelo va aparte: al llegar al tope se borra la más vieja. */
+    private static final ArrayDeque<Trazo.Mancha> CHARCOS = new ArrayDeque<>();
+    private static final Map<Integer, Rastro> RASTROS = new HashMap<>();
+    private static final Map<Integer, Tajo> TAJOS = new HashMap<>();
+    private static final Pincel PINCEL = new Pincel();
+    private static final RandomSource AZAR = Motas.AZAR;
+    private static ClientLevel mundo;
+    private static int reloj;
+    /** Parte de las piezas que se crean: baja con el ajuste de partículas y si el equipo va justo. */
+    private static float calidad = 1, fluidez = 1;
+    /** Cuadros del último fotograma y milisegundos que costó prepararlos. */
+    static int cuadros;
+    static float coste;
+
+    private Efectos() {}
+
+    static void registrar() {
+        Efecto.alRecibir = Efectos::recibir;
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener(Efectos::dibujar);
+    }
+
+    private static void limpiar() {
+        Motas.limpiar();
+        TRAZOS.clear();
+        CHARCOS.clear();
+        RASTROS.clear();
+        TAJOS.clear();
+    }
+
+    // --- Emisión ---------------------------------------------------------------------------
+
+    private static float azar(float a) { return (AZAR.nextFloat() - 0.5F) * 2 * a; }
+
+    /** Cuántas piezas salen de las previstas. */
+    private static int n(float previstas) { return (int) (previstas * calidad + AZAR.nextFloat()); }
+
+    private static void mota(Mota m, double x, double y, double z, double vx, double vy, double vz, float escala) { Motas.soltar(mundo, m, x, y, z, vx, vy, vz, escala); }
+
+    /** Repartidas por una caja, con velocidad en cualquier dirección. */
+    private static void nube(Mota m, float cuantas, Vec3 c, float ancho, float alto, float fuerza, float sube, float escala) {
+        for (int i = n(cuantas); i > 0; i--) mota(m, c.x + azar(ancho), c.y + azar(alto), c.z + azar(ancho), azar(fuerza), azar(fuerza) + sube, azar(fuerza), escala);
+    }
+
+    /** Salen de un punto hacia fuera, todas con una fuerza parecida. */
+    private static void estallar(Mota m, float cuantas, Vec3 c, float fuerza, float sube, float escala) {
+        for (int i = n(cuantas); i > 0; i--) {
+            float a = AZAR.nextFloat() * Mth.TWO_PI, h = azar(1), r = Mth.sqrt(1 - h * h), v = fuerza * (0.45F + 0.55F * AZAR.nextFloat());
+            mota(m, c.x, c.y, c.z, Mth.cos(a) * r * v, h * v + sube, Mth.sin(a) * r * v, escala);
+        }
+    }
+
+    private static void trazo(Trazo t) { if (TRAZOS.size() < TOPE_TRAZOS || t.clase != null) TRAZOS.add(t); }
+
+    private static double suelo(Vec3 p) {
+        double y = Motas.suelo(mundo, p.x, p.y + 0.4, p.z, 3);
+        // cada mancha un poco por encima de la anterior, para que no parpadeen entre ellas ni con el suelo
+        return (Double.isNaN(y) ? p.y : y) + 0.012 + (reloj * 7 % 16) * 0.0008;
+    }
+
+    private static Trazo.Mancha mancha(Vec3 p, int vida, int dibujo, float radio, int color, float alfa, float brota, boolean luz) {
+        double y = suelo(p);
+        var m = new Trazo.Mancha(p.x, y, p.z, vida, dibujo, true, radio, AZAR.nextFloat() * Mth.TWO_PI, color, luz ? 1 : Motas.claridad(mundo, p.x, y + 0.1, p.z), alfa, brota, luz);
+        trazo(m);
+        return m;
+    }
+
+    /** Una gota ha llegado al suelo. */
+    static void salpicar(double x, double y, double z, float escala, float claro) { charco(x, y, z, Pincel.SALPICADURA + AZAR.nextInt(4), false, 0.17F * escala, claro, 0); }
+
+    private static void charco(double x, double y, double z, int dibujo, boolean grande, float radio, float claro, float brota) {
+        // en el borde de una losa se encoge para no quedar colgando
+        while (radio > 0.08F && !(apoyado(x - radio, y, z - radio) && apoyado(x + radio, y, z - radio) && apoyado(x - radio, y, z + radio) && apoyado(x + radio, y, z + radio))) radio *= 0.7F;
+        if (CHARCOS.size() >= TOPE_SANGRE) CHARCOS.removeFirst();
+        CHARCOS.addLast(new Trazo.Mancha(x, y + 0.006 + AZAR.nextFloat() * 0.006, z, VIDA_SANGRE + AZAR.nextInt(80), dibujo, grande, radio, AZAR.nextFloat() * Mth.TWO_PI, 0x9A6060, claro, 0.92F, brota, false));
+    }
+
+    private static boolean apoyado(double x, double y, double z) {
+        double s = Motas.suelo(mundo, x, y + 0.05, z, 1);
+        return Math.abs(s - y) < 0.02;
+    }
+
+    /** @param fuerza 1 en un golpe normal */
+    private static void sangrar(Vec3 c, float giro, float fuerza) {
+        float a = giro * Mth.DEG_TO_RAD, dx = -Mth.sin(a), dz = Mth.cos(a);
+        for (int i = n(7 * fuerza); i > 0; i--) {
+            float v = (0.10F + 0.20F * AZAR.nextFloat()) * (0.7F + 0.3F * fuerza);
+            mota(Mota.SANGRE, c.x + azar(0.12F), c.y + azar(0.2F), c.z + azar(0.12F), dx * v + azar(0.09F), 0.06 + AZAR.nextFloat() * 0.20, dz * v + azar(0.09F), 0.7F + 0.25F * fuerza);
+        }
+        for (int i = n(1 + fuerza); i > 0; i--) mota(Mota.NIEBLA, c.x + azar(0.1F), c.y + azar(0.15F), c.z + azar(0.1F), dx * 0.10 + azar(0.03F), 0.02, dz * 0.10 + azar(0.03F), 0.7F + 0.3F * fuerza);
+    }
+
+    private static void chispas(Vec3 c, float giro, float cuantas, float fuerza) {
+        float a = giro * Mth.DEG_TO_RAD, dx = -Mth.sin(a), dz = Mth.cos(a);
+        for (int i = n(cuantas); i > 0; i--) mota(Mota.CHISPA, c.x, c.y, c.z, dx * fuerza * 0.5F + azar(fuerza), azar(fuerza) + fuerza * 0.35F, dz * fuerza * 0.5F + azar(fuerza), 1);
+    }
+
+    // --- Golpes ----------------------------------------------------------------------------
+
+    static void impacto(Paquetes.Impacto p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.level != mundo || !(mundo.getEntity(p.jugador()) instanceof Player j) || !(mundo.getEntity(p.otro()) instanceof LivingEntity o) || o == j) return;
+        float giro = Efecto.hacia(j.position(), o.position()), a = giro * Mth.DEG_TO_RAD;
+        Vec3 c = o.position().add(Mth.sin(a) * o.getBbWidth() * 0.4, o.getBbHeight() * 0.62, -Mth.cos(a) * o.getBbWidth() * 0.4);
+        switch (p.fuerza()) {
+            case LEVE, FUERTE -> {
+                boolean fuerte = p.fuerza() == Paquetes.Fuerza.FUERTE;
+                Arma arma = Arma.de(j);
+                if (o instanceof Lapidario l) {
+                    nube(Mota.ESQUIRLA, fuerte ? 7 : 4, c, 0.15F, 0.2F, 0.12F, 0.08F, 1);
+                    if (l.enGuardia()) {
+                        chispas(c, giro + 180, 8, 0.2F);
+                        nube(Mota.POLVO, 2, c, 0.1F, 0.1F, 0.03F, 0, 0.8F);
+                        return;
+                    }
+                }
+                sangrar(c, giro, fuerte ? 2.1F : 1.1F);
+                trazo(new Trazo.Fogonazo(c, fuerte ? 5 : 4, fuerte ? 0.75F : 0.45F, arma == Arma.FAROL ? VERDE : arma == Arma.SEGADORA ? 0xD8FFF4 : BRONCE));
+                if (arma == Arma.FAROL) estallar(Mota.LLAMA_ALMA, fuerte ? 10 : 5, c, 0.10F, 0.02F, 1);
+                else if (arma == Arma.ARCO) estallar(Mota.BRASA, fuerte ? 12 : 6, c, 0.14F, 0.03F, 1.2F);
+                else if (fuerte) chispas(c, giro, 6, 0.24F);
+            }
+            case PARRY -> {
+                Vec3 f = c.lerp(j.getEyePosition().add(0, -0.25, 0), 0.5);
+                trazo(new Trazo.Fogonazo(f, 6, 1.15F, ORO));
+                chispas(f, giro + 90, 12, 0.34F);
+                chispas(f, giro - 90, 12, 0.34F);
+                trazo(new Trazo.Aro(new Vec3(f.x, j.getY() + 0.05, f.z), 9, Pincel.ONDA, 4, 0.2F, 1.9F, 0.6F, 0, ORO, 0.8F, true));
+            }
+            case BLOQUEADO -> {
+                Vec3 f = c.lerp(j.getEyePosition().add(0, -0.25, 0), 0.6);
+                trazo(new Trazo.Fogonazo(f, 4, 0.4F, BRONCE));
+                chispas(f, giro + 180, 9, 0.2F);
+            }
+            case REMATE -> {
+                sangrar(c, giro, 4.5F);
+                sangrar(c, giro + 180, 1.5F);
+                trazo(new Trazo.Fogonazo(c, 8, 1.6F, VERDE));
+                estallar(Mota.LLAMA_ALMA, 26, c, 0.22F, 0.04F, 1.3F);
+                estallar(Mota.ANIMA, 6, c, 0.12F, 0.05F, 1);
+                trazo(new Trazo.Aro(new Vec3(o.getX(), suelo(o.position()), o.getZ()), 14, Pincel.ONDA, 4, 0.3F, 3.2F, 1.0F, 0, VERDE, 0.9F, true));
+                double y = Motas.suelo(mundo, o.getX(), o.getY() + 0.3, o.getZ(), 2);
+                if (!Double.isNaN(y)) charco(o.getX(), y, o.getZ(), Pincel.CHARCO, true, 0.55F + 0.35F * o.getBbWidth(), Motas.claridad(mundo, o.getX(), y + 0.1, o.getZ()), 24);
+            }
+            case COMBINADO -> {
+                trazo(new Trazo.Fogonazo(c, 9, 2.1F, ORO));
+                estallar(Mota.ORO, 26, c, 0.30F, 0.04F, 1.4F);
+                chispas(c, giro, 18, 0.45F);
+                Vec3 s = new Vec3(o.getX(), suelo(o.position()), o.getZ());
+                trazo(new Trazo.Aro(s, 14, Pincel.ONDA, 4, 0.3F, 4, 1.1F, 0, ORO, 1, true));
+                trazo(new Trazo.Aro(s, 12, Pincel.RAYOS, 3, 0.5F, 1.6F, 0, 2.4F, ORO, 0.6F, true));
+            }
+        }
+    }
+
+    // --- Lo que dice el servidor -----------------------------------------------------------
+
+    static void recibir(Efecto e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        if (mundo != mc.level) {
+            limpiar();
+            mundo = mc.level;
+        }
+        Entity quien = mundo.getEntity(e.entidad());
+        Vec3 p = new Vec3(e.x(), e.y(), e.z()), medio = quien == null ? p.add(0, 1, 0) : quien.position().add(0, quien.getBbHeight() * 0.55, 0);
+        float f = e.fuerza();
+        if (e.clase().dura) {
+            durar(e, quien, p, f);
+            return;
+        }
+        switch (e.clase()) {
+            case SANGRE -> sangrar(medio, e.giro(), f);
+            case CHOQUE -> {
+                sangrar(medio, e.giro(), f);
+                nube(Mota.POLVO, 5, medio, 0.3F, 0.4F, 0.06F, 0.01F, 1.1F);
+                trazo(new Trazo.Fogonazo(medio, 4, 0.7F, BRONCE));
+            }
+            case ANIMAS -> {
+                nube(Mota.ANIMA, f, p, 0.3F, 0.5F, 0.03F, 0.03F, 1);
+                nube(Mota.LLAMA_ALMA, f * 1.2F, p, 0.3F, 0.5F, 0.03F, 0.02F, 1);
+            }
+            case ESTALLIDO -> {
+                estallar(Mota.LLAMA_ALMA, f, medio, 0.17F, 0.03F, 1.3F);
+                nube(Mota.ANIMA, f * 0.16F, medio, 0.4F, 0.6F, 0.05F, 0.05F, 1.1F);
+                trazo(new Trazo.Fogonazo(medio, 7, 0.6F + f * 0.016F, VERDE));
+                trazo(new Trazo.Aro(new Vec3(p.x, suelo(p), p.z), 16, Pincel.ONDA, 4, 0.3F, 1.4F + f * 0.03F, 0.9F, 0, VERDE, 0.9F, true));
+            }
+            case LUZ -> {
+                estallar(Mota.ORO, f, p, 0.16F, 0.02F, 1.2F);
+                trazo(new Trazo.Fogonazo(p, 7, 0.5F + f * 0.015F, ORO));
+            }
+            case CURA -> curar(quien == null ? p : quien.position(), 3 * f);
+            case FUEGO -> {
+                estallar(Mota.LLAMA, 14 * f, p, 0.09F, 0.05F, 1.5F);
+                estallar(Mota.BRASA, 10 * f, p, 0.12F, 0.06F, 1.2F);
+                nube(Mota.HUMO, 2 * f, p, 0.2F, 0.2F, 0.02F, 0.04F, 1);
+                trazo(new Trazo.Fogonazo(p, 6, 1, FUEGO));
+            }
+            case INCENDIO -> {
+                nube(Mota.LLAMA, 150, p, f, 1.6F, 0.04F, 0.05F, 2.6F);
+                nube(Mota.BRASA, 90, p, f, 1.6F, 0.06F, 0.06F, 1.6F);
+                nube(Mota.HUMO, 36, p, f, 1.6F, 0.03F, 0.05F, 2);
+                nube(Mota.CENIZA, 40, p, f, 1.8F, 0.05F, 0.03F, 1.4F);
+            }
+            case ANIMA_ROTA -> {
+                estallar(Mota.LLAMA_ALMA, 8, p, 0.09F, 0.02F, 1);
+                trazo(new Trazo.Fogonazo(p, 5, 0.6F, VERDE));
+            }
+            case FLECHA_ROTA -> {
+                estallar(Mota.BRASA, 7, p, 0.11F, 0.03F, 1.1F);
+                nube(Mota.CENIZA, 5, p, 0.05F, 0.05F, 0.05F, 0.02F, 1);
+                nube(Mota.POLVO, 2, p, 0.05F, 0.05F, 0.02F, 0.01F, 0.8F);
+            }
+            case EXPLOSION, EXPLOSION_MARCADA -> explotar(p, f, e.clase() == Efecto.Clase.EXPLOSION_MARCADA);
+            case CAMPANADA -> {
+                Vec3 s = new Vec3(p.x, suelo(p), p.z);
+                for (int i = 0; i < 3; i++) trazo(new Trazo.Aro(s, 16, Pincel.ONDA, 6, 0.4F, f, 1.5F, 0, BRONCE, 0.95F - 0.2F * i, true).tras(i * 4));
+                trazo(new Trazo.Aro(s, 13, Pincel.RAYOS, 4, 0.5F, f * 0.9F, 0, 1.5F, BRONCE, 0.5F, true));
+                trazo(new Trazo.Fogonazo(medio, 7, 1.5F, BRONCE));
+                nube(Mota.POLVO, 14, s.add(0, 0.1, 0), f * 0.5F, 0.05F, 0.05F, 0.02F, 1.2F);
+                nube(Mota.ORO, 16, s.add(0, 0.4, 0), f * 0.6F, 0.3F, 0.02F, 0.05F, 1);
+            }
+            case TANIDO -> {
+                double alto = quien == null ? 2 : quien.getBbHeight();
+                for (int i = 0; i < 2; i++) trazo(new Trazo.Aro(p.add(0, alto + 0.12, 0), 14, Pincel.ONDA, 3, 0.15F, 0.75F, 0.3F, 0, BRONCE, 1, true).tras(4 + i * 6));
+                nube(Mota.ORO, 4, p.add(0, alto, 0), 0.3F, 0.1F, 0.03F, 0.03F, 1);
+            }
+            case MAZAZO -> mazazo(p, e.giro(), f, e.ticks());
+            case PISOTON -> {
+                Vec3 s = new Vec3(p.x, suelo(p), p.z);
+                mancha(p, 150, Pincel.GRIETA, 1.9F * f, BLANCO, 0.9F, 3, false);
+                trazo(new Trazo.Aro(s, 12, Pincel.ONDA, 4, 0.4F, 3 * f, 1, 0, 0xB0A498, 0.7F, false));
+                nube(Mota.POLVO, 16, s.add(0, 0.2, 0), 1.3F, 0.1F, 0.08F, 0.04F, 1.7F);
+                nube(Mota.ESQUIRLA, 20, s.add(0, 0.1, 0), 1.2F, 0.05F, 0.10F, 0.24F, 1.25F);
+            }
+            case RAICES -> {
+                nube(Mota.RAIZ, 7 * f, p.add(0, 0.2, 0), 0.35F, 0.15F, 0.05F, 0.10F, 1);
+                nube(Mota.LLAMA_ALMA, 2 * f, p.add(0, 0.3, 0), 0.35F, 0.2F, 0.01F, 0.02F, 0.8F);
+            }
+            case PLEGARIA -> {
+                if (quien != null) trazo(new Plegaria(quien));
+            }
+            case HALO_ROTO -> {
+                estallar(Mota.ORO, 40, medio, 0.26F, 0.03F, 1.5F);
+                chispas(medio, 0, 16, 0.34F);
+                trazo(new Trazo.Fogonazo(medio, 8, 1.6F, ORO));
+                trazo(new Trazo.Aro(medio, 11, Pincel.RUNAS, 2, 0.75F, 2.8F, 0.2F, 0.35F, ORO, 1, true));
+            }
+            case LAMENTO -> lamento(p, e.giro(), f);
+            default -> {}
+        }
+    }
+
+    private static void curar(Vec3 pies, float cuantas) {
+        for (int i = n(cuantas); i > 0; i--) {
+            float a = AZAR.nextFloat() * Mth.TWO_PI, r = 0.35F + 0.25F * AZAR.nextFloat();
+            mota(Mota.CURA, pies.x + Mth.cos(a) * r, pies.y + 0.5 + AZAR.nextFloat(), pies.z + Mth.sin(a) * r, 0, 0.035 + AZAR.nextFloat() * 0.02, 0, 1);
+        }
+        nube(Mota.ORO, cuantas, pies.add(0, 1, 0), 0.4F, 0.6F, 0.01F, 0.03F, 0.9F);
+    }
+
+    private static void explotar(Vec3 p, float radio, boolean marcada) {
+        trazo(new Trazo.Fogonazo(p, 7, radio * 0.95F, FUEGO));
+        estallar(Mota.LLAMA, marcada ? 44 : 22, p, 0.075F * radio, 0.03F, marcada ? 2.6F : 1.9F);
+        estallar(Mota.BRASA, marcada ? 34 : 18, p, 0.11F * radio, 0.05F, 1.6F);
+        chispas(p, 0, marcada ? 20 : 10, 0.15F * radio);
+        nube(Mota.HUMO, marcada ? 14 : 8, p, radio * 0.35F, 0.3F, 0.04F, 0.04F, 1.6F);
+        Vec3 s = new Vec3(p.x, suelo(p), p.z);
+        if (p.y - s.y < 2.5) {
+            mancha(p, 140, Pincel.QUEMADO, radio * 0.62F, BLANCO, 0.9F, 2, false);
+            trazo(new Trazo.Aro(s, 11, Pincel.ONDA, 4, 0.3F, radio * 1.15F, 1.1F, 0, FUEGO, 1, true));
+        }
+        if (!marcada) return;
+        estallar(Mota.LLAMA_ALMA, 30, p, 0.30F, 0.03F, 1.6F);
+        estallar(Mota.ANIMA, 7, p, 0.14F, 0.05F, 1.2F);
+        trazo(new Trazo.Aro(s, 15, Pincel.ONDA, 4, 0.3F, radio * 1.4F, 1.4F, 0, VERDE, 1, true).tras(2));
+    }
+
+    /** El suelo se parte: alrededor, o en una línea que avanza. */
+    private static void mazazo(Vec3 p, float giro, float alcance, int arco) {
+        Vec3 s = new Vec3(p.x, suelo(p), p.z);
+        if (arco >= 360) {
+            mancha(p, 170, Pincel.GRIETA, alcance * 0.62F, BLANCO, 0.95F, 3, false);
+            trazo(new Trazo.Aro(s, 14, Pincel.ONDA, 6, 0.6F, alcance * 1.05F, 1.5F, 0, BRONCE, 0.9F, true));
+            trazo(new Trazo.Aro(s, 12, Pincel.ONDA, 6, 0.6F, alcance, 0.3F, 1, 0x9A9088, 0.5F, false));
+            for (int i = n(26); i > 0; i--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI, r = 0.8F + AZAR.nextFloat() * (alcance - 1);
+                levantar(p.x + Mth.cos(a) * r, s.y, p.z + Mth.sin(a) * r, Mth.cos(a) * 0.08F, Mth.sin(a) * 0.08F);
+            }
+            return;
+        }
+        trazo(new Surco(s, giro, alcance));
+    }
+
+    private static void levantar(double x, double y, double z, float vx, float vz) {
+        mota(Mota.ESQUIRLA, x, y + 0.08, z, vx + azar(0.05F), 0.14 + AZAR.nextFloat() * 0.16, vz + azar(0.05F), 1.1F);
+        mota(Mota.POLVO, x, y + 0.15, z, vx * 0.6F, 0.03, vz * 0.6F, 1.5F);
+    }
+
+    private static void lamento(Vec3 p, float giro, float alcance) {
+        Vec3 c = p.add(0, 1.15, 0);
+        for (int i = 0; i < 4; i++) {
+            trazo(new Trazo.Aro(c.add(0, -0.45, 0), 9, Pincel.ONDA, 4, 0.5F, alcance, 0.25F, 1.1F, i % 2 == 0 ? SANGRE : 0xFF6A50, 0.95F - 0.15F * i, true).hacia(giro, 110).tras(i * 2));
+        }
+        trazo(new Trazo.Aro(new Vec3(p.x, suelo(p), p.z), 11, Pincel.ONDA, 4, 0.4F, alcance, 1.6F, 0, 0x8A1010, 0.8F, false).hacia(giro, 120));
+        for (int i = n(16); i > 0; i--) {
+            float a = (giro + azar(50)) * Mth.DEG_TO_RAD, v = alcance * (0.05F + 0.05F * AZAR.nextFloat());
+            mota(i % 3 == 0 ? Mota.ANIMA : Mota.NIEBLA, c.x - Mth.sin(a) * 0.8, c.y + azar(0.35F), c.z + Mth.cos(a) * 0.8, -Mth.sin(a) * v, azar(0.02F), Mth.cos(a) * v, i % 3 == 0 ? 1.5F : 1.3F);
+        }
+    }
+
+    // --- Efectos que duran -----------------------------------------------------------------
+
+    private static void durar(Efecto e, Entity quien, Vec3 p, float f) {
+        if (e.ticks() <= 0) {
+            for (Trazo t : TRAZOS) if (t.clase == e.clase() && t.dueno == e.entidad()) t.cesar();
+            return;
+        }
+        Trazo nuevo = switch (e.clase()) {
+            case HALO -> quien == null ? null : new Halo(quien, e.ticks());
+            case ANILLO -> quien == null ? null : new Anillo(quien, e.ticks(), f);
+            case FURIA -> quien == null ? null : new Furia(quien, e.ticks());
+            case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
+            case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
+            case RESCOLDO -> new Rescoldo(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
+            case BRASERO -> new Fuego(p, e.ticks());
+            case SALIDA -> {
+                // el servidor la repite: la que ya se ve solo se alarga
+                for (Trazo t : TRAZOS) {
+                    if (!(t instanceof Salida) || t.x != p.x || t.z != p.z) continue;
+                    t.vida = t.edad + e.ticks();
+                    yield null;
+                }
+                yield new Salida(new Vec3(p.x, p.y, p.z), e.ticks());
+            }
+            default -> null;
+        };
+        if (nuevo == null) return;
+        nuevo.clase = e.clase();
+        nuevo.dueno = e.entidad();
+        // el que se repite sustituye al anterior: el mismo dueño, o el mismo sitio si no se mueve
+        TRAZOS.removeIf(t -> t.clase == nuevo.clase && (nuevo instanceof Trazo.Pegado ? t.dueno == nuevo.dueno : t.x == nuevo.x && t.z == nuevo.z));
+        trazo(nuevo);
+    }
+
+    /** Punto que sigue al cuerpo entre un tick y otro, relativo a la cámara. */
+    private static Vec3 cuerpo(Entity e, Pincel p, float t) {
+        Vec3 v = e.getPosition(t - (int) Math.floor(t));
+        return new Vec3(v.x - p.cx, v.y - p.cy, v.z - p.cz);
+    }
+
+    /** Ánima con cola, en un punto ya relativo a la cámara. */
+    private static void anima(Pincel p, float x, float y, float z, float r, int fase, float alfa) {
+        float a = alfa * p.visible(x, y, z, r);
+        if (a < 0.02F) return;
+        p.color(VERDE_HONDO, a * 0.65F, true);
+        p.casilla(Pincel.BRILLO);
+        p.cara(x, y, z, r * 2, r * 2, 0);
+        p.color(VERDE, a, true);
+        p.casilla(Pincel.ANIMA + Math.floorMod(fase, 4));
+        p.cara(x, y + r * 0.2F, z, r, r * 1.15F, 0);
+    }
+
+    /** Cinta de tramos que mira a la cámara, de la cabeza a la cola. {@code puntos}: x, y, z relativos a la cámara. */
+    private static void cinta(Pincel p, float[] puntos, int cuantos, float ancho, int color, float alfa, boolean luz) {
+        float ox = 0, oy = 0, oz = 0;
+        int tinta = 0;
+        for (int i = 0; i < cuantos; i++) {
+            int k = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(cuantos - 1, i + 1) * 3;
+            float x = puntos[k], y = puntos[k + 1], z = puntos[k + 2];
+            float dx = puntos[a] - puntos[b], dy = puntos[a + 1] - puntos[b + 1], dz = puntos[a + 2] - puntos[b + 2];
+            float sx = dy * z - dz * y, sy = dz * x - dx * z, sz = dx * y - dy * x, l = Mth.sqrt(sx * sx + sy * sy + sz * sz);
+            float f = i / (cuantos - 1F), w = l < 1e-5F ? 0 : ancho * (1 - 0.75F * f) / l;
+            sx *= w;
+            sy *= w;
+            sz *= w;
+            int t = p.tinta(color, alfa * p.visible(x, y, z, 0), luz);
+            if (i > 0) {
+                float g = (i - 1) / (cuantos - 1F);
+                // dos mitades: el brillo queda en el centro y se apaga hacia los bordes
+                p.banda(Pincel.ESTELA, g, f);
+                float qx = puntos[a], qy = puntos[a + 1], qz = puntos[a + 2];
+                p.tramo(qx, qy, qz, qx + ox, qy + oy, qz + oz, tinta, x, y, z, x + sx, y + sy, z + sz, t);
+                p.tramo(qx, qy, qz, qx - ox, qy - oy, qz - oz, tinta, x, y, z, x - sx, y - sy, z - sz, t);
+            }
+            ox = sx;
+            oy = sy;
+            oz = sz;
+            tinta = t;
+        }
+    }
+
+    private static final float[] PUNTOS = new float[3 * 16];
+
+    /** Sello, columna de luz y cruces que suben. */
+    private static final class Plegaria extends Trazo.Pegado {
+        Plegaria(Entity quien) { super(quien, 38); }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad < 26) curar(quien.position(), 0.9F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t), abre = Math.min(1, t / 6);
+            p.color(ORO, a * p.visible(x, y, z, 1.4F), true);
+            p.mancha(Pincel.SELLO);
+            p.suelo(x, y + 0.03F, z, 1.35F * (0.5F + 0.5F * abre), t * 0.035F);
+            p.aro(Pincel.RAYOS, x, y, z, 0.85F, 3.4F * abre, 1, 0.02F, t * 0.02F, Mth.TWO_PI, 2, ORO, a * 0.65F, true);
+            p.aro(Pincel.RAYOS, x, y, z, 0.55F, 2.6F * abre, 0.65F, 0.02F, -t * 0.03F, Mth.TWO_PI, 2, BLANCO, a * 0.35F, true);
+        }
+    }
+
+    /** Aro de cruces que gira en torno al pecho. */
+    private static final class Halo extends Trazo.Pegado {
+        Halo(Entity quien, int vida) { super(quien, vida); }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad % 6 == 0) nube(Mota.ORO, 1, quien.position().add(0, 1.1, 0), 0.6F, 0.4F, 0, 0.012F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y + 1.12F + 0.05F * Mth.sin(t * 0.12F), z = (float) c.z;
+            float a = presencia(t) * (vida - t < 40 ? 0.65F + 0.35F * Mth.sin(t * 0.7F) : 1);
+            p.aro(Pincel.RUNAS, x, y, z, 0.80F, -0.11F, 0.80F, 0.11F, t * 0.09F, Mth.TWO_PI, 2, ORO, a * 0.95F, true);
+            p.aro(Pincel.ONDA, x, y, z, 0.55F, 0, 0.84F, 0, -t * 0.05F, Mth.TWO_PI, 2, ORO, a * 0.4F, true);
+        }
+    }
+
+    /** Cinco ánimas dando vueltas alrededor. */
+    private static final class Anillo extends Trazo.Pegado {
+        private final float radio;
+
+        Anillo(Entity quien, int vida, float radio) {
+            super(quien, vida);
+            this.radio = radio;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            float a = edad * 0.22F + Mth.TWO_PI * AZAR.nextInt(5) / 5, r = radio * 0.72F;
+            nube(Mota.LLAMA_ALMA, 1, quien.position().add(Mth.cos(a) * r, 1, Mth.sin(a) * r), 0.08F, 0.12F, 0.01F, 0.01F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, v = presencia(t), r = radio * 0.72F * Math.min(1, 0.3F + t / 8);
+            p.aro(Pincel.ONDA, x, y + 0.04F, z, radio - 0.9F, 0, radio, 0, t * 0.1F, Mth.TWO_PI, 4, VERDE_HONDO, v * 0.7F, true);
+            for (int i = 0; i < 5; i++) {
+                for (int k = 0; k < 9; k++) {
+                    float a = (t - k * 0.55F) * 0.22F + Mth.TWO_PI * i / 5;
+                    PUNTOS[k * 3] = x + Mth.cos(a) * r;
+                    PUNTOS[k * 3 + 1] = y + 1 + 0.25F * Mth.sin(a * 2);
+                    PUNTOS[k * 3 + 2] = z + Mth.sin(a) * r;
+                }
+                cinta(p, PUNTOS, 9, 0.17F, VERDE, v * 0.85F, true);
+                anima(p, PUNTOS[0], PUNTOS[1], PUNTOS[2], 0.27F, edad / 3 + i, v);
+            }
+        }
+    }
+
+    /** Llamas de alma que trepan por el cuerpo. */
+    private static final class Furia extends Trazo.Pegado {
+        Furia(Entity quien, int vida) { super(quien, vida); }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad == 1) recibir(new Efecto(Efecto.Clase.ESTALLIDO, dueno, (float) x, (float) y, (float) z, 0, 46, 0));
+            for (int i = n(1.6F); i > 0; i--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI;
+                mota(Mota.LLAMA_ALMA, x + Mth.cos(a) * 0.38, y + AZAR.nextFloat() * 1.5, z + Mth.sin(a) * 0.38, 0, 0.045, 0, 1.15F);
+            }
+            if (edad % 9 == 0) nube(Mota.ANIMA, 1, quien.position().add(0, 0.9, 0), 0.45F, 0.5F, 0.02F, 0.04F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float a = presencia(t) * (0.75F + 0.25F * Mth.sin(t * 0.35F));
+            p.aro(Pincel.ONDA, (float) c.x, (float) c.y + 0.03F, (float) c.z, 0.25F, 0, 0.95F, 0, t * 0.08F, Mth.TWO_PI, 3, VERDE, a * 0.8F, true);
+        }
+    }
+
+    /** Agujero con labios de brasa del que asoman manos. */
+    private static final class Fosa extends Trazo {
+        private final float radio;
+
+        Fosa(Vec3 c, int vida, float radio) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+        }
+
+        private void dentro(Mota m, float parte, float sube, float escala) {
+            float a = AZAR.nextFloat() * Mth.TWO_PI, r = radio * parte * Mth.sqrt(AZAR.nextFloat());
+            mota(m, x + Mth.cos(a) * r, y + 0.03, z + Mth.sin(a) * r, 0, sube, 0, escala);
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (vida - edad < 12) return;
+            if (edad > 4 && edad % 2 == 0) for (int i = n(0.5F + radio * 0.16F); i > 0; i--) dentro(Mota.MANO, 0.78F, 0, 1.1F);
+            for (int i = n(0.8F); i > 0; i--) dentro(Mota.SOMBRA, 0.9F, 0.035F, 1.4F);
+            for (int i = n(0.5F); i > 0; i--) dentro(Mota.BRASA, 0.95F, 0.05F, 1.2F);
+            if (edad % 14 == 0) for (int i = n(1); i > 0; i--) dentro(Mota.ANIMA, 0.6F, 0.05F, 1.1F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = Mth.clamp((vida - t) / 8, 0, 1) * p.visible(px, py, pz, radio), abre = Math.min(1, t / 7);
+            abre = abre * (2 - abre) * Mth.clamp((vida - t) / 6, 0.2F, 1);
+            p.color(BLANCO, a, false);
+            p.mancha(Pincel.FOSA);
+            p.suelo(px, py, pz, radio * 1.16F * abre, t * 0.012F);
+            p.aro(Pincel.ONDA, px, py + 0.01F, pz, radio * 0.72F * abre, 0, radio * 1.02F * abre, 0, -t * 0.03F, Mth.TWO_PI, 4, SANGRE, a * (0.6F + 0.3F * Mth.sin(t * 0.3F)), true);
+        }
+    }
+
+    /** Brasas que caen sobre un círculo. */
+    private static final class Lluvia extends Trazo {
+        private static final int TRAZAS = 14;
+        private final float radio;
+
+        Lluvia(Vec3 c, int vida, float radio) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+        }
+
+        /** Cada traza cae una y otra vez, siempre en un sitio distinto. */
+        private static float azarDe(int i, int vuelta, int que) {
+            float s = Mth.sin(i * 12.99F + vuelta * 78.23F + que * 37.7F) * 437.58F;
+            return s - Mth.floor(s);
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (vida - edad < 8) return;
+            for (int k = n(1.7F); k > 0; k--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI, r = radio * Mth.sqrt(AZAR.nextFloat());
+                double bx = x + Mth.cos(a) * r, bz = z + Mth.sin(a) * r;
+                mota(Mota.LLAMA, bx, y + 0.12, bz, 0, 0.02, 0, 0.9F);
+                mota(Mota.BRASA, bx, y + 0.1, bz, azar(0.05F), 0.07, azar(0.05F), 1);
+            }
+            for (int k = n(0.7F); k > 0; k--) mota(Mota.CENIZA, x + azar(radio), y + 2.5 + azar(1.5F), z + azar(radio), 0, -0.05, 0, 1.4F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float v = presencia(t), a = v * p.visible(px, py, pz, radio);
+            p.color(BLANCO, a * 0.8F, false);
+            p.mancha(Pincel.QUEMADO);
+            p.suelo(px, py, pz, radio * 1.05F, x == 0 ? 0 : (float) x);
+            p.aro(Pincel.ONDA, px, py + 0.01F, pz, radio - 0.55F, 0, radio, 0, t * 0.02F, Mth.TWO_PI, 6, FUEGO, v * 0.9F, true);
+            p.casilla(Pincel.CHISPA);
+            for (int i = 0; i < TRAZAS; i++) {
+                float vuelo = t / 7 + i / (float) TRAZAS;
+                int vuelta = Mth.floor(vuelo);
+                float f = vuelo - vuelta, g = azarDe(i, vuelta, 0) * Mth.TWO_PI, r = radio * Mth.sqrt(azarDe(i, vuelta, 1));
+                float gx = px + Mth.cos(g) * r + (1 - f) * 0.9F, gy = py + 0.3F + (1 - f) * 5.2F, gz = pz + Mth.sin(g) * r;
+                p.color(FUEGO, v * Math.min(1, f * 4) * p.visible(gx, gy, gz, 0.3F), true);
+                // la punta del dibujo va por delante: cae algo inclinada
+                float lx = p.derecha.x * 0.10F, lz = p.derecha.z * 0.10F;
+                p.eje(gx, gy, gz, lx, 0, lz, -0.075F, -0.42F, 0);
+            }
+        }
+    }
+
+    /** Suelo ardiendo. */
+    private static final class Rescoldo extends Trazo {
+        private final float radio;
+
+        Rescoldo(Vec3 c, int vida, float radio) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (vida - edad < 6) return;
+            for (int k = n(2.6F); k > 0; k--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI, r = radio * Mth.sqrt(AZAR.nextFloat());
+                mota(AZAR.nextInt(4) == 0 ? Mota.BRASA : Mota.LLAMA, x + Mth.cos(a) * r, y + 0.16, z + Mth.sin(a) * r, 0, 0.03, 0, 1.35F);
+            }
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            p.color(BLANCO, presencia(t) * p.visible(px, py, pz, radio), false);
+            p.mancha(Pincel.QUEMADO);
+            p.suelo(px, py, pz, radio * 1.1F, (float) z);
+            p.aro(Pincel.ONDA, px, py + 0.01F, pz, radio - 0.5F, 0, radio, 0, -t * 0.02F, Mth.TWO_PI, 4, FUEGO, presencia(t) * 0.55F, true);
+        }
+    }
+
+    /** Brasero encendido: las llamas menguan y se ve cuánto le queda. */
+    private static final class Fuego extends Trazo {
+        Fuego(Vec3 c, int vida) { super(c.x, c.y, c.z, vida); }
+
+        @Override
+        void tick(ClientLevel m) {
+            var s = m.getBlockState(BlockPos.containing(x, y - 0.6, z));
+            if (edad > 10 && !(s.is(Registros.BRASERO.get()) && s.getValue(Brasero.ENCENDIDO))) {
+                vida = 0;
+                return;
+            }
+            float queda = 1 - edad / (float) vida;
+            nube(Mota.LLAMA, 0.5F + 1.6F * queda, new Vec3(x, y, z), 0.24F, 0.08F, 0.01F, 0.035F, 1 + 1.3F * queda);
+            if (edad % 5 == 0) nube(Mota.BRASA, 1, new Vec3(x, y, z), 0.2F, 0.1F, 0.03F, 0.06F, 1.2F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float r = 0.5F + 0.7F * (1 - t / vida);
+            p.color(FUEGO, 0.55F * p.visible(px, py, pz, r) * (0.9F + 0.1F * Mth.sin(t * 0.9F)), true);
+            p.casilla(Pincel.BRILLO);
+            p.cara(px, py + 0.15F, pz, r, r, 0);
+        }
+    }
+
+    /** Columna de luz del final de un nivel. */
+    private static final class Salida extends Trazo {
+        Salida(Vec3 c, int vida) { super(c.x, c.y, c.z, vida); }
+
+        @Override
+        void tick(ClientLevel m) { if (edad % 3 == 0) nube(Mota.ORO, 1, new Vec3(x, y + 1.2, z), 1, 1.1F, 0.004F, 0.03F, 1.2F); }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t), s = 0.88F + 0.12F * Mth.sin(t * 0.08F);
+            p.aro(Pincel.RAYOS, px, py, pz, 1.3F, 6, 1.45F, 0.02F, t * 0.008F, Mth.TWO_PI, 2, ORO, a * 0.55F * s, true);
+            p.aro(Pincel.RAYOS, px, py, pz, 0.8F, 4.6F, 0.9F, 0.02F, -t * 0.012F, Mth.TWO_PI, 2, BLANCO, a * 0.35F * s, true);
+            p.color(ORO, a * 0.8F * p.visible(px, py, pz, 1.8F), true);
+            p.mancha(Pincel.SELLO);
+            p.suelo(px, py + 0.03F, pz, 1.8F, t * 0.01F);
+        }
+    }
+
+    /** Grieta que corre hacia delante. */
+    private static final class Surco extends Trazo {
+        private static final float PASO = 0.95F;
+        private final float giro, alcance;
+        private float r = 0.9F;
+
+        Surco(Vec3 c, float giro, float alcance) {
+            super(c.x, c.y, c.z, 20);
+            this.giro = giro;
+            this.alcance = alcance;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (r > alcance) {
+                vida = 0;
+                return;
+            }
+            float a = giro * Mth.DEG_TO_RAD, dx = -Mth.sin(a), dz = Mth.cos(a);
+            Vec3 q = new Vec3(x + dx * r, y, z + dz * r);
+            float ancho = 0.75F + 0.12F * r;
+            mancha(q, 150, Pincel.GRIETA, ancho, BLANCO, 0.95F, 2, false);
+            trazo(new Trazo.Aro(q, 7, Pincel.ONDA, 3, 0.2F, ancho * 1.25F, 0.6F, 0, BRONCE, 0.75F, true));
+            for (int i = n(5); i > 0; i--) levantar(q.x + azar(ancho * 0.6F), y, q.z + azar(ancho * 0.6F), dx * 0.10F, dz * 0.10F);
+            r += PASO;
+        }
+
+        @Override void pintar(Pincel p, float t, float px, float py, float pz) {}
+    }
+
+    /** Alma que sale despedida hacia un lado y después corre hacia su dueño. */
+    static final class Vuelo extends Trazo {
+        private static final int VUELO = 22;
+        private final Vec3 lado;
+        private final int destino;
+
+        private Vuelo(Vec3 desde, Vec3 lado, int destino, int espera) {
+            super(desde.x, desde.y, desde.z, VUELO);
+            this.lado = lado;
+            this.destino = destino;
+            edad = -espera;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            Entity o = m.getEntity(destino);
+            if (o == null) vida = 0;
+            else if (edad == vida - 1) {
+                Vec3 pecho = o.position().add(0, 1.1, 0);
+                estallar(Mota.LLAMA_ALMA, 2, pecho, 0.05F, 0.03F, 0.8F);
+                nube(Mota.ORO, 1, pecho, 0.2F, 0.2F, 0.02F, 0.03F, 0.8F);
+            }
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Entity o = mundo.getEntity(destino);
+            if (o == null) return;
+            Vec3 c = cuerpo(o, p, t).add(0, 1.1, 0);
+            for (int k = 0; k < 9; k++) {
+                float f = Math.max(0, t - k * 0.5F) / VUELO, g = f * f, h = Mth.sin(f * Mth.PI);
+                PUNTOS[k * 3] = (float) (Mth.lerp(g, px, c.x) + lado.x * h);
+                PUNTOS[k * 3 + 1] = (float) (Mth.lerp(g, py, c.y) + lado.y * h);
+                PUNTOS[k * 3 + 2] = (float) (Mth.lerp(g, pz, c.z) + lado.z * h);
+            }
+            cinta(p, PUNTOS, 9, 0.10F, VERDE, 0.9F, true);
+            anima(p, PUNTOS[0], PUNTOS[1], PUNTOS[2], 0.17F, edad / 3 + destino, 1);
+        }
+    }
+
+    static void volar(Vec3 desde, Vec3 lado, int destino, int espera) { if (mundo != null) trazo(new Vuelo(desde, lado, destino, espera)); }
+
+    // --- Rastros de lo que vuela -----------------------------------------------------------
+
+    /** Últimas posiciones de algo que vuela, la más nueva primero. */
+    private static final class Rastro {
+        static final int LARGO = 9;
+        final double[] xyz = new double[LARGO * 3];
+        final Entity quien;
+        int cuantos, apaga;
+
+        Rastro(Entity quien) { this.quien = quien; }
+
+        boolean tick() {
+            if (quien.isRemoved()) return ++apaga > 5;
+            System.arraycopy(xyz, 0, xyz, 3, (LARGO - 1) * 3);
+            xyz[0] = quien.getX();
+            xyz[1] = quien.getY() + quien.getBbHeight() / 2;
+            xyz[2] = quien.getZ();
+            cuantos = Math.min(LARGO, cuantos + 1);
+            return false;
+        }
+
+        void pintar(Pincel p, float parcial) {
+            int desde = quien.isRemoved() ? apaga : 1;
+            int k = 0;
+            if (!quien.isRemoved()) {
+                Vec3 v = quien.getPosition(parcial);
+                k = punto(p, 0, v.x, v.y + quien.getBbHeight() / 2, v.z);
+            }
+            for (int i = desde; i < cuantos; i++) k = punto(p, k, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]);
+            float ancho = 0.12F, alfa = 0.8F;
+            int color = VERDE;
+            if (quien instanceof Proyectil o) {
+                switch (o.clase()) {
+                    case ANIMA -> ancho = 0.17F;
+                    case ANIMA_GRANDE -> ancho = 0.42F;
+                    case FILO -> ancho = 0.5F;
+                    case FLECHA -> {
+                        ancho = 0.06F;
+                        color = 0xFFC080;
+                    }
+                    case EXPLOSIVA -> {
+                        ancho = 0.15F;
+                        color = FUEGO;
+                    }
+                    case PERFORANTE -> {
+                        ancho = 0.2F;
+                        color = 0xFFD890;
+                    }
+                }
+            } else if (quien instanceof SegadoraLanzada) ancho = 0.45F;
+            if (k > 1) cinta(p, PUNTOS, k, ancho, color, alfa * (1 - apaga / 6F), true);
+        }
+
+        private int punto(Pincel p, int k, double x, double y, double z) {
+            PUNTOS[k * 3] = (float) (x - p.cx);
+            PUNTOS[k * 3 + 1] = (float) (y - p.cy);
+            PUNTOS[k * 3 + 2] = (float) (z - p.cz);
+            return k + 1;
+        }
+    }
+
+    private static void seguir(Entity e) {
+        if (e instanceof Proyectil o) {
+            RASTROS.computeIfAbsent(e.getId(), i -> new Rastro(e));
+            Vec3 c = e.position().add(0, e.getBbHeight() / 2, 0);
+            switch (o.clase()) {
+                case ANIMA -> nube(Mota.LLAMA_ALMA, 0.5F, c, 0.08F, 0.08F, 0.01F, 0, 0.8F);
+                case ANIMA_GRANDE -> nube(Mota.LLAMA_ALMA, 2.2F, c, 0.4F, 0.4F, 0.02F, 0.01F, 1.3F);
+                case EXPLOSIVA, PERFORANTE -> nube(Mota.LLAMA, 1.6F, c, 0.06F, 0.06F, 0.02F, 0, 0.9F);
+                case FLECHA -> nube(Mota.BRASA, 1, c, 0.04F, 0.04F, 0.01F, 0, 0.9F);
+                default -> {}
+            }
+        } else if (e instanceof SegadoraLanzada s && s.estado() != SegadoraLanzada.CLAVADA) RASTROS.computeIfAbsent(e.getId(), i -> new Rastro(e));
+        else if (e instanceof FarolPuesto) {
+            for (int i = n(0.9F); i > 0; i--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI, r = FarolPuesto.RADIO * (0.4F + 0.6F * Mth.sqrt(AZAR.nextFloat()));
+                mota(AZAR.nextInt(5) == 0 ? Mota.ANIMA : Mota.LLAMA_ALMA, e.getX() + Mth.cos(a) * r, e.getY() + 0.1, e.getZ() + Mth.sin(a) * r, 0, 0.03, 0, 0.9F);
+            }
+        } else if (e instanceof EnemigoAbismo x && x.marcado() && x.isAlive() && x.tickCount % 3 == 0) {
+            mota(Mota.LLAMA_ALMA, x.getRandomX(0.6), x.getY(0.2 + AZAR.nextFloat() * 0.7), x.getRandomZ(0.6), 0, 0.03, 0, 1);
+        }
+    }
+
+    private static void pintarEntidad(Pincel p, Entity e, float parcial) {
+        Vec3 v = e.getPosition(parcial);
+        float x = (float) (v.x - p.cx), y = (float) (v.y - p.cy), z = (float) (v.z - p.cz), t = e.tickCount + parcial;
+        if (e instanceof FarolPuesto) {
+            float a = Math.min(1, t / 6) * Mth.clamp((FarolPuesto.DURACION - t) / 10, 0.3F, 1) * p.visible(x, y, z, FarolPuesto.RADIO);
+            p.color(VERDE, a * 0.75F, true);
+            p.mancha(Pincel.CIRCULO);
+            p.suelo(x, y + 0.03F, z, FarolPuesto.RADIO * 1.05F * Math.min(1, 0.4F + t / 10), t * 0.01F);
+            p.color(VERDE_HONDO, a * 0.7F, true);
+            p.casilla(Pincel.BRILLO);
+            p.cara(x, y + 0.6F, z, 1.3F, 1.3F, 0);
+        } else if (e instanceof Proyectil o) {
+            y += e.getBbHeight() / 2;
+            switch (o.clase()) {
+                case ANIMA -> anima(p, x, y, z, 0.30F, e.tickCount / 2, 1);
+                case ANIMA_GRANDE -> anima(p, x, y, z, 0.72F * (1 + 0.08F * Mth.sin(t * 0.9F)), e.tickCount / 2, 1);
+                case FILO -> {
+                    // tumbado y algo ladeado, con el corte por delante
+                    float g = Mth.rotLerp(parcial, e.yRotO, e.getYRot()) * Mth.DEG_TO_RAD, s = Mth.sin(g), c = Mth.cos(g);
+                    p.color(VERDE, p.visible(x, y, z, 1), true);
+                    p.casilla(Pincel.FILO);
+                    p.eje(x, y, z, -c * 1.3F, 0.4F, -s * 1.3F, -s * 1.1F, 0, c * 1.1F);
+                    p.eje(x, y + 0.03F, z, -c * 1.05F, 0.32F, -s * 1.05F, -s * 0.85F, 0, c * 0.85F);
+                }
+                default -> {
+                    float r = o.clase() == Proyectil.Clase.FLECHA ? 0.16F : 0.42F;
+                    p.color(FUEGO, p.visible(x, y, z, r), true);
+                    p.casilla(Pincel.BRILLO);
+                    p.cara(x, y, z, r, r, 0);
+                }
+            }
+        }
+    }
+
+    // --- Estela de las armas ---------------------------------------------------------------
+
+    /** Camino del filo durante un golpe: dos bordes por muestra, y cuándo se tomó. */
+    private static final class Tajo {
+        static final int MUESTRAS = 40;
+        static final float DURA = 3.6F;
+        final double[] xyz = new double[MUESTRAS * 6];
+        final float[] cuando = new float[MUESTRAS];
+        int cuantas, color;
+
+        void tomar(double ax, double ay, double az, double bx, double by, double bz, float ahora) {
+            if (cuantas > 0 && ahora - cuando[0] < 0.12F) return;
+            int n = Math.min(cuantas, MUESTRAS - 1);
+            System.arraycopy(xyz, 0, xyz, 6, n * 6);
+            System.arraycopy(cuando, 0, cuando, 1, n);
+            xyz[0] = ax;
+            xyz[1] = ay;
+            xyz[2] = az;
+            xyz[3] = bx;
+            xyz[4] = by;
+            xyz[5] = bz;
+            cuando[0] = ahora;
+            cuantas = n + 1;
+        }
+
+        /** Curva suave por las muestras: a pocos fotogramas el arco sigue siendo redondo. */
+        private float en(int i, float f, int k) {
+            double a = xyz[Math.max(0, i - 1) * 6 + k], b = xyz[i * 6 + k], c = xyz[Math.min(cuantas - 1, i + 1) * 6 + k], d = xyz[Math.min(cuantas - 1, i + 2) * 6 + k];
+            // relativo a b: así las cuentas no pierden precisión lejos del origen
+            a -= b;
+            c -= b;
+            d -= b;
+            return (float) (0.5 * ((c - a) * f + (2 * a + 4 * c - d) * f * f + (-a - 3 * c + d) * f * f * f));
+        }
+
+        /** Cuanto más ha corrido la punta entre dos muestras, en más tramos se parte la curva. */
+        private int pasos(int i) {
+            double x = xyz[i * 6 + 3] - xyz[i * 6 + 9], y = xyz[i * 6 + 4] - xyz[i * 6 + 10], z = xyz[i * 6 + 5] - xyz[i * 6 + 11];
+            return Mth.clamp((int) (Math.sqrt(x * x + y * y + z * z) / 0.22) + 1, 1, 8);
+        }
+
+        void pintar(Pincel p, float ahora) {
+            while (cuantas > 0 && ahora - cuando[cuantas - 1] > DURA + 1) cuantas--;
+            float[] antes = new float[6], este = new float[6];
+            float uAntes = 0;
+            int tAntes = 0;
+            for (int i = 0; i < cuantas - 1; i++) {
+                // un hueco grande separa dos golpes distintos
+                boolean corte = cuando[i] - cuando[i + 1] > 2.5F;
+                int pasos = corte ? 0 : pasos(i);
+                for (int s = i == 0 || uAntes < 0 ? 0 : 1; s <= pasos; s++) {
+                    float f = s / (float) Math.max(1, pasos), u = (ahora - Mth.lerp(f, cuando[i], cuando[i + 1])) / DURA;
+                    for (int k = 0; k < 6; k++) este[k] = (float) (xyz[i * 6 + k] - (k % 3 == 0 ? p.cx : k % 3 == 1 ? p.cy : p.cz)) + en(i, f, k);
+                    int t = p.tinta(color, 0.9F * p.visible(este[3], este[4], este[5], 0), true);
+                    if (s > 0 && u < 1) {
+                        p.banda(Pincel.ESTELA, Mth.clamp(uAntes, 0, 1), Mth.clamp(u, 0, 1));
+                        p.tramo(antes[3], antes[4], antes[5], antes[0], antes[1], antes[2], tAntes, este[3], este[4], este[5], este[0], este[1], este[2], t);
+                    }
+                    System.arraycopy(este, 0, antes, 0, 6);
+                    uAntes = u;
+                    tAntes = t;
+                }
+                if (corte) uAntes = -1;
+            }
+        }
+    }
+
+    private static boolean deja(Movimiento m, float t) {
+        if (m == Movimiento.REMATE) return t > m.golpe - 3 && t < m.golpe + 2;
+        if (m.alcance <= 0 || m.esPuno() || m == Movimiento.EMPUJON) return false;
+        return m == Movimiento.CARGADO || m == Movimiento.CARGADO2 ? t > 3 && t < 14 : t > m.golpe - 2.6F && t < m.golpe + 2.2F;
+    }
+
+    /** Se llama al dibujar el arma en la mano: anota por dónde pasa su filo. */
+    public static void filo(Player j, ItemStack objeto, PoseStack pose) {
+        Arma arma = Arma.de(objeto);
+        Minecraft mc = Minecraft.getInstance();
+        if (arma == null || mundo == null || j.level() != mundo) return;
+        float parcial = mc.getTimer().getGameTimeDeltaPartialTick(true);
+        if (!deja(AnimacionJugador.movimiento(j), AnimacionJugador.tiempo(j, j.tickCount + parcial))) return;
+        Tajo tajo = TAJOS.computeIfAbsent(j.getId(), i -> new Tajo());
+        tajo.color = arma == Arma.BADAJO ? BRONCE : arma == Arma.ARCO ? FUEGO : VERDE;
+        pose.pushPose();
+        ItemTransform vista = mc.getItemRenderer().getModel(objeto, mundo, j, j.getId()).getTransforms().getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        vista.apply(false, pose);
+        pose.translate(-0.5F, -0.5F, -0.5F);
+        // base y punta de la parte que corta, en píxeles del modelo
+        Vector3f a = new Vector3f(8, arma == Arma.FAROL ? 2 : 10, 8).div(16), b = (switch (arma) {
+            case SEGADORA -> new Vector3f(3, 29, 8);
+            case BADAJO -> new Vector3f(8, 31, 8);
+            case FAROL -> new Vector3f(8, -10, 8);
+            case ARCO -> new Vector3f(13, 29, 8);
+        }).div(16);
+        pose.last().pose().transformPosition(a);
+        pose.last().pose().transformPosition(b);
+        pose.popPose();
+        Vec3 c = mc.gameRenderer.getMainCamera().getPosition();
+        tajo.tomar(a.x + c.x, a.y + c.y, a.z + c.z, b.x + c.x, b.y + c.y, b.z + c.z, reloj + parcial);
+    }
+
+    /** En primera persona no se ve el cuerpo: el golpe deja su arco delante de los ojos. */
+    private static final class Arco extends Trazo {
+        private final Vec3 frente, lado;
+        private final float radio, abre;
+        private final int color;
+
+        Arco(Player j, Movimiento m, int color, int espera) {
+            super(j.getX(), j.getEyeY() - 0.35, j.getZ(), 5);
+            boolean vertical = m.arco <= 100;
+            frente = Vec3.directionFromRotation(0, j.getYRot());
+            boolean zurdo = m == Movimiento.LIGERO2 || m == Movimiento.BADAJO2;
+            lado = vertical ? new Vec3(-frente.z * 0.45, 0.9, frente.x * 0.45) : new Vec3(-frente.z, -0.25, frente.x).scale(zurdo ? -1 : 1);
+            if (vertical) {
+                // a un lado de los ojos: visto justo de canto no se vería
+                x -= frente.z * 0.4;
+                z += frente.x * 0.4;
+            }
+            // por delante de quien recibe el golpe, para que no lo tape
+            radio = 1.75F;
+            abre = vertical ? 1.9F : 2.3F;
+            this.color = color;
+            edad = -espera;
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float cabeza = Math.min(1, t / 2.2F), alfa = 1 - Math.max(0, t - 2) / 3;
+            int n = 14;
+            for (int i = 0; i < n; i++) {
+                float u0 = i / (float) n, u1 = (i + 1) / (float) n;
+                p.banda(Pincel.ESTELA, u0, u1);
+                float a0 = abre * (0.5F - cabeza * (1 - u0)), a1 = abre * (0.5F - cabeza * (1 - u1));
+                int tinta = p.tinta(color, alfa * 0.6F, true);
+                Vec3 q0 = frente.scale(Mth.cos(a0)).add(lado.scale(Mth.sin(a0))), q1 = frente.scale(Mth.cos(a1)).add(lado.scale(Mth.sin(a1)));
+                float r = radio, d = radio * 0.68F;
+                p.tramo((float) (px + q0.x * r), (float) (py + q0.y * r), (float) (pz + q0.z * r), (float) (px + q0.x * d), (float) (py + q0.y * d), (float) (pz + q0.z * d), tinta,
+                        (float) (px + q1.x * r), (float) (py + q1.y * r), (float) (pz + q1.z * r), (float) (px + q1.x * d), (float) (py + q1.y * d), (float) (pz + q1.z * d), tinta);
+            }
+        }
+    }
+
+    /** El jugador empieza un movimiento. */
+    static void alMoverse(Player j, Movimiento m, float rapidez) {
+        Arma arma = Arma.de(j);
+        if (arma == null || mundo == null || !deja(m, m.golpe) || j != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        trazo(new Arco(j, m, arma == Arma.BADAJO ? BRONCE : arma == Arma.ARCO ? FUEGO : VERDE, Math.max(0, Math.round((m.golpe - 2) / rapidez))));
+    }
+
+    // --- Partículas de Minecraft -----------------------------------------------------------
+
+    /** Dentro del juego ninguna se dibuja: las que tienen equivalente propio lo usan. Devuelve si la ha sustituido. */
+    public static boolean sustituir(ParticleOptions que, double x, double y, double z, double vx, double vy, double vz) {
+        ClientLevel m = Minecraft.getInstance().level;
+        if (m == null || !Partida.es(m)) return false;
+        if (m != mundo) return true;
+        ParticleType<?> t = que.getType();
+        if (t == ParticleTypes.SOUL_FIRE_FLAME) mota(Mota.LLAMA_ALMA, x, y, z, vx, vy, vz, 0.8F);
+        else if (t == ParticleTypes.SOUL) mota(Mota.ANIMA, x, y, z, vx, vy, vz, 0.8F);
+        else if (t == ParticleTypes.FLAME || t == ParticleTypes.SMALL_FLAME) mota(Mota.LLAMA, x, y, z, vx, vy, vz, 0.8F);
+        else if (t == ParticleTypes.SMOKE || t == ParticleTypes.LARGE_SMOKE) mota(Mota.HUMO, x, y, z, vx, vy, vz, 0.5F);
+        else if (t == ParticleTypes.ASH || t == ParticleTypes.WHITE_ASH) mota(Mota.CENIZA, x, y, z, azar(0.02F), -0.02, azar(0.02F), 0.8F);
+        // un cuerpo que se deshace
+        else if (t == ParticleTypes.POOF) mota(AZAR.nextInt(3) == 0 ? Mota.LLAMA_ALMA : AZAR.nextBoolean() ? Mota.CENIZA : Mota.POLVO, x, y, z, vx, 0.02 + vy, vz, 1.2F);
+        // pasos al correr y caídas
+        else if (t == ParticleTypes.BLOCK && AZAR.nextInt(3) == 0) mota(Mota.POLVO, x, y + 0.05, z, azar(0.02F), 0.015, azar(0.02F), 0.6F);
+        return true;
+    }
+
+    // --- Tick y dibujo ---------------------------------------------------------------------
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != mundo) {
+            limpiar();
+            mundo = mc.level;
+        }
+        if (mundo == null || mc.isPaused()) return;
+        reloj++;
+        if (reloj % 20 == 0) {
+            // con el equipo justo salen menos piezas; al desahogarse, vuelven
+            float parte = mc.getFps() / (float) Mth.clamp(mc.options.framerateLimit().get(), 20, 60);
+            fluidez = Mth.clamp(fluidez + (parte < 0.66F ? -0.15F : parte > 0.9F ? 0.05F : 0), 0.4F, 1);
+            ParticleStatus ajuste = mc.options.particles().get();
+            calidad = fluidez * (ajuste == ParticleStatus.MINIMAL ? 0.35F : ajuste == ParticleStatus.DECREASED ? 0.65F : 1);
+        }
+        Motas.tick(mundo);
+        for (int i = 0; i < TRAZOS.size(); i++) {
+            Trazo t = TRAZOS.get(i);
+            if (++t.edad >= 0) t.tick(mundo);
+        }
+        TRAZOS.removeIf(t -> t.edad >= t.vida);
+        for (Trazo.Mancha m : CHARCOS) m.edad++;
+        while (!CHARCOS.isEmpty() && CHARCOS.peekFirst().edad >= CHARCOS.peekFirst().vida) CHARCOS.removeFirst();
+        for (Entity e : mundo.entitiesForRendering()) seguir(e);
+        for (Iterator<Rastro> i = RASTROS.values().iterator(); i.hasNext();) if (i.next().tick()) i.remove();
+    }
+
+    private static void dibujar(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mundo == null || Minecraft.getInstance().level != mundo) return;
+        long antes = System.nanoTime();
+        float parcial = e.getPartialTick().getGameTimeDeltaPartialTick(true);
+        Pincel p = PINCEL;
+        p.empezar(e.getCamera());
+        for (Trazo t : CHARCOS) pintar(p, t, parcial);
+        // lo que tapa va antes que lo que brilla
+        for (Trazo t : TRAZOS) if (t instanceof Trazo.Mancha || t instanceof Fosa) pintar(p, t, parcial);
+        for (Trazo t : TRAZOS) if (!(t instanceof Trazo.Mancha || t instanceof Fosa)) pintar(p, t, parcial);
+        for (Rastro r : RASTROS.values()) r.pintar(p, parcial);
+        for (Entity o : mundo.entitiesForRendering()) if (o instanceof Proyectil || o instanceof FarolPuesto) pintarEntidad(p, o, parcial);
+        for (Tajo t : TAJOS.values()) t.pintar(p, reloj + parcial);
+        Motas.pintar(p, parcial);
+        cuadros = p.terminar();
+        coste += ((System.nanoTime() - antes) / 1e6F - coste) * 0.1F;
+    }
+
+    private static void pintar(Pincel p, Trazo t, float parcial) {
+        if (t.edad < 0 || t.edad >= t.vida) return;
+        t.pintar(p, t.edad + parcial, (float) (t.x - p.cx), (float) (t.y - p.cy), (float) (t.z - p.cz));
+    }
+}

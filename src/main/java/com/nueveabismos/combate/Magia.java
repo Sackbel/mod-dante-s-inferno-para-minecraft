@@ -4,6 +4,7 @@ import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.almas.Arbol;
 import com.nueveabismos.almas.Arbol.Don;
 import com.nueveabismos.almas.Bendicion;
+import com.nueveabismos.combate.Efecto.Clase;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
@@ -13,14 +14,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +27,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import org.joml.Vector3f;
 
 /** Barra de magia y los cuatro hechizos. Como el resto del combate, todo se decide en el servidor. */
 @EventBusSubscriber(modid = NueveAbismos.ID)
@@ -41,8 +38,6 @@ public final class Magia {
     private static final float DANO_PLEGARIA = 0.8F;
     /** Daño base de los hechizos: el de la Segadora, lleven el arma que lleven. */
     private static final float DANO = 8;
-    private static final DustParticleOptions ORO = new DustParticleOptions(new Vector3f(0.95F, 0.82F, 0.5F), 1.1F);
-    private static final DustParticleOptions SANGRE = new DustParticleOptions(new Vector3f(0.75F, 0.16F, 0.12F), 1.3F);
 
     private static final Map<UUID, Estado> ESTADOS = new HashMap<>();
 
@@ -126,7 +121,10 @@ public final class Magia {
             case HALO -> cubrir(j, nivel);
             case LAMENTO -> gritar(j, nivel);
             case FOSA -> {
-                e.pozos.add(new Pozo(j.serverLevel(), sitioDeFosa(j), ahora(j) + (nivel >= 2 ? 140 : 100), nivel));
+                int dura = nivel >= 2 ? 140 : 100;
+                Pozo p = new Pozo(j.serverLevel(), sitioDeFosa(j), ahora(j) + dura, nivel);
+                e.pozos.add(p);
+                Efecto.de(j, Clase.FOSA, p.centro, 0, p.radio(), dura);
                 sonar(j, SoundEvents.SOUL_ESCAPE.value(), 1.4F, 0.5F);
                 sonar(j, SoundEvents.ROOTS_BREAK, 1.2F, 0.5F);
             }
@@ -147,18 +145,10 @@ public final class Magia {
                 Caidos.alzar(o);
             } else o.heal(nivel >= 2 ? 8 : 6);
             if (nivel >= 2) estado(o).amparoHasta = ahora(j) + TICKS_AMPARO;
-            o.serverLevel().sendParticles(ParticleTypes.HEART, o.getX(), o.getY(1), o.getZ(), 4, 0.4, 0.3, 0.4, 0);
-            columna(o);
+            Efecto.sobre(o, Clase.PLEGARIA, 1);
         }
         sonar(j, SoundEvents.BELL_RESONATE, 1, 1.6F);
         sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.8F);
-    }
-
-    private static void columna(ServerPlayer o) {
-        for (int i = 0; i < 26; i++) {
-            float a = i * 0.9F;
-            o.serverLevel().sendParticles(ORO, o.getX() + Mth.cos(a) * 0.9, o.getY() + i * 0.09, o.getZ() + Mth.sin(a) * 0.9, 1, 0, 0, 0, 0);
-        }
     }
 
     private static void cubrir(ServerPlayer j, int nivel) {
@@ -166,6 +156,7 @@ public final class Magia {
             Estado e = estado(o);
             e.haloHasta = ahora(j) + TICKS_HALO;
             e.haloFuerte = nivel >= 3;
+            Efecto.sobre(o, Clase.HALO, 0, 1, TICKS_HALO);
         }
         sonar(j, SoundEvents.BEACON_ACTIVATE, 0.9F, 1.5F);
     }
@@ -177,13 +168,7 @@ public final class Magia {
                 Combate.golpeMagico(j, o, nivel >= 3 ? Movimiento.LAMENTO_HONDO : Movimiento.LAMENTO, DANO * (nivel >= 2 ? 1.4F : 1));
             }
         }
-        for (float r = 1; r <= alcance; r += 0.8F) {
-            int n = 3 + Math.round(r * 2);
-            for (int i = 0; i <= n; i++) {
-                float a = (j.getYRot() + (i / (float) n - 0.5F) * 105) * Mth.DEG_TO_RAD;
-                j.serverLevel().sendParticles(i % 3 == 0 ? ParticleTypes.SOUL : SANGRE, j.getX() - Mth.sin(a) * r, j.getY() + 1.1, j.getZ() + Mth.cos(a) * r, 1, 0.05, 0.25, 0.05, 0.01);
-            }
-        }
+        Efecto.sobre(j, Clase.LAMENTO, j.getYRot(), alcance, 0);
         sonar(j, SoundEvents.GHAST_SCREAM, 0.7F, 0.6F);
         sonar(j, SoundEvents.WARDEN_SONIC_BOOM, 0.5F, 1.5F);
     }
@@ -199,15 +184,7 @@ public final class Magia {
     private static void hundir(ServerPlayer j, Pozo p, int quedan) {
         Vec3 c = p.centro;
         float radio = p.radio();
-        for (int i = 0; i < 4; i++) {
-            float a = j.getRandom().nextFloat() * Mth.TWO_PI, r = radio * Mth.sqrt(j.getRandom().nextFloat());
-            p.mundo.sendParticles(i == 0 ? ParticleTypes.SCULK_SOUL : ParticleTypes.LARGE_SMOKE, c.x + Mth.cos(a) * r, c.y + 0.15, c.z + Mth.sin(a) * r, 0, 0, 1, 0, 0.04);
-        }
         if (quedan % 10 != 0) return;
-        for (int i = 0; i < 22; i++) {
-            float a = Mth.TWO_PI * i / 22;
-            p.mundo.sendParticles(SANGRE, c.x + Mth.cos(a) * radio, c.y + 0.12, c.z + Mth.sin(a) * radio, 1, 0, 0, 0, 0);
-        }
         boolean hiere = false;
         for (LivingEntity o : p.mundo.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(radio, 2, radio), Combate::golpeable)) {
             if (o.distanceToSqr(c.x, o.getY(), c.z) > radio * radio) continue;
@@ -235,7 +212,8 @@ public final class Magia {
         if (!conHalo(j)) return false;
         Estado e = estado(j);
         e.haloHasta = 0;
-        j.serverLevel().sendParticles(ORO, j.getX(), j.getY(0.6), j.getZ(), 60, 0.6, 0.7, 0.6, 0.2);
+        Efecto.cesar(j, Clase.HALO);
+        Efecto.sobre(j, Clase.HALO_ROTO, 1);
         sonar(j, SoundEvents.GLASS_BREAK, 1, 0.7F);
         sonar(j, SoundEvents.BELL_BLOCK, 0.7F, 1.6F);
         if (!e.haloFuerte) return true;
@@ -251,6 +229,8 @@ public final class Magia {
     static void cesar(ServerPlayer j) {
         Estado e = ESTADOS.get(j.getUUID());
         if (e == null) return;
+        if (!e.pozos.isEmpty()) Efecto.cesar(j, Clase.FOSA);
+        if (conHalo(j)) Efecto.cesar(j, Clase.HALO);
         e.pozos.clear();
         e.haloHasta = e.amparoHasta = 0;
     }
@@ -266,12 +246,6 @@ public final class Magia {
             if (!e.pozos.isEmpty()) {
                 e.pozos.removeIf(p -> t >= p.fin || p.mundo != j.level());
                 for (Pozo p : List.copyOf(e.pozos)) hundir(j, p, p.fin - t);
-            }
-            if (t < e.haloHasta && t % 2 == 0) {
-                for (int i = 0; i < 3; i++) {
-                    float a = t * 0.16F + Mth.TWO_PI * i / 3;
-                    j.serverLevel().sendParticles(ORO, j.getX() + Mth.cos(a) * 0.75, j.getY() + 1.15 + 0.35 * Mth.sin(a * 2 + t * 0.05F), j.getZ() + Mth.sin(a) * 0.75, 1, 0, 0, 0, 0);
-                }
             }
         }
     }

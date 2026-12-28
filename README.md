@@ -6,7 +6,7 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
 
-## Contenido de la versión 0.11.0 (fase 5, segunda parte del diseño)
+## Contenido de la versión 0.12.0 (fase 5, tercera parte del diseño)
 
 - **David y Daniel:** cada jugador ve a los dos hermanos con su propio aspecto en lugar del personaje de Minecraft, también
   al elegirlos. El tamaño para los golpes no cambia.
@@ -15,6 +15,10 @@ El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la hist
 - **Olvidado y Lapidario:** aspecto definitivo y animaciones nuevas, con codos, rodillas y pies apoyados. La mortaja, los harapos
   y las cadenas se mueven, las velas tiemblan y la luz de los dos se ve en la oscuridad. Sus ataques, tiempos y tamaño para los golpes
   son los mismos.
+- **Efectos propios:** hechizos, golpes, sangre, fuego y almas ya no usan las partículas de Minecraft. Las armas dejan estela,
+  la sangre salpica y mancha el suelo un rato, las grietas y quemaduras se quedan, y las almas vuelan hacia quien las gana.
+- **Efectos fluidos:** se dibujan todos de una vez y con un tope. Si el juego va justo, salen menos piezas; también se pueden bajar en
+  Opciones > Vídeo > Partículas. Los círculos de peligro y los hechizos que duran se ven siempre.
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
   puesto: para jugarlos, usa un perfil sin él.
@@ -149,7 +153,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.11.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.12.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -173,13 +177,14 @@ Requiere Java 21.
 ./gradlew runClient2          # segundo cliente (Jugador2)
 ```
 
-Las texturas, los modelos y los textos se generan con cuatro programas (necesitan Pillow y NumPy):
+Las texturas, los modelos y los textos se generan con cinco programas (necesitan Pillow y NumPy):
 
 ```
-python3 herramientas/arte.py src/main/resources    # todo menos las armas, los hermanos y los enemigos
+python3 herramientas/arte.py src/main/resources    # todo menos las armas, los hermanos, los enemigos y los efectos
 python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
 python3 herramientas/menu.py src/main/resources    # menú de inicio; necesita las armas ya hechas
 python3 herramientas/interfaz.py src/main/resources   # árbol, altar e interfaz de combate
+python3 herramientas/efectos.py src/main/resources   # la textura de todos los efectos
 ```
 
 `interfaz.py` imprime la posición de cada pieza: si cambia alguna, hay que copiarlas a `client/Pieza.java`.
@@ -194,6 +199,9 @@ Si se dice cuáles, solo dibuja esos bocetos y no toca el juego.
 
 Las poses de los hermanos están en `client/AnimacionJugador.java` (brazos y torso) y `client/Esqueleto.java` (resto del cuerpo). Las de los enemigos, en `client/OlvidadoModelo.java` y `client/LapidarioModelo.java`;
 lo que comparten, en `client/EnemigoModelo.java`.
+
+Los efectos están en `client/Efectos.java` (cómo se ve cada uno), `client/Motas.java` (piezas sueltas), `client/Trazo.java` (formas) y
+`client/Pincel.java` (dibujo). El servidor solo avisa de qué ha pasado, con `combate/Efecto.java`.
 
 La letra de los menús es Cinzel, de The Cinzel Project Authors, con licencia SIL Open Font License 1.1
 (`src/main/resources/assets/nueveabismos/font/licencia_cinzel.txt`).

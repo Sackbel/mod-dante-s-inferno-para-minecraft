@@ -3,13 +3,12 @@ package com.nueveabismos.entidad;
 import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Disparos;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.juego.Partida;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -98,15 +97,7 @@ public class Proyectil extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            Vec3 antes = position();
             if (recibida != null) setPos(recibida);
-            ParticleOptions rastro = !clase().quema() ? ParticleTypes.SOUL_FIRE_FLAME : clase() == Clase.FLECHA ? ParticleTypes.WHITE_ASH : ParticleTypes.SMALL_FLAME;
-            int n = clase() == Clase.ANIMA_GRANDE ? 4 : 2;
-            double s = clase() == Clase.ANIMA_GRANDE ? 0.35 : 0.05;
-            for (int i = 0; i < n; i++) {
-                Vec3 p = antes.lerp(position(), i / (double) n);
-                level().addParticle(rastro, p.x + random.nextGaussian() * s, p.y + random.nextGaussian() * s, p.z + random.nextGaussian() * s, 0, 0, 0);
-            }
             return;
         }
         if (dueno == null || dueno.isRemoved() || dueno.level() != level() || tickCount > clase().vida) {
@@ -154,7 +145,7 @@ public class Proyectil extends Entity {
         setPos(hasta);
         if (!choca) return;
         if (clase() == Clase.EXPLOSIVA) Disparos.explotar(dueno, golpe, hasta, null);
-        else ((net.minecraft.server.level.ServerLevel) level()).sendParticles(!clase().quema() ? ParticleTypes.SOUL : ParticleTypes.SMOKE, hasta.x, hasta.y, hasta.z, 6, 0.1, 0.1, 0.1, 0.02);
+        else Efecto.en((net.minecraft.server.level.ServerLevel) level(), clase().quema() ? Efecto.Clase.FLECHA_ROTA : Efecto.Clase.ANIMA_ROTA, hasta, 1);
         discard();
     }
 

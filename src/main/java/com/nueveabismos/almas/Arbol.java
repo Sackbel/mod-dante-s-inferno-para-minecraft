@@ -2,10 +2,10 @@ package com.nueveabismos.almas;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.juego.Partida;
 import java.util.Locale;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -134,7 +134,7 @@ public final class Arbol {
     public static float ritmoFuria(Player j) { return 1 + 0.1F * Don.FURIA.en(j); }
 
     static void celebrar(ServerPlayer j, boolean mucho) {
-        j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.6), j.getZ(), mucho ? 70 : 24, 0.4, 0.7, 0.4, mucho ? 0.12 : 0.04);
+        Efecto.sobre(j, Efecto.Clase.ESTALLIDO, mucho ? 60 : 22);
         j.level().playSound(null, j.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5F, 0.8F);
         j.level().playSound(null, j.blockPosition(), mucho ? SoundEvents.TOTEM_USE : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, mucho ? 0.5F : 1.2F, mucho ? 1.2F : 0.7F);
     }

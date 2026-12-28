@@ -2,9 +2,9 @@ package com.nueveabismos.almas;
 
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -54,7 +54,7 @@ public enum Bendicion {
     public boolean gastar(ServerPlayer j) {
         if (!la(j)) return false;
         j.setData(Registros.BENDICION, 0);
-        j.serverLevel().sendParticles(ParticleTypes.END_ROD, j.getX(), j.getY(0.6), j.getZ(), 30, 0.3, 0.6, 0.3, 0.12);
+        Efecto.en(j.serverLevel(), Efecto.Clase.LUZ, j.getBoundingBox().getCenter(), 30);
         Arbol.informar(j, false);
         return true;
     }

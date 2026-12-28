@@ -411,6 +411,7 @@ final class Controles {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(p.entidad()) instanceof Player j)) return;
         AnimacionJugador.iniciar(j, p.movimiento(), p.angulo(), p.rapidez());
+        Efectos.alMoverse(j, p.movimiento(), p.rapidez());
         if (j == mc.player) avancePendiente = p.movimiento().avance > 0;
         if (p.movimiento() != Movimiento.NINGUNO) j.yBodyRot = j.yBodyRotO = j.getYRot();
         if (j == mc.player && p.movimiento().esAtaque() && mc.options.getCameraType().isFirstPerson()) {
@@ -424,6 +425,7 @@ final class Controles {
         if (mc.level.getEntity(p.otro()) instanceof EnemigoAbismo e && p.fuerza() != Paquetes.Fuerza.BLOQUEADO) {
             e.sacudida.start(e.tickCount);
         }
+        Efectos.impacto(p);
         AnimacionJugador.pausar(j, p.fuerza(), mc.getTimer().getGameTimeDeltaPartialTick(true));
         if (j == mc.player) Camara.sacudir(p.fuerza());
     }

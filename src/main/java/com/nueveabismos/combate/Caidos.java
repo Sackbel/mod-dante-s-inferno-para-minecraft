@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -64,7 +63,7 @@ public final class Caidos {
         if (++e.progreso < LEVANTAR) {
             if (e.progreso % 4 == 0) avisar(caido, e);
             if (e.progreso % 6 == 0) {
-                j.serverLevel().sendParticles(ParticleTypes.SOUL, caido.getX(), caido.getY() + 0.3, caido.getZ(), 2, 0.3, 0.1, 0.3, 0.02);
+                Efecto.en(j.serverLevel(), Efecto.Clase.ANIMAS, caido.position().add(0, 0.4, 0), 2);
             }
             return true;
         }
@@ -81,6 +80,7 @@ public final class Caidos {
     private static void revivir(ServerPlayer j, float parte) {
         j.setHealth(j.getMaxHealth() * parte);
         Combate.proteger(j, 40);
+        Efecto.sobre(j, Efecto.Clase.ESTALLIDO, 30);
         j.level().playSound(null, j.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
     }
 
@@ -119,7 +119,6 @@ public final class Caidos {
         if (ESTADOS.containsKey(j.getUUID())) return;
         if (Bendicion.ALIENTO.gastar(j)) {
             revivir(j, 0.5F);
-            j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.5), j.getZ(), 60, 0.4, 0.8, 0.4, 0.12);
             return;
         }
         Combate.detener(j);

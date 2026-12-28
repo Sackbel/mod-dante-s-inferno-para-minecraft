@@ -359,6 +359,12 @@ public final class AnimacionJugador {
         }
     }
 
+    /** Ticks que lleva en el movimiento actual. */
+    static float tiempo(Player j, float edad) {
+        Anim a = ACTIVAS.get(j.getId());
+        return a == null ? 0 : a.tiempo(edad);
+    }
+
     public static void girarArma(Player j, PoseStack pose) {
         Anim a = ACTIVAS.get(j.getId());
         if (a != null) a.esqueleto.girarArma(Arma.de(j), pose);

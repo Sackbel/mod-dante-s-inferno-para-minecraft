@@ -1,9 +1,8 @@
 package com.nueveabismos.entidad;
 
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Movimiento;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Alma enorme que carga con su propia lápida: escudo cuando espera, maza cuando ataca. */
@@ -118,10 +116,7 @@ public class Lapidario extends EnemigoAbismo {
         golpear(3.6F, 200, 1.6F);
         playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 0.7F);
         Vec3 p = position().add(Vec3.directionFromRotation(0, getYRot()).scale(2));
-        if (level() instanceof ServerLevel n) {
-            n.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()),
-                    p.x, p.y + 0.1, p.z, 60, 1.4, 0.1, 1.4, 0.15);
-        }
+        if (level() instanceof ServerLevel n) Efecto.en(n, Efecto.Clase.PISOTON, p, 1);
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.SOUL_ESCAPE.value(); }

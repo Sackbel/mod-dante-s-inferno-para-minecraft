@@ -286,14 +286,6 @@ dump({'carvers':{},'downfall':0,'effects':{'ambient_sound':'minecraft:ambient.so
 dump({'dimensions':{'minecraft:overworld':{'type':'nueveabismos:abismo','generator':{'type':'minecraft:flat','settings':{'biome':'nueveabismos:abismo','features':False,'lakes':False,'layers':[],'structure_overrides':[]}}}}},DT+'worldgen/world_preset/descenso.json')
 
 # --- 0.6.0: disparos, brasero y zarza ----------------------------------------
-# ánima: rostro sin rasgos con halo
-im=Image.new('RGBA',(16,16))
-for x in range(16):
-    for y in range(16):
-        d=((x-7.5)**2+((y-7)*(.85 if y>7 else 1))**2)**.5/7.5
-        if d<1: im.putpixel((x,y),(int(143+100*max(0,.6-d)),int(227+28*max(0,.6-d)),int(208+45*max(0,.6-d)),int(255*min(1,(1-d)*1.7))))
-for x,y in((5,6),(6,6),(9,6),(10,6),(5,7),(6,7),(9,7),(10,7),(7,10),(8,10),(7,11),(8,11)): im.putpixel((x,y),(24,66,62,255))
-im.save(A+'textures/entity/anima.png')
 im=Image.new('RGBA',(32,10))                                                              # flecha: la punta a la derecha
 for x in range(3,28):
     for y in(4,5): im.putpixel((x,y),(70,54,46,255) if x<18 else (232,120+x,44,255))
@@ -333,7 +325,7 @@ def zarza(im):
 textura('zarza',zarza)
 bloque('zarza',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/zarza'}})
 
-# --- 0.7.0: altar de ánimas y filo de la Segadora -------------------------------------------
+# --- 0.7.0: altar de ánimas ------------------------------------------------------------------
 def altar(im):
     noise(im,0,0,16,16,(58,56,64),8)
     for x in range(16):
@@ -355,10 +347,3 @@ bloque('altar',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/alt
   luz(cubo([3,14,3],[13,15,13],'a'))]
   +[cubo([x,12,z],[x+2.4,18.5,z+2.4],'b') for x in(.4,13.2) for z in(.4,13.2)]
   +[luz(cubo([x+.6,18.5,z+.6],[x+1.8,20,z+1.8],'a')) for x in(.4,13.2) for z in(.4,13.2)]})
-im=Image.new('RGBA',(32,20))                                                              # filo: media luna, el corte arriba
-for x in range(32):
-    for y in range(20):
-        a=((x-15.5)/15.8)**2+((y-19.5)/19)**2; b=((x-15.5)/14.2)**2+((y-23.5)/16.5)**2
-        if a<1 and b>1:
-            k=min(1,(1-a)*5); im.putpixel((x,y),(int(232-90*k),int(255-28*k),int(250-42*k),int(255-120*k)))
-im.save(A+'textures/entity/filo.png')

@@ -4,16 +4,15 @@ import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -45,10 +44,6 @@ public class FarolPuesto extends Entity {
         super.tick();
         if (level().isClientSide) {
             FueraDeLaMano.anotar(entityData.get(DUENO), this);
-            for (int i = 0; i < 3; i++) {
-                float a = random.nextFloat() * Mth.TWO_PI;
-                level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getX() + Mth.cos(a) * RADIO, getY() + 0.1, getZ() + Mth.sin(a) * RADIO, 0, 0.02, 0);
-            }
             return;
         }
         if (dueno == null || !dueno.isAlive() || dueno.isRemoved() || dueno.level() != level() || !Combate.armado(dueno)) {
@@ -62,7 +57,7 @@ public class FarolPuesto extends Entity {
             for (ServerPlayer j : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(RADIO), this::ilumina)) {
                 if (!j.isAlive() || Caidos.caido(j) || j.getHealth() >= j.getMaxHealth() || curado.merge(j.getId(), 1, Integer::sum) > 10) continue;
                 j.heal(1);
-                j.serverLevel().sendParticles(ParticleTypes.HEART, j.getX(), j.getY(1.1), j.getZ(), 1, 0.2, 0.1, 0.2, 0);
+                Efecto.sobre(j, Efecto.Clase.CURA, 1);
             }
         }
         if (tickCount >= DURACION) Combate.recogerFarol(dueno);

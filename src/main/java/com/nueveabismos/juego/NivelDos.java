@@ -2,11 +2,11 @@ package com.nueveabismos.juego;
 
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Arma;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.FarolPuesto;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,7 +99,7 @@ public final class NivelDos extends Mapa {
             if (Hermano.de(j) != h || j.getData(Registros.SEGUNDA) || j.distanceToSqr(c) > 5) continue;
             j.setData(Registros.SEGUNDA, true);
             Partida.equipar(j);
-            mundo.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 0.6, c.z, 40, 0.2, 0.4, 0.2, 0.12);
+            Efecto.en(mundo, Efecto.Clase.LUZ, c.add(0, 0.6, 0), 40);
             sonido(p.getX(), 1, p.getZ(), SoundEvents.TOTEM_USE, 0.6F, 1.3F);
             j.displayClientMessage(Component.translatable("juego.nueveabismos.arma", h.segunda.objeto().getDescription()), true);
         }
@@ -147,12 +147,7 @@ public final class NivelDos extends Mapa {
             if (alumbrado(todos, new BlockPos(p.getX(), 0, p.getZ()))) mostrado[i] = TICKS_OCULTAR;
             else if (mostrado[i] > 0) mostrado[i]--;
             if (encendido[i] > 0 && --encendido[i] == 0) sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.FIRE_EXTINGUISH, 1.5F, 0.7F);
-            if (encendido[i] > 0) {
-                ardiendo++;
-                Vec3 c = local(p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5);
-                // las llamas menguan: se ve cuánto le queda
-                if (reloj % 2 == 0) mundo.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 1 + encendido[i] * 4 / TICKS_BRASERO, 0.25, 0.15, 0.25, 0.03);
-            }
+            if (encendido[i] > 0) ardiendo++;
             brasero(i);
         }
         if (ardiendo < PEBETEROS.length || !juntos(todos)) return;
@@ -173,14 +168,14 @@ public final class NivelDos extends Mapa {
             for (int i = 0; i < PEBETEROS.length; i++) {
                 if (!p.equals(PEBETEROS[i])) continue;
                 encendido[i] = TICKS_BRASERO;
+                Efecto.en(mundo, Efecto.Clase.BRASERO, local(p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5), 0, 1, TICKS_BRASERO);
                 brasero(i);
                 sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, 1.6F, 0.8F);
             }
         } else if (zona() == SENDERO && p.getZ() == ZARZAS[2] && hayZarzas()) {
             rellenar(ZARZAS, Blocks.AIR.defaultBlockState());
             Vec3 c = local(0.5, 1.5, ZARZAS[2] + 0.5);
-            mundo.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 260, 6, 1.6, 0.3, 0.05);
-            mundo.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 90, 6, 1.6, 0.3, 0.02);
+            Efecto.en(mundo, Efecto.Clase.INCENDIO, c, 6);
             sonido(0, 1, ZARZAS[2], SoundEvents.FIRECHARGE_USE, 2, 0.6F);
         }
     }
