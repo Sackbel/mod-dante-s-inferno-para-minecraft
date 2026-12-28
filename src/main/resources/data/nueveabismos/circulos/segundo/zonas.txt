@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
 # Cada zona es un punto de control. En las peleas se cierra la puerta por la que se ha entrado y se abre la de salida al acabar.
-# Faltan los dos jefes menores («JEFE MENOR») y el grande («JEFE»).
+# Falta el jefe grande («JEFE»).
 
 # ---- 1. La calzada ----
 zona calzada
@@ -111,7 +111,10 @@ zona gabinete farol
   abrir gabinete_sale
   llegar salon
   punto salon 0 -14 0
-  # JEFE MENOR salon
+  cerrar gabinete_sale
+  pelea salon
+    java pretendiente
+    oleada pretendiente@0,4
   abrir salon_sale
   llegar pasillo_puertas
 
@@ -200,7 +203,10 @@ zona salon farol
   abrir banquete_sale
   llegar novias
   punto novias 0 -16 0
-  # JEFE MENOR novias
+  cerrar banquete_sale
+  pelea novias
+    java novias
+    oleada novia@0,6 novia@-6,6 novia@6,6
   abrir novias_sale
   llegar ojo 0 -18 6
 

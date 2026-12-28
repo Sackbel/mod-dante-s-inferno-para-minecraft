@@ -211,7 +211,7 @@ Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jef
 
 ## Fase 6: segundo círculo
 
-Entregas: escenario y recorrido (hecho en la 0.23.0), enemigos y peleas (hecho en la 0.24.0), jefes menores, escenas y conversaciones, y jefe.
+Entregas: escenario y recorrido (hecho en la 0.23.0), enemigos y peleas (hecho en la 0.24.0), jefes menores (hecho en la 0.25.0), escenas y conversaciones, y jefe.
 A petición del usuario, la ambientación manda: salas con detalle que dan ganas de mirar.
 
 ## Reglas cooperativas

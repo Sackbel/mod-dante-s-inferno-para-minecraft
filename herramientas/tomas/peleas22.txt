@@ -1,0 +1,66 @@
+# Las dos peleas especiales del nivel 12: los golpes de cerca con «/gesto», las reglas y sus finales jugados solos.
+1: /nivel 12
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala porton 9 -9 0
+2: /sala porton -5 -9 0
+espera 20
+mira 0 8
+1: /gesto pretendiente ataque
+2: /gesto novia ataque
+espera 23
+foto p1
+1: /gesto pretendiente ataque_imparable
+2: /gesto novia ataque_imparable
+espera 32
+foto p2
+1: /gesto pretendiente conjurar
+2: /gesto novia escribir
+espera 26
+foto p3
+1: /gesto pretendiente ataque_largo
+2: /gesto novia conjurar
+espera 20
+foto p4
+1: /solas
+1: /pelea salon
+espera 60
+foto a1
+1: /bajar
+espera 100
+foto a2
+1: /bajar
+espera 50
+foto a3
+espera 60
+foto a4
+espera 60
+foto a5
+espera 60
+foto a6
+espera 60
+foto a7
+espera 60
+foto a8
+1: /pelea novias
+espera 110
+foto b1
+1: /bajar
+espera 100
+foto b2
+espera 120
+foto b3
+1: /bajar
+espera 50
+foto b4
+espera 60
+foto b5
+espera 60
+foto b6
+espera 60
+foto b7
+espera 60
+foto b8
+espera 60
+foto b9

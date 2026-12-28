@@ -55,6 +55,14 @@ public final class Atrezo {
         return d;
     }
 
+    /** Lo va a mover el servidor cada tick: que en pantalla vaya seguido. */
+    public static Display deslizar(Display d, int ticks) {
+        CompoundTag t = new CompoundTag();
+        t.putInt("teleport_duration", ticks);
+        cambiar(d, t);
+        return d;
+    }
+
     /** Pasa a esa forma poco a poco. */
     public static void mover(Display d, Vector3f mueve, Quaternionf giro, Vector3f talla, int ticks) {
         CompoundTag t = new CompoundTag();

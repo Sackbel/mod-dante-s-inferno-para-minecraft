@@ -27,7 +27,9 @@ import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.entidad.Alguacil;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Novia;
 import com.nueveabismos.entidad.Partera;
+import com.nueveabismos.entidad.Pretendiente;
 import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.escena.Lectura;
 import com.nueveabismos.juego.Hermano;
@@ -252,7 +254,7 @@ public final class PruebasCirculos {
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon").contains(sala) ? 0 : 1), "y hay con quién");
         return c;
     }
 
@@ -868,6 +870,166 @@ public final class PruebasCirculos {
         return t;
     }
 
+    // --- Los jefes menores del segundo círculo
+
+    /** El hermano llega a la sortija que le toca y la aplasta. */
+    private static boolean aplastar(Circulo c, ServerPlayer j) {
+        Hermano h = Hermano.de(j);
+        for (int i = 0; i < 40 && c.faena(h) != null; i++) {
+            en(j, c.faena(h).donde());
+            c.faena(h).alPulsar().accept(j);
+            c.tick();
+        }
+        return c.faena(h) == null;
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 400, batch = "circulo26")
+    public static void lasSortijasLasAplastaElHermanoYLaCadenaTambien(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "segundo", 3, "salon", el, otro);
+            Pretendiente p = (Pretendiente) c.enemigos().get(0);
+            levantar(c);
+            Vec3 o = p.position();
+            Runnable lejos = () -> {
+                enPie(el, otro);
+                en(el, o.add(6, 0, 0));
+                en(otro, o.add(-6, 0, 0));
+            };
+            lejos.run();
+            c.tick();
+            prueba.assertTrue(p.cubierto(el) && p.cubierto(otro), "con sortijas está cubierto");
+            float flojo = herir(p, el, 20);
+            p.factorDano(Movimiento.LIGERO1, el);
+            c.tick();
+            prueba.assertValueEqual(p.sortijas(), 3, "un golpe flojo no le quita ninguna");
+            p.factorDano(Movimiento.PESADO, el);
+            c.tick();
+            prueba.assertTrue(p.sortijas() == 2 && c.faena(Hermano.de(otro)) != null && c.faena(Hermano.de(el)) == null, "la que tira uno es para el otro");
+            for (int i = 0; i < 200 && p.sortijas() < 3; i++) {
+                lejos.run();
+                c.tick();
+            }
+            prueba.assertTrue(p.sortijas() == 3 && c.faena(Hermano.de(otro)) == null, "si nadie la aplasta, vuelve a su dedo");
+            for (int n = 0; n < 3; n++) {
+                ServerPlayer tira = n % 2 == 0 ? el : otro;
+                lejos.run();
+                for (int i = 0; i < 40; i++) p.aiStep();
+                p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                p.factorDano(Movimiento.PESADO, tira);
+                c.tick();
+                prueba.assertTrue(aplastar(c, tira == el ? otro : el), "aplasta la " + n);
+            }
+            c.tick();
+            prueba.assertTrue(p.abierto() && !p.cubierto(el), "sin sortijas se le puede herir");
+            prueba.assertTrue(herir(p, el, 20) > flojo * 2, "y se nota");
+            for (int i = 0; i < 260 && p.abierto(); i++) {
+                lejos.run();
+                avanzar(c, 1);
+            }
+            prueba.assertTrue(!p.abierto() && p.sortijas() == 3, "y al rato se pone otras");
+            p.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(p.fase(), 2, "cambia de fase");
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 900 && p.novio() == null; i++) {
+                    lejos.run();
+                    avanzar(c, 1);
+                }
+                ServerPlayer novio = p.novio(), h = novio == el ? otro : el;
+                prueba.assertTrue(novio != null, "pide la mano de uno");
+                Vec3 q = p.position();
+                float antes = novio.getHealth();
+                for (int i = 0; i < 140 && p.novio() == novio; i++) {
+                    en(novio, q.add(5, 0, 0));
+                    en(h, vez == 0 && i > 20 ? q.add(2.5, 0, 0) : q.add(-5, 0, 4));
+                    avanzar(c, 1);
+                }
+                if (vez == 0) prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.TAMBALEO && p.sortijas() == 2 && novio.getHealth() == antes, "si el otro se cruza, no hay boda");
+                else prueba.assertTrue(novio.getHealth() < antes && novio.isAlive() && p.sortijas() == 3, "si nadie se opone, duele y se viste de nuevo");
+            }
+            p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            p.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.RENDIDO, "se rinde a la espera de la escena");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && !c.peleando() && c.faena(Hermano.SEPULTURERO) == null, "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 400, batch = "circulo27")
+    public static void aLasTresHayQueHacerlesCaso(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "segundo", 6, "novias", el, otro);
+            for (int i = 0; i < 100 && c.enemigos().size() < 3; i++) c.tick();
+            List<Novia> todas = c.enemigos().stream().map(e -> (Novia) e).toList();
+            levantar(c);
+            prueba.assertTrue(todas.size() == 3 && todas.stream().filter(Novia::esCopia).count() == 2, "son tres con una sola vida");
+            prueba.assertValueEqual(todas.stream().map(Novia::cual).distinct().count(), 3L, "y cada una es distinta");
+            Novia a = todas.stream().filter(n -> !n.esCopia()).findFirst().orElseThrow(), b = todas.stream().filter(Novia::esCopia).findFirst().orElseThrow();
+            Vec3 o = a.position();
+            Runnable lejos = () -> {
+                enPie(el, otro);
+                en(el, o.add(7, 0, -6));
+                en(otro, o.add(-7, 0, -6));
+            };
+            lejos.run();
+            float vida = a.getHealth();
+            herir(b, el, 20);
+            prueba.assertTrue(a.getHealth() < vida, "lo que sufre una lo sufren todas");
+            Runnable quietas = () -> todas.forEach(n -> { if (n.accion() != EnemigoAbismo.Accion.CONJURAR) n.iniciar(EnemigoAbismo.Accion.NINGUNA); });
+            for (int i = 0; i < 500 && todas.stream().noneMatch(n -> n.accion() == EnemigoAbismo.Accion.CONJURAR); i++) {
+                lejos.run();
+                quietas.run();
+                c.tick();
+            }
+            List<Novia> lloran = todas.stream().filter(n -> n.accion() == EnemigoAbismo.Accion.CONJURAR).toList();
+            prueba.assertValueEqual(lloran.size(), 1, "si no les hacen caso llora una, y solo una");
+            lloran.get(0).factorDano(Movimiento.LIGERO1, el);
+            prueba.assertTrue(lloran.get(0).accion() == EnemigoAbismo.Accion.CONJURAR, "un golpe flojo no la calla");
+            lloran.get(0).factorDano(Movimiento.PESADO, el);
+            prueba.assertTrue(lloran.get(0).accion() == EnemigoAbismo.Accion.TAMBALEO, "uno pesado sí");
+            lloran.get(0).atendida();
+            enPie(el, otro);
+            todas.forEach(Novia::atendida);
+            b.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            b.plantar();
+            en(el, o.add(3, 0, -3));
+            en(otro, o.add(-3, 0, -3));
+            for (int i = 0; i < 60 && b.accion() == EnemigoAbismo.Accion.CONJURAR; i++) b.tick();
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth() && otro.getHealth() < otro.getMaxHealth(), "si nadie la calla, lo pagan los dos");
+            a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            a.setHealth(1);
+            c.tick();
+            c.tick();
+            prueba.assertTrue(a.fase() == 2, "cambia de fase");
+            // el ramo: tres pases y al suelo
+            boolean disputa = false, lanzado = false;
+            for (int i = 0; i < 1600 && !disputa; i++) {
+                enPie(el, otro);
+                todas.forEach(Novia::atendida);
+                boolean junta = i % 30 < 5;
+                en(el, o.add(junta ? 0.8 : 7, 0, -6));
+                en(otro, o.add(junta ? -0.8 : -7, 0, -6));
+                avanzar(c, 1);
+                lanzado |= todas.stream().anyMatch(Novia::conRamo);
+                disputa = todas.stream().anyMatch(n -> n.accion() == EnemigoAbismo.Accion.DISPUTAR);
+            }
+            prueba.assertTrue(lanzado && disputa, "tiran el ramo y, tras pasárselo, se pelean por él");
+            a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            a.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(todas.stream().allMatch(n -> n.accion() == EnemigoAbismo.Accion.RENDIDO), "se rinden las tres");
+            a.rehacerse(a.getMaxHealth() * 0.2F);
+            c.tick();
+            prueba.assertTrue(todas.stream().noneMatch(n -> n.accion() == EnemigoAbismo.Accion.RENDIDO) && todas.stream().allMatch(Novia::isAlive), "y se rehacen las tres");
+            a.vencer(el);
+            for (Novia n : todas) n.aiStep();
+            prueba.assertTrue(todas.stream().noneMatch(Novia::isAlive), "y caen juntas");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && !c.peleando(), "al reiniciar no queda nada");
+        });
+    }
+
     private static void en(ServerPlayer j, Vec3 p) { j.moveTo(p.x, p.y, p.z, 0, 0); }
 
     private static Circulo circulo(GameTestHelper prueba, int n, String id, Progreso p, List<ServerPlayer> todos) {
@@ -932,4 +1094,8 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo25") public static void tras25(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo4") public static void antes4(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo4") public static void tras4(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo26") public static void antes26(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo26") public static void tras26(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo27") public static void antes27(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo27") public static void tras27(ServerLevel n) { limpiar(n); }
 }

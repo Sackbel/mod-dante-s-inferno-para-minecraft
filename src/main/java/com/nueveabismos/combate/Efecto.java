@@ -45,8 +45,12 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         PLATO(true),
         /** Lo que une a dos Amantes ({@code fuerza}: la entidad del otro), y la rabia de quien se ha quedado solo. */
         LAZO(true), DUELO(true),
-        /** El hilo que cose a dos hermanos ({@code fuerza}: la entidad del otro; {@code giro}: 1 si está tirante, 2 si aún lo están enhebrando). */
-        HILO(true);
+        /** El hilo que cose a dos hermanos ({@code fuerza}: la entidad del otro; {@code giro}: 1 si está tirante, 2 si aún lo están enhebrando, 3 si es de oro). */
+        HILO(true),
+        /** Un anillo por el suelo, esperando a que lo aplasten. */
+        SORTIJA(true),
+        /** Cuánto le queda de paciencia ({@code giro}, de 0 a 1), y el ramo que lleva un hermano ({@code giro}: lo que falta; {@code fuerza}: cuántas veces ha cambiado de manos, de 0 a 1). Se repiten. */
+        DESPECHO(true), RAMO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

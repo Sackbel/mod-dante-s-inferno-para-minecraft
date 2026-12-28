@@ -241,7 +241,7 @@ public final class EscenaPrueba {
         if (!Escenas.activa()) {
             if (enPaso % 20 != 0) return;
             for (ServerPlayer j : todos) Escenas.pulsar(j, com.nueveabismos.escena.PaquetesEscena.Pulsa.CITA, ACCION, true);
-            for (ServerPlayer j : todos) for (EnemigoAbismo m : mundo.getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(40), m -> m.accion() == EnemigoAbismo.Accion.RENDIDO)) {
+            for (ServerPlayer j : todos) for (EnemigoAbismo m : mundo.getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(40), m -> m.accion() == EnemigoAbismo.Accion.RENDIDO && !(m instanceof com.nueveabismos.entidad.JefeVarios v && v.esCopia()))) {
                 j.teleportTo(mundo, m.getX() + (Hermano.de(j) == Hermano.CAMPANERO ? 1.5 : -1.5), m.getY(), m.getZ() - 1.5, 0, 0);
                 Escenas.pulsar(j, com.nueveabismos.escena.PaquetesEscena.Pulsa.CITA, ACCION, true);
             }

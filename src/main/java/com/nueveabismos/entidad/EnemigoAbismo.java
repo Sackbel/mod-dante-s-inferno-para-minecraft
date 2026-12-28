@@ -48,7 +48,9 @@ public abstract class EnemigoAbismo extends Monster {
         /** Un jefe sin fuerzas que espera la escena de botones. */
         RENDIDO,
         /** Lo que un jefe prepara a la vista de todos, y el paso de una fase a otra. */
-        CONJURAR, CAMBIAR
+        CONJURAR, CAMBIAR,
+        /** Pelean entre ellos por algo, y a los hermanos ni los miran. */
+        DISPUTAR
     }
 
     private static final Accion[] ACCIONES = Accion.values();

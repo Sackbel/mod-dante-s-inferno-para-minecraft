@@ -10,7 +10,9 @@ import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Lecho;
+import com.nueveabismos.entidad.Novia;
 import com.nueveabismos.entidad.Partera;
+import com.nueveabismos.entidad.Pretendiente;
 import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.Olvidado;
@@ -100,6 +102,14 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Alguacil>> ALGUACIL =
             ENTIDADES.register("alguacil", () -> EntityType.Builder.of(Alguacil::new, MobCategory.MONSTER)
                     .sized(1, 3).eyeHeight(2.7F).clientTrackingRange(8).build("alguacil"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Pretendiente>> PRETENDIENTE =
+            ENTIDADES.register("pretendiente", () -> EntityType.Builder.of(Pretendiente::new, MobCategory.MONSTER)
+                    .sized(1.1F, 3.1F).eyeHeight(2.8F).clientTrackingRange(8).build("pretendiente"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Novia>> NOVIAS =
+            ENTIDADES.register("novia", () -> EntityType.Builder.of(Novia::new, MobCategory.MONSTER)
+                    .sized(0.95F, 2.7F).eyeHeight(2.4F).clientTrackingRange(8).build("novia"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Juez>> JUEZ =
             ENTIDADES.register("juez", () -> EntityType.Builder.of(Juez::new, MobCategory.MONSTER)
@@ -282,7 +292,7 @@ public final class Registros {
     public static boolean esEnemigo(EntityType<?> t) {
         return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get()
                 || t == AMANTE.get() || t == CELOSA.get() || t == LECHO.get()
-                || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get();
+                || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -321,6 +331,8 @@ public final class Registros {
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(PARTERA.get(), Partera.crearAtributos().build());
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());
+            e.put(PRETENDIENTE.get(), Pretendiente.crearAtributos().build());
+            e.put(NOVIAS.get(), Novia.crearAtributos().build());
             e.put(JUEZ.get(), Juez.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });

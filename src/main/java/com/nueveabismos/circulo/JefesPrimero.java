@@ -386,10 +386,21 @@ final class JefesPrimero {
         void colocar(Marcha m, double x, double z) {
             m.colocar(Hermano.SEPULTURERO, Reglas.Desprendimiento.claro(c, p(-x, 0, z)), o);
             m.colocar(Hermano.CAMPANERO, Reglas.Desprendimiento.claro(c, p(x, 0, z)), o);
+            encarar(jefe);
+        }
+
+        private void encarar(Jefe e) {
             float giro = Efecto.hacia(o, p(0, 0, 1));
-            jefe.setYRot(giro);
-            jefe.setYBodyRot(giro);
-            jefe.setYHeadRot(giro);
+            e.setYRot(giro);
+            e.setYBodyRot(giro);
+            e.setYHeadRot(giro);
+        }
+
+        /** A otro que también sale en la escena, donde haya suelo. */
+        void poner(Jefe e, double x, double z) {
+            Vec3 v = Reglas.Desprendimiento.claro(c, p(x, 0, z));
+            e.teleportTo(v.x, v.y, v.z);
+            encarar(e);
         }
 
         void los(Marcha m, Movimiento que) { for (Hermano h : new Hermano[] {Hermano.SEPULTURERO, Hermano.CAMPANERO}) m.representar(h, que); }

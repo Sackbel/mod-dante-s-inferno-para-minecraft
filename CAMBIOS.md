@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.24.0
+
+- **El segundo círculo ya se juega:** dieciséis peleas repartidas por todo el recorrido, más difíciles según se avanza.
+- **Tres enemigos nuevos,** cada uno con su aspecto, sus golpes y su forma de vencerlo. Los tres piden pelear juntos.
+- **Peleas con reglas propias:** el viento, la luz del Farol y la música cambian cómo se pelea.
+- Todavía sin combates especiales, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.23.0
 
 - **El segundo círculo se puede recorrer:** un palacio en ruinas dentro de un huracán, con exteriores, salones, aposentos y una torre.

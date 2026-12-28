@@ -6,6 +6,7 @@ import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.Jefe;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.escena.Cita;
 import com.nueveabismos.escena.Escenas;
@@ -283,7 +284,8 @@ public abstract class Mapa {
         boolean otroPesado = enemigos.stream().filter(EnemigoAbismo::esPesado).count() < TOPE_PESADOS;
         for (Pendiente q : bajoTierra) {
             EnemigoAbismo e = q.tipo.create(mundo);
-            if (e == null || e.esPesado() && !otroPesado) continue;
+            // los jefes que son varios salen todos
+            if (e == null || e.esPesado() && !otroPesado && !(e instanceof Jefe)) continue;
             bajoTierra.remove(q);
             e.ajustar(progreso.dificultad());
             Vec3 p = local(q.donde.x, q.donde.y, q.donde.z);

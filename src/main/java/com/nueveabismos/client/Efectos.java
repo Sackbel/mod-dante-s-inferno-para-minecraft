@@ -427,6 +427,21 @@ public final class Efectos {
                 }
                 yield quien == null || igual != null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Hebra(quien, a, e.ticks(), e.clase() == Efecto.Clase.LAZO, Math.round(e.giro()));
             }
+            case SORTIJA -> {
+                if (e.ticks() > 0) yield new Sortija(p, e.ticks());
+                for (Trazo t : TRAZOS) if (t instanceof Sortija && Math.abs(t.x - p.x) + Math.abs(t.z - p.z) < 0.1) t.cesar();
+                yield null;
+            }
+            case DESPECHO, RAMO -> {
+                Cuenta igual = null;
+                for (Trazo t : TRAZOS) if (t instanceof Cuenta v && v.clase == e.clase() && v.quien == quien && v.vida - v.edad > 2) igual = v;
+                if (igual != null) {
+                    igual.vida = igual.edad + e.ticks();
+                    igual.queda = e.giro();
+                    igual.lleno = f;
+                }
+                yield quien == null || igual != null ? null : new Cuenta(quien, e.ticks(), e.clase() == Efecto.Clase.RAMO, e.giro(), f);
+            }
             case DUELO -> quien == null ? null : new Duelo(quien, e.ticks(), f);
             case PESO -> quien == null ? null : new Peso(quien, e.ticks());
             case SENTENCIA -> quien == null ? null : new Sentencia(quien, e.ticks(), f);
@@ -757,8 +772,8 @@ public final class Efectos {
         void pintar(Pincel p, float t, float px, float py, float pz) {
             Vec3 c = cuerpo(quien, p, t), d = cuerpo(a, p, t);
             float lejos = (float) c.distanceTo(d), a1 = presencia(t), hasta = modo == 2 ? Math.min(1, t / largo) : 1;
-            float comba = gasa ? -0.35F : modo == 1 ? 0 : -Math.max(0, 6.5F - lejos) * 0.16F, y0 = gasa || modo != 2 ? 1.15F : quien.getBbHeight() * 0.6F;
-            int color = gasa ? 0xF2C8D0 : modo == 1 ? 0xFF5A50 : 0xD8303C;
+            float comba = gasa ? -0.35F : modo == 1 || modo == 3 ? 0 : -Math.max(0, 6.5F - lejos) * 0.16F, y0 = gasa || modo != 2 ? 1.15F : quien.getBbHeight() * 0.6F;
+            int color = gasa ? 0xF2C8D0 : modo == 3 ? ORO : modo == 1 ? 0xFF5A50 : 0xD8303C;
             for (int i = 0; i < 14; i++) {
                 float f = i / 13F * hasta;
                 PUNTOS[i * 3] = (float) Mth.lerp(f, c.x, d.x) + (gasa ? Mth.sin(f * 9 + t * 0.2F) * 0.08F : 0);
@@ -772,6 +787,11 @@ public final class Efectos {
             cinta(p, PUNTOS, 14, modo == 1 ? 0.2F : 0.12F, color, a1 * 0.3F, true);
             cinta(p, PUNTOS, 14, 0.05F, color, a1, false);
             if (modo == 2) return;
+            // eslabones que corren hacia quien tira de ella
+            if (modo == 3) for (int i = 0; i < 9; i++) {
+                float f = 1 - (i + t * 0.12F) % 9 / 9;
+                p.aro(Pincel.ONDA, (float) Mth.lerp(f, c.x, d.x), (float) Mth.lerp(f, c.y, d.y) + 1.15F, (float) Mth.lerp(f, c.z, d.z), 0.22F, -0.04F, 0.22F, 0.04F, t * 0.1F, Mth.TWO_PI, 1, ORO, a1, true);
+            }
             for (Vec3 v : new Vec3[] {c, d}) p.aro(Pincel.ONDA, (float) v.x, (float) v.y + 1.12F, (float) v.z, 0.42F, -0.05F, 0.42F, 0.05F, t * 0.08F, Mth.TWO_PI, 2, color, a1, true);
         }
     }
@@ -858,6 +878,56 @@ public final class Efectos {
             p.aro(Pincel.ONDA, px, py + 0.06F, pz, radio - 0.35F, 0, radio, 0, -t * 0.03F, Mth.TWO_PI, 6, ORO, a, true);
             p.aro(Pincel.RAYOS, px, py + 0.05F, pz, radio * 0.9F, 0, radio * 0.6F, 6, t * 0.015F, Mth.TWO_PI, 3, ORO, a * 0.4F, true);
             if (lleno > 0) p.aro(Pincel.RUNAS, px, py + 0.8F, pz, radio, -0.3F, radio, 0.3F, t * 0.04F, Mth.TWO_PI * lleno, 3, VERDE, a, true);
+        }
+    }
+
+    /** Un anillo que baila en el suelo, como una moneda antes de pararse. */
+    private static final class Sortija extends Trazo {
+        Sortija(Vec3 c, int vida) { super(c.x, c.y, c.z, vida); }
+
+        @Override void tick(ClientLevel m) { if (edad % 5 == 0) nube(Mota.ORO, 1, new Vec3(x, y + 0.5, z), 0.4F, 0.4F, 0.01F, 0.03F, 0.8F); }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t) * p.visible(px, py, pz, 1.5F), sube = 0.35F + 0.12F * Mth.sin(t * 0.5F);
+            p.aro(Pincel.ONDA, px, py + sube, pz, 0.6F, -0.14F, 0.6F, 0.14F, t * 0.3F, Mth.TWO_PI, 1, ORO, a, false);
+            p.aro(Pincel.ONDA, px, py + sube, pz, 0.68F, -0.05F, 0.68F, 0.05F, -t * 0.3F, Mth.TWO_PI, 2, BLANCO, a * 0.7F, true);
+            p.aro(Pincel.RAYOS, px, py + 0.05F, pz, 0.7F, 0, 0.45F, 3.5F, t * 0.03F, Mth.TWO_PI, 2, ORO, a * 0.5F, true);
+            // se va cerrando: cuando llegue al centro, vuelve a su dedo
+            float r = 0.7F + 1.6F * Math.max(0, 1 - t / vida);
+            p.aro(Pincel.ONDA, px, py + 0.05F, pz, r - 0.16F, 0, r, 0, 0, Mth.TWO_PI, 4, ORO, a * 0.9F, true);
+        }
+    }
+
+    /** Un arco que se vacía sobre alguien: la paciencia de una novia o, si es el ramo, lo que tarda en pinchar a quien lo lleva. */
+    private static final class Cuenta extends Trazo.Pegado {
+        private final boolean ramo;
+        float queda, lleno;
+
+        Cuenta(Entity quien, int vida, boolean ramo, float queda, float lleno) {
+            super(quien, vida);
+            this.ramo = ramo;
+            this.queda = queda;
+            this.lleno = lleno;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (ramo && edad % 3 == 0) nube(Mota.ANIMA, 1, quien.position().add(0, 2.4, 0), 0.3F, 0.2F, 0.01F, 0.01F, 0.5F);
+            else if (!ramo && queda < 0.35F && edad % 2 == 0) nube(Mota.SOMBRA, 1, quien.position().add(0, quien.getBbHeight(), 0), 0.3F, 0.2F, 0.02F, 0.03F, 0.7F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t);
+            Vec3 c = cuerpo(quien, p, t);
+            int color = queda < 0.35F ? (int) t / 4 % 2 == 0 ? 0xFF5A70 : BLANCO : 0xFFA8C0;
+            float y = (float) c.y + (ramo ? 0.06F : quien.getBbHeight() + 0.45F);
+            if (ramo) {
+                p.aro(Pincel.ONDA, (float) c.x, y, (float) c.z, 0.75F, 0, 1.05F, 0, t * 0.02F, Mth.TWO_PI * queda, 3, color, a, true);
+                if (lleno > 0) p.aro(Pincel.RUNAS, (float) c.x, (float) c.y + 2.95F, (float) c.z, 0.5F, -0.12F, 0.5F, 0.12F, t * 0.05F, Mth.TWO_PI * lleno, 2, VERDE, a, true);
+            } else p.aro(Pincel.ONDA, (float) c.x, y, (float) c.z, 0.6F, -0.09F, 0.6F, 0.09F, t * 0.03F, Mth.TWO_PI * Math.max(0.04F, queda), 3, color, a, true);
         }
     }
 

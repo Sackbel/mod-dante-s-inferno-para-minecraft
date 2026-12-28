@@ -84,7 +84,7 @@ Debajo de `pelea`, `hablar` o `charla`, `si` pone una condición (varias: todas)
 
 ## Escenas
 
-Se escriben en Java, en una clase como `circulo/JefesPrimero.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar
+Se escriben en Java, en una clase como `circulo/JefesPrimero.java` o `JefesSegundo.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar
 o si se corta; `luz(...)` cambia la luz mientras dure. Al viajar lejos, esperar unos 30 ticks a oscuras antes de crear a nadie: ese trozo de mundo aún no está en marcha.
 Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
 

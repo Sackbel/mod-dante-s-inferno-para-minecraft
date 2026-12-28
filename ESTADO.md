@@ -21,7 +21,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Omitida | Círculo 1: repaso (recorrido completo automático, dificultad, duración, fluidez). Omitida a petición del usuario (28-12-2026) | Sonnet |
 | Sí (0.23.0) | Círculo 2: escenario y recorrido | Opus |
 | Sí (0.24.0) | Círculo 2: enemigos y peleas | Opus |
-| | Círculo 2: jefes menores | Opus |
+| Sí (0.25.0) | Círculo 2: jefes menores | Opus |
 | | Círculo 2: escenas y conversaciones | Opus |
 | | Círculo 2: jefe | Opus |
 | | Añadir aquí las piezas del círculo 3, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
@@ -30,13 +30,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
-- El círculo 2 es el nivel 12: `circulos/segundo/` y `circulo/Segundo.java` (destripan). En `zonas.txt`, «# JEFE MENOR» (dos salas) y «# JEFE» marcan dónde va lo que falta.
+- El círculo 2 es el nivel 12: `circulos/segundo/` y `circulo/Segundo.java` (destripan). En `zonas.txt`, «# JEFE» marca dónde va el que falta. Las escenas del primero, como modelo: `circulo/EscenasPrimero.java`.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
 - Reglas de pelea nuevas en `circulo/ReglasPalacio.java`. `Rastrero.sujetar/soltar` deja clavado a un hermano; `Efecto` HILO, PLATO y LAZO unen o marcan sitios.
 - Atrezo nuevo: bloques `amantes novia retrato cortina banquete carne` (arte al final de `arte.py`). Zona con `farol`: solo Daniel. `java vendaval` y `java velado`.
-- El círculo 1: `circulos/primero/`; un jefe nuevo hereda de `entidad/Jefe` y de `Pelea` (ver `circulo/JefesPrimero`). Cómo se escribe: `circulos/LEEME.md`.
+- El círculo 1: `circulos/primero/`; un jefe nuevo hereda de `entidad/Jefe` y de `Pelea` (ver `circulo/JefesPrimero` y `JefesSegundo`); si son varios cuerpos con una vida, de `JefeVarios`. Salen uno tras otro, no a la vez. Cómo se escribe: `circulos/LEEME.md`.
 - `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/` y lo nuevo.
-- Para verlo: `/pelea sala`, `/gesto enemigo accion` (uno quieto delante; guion `peleas12b.txt`), `/nivel 12`, `/zona n`, `/sala`, `tomas/nivel12.txt` y `nivel12b.txt`. `/ver` mide desde (-1000, 64, 0) en décimas; el nivel 12 está en x=12000, y=90+.
+- Para verlo: `/pelea sala`, `/gesto enemigo accion` (uno quieto delante; guiones `peleas12b.txt` y `peleas22.txt`), `/bajar` y `/solas`, `/nivel 12`, `/zona n`, `/sala`, `tomas/nivel12.txt` y `nivel12b.txt`. `/ver` mide desde (-1000, 64, 0) en décimas; el nivel 12 está en x=12000, y=90+.
 - Si Maven Central responde 429, un `init.d` de Gradle que apunte a `maven-central.storage-download.googleapis.com/maven2/`.
 
 ## Por comprobar al final
@@ -55,3 +55,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El jefe del primer círculo: que dure de 5 a 8 minutos, que se entienda cada regla a la primera y que dé tiempo a llegar a todo con retraso de red.
 - El segundo círculo: que las ráfagas empujen lo justo con retraso de red de verdad, que no se pueda saltar el paso del Farol y que la tormenta no cueste fluidez.
 - Las peleas del segundo círculo: dificultad, que a oscuras se intuya lo justo a los enemigos, que dé tiempo a llegar al aro de luz y que agarres e hilos se sientan bien con retraso de red.
+- Los dos combates especiales del segundo círculo: vida, tiempos de cada regla, que se entiendan a la primera y que cruzarse a tiempo salga bien con retraso de red.

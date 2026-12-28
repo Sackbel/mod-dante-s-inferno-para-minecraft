@@ -21,17 +21,15 @@ import net.minecraft.world.level.Level;
  * ALTO: destripa. No tiene cara: lleva la de quien mira. Los golpes de ese no le hacen nada, salvo tras un parry; los de su hermano, sí. En la segunda
  * fase son dos, cada uno con la cara de un hermano y una sola vida para los dos.
  */
-public class Alguacil extends Jefe {
+public class Alguacil extends JefeVarios {
     private static final EntityDataAccessor<Integer> ACUSADO = SynchedEntityData.defineId(Alguacil.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> CARA = SynchedEntityData.defineId(Alguacil.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> ABIERTO = SynchedEntityData.defineId(Alguacil.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> COPIA = SynchedEntityData.defineId(Alguacil.class, EntityDataSerializers.BOOLEAN);
     private static final int TICKS_ABIERTO = 90, ESPERA_ESTOCADA = 90;
     public static final float DANO_ACUSADO = 0.08F;
     private static final int[] DOBLE = {16, 30};
 
     private int proximaEstocada = 40;
-    private Alguacil original;
 
     public Alguacil(EntityType<? extends Alguacil> tipo, Level nivel) { super(tipo, nivel); }
 
@@ -51,12 +49,9 @@ public class Alguacil extends Jefe {
         datos.define(ACUSADO, -1);
         datos.define(CARA, (byte) 0);
         datos.define(ABIERTO, 0);
-        datos.define(COPIA, false);
     }
 
     @Override protected float aguanteMaximo() { return 140; }
-    @Override public boolean enBarra() { return !esCopia(); }
-    @Override public int almas() { return esCopia() ? 0 : super.almas(); }
 
     // --- La mirada ------------------------------------------------------------------------------------
 
@@ -88,45 +83,13 @@ public class Alguacil extends Jefe {
         entityData.set(ABIERTO, TICKS_ABIERTO);
     }
 
-    // --- La copia -------------------------------------------------------------------------------------
-
-    public boolean esCopia() { return entityData.get(COPIA); }
-
-    /** Lo que le hagan a ella lo sufre el de verdad. */
-    public void copiar(Alguacil de) {
-        original = de;
-        entityData.set(COPIA, true);
-        limitar(1);
-        setHealth(de.getHealth());
-    }
-
-    @Override
-    public boolean hurt(DamageSource fuente, float dano) {
-        if (original == null) return super.hurt(fuente, dano);
-        if (!original.isAlive() || original.accion() == Accion.RENDIDO) return false;
-        float antes = getHealth();
-        boolean si = super.hurt(fuente, dano);
-        if (si && getHealth() < antes) original.setHealth(original.getHealth() - (antes - getHealth()));
-        return si;
-    }
-
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || !isAlive()) return;
-        if (original != null) {
-            if (!original.isAlive() || original.isRemoved()) desvanecer();
-            else if (getHealth() != original.getHealth()) setHealth(original.getHealth());
-        }
         if (proximaEstocada > 0) proximaEstocada--;
         int abierto = entityData.get(ABIERTO);
         if (abierto > 0) entityData.set(ABIERTO, abierto - 1);
-    }
-
-    public void desvanecer() {
-        Efecto.sobre(this, Efecto.Clase.NOMBRE_ROTO, 1);
-        playSound(SoundEvents.GLASS_BREAK, 1, 0.5F);
-        discard();
     }
 
     // --- Ataques --------------------------------------------------------------------------------------
