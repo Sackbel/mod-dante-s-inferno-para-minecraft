@@ -37,7 +37,7 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Pendiente, antes de la 5 |
-| 5 | Primer círculo, en varias entregas, y diseño final de sus enemigos | Pendiente |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega) y primer círculo, en varias entregas | Pendiente |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Escenas, voces, textos y música | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -150,6 +150,23 @@ Valen para todos los círculos y dificultades, y cada hermano recibe el valor co
 - **Estimación por círculo:** unas 20 peleas con 120 ligeros, 25 élites, 15 pesados, 2 jefes menores y el jefe: 163 enemigos
   y unas 1.430 almas con 40 remates. Si unas 400 van a bendiciones, el árbol se completa al final del círculo 6.
 - Precios y almas se ajustan al jugar el primer círculo de verdad.
+
+## Fase 5: diseño y primer círculo
+
+### Primera entrega: diseño
+
+Va después del guion, que define cómo son los personajes, y antes de construir el primer círculo, para que todos los
+círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban antes de programar.
+
+- **Los dos hermanos:** aspecto propio para cada uno; ahora usan el personaje normal de Minecraft.
+- **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan.
+- **Efectos propios:** hechizos, golpes, sangre y almas, en lugar de las partículas de Minecraft. Deben ir fluidos con
+  gráficos integrados.
+- **Peleas:** animaciones, ritmo y variedad de enemigos.
+
+### Entregas siguientes
+
+Construir el primer círculo con ese aspecto. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 
 ## Reglas cooperativas
 
