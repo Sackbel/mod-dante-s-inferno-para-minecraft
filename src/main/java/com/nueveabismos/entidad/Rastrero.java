@@ -46,8 +46,20 @@ public class Rastrero extends EnemigoAbismo {
     @Override public int almas() { return Olvidado.ALMAS; }
     @Override protected double seDetieneA() { return 1.5; }
 
-    /** Si alguno lo tiene agarrado. Vale en los dos lados: el freno viaja con los atributos del jugador. */
+    /** Si alguien lo tiene agarrado. Vale en los dos lados: el freno viaja con los atributos del jugador. */
     public static boolean sujeto(Player j) { return j.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(AGARRE); }
+
+    static void sujetar(ServerPlayer j) {
+        for (var x : List.of(j.getAttribute(Attributes.MOVEMENT_SPEED), j.getAttribute(Attributes.JUMP_STRENGTH)))
+            x.addOrUpdateTransientModifier(new AttributeModifier(AGARRE, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    static void soltar(ServerPlayer j) {
+        j.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(AGARRE);
+        j.getAttribute(Attributes.JUMP_STRENGTH).removeModifier(AGARRE);
+    }
+
+    @Override protected boolean agarra(Accion a) { return a == Accion.ATAQUE_LARGO; }
 
     @Override
     public Accion elegirAtaque(double distancia) {
@@ -82,9 +94,7 @@ public class Rastrero extends EnemigoAbismo {
             if (!j.isAlive() || Caidos.caido(j) || Combate.movimiento(j) == Movimiento.BLOQUEO || accion() != Accion.ATAQUE_LARGO || sujeto(j)) continue;
             presa = j;
             sujetando = 0;
-            for (var x : List.of(j.getAttribute(Attributes.MOVEMENT_SPEED), j.getAttribute(Attributes.JUMP_STRENGTH))) {
-                x.addOrUpdateTransientModifier(new AttributeModifier(AGARRE, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
+            sujetar(j);
             j.setDeltaMovement(Vec3.ZERO);
             j.hurtMarked = true;
             iniciar(Accion.AGARRAR);
@@ -119,8 +129,7 @@ public class Rastrero extends EnemigoAbismo {
 
     private void soltar() {
         if (presa == null) return;
-        presa.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(AGARRE);
-        presa.getAttribute(Attributes.JUMP_STRENGTH).removeModifier(AGARRE);
+        soltar(presa);
         presa = null;
         if (isAlive() && accion() == Accion.AGARRAR) iniciar(Accion.TAMBALEO);
     }

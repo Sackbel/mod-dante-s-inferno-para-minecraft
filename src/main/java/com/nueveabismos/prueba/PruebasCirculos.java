@@ -1,6 +1,9 @@
 package com.nueveabismos.prueba;
 
 import net.minecraft.world.InteractionHand;
+import java.util.function.Consumer;
+import com.nueveabismos.combate.Efecto;
+import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.circulo.Velado;
 import com.nueveabismos.circulo.Vendaval;
@@ -238,9 +241,13 @@ public final class PruebasCirculos {
 
     /** Lleva a los dos hasta una pelea del primer círculo, con los enemigos ya fuera. */
     private static Circulo enPelea(GameTestHelper prueba, int zona, String sala, ServerPlayer el, ServerPlayer otro) {
-        Progreso p = Progreso.leer(datos(Circulos.BASE + 1, zona));
+        return enPelea(prueba, 1, "primero", zona, sala, el, otro);
+    }
+
+    private static Circulo enPelea(GameTestHelper prueba, int cual, String id, int zona, String sala, ServerPlayer el, ServerPlayer otro) {
+        Progreso p = Progreso.leer(datos(Circulos.BASE + cual, zona));
         p.anotar(java.util.Map.of(), 0, "primero.juez");
-        Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", p, List.of(el, otro));
+        Circulo c = circulo(prueba, Circulos.BASE + cual, id, p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
@@ -354,9 +361,9 @@ public final class PruebasCirculos {
 
     @GameTest(template = "vacio")
     public static void cadaConsejoTieneSuTexto(GameTestHelper prueba) {
-        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello"))
+        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho"))
             prueba.assertTrue(Lectura.hay("pista.nueveabismos.leccion." + k), "falta el consejo " + k);
-        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
+        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
         prueba.succeed();
     }
 
@@ -782,6 +789,76 @@ public final class PruebasCirculos {
         });
     }
 
+    @GameTest(template = "vacio", batch = "circulo23", timeoutTicks = 400)
+    public static void lasRafagasArrastranMenosALosAmantesYAmainanConLaCampana(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "segundo", 5, "rellano_dos", el, otro);
+            c.refuerzo(Registros.OLVIDADO.get(), new Vec3(2, 29, 613));
+            for (int i = 0; i < 40; i++) c.tick();
+            levantar(c);
+            EnemigoAbismo suelto = c.enemigos().stream().filter(e -> e instanceof com.nueveabismos.entidad.Olvidado).findFirst().orElseThrow();
+            EnemigoAbismo amante = c.enemigos().stream().filter(e -> e instanceof Amante).findFirst().orElseThrow();
+            // sin su propio tick, lo que se mueven es lo que empuja el viento
+            for (int i = 0; i < 200; i++) c.tick();
+            prueba.assertTrue(suelto.getDeltaMovement().horizontalDistance() > 1, "a los demás los arrastra: " + suelto.getDeltaMovement());
+            prueba.assertTrue(amante.getDeltaMovement().horizontalDistance() < 0.1, "los Amantes van con él");
+            Automata.campana(c, "viento_torre");
+            suelto.setDeltaMovement(Vec3.ZERO);
+            for (int i = 0; i < 170; i++) c.tick();
+            prueba.assertTrue(suelto.getDeltaMovement().horizontalDistance() < 0.1, "con la campana, calma");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo24", timeoutTicks = 400)
+    public static void lejosDelFarolApenasSeLosHiere(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "segundo", 2, "cortinas", el, otro);
+            levantar(c);
+            EnemigoAbismo e = c.enemigos().get(0);
+            en(el, e.position().add(0, 0, 14));
+            for (int i = 0; i < 50; i++) c.tick();
+            prueba.assertTrue(e.velado() && Math.abs(herir(e, otro, 10) - 1.5) < 0.01, "a oscuras casi no le duele");
+            el.setItemInHand(InteractionHand.MAIN_HAND, Arma.FAROL.objeto().getDefaultInstance());
+            en(el, e.position().add(0, 0, 3));
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(!e.velado() && herir(e, otro, 10) > 9, "alumbrado, sí");
+            en(el, e.position().add(0, 0, 14));
+            for (int i = 0; i < 60; i++) c.tick();
+            prueba.assertTrue(e.velado(), "y al irse la luz vuelve a borrarse");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nadie");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo25", timeoutTicks = 400)
+    public static void elValsLosEmbelesaOLosDesata(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "segundo", 6, "vestidor", el, otro);
+            levantar(c);
+            Vec3[] aro = {null};
+            Consumer<Efecto> antes = Efecto.alEnviar;
+            Efecto.alEnviar = e -> { if (e.clase() == Efecto.Clase.PLATO) aro[0] = new Vec3(e.x(), e.y(), e.z()); };
+            try {
+                for (int i = 0; i < 200 && aro[0] == null; i++) c.tick();
+                prueba.assertTrue(aro[0] != null, "sale el aro");
+                en(el, aro[0]);
+                en(otro, aro[0].add(1, 0, 0));
+                levantar(c);
+                for (int i = 0; i < 24; i++) c.tick();
+                prueba.assertTrue(c.enemigos().stream().allMatch(EnemigoAbismo::frenadoPorCampana), "los dos dentro: se quedan mirando");
+                aro[0] = null;
+                for (int i = 0; i < 420 && aro[0] == null; i++) c.tick();
+                en(el, aro[0]);
+                en(otro, aro[0].add(6, 0, 0));
+                levantar(c);
+                for (int i = 0; i < 175; i++) c.tick();
+                prueba.assertTrue(c.enemigos().stream().anyMatch(e -> e instanceof Amante a && a.enDuelo()), "si uno no entra, se desatan");
+            } finally {
+                Efecto.alEnviar = antes;
+            }
+        });
+    }
+
     // --- Ayudas ----------------------------------------------------------------------------------------
 
     private static CompoundTag datos(int nivel, int zona) {
@@ -847,6 +924,12 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo14") public static void tras14(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo15") public static void antes15(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo15") public static void tras15(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo23") public static void antes23(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo23") public static void tras23(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo24") public static void antes24(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo24") public static void tras24(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo25") public static void antes25(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo25") public static void tras25(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo4") public static void antes4(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo4") public static void tras4(ServerLevel n) { limpiar(n); }
 }

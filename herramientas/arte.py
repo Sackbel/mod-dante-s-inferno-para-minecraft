@@ -483,6 +483,11 @@ en.update({'pista.nueveabismos.leccion.golpe':'[%s] strikes and chains. Hold and
 'pista.nueveabismos.regla.llamado.otro':'Your brother has been called: strike their backs while they look away',
 'pista.nueveabismos.regla.tapar':'More keep climbing out of the coffins: one shuts them, the other covers',
 'faena.nueveabismos.regla.tapar':'Shut'})
+# --- 0.24.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.amante':'Amante','entity.nueveabismos.celosa':'Celosa','entity.nueveabismos.lecho':'Lecho',
+'item.nueveabismos.huevo_amante':'Generar Amante','item.nueveabismos.huevo_celosa':'Generar Celosa','item.nueveabismos.huevo_lecho':'Generar Lecho'})
+en.update({'entity.nueveabismos.amante':'Lover','entity.nueveabismos.celosa':'Jealous One','entity.nueveabismos.lecho':'Deathbed',
+'item.nueveabismos.huevo_amante':'Spawn Lover','item.nueveabismos.huevo_celosa':'Spawn Jealous One','item.nueveabismos.huevo_lecho':'Spawn Deathbed'})
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):

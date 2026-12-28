@@ -63,10 +63,12 @@ public final class Vendaval implements Ganchos.Accion {
         return false;
     }
 
-    /** Hay pared, columna o mueble a barlovento. */
-    public boolean resguardado(Circulo c, ServerPlayer j) {
-        int x = j.getBlockX() - c.origen().getX(), y = j.getBlockY() - c.origen().getY(), z = j.getBlockZ() - c.origen().getZ();
-        for (int i = 1; i <= 2; i++) if (Lienzo.alto(c.obra().lienzo.en(x + lado * i, y, z)) > 0) return true;
+    public boolean resguardado(Circulo c, ServerPlayer j) { return resguardado(c, j.blockPosition(), lado, 0); }
+
+    /** Hay pared, columna o mueble hacia ese lado, a dos bloques o menos. */
+    static boolean resguardado(Circulo c, BlockPos q, int dx, int dz) {
+        BlockPos p = q.subtract(c.origen());
+        for (int i = 1; i <= 2; i++) if (Lienzo.alto(c.obra().lienzo.en(p.getX() + dx * i, p.getY(), p.getZ() + dz * i)) > 0) return true;
         return false;
     }
 

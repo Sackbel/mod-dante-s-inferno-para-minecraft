@@ -1,0 +1,12 @@
+# Nivel 12: los enemigos lejos del Farol, y las ráfagas.
+1: /nivel 12
+espera 150
+mira 0 10
+1: /pelea cortinas
+espera 90
+foto v1
+espera 25
+foto v2
+1: /pelea rellano_dos
+espera 168
+foto v3

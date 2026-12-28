@@ -1,0 +1,35 @@
+# Los tres enemigos del nivel 12 de cerca, en sus golpes («/gesto»), y el hilo entre los dos hermanos.
+1: /nivel 12
+espera 150
+1: /sala porton 9 -9 0
+2: /sala porton -5 -9 0
+espera 20
+mira 0 12
+1: /gesto lecho nada
+2: /gesto lecho ataque
+espera 21
+foto p1
+1: /gesto lecho ataque_imparable
+2: /gesto lecho ataque_largo
+espera 29
+foto p2
+espera 12
+foto p3
+1: /gesto lecho aturdido
+2: /gesto amante ataque_doble
+espera 18
+foto p4
+1: /gesto amante ataque_largo
+2: /gesto celosa ataque
+espera 21
+foto p5
+1: /gesto celosa ataque_imparable
+2: /gesto amante nada
+espera 30
+foto p6
+2: /gesto celosa nada
+espera 62
+espera 40
+foto p7
+espera 40
+foto p8

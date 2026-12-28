@@ -32,6 +32,9 @@ public final class Automata {
     /** Cae una piedra ahí, ya mismo. */
     public static void piedra(Circulo c, Vec3 p) { Reglas.Desprendimiento.golpear(c, p); }
 
+    /** Alguien toca esa campana. */
+    public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
+
     /** Un tick de partida. */
     public void tick() {
         reloj++;

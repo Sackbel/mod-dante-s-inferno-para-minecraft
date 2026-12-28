@@ -67,6 +67,11 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 
 Reglas de pelea para cualquier círculo (`circulo/Reglas.java`): `java leccion [espera] golpe parry...` (consejos, `pista.leccion.*`), `java desprendimiento cada`
 (caen piedras), `java llamado` (todos van a por uno, por turnos) y `java tapar cuántos x z x z` (ataúdes abiertos de los que salen Rastreros hasta que los tapan).
+De `circulo/ReglasPalacio.java`: `java rafagas [campana]` (viento de lado que también arrastra a los enemigos), `java velados [radio]` (lejos del Farol casi no se los hiere:
+solo en zonas con `farol`) y `java baile cada` (los dos en el aro de luz los embelesan; si no, los Amantes se desatan). Al `cerrar` la puerta de entrada, antes un `punto` dentro.
+
+Enemigos: `olvidado`, `rastrero` y `cantero` (ligeros), `escribano` (élite), `lapidario` (pesado); del segundo, `amante` (ligero, mejor en número par), `celosa` (élite: cose a los
+hermanos; hacen falta los dos) y `lecho` (pesado: agarra).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.

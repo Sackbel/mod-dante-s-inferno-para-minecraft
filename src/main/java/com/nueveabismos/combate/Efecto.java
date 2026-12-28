@@ -42,7 +42,11 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Quien carga con el peso de una balanza; la sentencia que le va a caer ({@code fuerza}: hasta dónde lo puede cubrir su hermano). */
         PESO(true), SENTENCIA(true),
         /** Un plato en el suelo, esperando a un hermano ({@code giro}: cuánto llevan los dos a la par, de 0 a 1). Se repite. */
-        PLATO(true);
+        PLATO(true),
+        /** Lo que une a dos Amantes ({@code fuerza}: la entidad del otro), y la rabia de quien se ha quedado solo. */
+        LAZO(true), DUELO(true),
+        /** El hilo que cose a dos hermanos ({@code fuerza}: la entidad del otro; {@code giro}: 1 si está tirante, 2 si aún lo están enhebrando). */
+        HILO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

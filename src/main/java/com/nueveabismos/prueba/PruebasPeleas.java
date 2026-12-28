@@ -6,6 +6,9 @@ import static com.nueveabismos.prueba.PruebasFase2.hacer;
 import static com.nueveabismos.prueba.PruebasFase2.ir;
 import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
+import com.nueveabismos.entidad.Lecho;
+import com.nueveabismos.entidad.Celosa;
+import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Combate;
@@ -510,6 +513,125 @@ public final class PruebasPeleas {
         prueba.assertValueEqual(n.enemigos().size(), 2, "y entonces entra");
         n.reiniciarZona();
         fin(prueba, el, otro);
+    }
+
+    // --- Los del segundo círculo ---------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "palacio1", timeoutTicks = 4000)
+    public static void elAmanteQueSeQuedaSoloEnloqueceUnRato(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 7200);
+        Amante[] a = new Amante[2];
+        enMarcha(prueba, o, () -> {
+            for (int i = 0; i < 2; i++) a[i] = poner(prueba, Registros.AMANTE.get(), o, i * 3, 10);
+        }, 25, () -> {
+            prueba.assertTrue(a[0].pareja() == a[1] && a[1].pareja() == a[0], "se emparejan solos");
+            double antes = a[1].getAttributeValue(Attributes.MOVEMENT_SPEED);
+            a[0].hurt(j.damageSources().playerAttack(j), 200);
+            prueba.assertTrue(a[1].enDuelo() && a[1].getAttributeValue(Attributes.MOVEMENT_SPEED) > antes, "el otro se desata");
+            for (int i = 0; i <= Amante.TICKS_DUELO; i++) a[1].aiStep();
+            prueba.assertTrue(!a[1].enDuelo() && a[1].getAttributeValue(Attributes.MOVEMENT_SPEED) == antes, "y al rato se le pasa");
+            a[1].discard();
+            fin(prueba, j);
+        });
+    }
+
+    /** Una Celosa que ya está cosiendo, con los dos hermanos cerca. */
+    private static Celosa celosa(GameTestHelper prueba, BlockPos o, ServerPlayer el, ServerPlayer otro) {
+        ir(el, o, -1, 6);
+        ir(otro, o, 1, 6);
+        Celosa c = poner(prueba, Registros.CELOSA.get(), o, 0, 14);
+        c.goalSelector.removeAllGoals(g -> true);
+        c.targetSelector.removeAllGoals(g -> true);
+        c.setTarget(el);
+        for (int i = 0; i < 90 && c.accion() != Accion.CONJURAR; i++) {
+            c.setOnGround(true);
+            c.aiStep();
+            c.tickCount++;
+        }
+        prueba.assertTrue(c.accion() == Accion.CONJURAR, "se pone a coser: " + c.accion());
+        return c;
+    }
+
+    @GameTest(template = "vacio", batch = "palacio2", timeoutTicks = 4000)
+    public static void elHiloHiereSiSeSeparanYNoSiVanJuntos(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 7600);
+        enMarcha(prueba, o, () -> {
+            Celosa c = celosa(prueba, o, el, otro);
+            for (int i = 0; i < Celosa.TICKS_COSER + 2; i++) c.aiStep();
+            prueba.assertTrue(c.cosiendo(), "los ha cosido");
+            for (int i = 0; i < 30; i++) c.aiStep();
+            prueba.assertTrue(el.getHealth() == el.getMaxHealth() && otro.getHealth() == otro.getMaxHealth(), "juntos no pasa nada");
+            ir(otro, o, 9, 6);
+            for (int i = 0; i < 14; i++) c.aiStep();
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth() && otro.getHealth() < otro.getMaxHealth(), "separados, les tira a los dos");
+            c.perderAguante(5, true);
+            prueba.assertFalse(c.cosiendo(), "un golpe fuerte también corta el hilo ya cosido");
+            c.discard();
+        }, 1, () -> fin(prueba, el, otro));
+    }
+
+    @GameTest(template = "vacio", batch = "palacio3", timeoutTicks = 4000)
+    public static void unGolpeFuerteLeCortaLaCostura(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 8000);
+        enMarcha(prueba, o, () -> {
+            Celosa c = celosa(prueba, o, el, otro);
+            for (int i = 0; i < 10; i++) c.aiStep();
+            c.perderAguante(5, true);
+            for (int i = 0; i < Celosa.TICKS_COSER; i++) c.aiStep();
+            prueba.assertFalse(c.cosiendo(), "no llega a terminar");
+            c.discard();
+        }, 1, () -> fin(prueba, el, otro));
+    }
+
+    /** Un Lecho que va a lanzarle la sábana al primero en 28 ticks. */
+    private static Lecho sabana(GameTestHelper prueba, BlockPos o, ServerPlayer j) {
+        Lecho l = poner(prueba, Registros.LECHO.get(), o, 0, 10);
+        l.setNoAi(false);
+        l.targetSelector.removeAllGoals(g -> true);
+        l.goalSelector.removeAllGoals(g -> true);
+        ir(j, o, 0, 6);
+        l.setTarget(j);
+        l.setYRot(180);
+        l.yBodyRot = l.yHeadRot = 180;
+        l.iniciar(Accion.ATAQUE_LARGO);
+        return l;
+    }
+
+    @GameTest(template = "vacio", batch = "palacio4", timeoutTicks = 4000)
+    public static void elLechoSueltaCuandoLePegaElOtro(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 8400);
+        Lecho[] l = new Lecho[1];
+        enMarcha(prueba, o, () -> {
+            ir(otro, o, 5, 10);
+            l[0] = sabana(prueba, o, el);
+        }, 34, () -> {
+            prueba.assertTrue(l[0].accion() == Accion.AGARRAR && Rastrero.sujeto(el), "lo tiene entre las sábanas: " + l[0].accion());
+            l[0].invulnerableTime = 0;
+            l[0].hurt(el.damageSources().playerAttack(el), 1);
+            prueba.assertTrue(Rastrero.sujeto(el), "él solo no se suelta de un golpe");
+            l[0].invulnerableTime = 0;
+            l[0].hurt(otro.damageSources().playerAttack(otro), 1);
+            prueba.assertFalse(Rastrero.sujeto(el), "con el del hermano, sí");
+            l[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "palacio5", timeoutTicks = 4000)
+    public static void siElLechoDesapareceNoDejaANadieClavado(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 8800);
+        Lecho[] l = new Lecho[1];
+        enMarcha(prueba, o, () -> l[0] = sabana(prueba, o, el), 34, () -> {
+            prueba.assertTrue(Rastrero.sujeto(el), "lo tiene");
+            l[0].discard();
+            prueba.assertFalse(Rastrero.sujeto(el), "libre");
+            fin(prueba, el);
+        });
     }
 
     private static long pesados(Mapa n) { return n.enemigos().stream().filter(EnemigoAbismo::esPesado).count(); }

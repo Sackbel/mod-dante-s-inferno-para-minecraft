@@ -97,10 +97,13 @@ union comedor pie pasillo
 union pie rellano_uno sendero
   por 34 544
   baranda
+  puerta pie_sale principio
 union rellano_uno rellano_dos sendero
   por 30 602
   por 26 594
   baranda
+  puerta uno_sale principio
 union rellano_dos rellano_tres sendero
   por 6 634
   baranda
+  puerta dos_sale principio

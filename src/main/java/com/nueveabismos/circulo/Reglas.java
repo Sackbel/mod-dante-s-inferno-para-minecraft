@@ -37,6 +37,7 @@ final class Reglas {
         Ganchos.accion("desprendimiento", Desprendimiento::new);
         Ganchos.accion("llamado", Llamado::new);
         Ganchos.accion("tapar", Tapar::new);
+        ReglasPalacio.apuntar();
     }
 
     /** Todas las de esa pelea, como si fueran una. */
@@ -54,6 +55,7 @@ final class Reglas {
                 todas.forEach(a -> a.tick(c, dos));
                 return false;
             }
+            @Override public void campana(Circulo c, BlockPos p) { todas.forEach(a -> a.campana(c, p)); }
             @Override public void acabar(Circulo c) { todas.forEach(a -> a.acabar(c)); }
         };
     }

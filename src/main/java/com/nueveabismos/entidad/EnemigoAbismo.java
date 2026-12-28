@@ -105,7 +105,8 @@ public abstract class EnemigoAbismo extends Monster {
     private int quedaFirma;
     /** A quien le ha tocado el turno: van todos a por él y descuidan la espalda. */
     private ServerPlayer atiende;
-    private static final float DANO_DESCUIDADO = 1.4F;
+    private static final float DANO_DESCUIDADO = 1.4F, DANO_VELADO = 0.15F;
+    private boolean velado;
     // Solo cliente: animaciones en curso
     public final AnimationState reposo = new AnimationState(), gesto = new AnimationState(), sacudida = new AnimationState(), muerte = new AnimationState();
     /** Si murió derribado o por el aire: ya no tiene que caer. */
@@ -146,6 +147,8 @@ public abstract class EnemigoAbismo extends Monster {
     protected int[] llegadas(Accion ataque) { return golpes(ataque); }
     /** Lo que no es un ataque pero hace por su cuenta. */
     protected void tickPropio(Accion a, int t) {}
+    /** Si ese ataque deja a su presa sin poder moverse. */
+    protected boolean agarra(Accion ataque) { return false; }
     /** Si a esa distancia quiere dejar el corro para atacar. */
     protected boolean seLanza(double distancia) { return true; }
     /** Lo que tarda en desaparecer tras morir. */
@@ -499,6 +502,10 @@ public abstract class EnemigoAbismo extends Monster {
         boolean protegido = reforzado() && !indefenso() && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         Player autor = fuente.getEntity() instanceof Player j ? j : null;
         if (protegido) dano *= DANO_REFORZADO;
+        if (velado && !indefenso() && autor != null) {
+            dano *= DANO_VELADO;
+            playSound(SoundEvents.PHANTOM_FLAP, 0.6F, 1.6F);
+        }
         if (atiende != null && autor != null && autor != atiende) dano *= DANO_DESCUIDADO;
         if (!super.hurt(fuente, dano)) return false;
         if (sellado && autor != null && isAlive()) firmar(autor);
@@ -533,6 +540,32 @@ public abstract class EnemigoAbismo extends Monster {
             playSound(SoundEvents.BOOK_PAGE_TURN, 1.2F, 0.6F);
         }
         quedaFirma = TICKS_FIRMA;
+    }
+
+    /** Lejos de la luz del Farol apenas se le ve, y los golpes lo atraviesan casi del todo. */
+    public void velar(boolean si) {
+        velado = si;
+        setInvisible(si);
+    }
+
+    public boolean velado() { return velado; }
+
+    /** Así se dibuja traslúcido en vez de desaparecer. */
+    @Override public boolean isInvisibleTo(Player j) { return false; }
+
+    /** Se queda mirando: deja lo que hacía y tarda en volver a la pelea. */
+    public void embelesar(int ticks) {
+        if (surgiendo() || indefenso()) return;
+        if (esPesado()) perderAguante(aguanteMaximo() * 0.25F, false);
+        else aturdirUnMomento();
+        esperaAtaque = Math.max(esperaAtaque, ticks);
+        frenar(ticks);
+    }
+
+    /** Lo que arrastra una ráfaga; el viento no puede con los pesados. */
+    public void ventear(double x, double z) {
+        if (esPesado() || surgiendo() || accion() == Accion.ENRAIZADO || accion() == Accion.AGARRAR || !isAlive()) return;
+        setDeltaMovement(getDeltaMovement().add(x, 0, z));
     }
 
     /** Con null vuelve a elegir presa como siempre. */
@@ -733,8 +766,8 @@ public abstract class EnemigoAbismo extends Monster {
             for (EnemigoAbismo e : companeros(o)) {
                 if (!e.estaAtacando()) continue;
                 // un agarre no puede dejar a nadie clavado delante de un golpe que solo se esquiva
-                if (rojo && e instanceof Rastrero && e.accion() == Accion.ATAQUE_LARGO
-                        || e.atacaImparable() && a == Accion.ATAQUE_LARGO && EnemigoAbismo.this instanceof Rastrero) return false;
+                if (rojo && e.agarra(e.accion())
+                        || e.atacaImparable() && agarra(a)) return false;
                 for (int suyo : e.llegadas(e.accion())) {
                     if (suyo < e.tiempo) continue;
                     for (int mio : llegadas(a)) if (Math.abs(suyo - e.tiempo - mio) < SEPARACION) return false;

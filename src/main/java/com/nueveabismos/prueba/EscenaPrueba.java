@@ -95,6 +95,8 @@ public final class EscenaPrueba {
     private static Cita cita;
     private static EnemigoAbismo jefe;
 
+    private static final java.util.Map<java.util.UUID, com.nueveabismos.entidad.EnemigoAbismo> MODELOS = new java.util.HashMap<>();
+
     @SubscribeEvent
     static void ordenes(RegisterCommandsEvent e) {
         if (!ENCENDIDA) return;
@@ -163,6 +165,24 @@ public final class EscenaPrueba {
             }
             return 1;
         })));
+        // «gesto enemigo accion»: uno quieto delante de ti, haciendo eso; «nada» para verlo en reposo. Cada jugador tiene el suyo
+        e.getDispatcher().register(Commands.literal("gesto").then(Commands.argument("quien", StringArgumentType.word()).then(Commands.argument("que", StringArgumentType.word()).executes(x -> {
+            ServerPlayer j = x.getSource().getPlayerOrException();
+            var antes = MODELOS.remove(j.getUUID());
+            if (antes != null) antes.discard();
+            var tipo = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("nueveabismos", StringArgumentType.getString(x, "quien")));
+            if (!(tipo.create(j.serverLevel()) instanceof com.nueveabismos.entidad.EnemigoAbismo v)) return 0;
+            v.goalSelector.removeAllGoals(g -> true);
+            v.targetSelector.removeAllGoals(g -> true);
+            v.moveTo(j.getX() - 2.2, j.getY(), j.getZ() + 4, 150, 0);
+            v.yBodyRot = v.yHeadRot = 150;
+            j.serverLevel().addFreshEntity(v);
+            String que = StringArgumentType.getString(x, "que");
+            if (que.equals("nada")) v.setTarget(j);
+            else v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
+            MODELOS.put(j.getUUID(), v);
+            return 1;
+        }))));
         // «escena nombre»: los dos a esa cita del círculo; con «solas» empieza ya
         e.getDispatcher().register(Commands.literal("escena").then(Commands.argument("nombre", StringArgumentType.word()).executes(x -> {
             String s = StringArgumentType.getString(x, "nombre");

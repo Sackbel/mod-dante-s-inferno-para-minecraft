@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.23.0
+
+- **El segundo círculo se puede recorrer:** un palacio en ruinas dentro de un huracán, con exteriores, salones, aposentos y una torre.
+- **Cielo propio,** con la tormenta girando, cosas que el viento se lleva y relámpagos. Atrezo nuevo en casi cada sala.
+- **Mecánicas nuevas:** ráfagas de viento, campanas que lo calman y un paso que solo se ve con el Farol.
+- **Daniel consigue su segunda arma,** el Farol de Ánimas, a mitad del recorrido.
+
 ## 0.22.0
 
 - **El jefe del primer círculo:** el enemigo más grande hasta ahora, y los dos hermanos solos contra él.

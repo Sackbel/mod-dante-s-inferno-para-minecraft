@@ -417,6 +417,17 @@ public final class Efectos {
                 yield quien == null || igual != null || !(mundo.getEntity((int) f) instanceof Player a) ? null : new Mirada(quien, a, e.ticks(), e.giro() > 0);
             }
             case SIN_NOMBRE -> quien == null ? null : new Arranque(quien, null, p, e.ticks());
+            case LAZO, HILO -> {
+                // el servidor los repite: el que ya se ve solo se alarga
+                Hebra igual = null;
+                for (Trazo t : TRAZOS) if (t instanceof Hebra v && v.clase == e.clase() && v.quien == quien && v.a.getId() == (int) f && !v.cesando()) igual = v;
+                if (igual != null) {
+                    igual.vida = igual.edad + e.ticks();
+                    igual.modo = Math.round(e.giro());
+                }
+                yield quien == null || igual != null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Hebra(quien, a, e.ticks(), e.clase() == Efecto.Clase.LAZO, Math.round(e.giro()));
+            }
+            case DUELO -> quien == null ? null : new Duelo(quien, e.ticks(), f);
             case PESO -> quien == null ? null : new Peso(quien, e.ticks());
             case SENTENCIA -> quien == null ? null : new Sentencia(quien, e.ticks(), f);
             case PLATO -> {
@@ -715,6 +726,76 @@ public final class Efectos {
             p.aro(Pincel.ONDA, (float) d.x, (float) d.y + 0.05F, (float) d.z, 0.55F, 0, 1.05F, 0, t * 0.05F, Mth.TWO_PI, 3, color, a * 0.85F, true);
             // sobre él, el mismo color: a quién no debe esperar
             p.aro(Pincel.RUNAS, (float) c.x, (float) c.y + alto + 0.35F, (float) c.z, 0.55F, -0.13F, 0.55F, 0.13F, t * 0.05F, Mth.TWO_PI, 2, color, a * 0.95F, true);
+        }
+    }
+
+    /** Lo que une a dos: la gasa entre los que bailan, o la hebra roja que cose a los hermanos, floja cuando están cerca y vibrante cuando tira. */
+    private static final class Hebra extends Trazo.Pegado {
+        final LivingEntity a;
+        private final boolean gasa;
+        private final int largo;
+        int modo;
+
+        Hebra(Entity quien, LivingEntity a, int vida, boolean gasa, int modo) {
+            super(quien, vida);
+            this.a = a;
+            this.gasa = gasa;
+            this.modo = modo;
+            largo = vida;
+        }
+
+        boolean cesando() { return vida - edad < 3; }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (!a.isAlive()) cesar();
+            else if (modo == 1 && edad % 2 == 0) nube(Mota.ORO, 1, quien.position().lerp(a.position(), quien.level().random.nextFloat()).add(0, 1.1, 0), 0.05F, 0.05F, 0.05F, 0.02F, 0.6F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t), d = cuerpo(a, p, t);
+            float lejos = (float) c.distanceTo(d), a1 = presencia(t), hasta = modo == 2 ? Math.min(1, t / largo) : 1;
+            float comba = gasa ? -0.35F : modo == 1 ? 0 : -Math.max(0, 6.5F - lejos) * 0.16F, y0 = gasa || modo != 2 ? 1.15F : quien.getBbHeight() * 0.6F;
+            int color = gasa ? 0xF2C8D0 : modo == 1 ? 0xFF5A50 : 0xD8303C;
+            for (int i = 0; i < 14; i++) {
+                float f = i / 13F * hasta;
+                PUNTOS[i * 3] = (float) Mth.lerp(f, c.x, d.x) + (gasa ? Mth.sin(f * 9 + t * 0.2F) * 0.08F : 0);
+                PUNTOS[i * 3 + 1] = (float) Mth.lerp(f, c.y + y0, d.y + 1.15) + Mth.sin(f * Mth.PI) * comba + (modo == 1 ? Mth.sin(f * 40 + t * 2.6F) * 0.05F : 0);
+                PUNTOS[i * 3 + 2] = (float) Mth.lerp(f, c.z, d.z) + (gasa ? Mth.cos(f * 7 + t * 0.16F) * 0.08F : 0);
+            }
+            if (gasa) {
+                cinta(p, PUNTOS, 14, 0.13F, color, a1 * 0.3F, true);
+                return;
+            }
+            cinta(p, PUNTOS, 14, modo == 1 ? 0.2F : 0.12F, color, a1 * 0.3F, true);
+            cinta(p, PUNTOS, 14, 0.05F, color, a1, false);
+            if (modo == 2) return;
+            for (Vec3 v : new Vec3[] {c, d}) p.aro(Pincel.ONDA, (float) v.x, (float) v.y + 1.12F, (float) v.z, 0.42F, -0.05F, 0.42F, 0.05F, t * 0.08F, Mth.TWO_PI, 2, color, a1, true);
+        }
+    }
+
+    /** Se le escapa el viento a borbotones: a quién conviene acabar cuanto antes. */
+    private static final class Duelo extends Trazo.Pegado {
+        private final float radio;
+
+        Duelo(Entity quien, int vida, float ancho) {
+            super(quien, vida);
+            radio = ancho * 0.6F + 0.4F;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad % 2 == 0) nube(Mota.LLAMA_ALMA, 1, quien.position().add(0, quien.getBbHeight() * 0.5, 0), radio * 0.7F, 0.6F, 0.02F, 0.06F, 0.9F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t);
+            for (int i = 0; i < 3; i++) p.aro(Pincel.ONDA, x, y + 0.3F + i * 0.65F, z, radio * (1.1F - i * 0.18F), -0.14F, radio * (1.3F - i * 0.18F), 0.14F, t * (0.3F + i * 0.06F), Mth.TWO_PI, 2, 0xF0708A, a * 0.75F, true);
         }
     }
 

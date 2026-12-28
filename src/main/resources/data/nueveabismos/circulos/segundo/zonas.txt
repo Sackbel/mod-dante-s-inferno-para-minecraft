@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Cada zona es un punto de control. «PELEA» marca dónde va lo que falta; en las peleas, las puertas de su sala se
-# cerrarán antes y se abrirán después.
+# Cada zona es un punto de control. En las peleas se cierra la puerta por la que se ha entrado y se abre la de salida al acabar.
+# Faltan los dos jefes menores («JEFE MENOR») y el grande («JEFE»).
 
 # ---- 1. La calzada ----
 zona calzada
@@ -8,12 +8,24 @@ zona calzada
   titulo segundo.calzada
   llegar porton
     pista segundo.llegada
-  # PELEA porton
+  punto porton 0 -11 0
+  cerrar porton_entra
+  pelea porton
+    java leccion 60 amante
+    oleada amante*2
+    oleada amante*4
+    oleada dura amante*4 olvidado*2
   tarea accion porton -13 4 segundo.porton 4
     pista segundo.porton
   abrir porton_sale
   llegar jardin
-  # PELEA jardin
+  punto jardin 0 -14 0
+  cerrar porton_sale
+  pelea jardin
+    java rafagas
+    oleada amante*2 olvidado*3
+    oleada amante*4 cantero
+    oleada dura amante*4 rastrero*2 cantero
   abrir jardin_sale
   llegar atrio
 
@@ -24,7 +36,13 @@ zona capilla
   titulo segundo.capilla
   abrir atrio_sale
   llegar nave 0 -20 6
-  # PELEA nave
+  punto nave 0 -22 0
+  cerrar atrio_sale
+  pelea nave
+    java leccion 60 celosa
+    oleada celosa amante*2
+    oleada amante*4 olvidado*2
+    oleada dura celosa*2 amante*4
   abrir nave_sale
   llegar sacristia
   punto sacristia 0 -7 0
@@ -35,18 +53,34 @@ zona capilla
     campanero
       tocar viento
         pista segundo.campana
-  abrir sacristia_sale
 
 # ---- 3. La galería ----
 zona galeria farol
   punto sacristia 0 -7 0
   ambiente palacio
   titulo segundo.galeria
+  cerrar nave_sale
+  pelea sacristia
+    java velados
+    oleada olvidado*3
+    oleada amante*4
+  abrir sacristia_sale
   llegar cortinas
-  # PELEA cortinas
+  punto cortinas 0 -18 0
+  cerrar sacristia_sale
+  pelea cortinas
+    java velados
+    oleada amante*4 celosa
+    oleada olvidado*4 cantero*2
+    oleada dura amante*4 celosa rastrero*2
   abrir cortinas_sale
   llegar retratos
-  # PELEA retratos
+  punto retratos 0 -12 0
+  cerrar cortinas_sale
+  pelea retratos
+    java velados 8
+    oleada celosa rastrero*3
+    oleada dura celosa amante*6
   abrir retratos_sale
   llegar balcon
   punto balcon 0 -4 0
@@ -61,13 +95,23 @@ zona gabinete farol
   punto mirador 0 0 0
   ambiente palacio
   titulo segundo.gabinete
+  pelea mirador
+    java rafagas
+    oleada amante*4 cantero*2
+    oleada celosa amante*2 cantero*2
   abrir mirador_sale
   llegar gabinete
-  # PELEA gabinete
+  punto gabinete 0 -12 0
+  cerrar mirador_sale
+  pelea gabinete
+    java leccion 60 lecho rojo
+    oleada lecho amante*2
+    oleada amante*4 celosa
+    oleada dura lecho celosa amante*2 olvidado!*2
   abrir gabinete_sale
   llegar salon
   punto salon 0 -14 0
-  # PELEA salon
+  # JEFE MENOR salon
   abrir salon_sale
   llegar pasillo_puertas
 
@@ -78,10 +122,19 @@ zona aposentos farol
   titulo segundo.aposentos
   abrir puertas_sale
   llegar alcoba
-  # PELEA alcoba
+  punto alcoba 0 -11 0
+  cerrar puertas_sale
+  pelea alcoba
+    java velados 8
+    oleada lecho amante*4
+    oleada dura lecho*2 celosa
   abrir alcoba_sale
   llegar comedor
-  # PELEA comedor
+  punto comedor 0 -11 0
+  cerrar alcoba_sale
+  pelea comedor
+    oleada celosa olvidado*4 rastrero*2
+    oleada dura lecho amante!*2 amante*2 cantero*2
   abrir comedor_sale
   llegar pie
 
@@ -89,32 +142,65 @@ zona aposentos farol
 zona escalera farol
   punto pie 0 -8 0
   titulo segundo.escalera
-  # PELEA pie
+  pelea pie
+    java rafagas
+    oleada amante*4 celosa
+    oleada dura lecho amante*4 cantero*2
+  abrir pie_sale
   llegar rellano_uno
-  # PELEA rellano_uno
   punto rellano_uno 0 0 0
+  cerrar pie_sale
+  pelea rellano_uno
+    java rafagas
+    java leccion 200 vacio
+    oleada olvidado*4 cantero*2
+    oleada dura lecho celosa amante*4
+  abrir uno_sale
   llegar rellano_dos -9 -9 5
   punto rellano_dos -9 -9 0
   java vendaval rellano_dos 8 9 viento_torre
     pista sepulturero segundo.cubrete
     pista campanero segundo.amaina
+  cerrar uno_sale
+  pelea rellano_dos
+    java rafagas viento_torre
+    oleada amante*6
+    oleada dura celosa*2 rastrero*4
+  abrir dos_sale
   llegar rellano_tres
-  # PELEA rellano_tres
+  punto rellano_tres 0 0 0
+  cerrar dos_sale
+  pelea rellano_tres
+    java rafagas
+    oleada lecho amante*2 cantero*2
+    oleada dura lecho celosa amante!*2 amante*2
 
 # ---- 7. El salón ----
 zona salon farol
   punto rellano_tres 0 0 0
   ambiente palacio
   titulo segundo.salon
+  abrir vestidor_entra
   llegar vestidor
-  # PELEA vestidor
+  punto vestidor 0 -10 0
+  cerrar vestidor_entra
+  pelea vestidor
+    java baile 420
+    oleada amante*6
+    oleada dura celosa lecho amante*4
   abrir vestidor_sale
   llegar banquete
-  # PELEA banquete
+  punto banquete 0 -19 0
+  cerrar vestidor_sale
+  pelea banquete
+    java baile 480
+    oleada celosa amante*4 olvidado*3
+    oleada lecho*2 amante*4
+    oleada dura celosa*2 lecho amante!*2 amante*3
   abrir banquete_sale
   llegar novias
   punto novias 0 -16 0
-  # PELEA novias
+  # JEFE MENOR novias
   abrir novias_sale
   llegar ojo 0 -18 6
 

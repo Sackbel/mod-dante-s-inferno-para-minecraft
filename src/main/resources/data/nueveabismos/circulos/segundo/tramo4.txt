@@ -55,7 +55,7 @@ sala ojo
 
 union rellano_tres vestidor pasillo
   por 10 650
-  puerta vestidor_entra abierta
+  puerta vestidor_entra
 union vestidor banquete pasillo
   puerta vestidor_sale principio
 union banquete novias pasillo
