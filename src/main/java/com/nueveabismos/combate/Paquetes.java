@@ -157,8 +157,15 @@ public final class Paquetes {
         @Override public Type<Cielo> type() { return TIPO; }
     }
 
+    /** Servidor a un cliente: un empellón del viento, que se suma a lo que él ande. */
+    public record Empuje(float x, float z) implements CustomPacketPayload {
+        public static final Type<Empuje> TIPO = new Type<>(NueveAbismos.id("empuje"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Empuje> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Empuje::x, ByteBufCodecs.FLOAT, Empuje::z, Empuje::new);
+        @Override public Type<Empuje> type() { return TIPO; }
+    }
+
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("13");
+        var r = evento.registrar("14");
         PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
@@ -180,6 +187,7 @@ public final class Paquetes {
         r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));
         r.playToClient(Magia.TIPO, Magia.CODEC, (p, c) -> alRecibirMagia.accept(p));
         r.playToClient(Efecto.TIPO, Efecto.CODEC, (p, c) -> Efecto.alRecibir.accept(p));
+        r.playToClient(Empuje.TIPO, Empuje.CODEC, (p, c) -> c.player().push(p.x(), 0, p.z()));
         r.playToClient(Impacto.TIPO, Impacto.CODEC, (p, c) -> alRecibirImpacto.accept(p));
     }
 

@@ -5,7 +5,9 @@ public enum Ambiente {
     /** El de los abismos: sin cielo y con niebla espesa. */
     HONDO, TARDE, OCASO, NOCHE, ALBA, SIMA,
     /** Al raso y sin cielo, gris por todas partes; y bajo techo, a la luz de las velas. */
-    LIMBO, OSARIO, ARCHIVO;
+    LIMBO, OSARIO, ARCHIVO,
+    /** En el huracán: al raso, y dentro de su palacio. */
+    HURACAN, PALACIO;
 
     private static final Ambiente[] TODOS = values();
 

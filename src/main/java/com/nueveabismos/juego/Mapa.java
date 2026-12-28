@@ -90,6 +90,8 @@ public abstract class Mapa {
     protected abstract int inicio(int zona);
     /** Si a estas alturas cada hermano ya debe tener su segunda arma. */
     public boolean segundasArmas() { return false; }
+    /** Puede que uno la tenga antes que el otro. */
+    public boolean segundaDe(Hermano h) { return segundasArmas(); }
     /** Si ya llevan sus armas; si no, en la mano va lo que diga {@link #enMano}. */
     public boolean armados() { return true; }
     public ItemStack enMano(Hermano h) { return ItemStack.EMPTY; }

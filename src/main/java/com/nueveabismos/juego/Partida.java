@@ -156,7 +156,7 @@ public final class Partida {
         if (nivel == null) return;
         MinecraftServer s = evento.getServer();
         for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
-            if (nivel.segundasArmas() && Hermano.de(j) != Hermano.NINGUNO) j.setData(Registros.SEGUNDA, true);
+            if (Hermano.de(j) != Hermano.NINGUNO && nivel.segundaDe(Hermano.de(j))) j.setData(Registros.SEGUNDA, true);
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);

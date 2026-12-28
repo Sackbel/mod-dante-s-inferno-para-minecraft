@@ -1,0 +1,95 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. La calzada, el portón y el jardín. Todo al raso, con la tormenta encima.
+sala arribada
+  en 0 0 0
+  forma irregular 14 18
+  tema calzada
+  muro 7
+  roto 5
+  hondo 5
+  altar 8 -8
+  pon arbol_seco -9 -4
+  pon arbol_seco 10 6 2
+  adorno horizonte
+  adorno calzada
+  esparce escombro 5 2
+
+sala porton
+  en 0 2 48
+  forma rectangular 18 16
+  tema calzada
+  muro 15
+  roto 3
+  pilares 8
+  adorno porton
+  adorno ventanales
+  esparce escombro 4 2
+  esparce abrazo_caido 2 2
+
+sala jardin
+  en -34 2 92
+  forma irregular 20 18
+  tema jardin
+  muro 8
+  roto 4
+  foso -4 -3 4 3 2
+  pon fuente 0 0
+  adorno enredaderas
+  pon arbol_seco -11 -8
+  pon arbol_seco 10 -9 1
+  pon arbol_seco -12 7 3
+  pon arbol_seco 11 8 2
+  esparce abrazo_caido 3 1
+
+# 2. La capilla de las bodas.
+sala atrio
+  en -34 4 134
+  forma ochavada 14 12
+  tema capilla
+  muro 11
+  techo
+  pilares 7
+  adorno ventanales
+  adorno retratos
+  pon candelabro -6 0
+  pon candelabro 6 0
+  esparce mueble_roto 2 2
+
+sala nave
+  en 0 6 176
+  forma rectangular 14 28
+  tema capilla
+  muro 17
+  techo
+  pilares 7
+  adorno capilla
+  adorno rosetones
+  adorno lamparas
+
+sala sacristia
+  en 36 6 190
+  forma ochavada 12 12
+  tema capilla
+  muro 9
+  techo
+  pon pedestal_farol 0 4
+  campana viento -6 -4
+  altar 6 -6
+  adorno ventanales
+  esparce mueble_roto 2 2
+
+union arribada porton sendero
+  ancho 7
+  baranda
+  puerta porton_entra abierta
+union porton jardin pasillo
+  por -26 56
+  puerta porton_sale principio
+union jardin atrio pasillo
+  puerta jardin_sale principio
+union atrio nave pasillo
+  por -18 150
+  puerta atrio_sale principio
+union nave sacristia pasillo
+  ancho 5
+  puerta nave_sale principio

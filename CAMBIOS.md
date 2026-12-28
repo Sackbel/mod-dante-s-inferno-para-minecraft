@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.22.0
+
+- **El jefe del primer círculo:** el enemigo más grande hasta ahora, y los dos hermanos solos contra él.
+- **Tres fases, cada una con su regla.** Pegar no basta: hay que abrirle la guardia entre los dos.
+- **Seis ataques, todos con aviso.** Unos se paran; los rojos solo se esquivan.
+- **Entrada propia y final con escena de botones** de seis pasos. Si se falla, duele y él recupera fuerzas.
+- El primer círculo ya se puede jugar entero, de principio a fin.
+
 ## 0.21.0
 
 - **Seis escenas nuevas en el primer círculo,** de la llegada al cierre. Los dos las ven a la vez, aunque no siempre lo mismo.

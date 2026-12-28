@@ -1,0 +1,126 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Cada zona es un punto de control. «PELEA» marca dónde va lo que falta; en las peleas, las puertas de su sala se
+# cerrarán antes y se abrirán después.
+
+# ---- 1. La calzada ----
+zona calzada
+  punto arribada 0 -10 0
+  titulo segundo.calzada
+  llegar porton
+    pista segundo.llegada
+  # PELEA porton
+  tarea accion porton -13 4 segundo.porton 4
+    pista segundo.porton
+  abrir porton_sale
+  llegar jardin
+  # PELEA jardin
+  abrir jardin_sale
+  llegar atrio
+
+# ---- 2. La capilla ----
+zona capilla
+  punto atrio 0 -6 0
+  ambiente palacio
+  titulo segundo.capilla
+  abrir atrio_sale
+  llegar nave 0 -20 6
+  # PELEA nave
+  abrir nave_sale
+  llegar sacristia
+  punto sacristia 0 -7 0
+  separados
+    sepulturero
+      tarea accion sacristia 0 3 segundo.farol 3
+        pista segundo.farol
+    campanero
+      tocar viento
+        pista segundo.campana
+  abrir sacristia_sale
+
+# ---- 3. La galería ----
+zona galeria farol
+  punto sacristia 0 -7 0
+  ambiente palacio
+  titulo segundo.galeria
+  llegar cortinas
+  # PELEA cortinas
+  abrir cortinas_sale
+  llegar retratos
+  # PELEA retratos
+  abrir retratos_sale
+  llegar balcon
+  punto balcon 0 -4 0
+  java velado velo mirador 0 -4
+    pista sepulturero segundo.alumbra
+    pista campanero segundo.sigue
+  abrir velo
+  llegar mirador
+
+# ---- 4. El gabinete ----
+zona gabinete farol
+  punto mirador 0 0 0
+  ambiente palacio
+  titulo segundo.gabinete
+  abrir mirador_sale
+  llegar gabinete
+  # PELEA gabinete
+  abrir gabinete_sale
+  llegar salon
+  punto salon 0 -14 0
+  # PELEA salon
+  abrir salon_sale
+  llegar pasillo_puertas
+
+# ---- 5. Los aposentos ----
+zona aposentos farol
+  punto pasillo_puertas 0 -12 0
+  ambiente palacio
+  titulo segundo.aposentos
+  abrir puertas_sale
+  llegar alcoba
+  # PELEA alcoba
+  abrir alcoba_sale
+  llegar comedor
+  # PELEA comedor
+  abrir comedor_sale
+  llegar pie
+
+# ---- 6. La escalera ----
+zona escalera farol
+  punto pie 0 -8 0
+  titulo segundo.escalera
+  # PELEA pie
+  llegar rellano_uno
+  # PELEA rellano_uno
+  punto rellano_uno 0 0 0
+  llegar rellano_dos -9 -9 5
+  punto rellano_dos -9 -9 0
+  java vendaval rellano_dos 8 9 viento_torre
+    pista sepulturero segundo.cubrete
+    pista campanero segundo.amaina
+  llegar rellano_tres
+  # PELEA rellano_tres
+
+# ---- 7. El salón ----
+zona salon farol
+  punto rellano_tres 0 0 0
+  ambiente palacio
+  titulo segundo.salon
+  llegar vestidor
+  # PELEA vestidor
+  abrir vestidor_sale
+  llegar banquete
+  # PELEA banquete
+  abrir banquete_sale
+  llegar novias
+  punto novias 0 -16 0
+  # PELEA novias
+  abrir novias_sale
+  llegar ojo 0 -18 6
+
+# ---- 8. El ojo ----
+zona ojo farol
+  punto ojo 0 -18 0
+  titulo segundo.ojo
+  # JEFE
+  salida ojo 0 10

@@ -46,7 +46,9 @@ final class Cielo extends DimensionSpecialEffects {
             Ambiente.SIMA, new Luz(0x2A3238, 0x20262C, 1.1F, 0x06090C, 6, 62, 0x020304, 0x040608, 0x06090C, 0, 0, 0, 0),
             Ambiente.LIMBO, new Luz(0x9A9FA6, 0x2C2F36, 1.0F, 0x7C8086, 16, 104, 0x3A3D44, 0x5C6067, 0x7C8086, 0, 0, 0, 0),
             Ambiente.OSARIO, new Luz(0x56626C, 0x3C444C, 1.3F, 0x0C1216, 12, 76, 0x030506, 0x070A0C, 0x0C1216, 0, 0, 0, 0),
-            Ambiente.ARCHIVO, new Luz(0x6A5C4E, 0x5C4E42, 1.35F, 0x1E1712, 16, 84, 0x0A0806, 0x130F0B, 0x1E1712, 0, 0, 0, 0)));
+            Ambiente.ARCHIVO, new Luz(0x6A5C4E, 0x5C4E42, 1.35F, 0x1E1712, 16, 84, 0x0A0806, 0x130F0B, 0x1E1712, 0, 0, 0, 0),
+            Ambiente.HURACAN, new Luz(0xA8939C, 0x46303A, 1.15F, 0x4A3440, 22, 112, 0x120A18, 0x3A2438, 0x9A5668, 0, 9, 180, 0),
+            Ambiente.PALACIO, new Luz(0xA8939C, 0x5C4048, 1.3F, 0x2C1A22, 20, 100, 0x120A18, 0x3A2438, 0x9A5668, 0, 9, 180, 0)));
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
     private static final int PASO = 60;
     private static Luz desde, mezclada;
@@ -164,6 +166,7 @@ final class Cielo extends DimensionSpecialEffects {
         BufferUploader.drawWithShader(t.buildOrThrow());
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        if (actual == Ambiente.HURACAN || actual == Ambiente.PALACIO) tormenta(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);
@@ -185,6 +188,41 @@ final class Cielo extends DimensionSpecialEffects {
         RenderSystem.depthMask(true);
         ponerNiebla.run();
         return true;
+    }
+
+    /** Jirones que giran alrededor, más deprisa cuanto más bajos, con cascotes dentro, y de vez en cuando un relámpago. */
+    private static void tormenta(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(31);
+        // el relámpago: cada tanto, dos fogonazos seguidos
+        float ciclo = t % 230, luz = ciclo < 4 ? 1 - ciclo / 4 : ciclo > 7 && ciclo < 13 ? (13 - ciclo) / 6 : 0;
+        float donde = (int) (t / 230) * 97 % 360;
+        for (int i = 0; i < 90; i++) {
+            float alto = -6 + azar.nextFloat() * azar.nextFloat() * 70, largo = 18 + azar.nextFloat() * 40, grueso = 0.6F + azar.nextFloat() * 3.4F;
+            float giro = azar.nextFloat() * 360 + t * (0.5F - alto / 190) * (0.6F + azar.nextFloat() * 0.6F);
+            float cerca = luz * Math.max(0, Mth.cos((giro - donde) * Mth.DEG_TO_RAD));
+            int color = mezcla(azar.nextBoolean() ? 0x6E4258 : 0x8A5A70, 0xE8DCFF, cerca), alfa = 26 + azar.nextInt(30) + (int) (cerca * 90);
+            for (int k = 0; k < 6; k++) {
+                float a = giro + largo * k / 6, z = giro + largo * (k + 1) / 6;
+                // se afina por las puntas y sube un poco al girar
+                float ga = grueso * Mth.sin((float) Math.PI * k / 6), gz = grueso * Mth.sin((float) Math.PI * (k + 1) / 6);
+                vertice(b, m, alto + k * 0.5F - ga, a, alfa << 24 | color);
+                vertice(b, m, alto + (k + 1) * 0.5F - gz, z, alfa << 24 | color);
+                vertice(b, m, alto + (k + 1) * 0.5F + gz, z, alfa << 24 | color);
+                vertice(b, m, alto + k * 0.5F + ga, a, alfa << 24 | color);
+            }
+        }
+        for (int i = 0; i < 70; i++) {
+            float alto = azar.nextFloat() * 40 - 4, giro = azar.nextFloat() * 360 + t * (0.7F + azar.nextFloat() * 0.8F);
+            mancha(b, m, direccion(alto + Mth.sin(t * 0.03F + i) * 2, giro % 360), 0.25F + azar.nextFloat() * 0.5F, 0x50000000 | 0xD8A8B0);
+        }
+        if (luz > 0) for (int i = 4; i > 0; i--) mancha(b, m, direccion(18, donde), i * i * 1.6F, (int) (luz * 34) << 24 | 0xD0C4FF);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    private static void vertice(BufferBuilder b, Matrix4f m, float alto, float lado, int color) {
+        Vector3f d = direccion(alto, lado);
+        b.addVertex(m, d.x * 98, d.y * 98, d.z * 98).setColor(color);
     }
 
     private static Vector3f direccion(float alto, float lado) {

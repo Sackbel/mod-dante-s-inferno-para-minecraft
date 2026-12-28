@@ -1,0 +1,6 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Segundo círculo. Un palacio que se recorre por dentro, de la calzada al ojo, subiendo de y = 0 a y = 40.
+incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt zonas.txt
+altura 90
+ambiente huracan
+siguiente 0

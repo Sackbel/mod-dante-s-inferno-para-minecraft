@@ -1,0 +1,67 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. El salón de las Tres Novias.
+sala vestidor
+  en 4 36 674
+  forma rectangular 16 14
+  tema banquete
+  muro 10
+  techo
+  pilares 8
+  adorno novias
+  adorno cortinajes
+  adorno ventanales
+  adorno lamparas
+
+sala banquete
+  en 4 36 716
+  forma rectangular 15 23
+  tema banquete
+  muro 13
+  techo
+  pilares 8
+  pon mesa_boda -7 -10
+  pon mesa_boda -7 0
+  pon mesa_boda -7 10
+  pon mesa_boda 7 -10
+  pon mesa_boda 7 0
+  pon mesa_boda 7 10
+  adorno alfombra
+  adorno lamparas
+  adorno ventanales
+  adorno carnes
+
+sala novias
+  en 4 36 766
+  forma ochavada 21 21
+  tema banquete
+  muro 16
+  techo
+  pilares 9
+  altar -16 -6
+  adorno altar_nupcial
+  adorno rosetones
+  adorno lamparas
+  adorno cortinajes
+
+# 8. El ojo: todo lo demás gira alrededor.
+sala ojo
+  en 4 38 826
+  forma redonda 28 28
+  tema ojo
+  muro 0
+  hondo 8
+  adorno ojo
+  adorno horizonte
+
+union rellano_tres vestidor pasillo
+  por 10 650
+  puerta vestidor_entra abierta
+union vestidor banquete pasillo
+  puerta vestidor_sale principio
+union banquete novias pasillo
+  puerta banquete_sale principio
+union novias ojo sendero
+  tema ojo
+  ancho 7
+  baranda
+  puerta novias_sale principio

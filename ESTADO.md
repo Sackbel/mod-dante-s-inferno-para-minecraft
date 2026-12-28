@@ -19,20 +19,24 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.21.0) | Círculo 1: escenas y conversaciones | Opus |
 | Sí (0.22.0) | Círculo 1: jefe | Opus |
 | Omitida | Círculo 1: repaso (recorrido completo automático, dificultad, duración, fluidez). Omitida a petición del usuario (28-12-2026) | Sonnet |
-| | Añadir aquí las piezas del círculo 2, ajustadas a lo aprendido en el 1. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí (0.23.0) | Círculo 2: escenario y recorrido | Opus |
+| | Círculo 2: enemigos y peleas | Opus |
+| | Círculo 2: jefes menores | Opus |
+| | Círculo 2: escenas y conversaciones | Opus |
+| | Círculo 2: jefe | Opus |
+| | Añadir aquí las piezas del círculo 3, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
-- El primer círculo es el nivel 11: `src/main/resources/data/nueveabismos/circulos/primero/` (destripa). Cómo se escribe: `circulos/LEEME.md`, al lado.
-- Ya está entero: `PruebasRelato` y `PruebasCirculos` lo juegan zona a zona con `circulo/Automata`, que quita a los enemigos con `discard`.
-- Para el repaso: la vida y el daño están en `crearAtributos` de cada enemigo; las reglas y tiempos de los jefes, en las constantes de `circulo/JefesPrimero` y de la otra clase de `circulo/` que hereda de su `Pelea`.
-- Un jefe nuevo: heredar de `entidad/Jefe` y de `Pelea` en `JefesPrimero` (las fases que haga falta, entrada, cita y cámara con `Foro`). Los gigantes se dibujan a la mitad, con `escala` en su modelo.
-- Los textos, en `primero/textos.txt`. `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/`.
-- Modelos nuevos: `hermanos.html` y `hermanos.js`, con `three@0.160` instalado fuera del repositorio. Al exportar cambia sin querer `escribano.png`: devolverlo.
-- Para verlo: `/pelea sala`, `/solas`, `/bajar`, `/inmunes`, `/escena nombre` y `/salta paso`. En el guion, `toma 40` espera a otra toma. De modelo, `escenas11b.txt` y `remates20.txt`.
-- Las pruebas se pueden pasar en dos mitades a la vez, cada una en una copia de la carpeta.
+- El círculo 2 es el nivel 12: `circulos/segundo/` y `circulo/Segundo.java` (destripan). En `zonas.txt`, «# PELEA» y «# JEFE» marcan dónde va lo que falta; las salas ya tienen sitio.
+- La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
+- Atrezo nuevo: bloques `amantes novia retrato cortina banquete carne` (arte al final de `arte.py`). Zona con `farol`: solo Daniel. `java vendaval` y `java velado`.
+- El círculo 1: `circulos/primero/`; un jefe nuevo hereda de `entidad/Jefe` y de `Pelea` (ver `circulo/JefesPrimero`). Cómo se escribe: `circulos/LEEME.md`.
+- `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/` y lo nuevo.
+- Para verlo: `/nivel 12`, `/zona n`, `/sala`, `tomas/nivel12.txt` y `nivel12b.txt`. `/ver` mide desde (-1000, 64, 0) en décimas; el nivel 12 está en x=12000, y=90+.
+- Si Maven Central responde 429, un `init.d` de Gradle que apunte a `maven-central.storage-download.googleapis.com/maven2/`.
 
 ## Por comprobar al final
 
@@ -48,3 +52,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Ritmo de las escenas del primer círculo: si da tiempo a leer los subtítulos, y si las conversaciones del camino se cruzan con lo que haya que hacer.
 - Una escena en la que cada pantalla enseña algo distinto: con dos PC de verdad, que acaben a la vez y que nadie vea lo del otro.
 - El jefe del primer círculo: que dure de 5 a 8 minutos, que se entienda cada regla a la primera y que dé tiempo a llegar a todo con retraso de red.
+- El segundo círculo: que las ráfagas empujen lo justo con retraso de red de verdad, que no se pueda saltar el paso del Farol y que la tormenta no cueste fluidez.

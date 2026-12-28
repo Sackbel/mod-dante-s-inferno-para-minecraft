@@ -1,0 +1,87 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. La galería de cortinas y el paso que solo se ve con luz.
+sala cortinas
+  en 36 8 232
+  forma rectangular 16 22
+  tema galeria
+  muro 12
+  techo
+  pilares 7
+  adorno cortinajes
+  adorno retratos
+  adorno lamparas
+  esparce maniqui 2 2
+
+sala retratos
+  en 4 10 274
+  forma rectangular 12 16
+  tema galeria
+  muro 10
+  techo
+  adorno retratos
+  adorno ventanales
+  adorno alfombra
+  esparce candelabro 4 2
+  esparce abrazo_caido 2 2
+
+sala balcon
+  en 4 10 312
+  forma ochavada 14 11
+  tema galeria
+  muro 4
+  pilares 6
+  adorno horizonte
+  adorno cortinajes
+  esparce candelabro 2 2
+
+sala mirador
+  en 4 10 356
+  forma ochavada 12 11
+  tema galeria
+  muro 8
+  roto 3
+  altar 6 4
+  adorno ventanales
+  esparce mueble_roto 2 2
+
+# 4. El gabinete de los regalos y el salón del Pretendiente.
+sala gabinete
+  en 40 12 376
+  forma irregular 16 16
+  tema gabinete
+  muro 10
+  techo
+  adorno regalos
+  adorno carnes
+  adorno retratos
+  esparce regalos 6 1
+  esparce maniqui 2 2
+
+sala salon
+  en 40 12 424
+  forma redonda 20 20
+  tema gabinete
+  muro 14
+  techo
+  pilares 9
+  pon anillo -12 14
+  pon anillo 12 14
+  adorno cortinajes
+  adorno lamparas
+  adorno ventanales
+  adorno carnes
+  altar -15 -6
+
+union sacristia cortinas pasillo
+  puerta sacristia_sale principio
+union cortinas retratos pasillo
+  por 18 260
+  puerta cortinas_sale principio
+union retratos balcon pasillo
+  puerta retratos_sale principio
+union balcon mirador puente velo
+union mirador gabinete pasillo
+  por 20 366
+  puerta mirador_sale principio
+union gabinete salon pasillo
+  puerta gabinete_sale principio

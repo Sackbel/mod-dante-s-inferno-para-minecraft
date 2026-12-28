@@ -151,6 +151,19 @@ public final class Registros {
     public static final DeferredBlock<Block> PAPELES = BLOQUES.registerBlock("papeles", Block::new,
             pieza(MapColor.SAND).noCollission().noOcclusion());
 
+    /** Atrezo del segundo círculo. Las cortinas, los retratos y lo que hay en las mesas se atraviesan. */
+    public static final DeferredBlock<Estampa> AMANTES = BLOQUES.registerBlock("amantes", p -> new Estampa(p, 24, 20, 8, 24),
+            pieza(MapColor.STONE).noOcclusion());
+    public static final DeferredBlock<Estampa> NOVIA = BLOQUES.registerBlock("novia", p -> new Estampa(p, 24, 24, 18, 24),
+            pieza(MapColor.SNOW).noOcclusion());
+    public static final DeferredBlock<Estampa> RETRATO = BLOQUES.registerBlock("retrato", p -> new Estampa(p, 16),
+            pieza(MapColor.GOLD).noCollission().noOcclusion());
+    public static final DeferredBlock<Estampa> CORTINA = BLOQUES.registerBlock("cortina", p -> new Estampa(p, 16),
+            pieza(MapColor.COLOR_RED).noCollission().noOcclusion());
+    public static final DeferredBlock<Estampa> BANQUETE = BLOQUES.registerBlock("banquete", p -> new Estampa(p, 8),
+            pieza(MapColor.GOLD).noCollission().noOcclusion());
+    public static final DeferredBlock<Block> CARNE = BLOQUES.registerBlock("carne", Block::new, pieza(MapColor.CRIMSON_HYPHAE).lightLevel(e -> 3));
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

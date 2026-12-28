@@ -180,6 +180,7 @@ public final class Circulo extends Mapa {
 
     @Override public Ambiente ambiente() { return luz != null ? luz : zonaActual().ambiente; }
     @Override public boolean segundasArmas() { return zonaActual().segundas; }
+    @Override public boolean segundaDe(Hermano h) { return zonaActual().segundas || h == Hermano.SEPULTURERO && zonaActual().farol; }
     @Override protected int inicio(int zona) { return obra.zonas.get(zona).punto.getZ(); }
     @Override public Vec3 puntoDeControl(int lado) { return alLado(centro(zonaActual().punto), zonaActual().giro, lado * 0.9); }
 
@@ -463,6 +464,7 @@ public final class Circulo extends Mapa {
             mover(puente, true, true);
             tendidos.put(puente, r.n());
         }
+        for (Hilo h : hilos()) if (h.accion != null) h.accion.campana(this, p);
         for (Hilo h : hilos()) {
             Orden o = h.actual();
             if (o == null || o.tipo() != Orden.Tipo.TOCAR || !p.equals(obra.campanas.get(o.nombre()))) continue;

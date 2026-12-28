@@ -3,4 +3,4 @@
 incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt tramo6.txt tramo7.txt tramo8.txt zonas.txt
 altura 200
 ambiente limbo
-siguiente 0
+siguiente 12

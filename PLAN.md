@@ -209,6 +209,11 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
 
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 
+## Fase 6: segundo círculo
+
+Entregas: escenario y recorrido (hecho en la 0.23.0), enemigos y peleas, jefes menores, escenas y conversaciones, y jefe.
+A petición del usuario, la ambientación manda: salas con detalle que dan ganas de mirar.
+
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.

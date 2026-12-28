@@ -1,0 +1,136 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+pieza amantes
+  letra a na:amantes[facing=north,tipo=0]
+  letra p polished_andesite
+  capa .p.|ppp|.p.
+  capa ...|.a.|...
+
+pieza abrazo_caido
+  letra a na:amantes[facing=north,tipo=2]
+  capa a
+
+pieza fundidos
+  letra a na:amantes[facing=north,tipo=3]
+  letra c na:carne
+  letra v redstone_wire
+  capa .c.|cac|.c.
+
+pieza maniqui
+  letra a na:novia[facing=north,tipo=0]
+  capa a
+
+pieza maniqui_sin_cabeza
+  letra a na:novia[facing=north,tipo=1]
+  capa a
+
+pieza escombro
+  letra c cracked_stone_bricks
+  letra s stone_brick_slab
+  letra w stone_brick_wall
+  capa cs.|.cs|s..
+  capa w..|...|...
+
+pieza mueble_roto
+  letra p dark_oak_planks
+  letra s dark_oak_slab
+  letra f dark_oak_fence
+  capa ps.|f.s
+  capa s..|...
+
+pieza arbol_seco
+  letra t stripped_dark_oak_log
+  letra w dark_oak_fence
+  capa .....|.....|..t..|.....|.....
+  capa .....|.....|..t..|.....|.....
+  capa .....|.....|..w..|.....|.....
+  capa .....|..w..|..ww.|.....|.....
+  capa .....|.ww..|..w..|...ww|.....
+  capa w....|.w...|..w..|..w.w|.....
+  capa .....|w....|..w..|...w.|....w
+  capa .....|.....|..w..|.....|.....
+
+pieza fuente
+  letra w stone_brick_wall
+  letra c chiseled_stone_bricks
+  letra s stone_brick_slab
+  letra r na:carne
+  capa sssss|s...s|s...s|s...s|sssss
+  capa .....|.....|..c..|.....|.....
+  capa .....|.....|..r..|.....|.....
+  capa .....|..w..|.wcw.|..w..|.....
+
+pieza reclinatorio
+  letra s dark_oak_stairs[facing=south]
+  capa sss
+
+pieza candelabro
+  letra f polished_blackstone_wall
+  letra c candle[candles=4,lit=true]
+  capa f
+  capa f
+  capa c
+
+pieza lecho
+  letra r red_wool
+  letra w white_wool
+  letra f dark_oak_fence
+  letra s dark_oak_slab
+  capa fssf|.ww.|.rr.|.rr.|fssf
+  capa f..f|....|....|....|f..f
+  capa f..f|....|....|....|f..f
+  capa ssss|s..s|s..s|s..s|ssss
+
+pieza tocador
+  letra s dark_oak_slab[type=top]
+  letra c candle[candles=2,lit=true]
+  letra g glass_pane
+  capa sss
+  capa cgc
+
+pieza mesa_boda
+  letra m smooth_quartz_slab[type=top]
+  letra b na:banquete[facing=north,tipo=0]
+  letra t na:banquete[facing=north,tipo=1]
+  letra c na:banquete[facing=north,tipo=2]
+  letra d na:banquete[facing=north,tipo=3]
+  capa mmm|mmm|mmm|mmm|mmm
+  capa b.d|.c.|d.b|.t.|b.d
+
+pieza mesa_chica
+  letra m dark_oak_slab[type=top]
+  letra b na:banquete[facing=north,tipo=0]
+  letra c na:banquete[facing=north,tipo=2]
+  capa mmm
+  capa bcb
+
+pieza regalos
+  letra g gold_block
+  letra r red_wool
+  letra c chest[facing=north]
+  letra a gilded_blackstone
+  letra f flower_pot
+  capa gar|ca.|.gc
+  capa .rc|g..|...
+
+pieza anillo
+  letra g gold_block
+  capa .ggg.
+  capa g...g
+  capa g...g
+  capa .ggg.
+
+pieza pedestal_farol
+  letra p polished_blackstone
+  letra w polished_blackstone_wall
+  letra s soul_lantern
+  letra c candle[candles=4,lit=true]
+  capa c.c|.p.|c.c
+  capa ...|.w.|...
+  capa ...|.s.|...
+
+pieza campanario_roto
+  letra s deepslate_bricks
+  letra w deepslate_brick_wall
+  capa s.|..
+  capa s.|..
+  capa w.|..

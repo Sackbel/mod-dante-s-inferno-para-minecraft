@@ -1,0 +1,35 @@
+# Nivel 12: detalles de cerca.
+1: /nivel 12
+espera 200
+1: /sala porton 0 -13 0
+2: /sala jardin 14 6 110
+espera 100
+1: mira 0 -20
+2: mira 110 -4
+espera 20
+foto c1
+1: /zona 2
+espera 80
+1: /sala cortinas 6 -18 10
+2: /sala retratos 0 -12 0
+espera 80
+mira 0 -8
+foto c2
+1: /zona 3
+espera 80
+1: /sala gabinete 0 -12 0
+2: /sala salon -12 -8 -35
+espera 80
+foto c3
+1: /zona 4
+espera 80
+1: /sala pasillo_puertas 0 -13 0
+2: /sala comedor 0 -8 0
+espera 80
+foto c4
+1: /zona 6
+espera 80
+1: /sala vestidor 0 -10 0
+2: /sala novias -10 -4 -45
+espera 100
+foto c5

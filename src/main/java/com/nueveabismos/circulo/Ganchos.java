@@ -23,6 +23,8 @@ public final class Ganchos {
         boolean tick(Circulo c, List<ServerPlayer> todos);
         /** Adónde ha de ir ese hermano para que acabe, o null si basta con esperar. Lo usan las pruebas. */
         default Vec3 meta(Circulo c, Hermano h) { return null; }
+        /** Alguien golpea una campana mientras dura. */
+        default void campana(Circulo c, net.minecraft.core.BlockPos p) {}
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
         default void acabar(Circulo c) {}
     }

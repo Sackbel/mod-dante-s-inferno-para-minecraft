@@ -1,0 +1,106 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. Los aposentos.
+sala pasillo_puertas
+  en 4 12 452
+  forma rectangular 9 18
+  tema aposento
+  muro 8
+  techo
+  pilares 6
+  adorno puertas
+  adorno alfombra
+  adorno retratos
+
+sala alcoba
+  en -30 12 474
+  forma ochavada 16 15
+  tema aposento
+  muro 10
+  techo
+  pon lecho -7 3
+  pon tocador 9 8
+  adorno cortinajes
+  adorno ventanales
+  adorno carnes
+  esparce fundidos 2 2
+  esparce maniqui 2 2
+
+sala comedor
+  en -30 12 514
+  forma rectangular 13 14
+  tema aposento
+  muro 8
+  techo
+  pon mesa_chica 0 4
+  altar 9 -9
+  adorno retratos
+  adorno ventanales
+  adorno lamparas
+  esparce mueble_roto 2 2
+  esparce candelabro 3 2
+
+# 6. La escalera rota: se sube, por fuera y por dentro, con el viento de cara.
+sala pie
+  en 4 14 540
+  forma redonda 16 16
+  tema torre
+  muro 20
+  roto 7
+  adorno escalera
+  adorno horizonte
+  esparce escombro 4 2
+  esparce campanario_roto 3 2
+
+sala rellano_uno
+  en 36 21 574
+  forma ochavada 13 13
+  tema torre
+  muro 6
+  roto 4
+  adorno escalera
+  esparce escombro 2 2
+
+sala rellano_dos
+  en 2 28 608
+  forma ochavada 15 14
+  tema torre
+  muro 6
+  roto 4
+  campana viento_torre -9 0
+  pon escombro 6 4
+  pon escombro 6 -4
+  pon escombro 0 0
+  adorno horizonte
+  adorno escalera
+
+sala rellano_tres
+  en 36 35 640
+  forma ochavada 13 13
+  tema torre
+  muro 7
+  roto 4
+  altar 6 6
+  adorno escalera
+  esparce abrazo_caido 2 2
+  esparce escombro 2 2
+
+union salon pasillo_puertas pasillo
+  puerta salon_sale principio
+union pasillo_puertas alcoba pasillo
+  por -10 458
+  puerta puertas_sale principio
+union alcoba comedor pasillo
+  puerta alcoba_sale principio
+union comedor pie pasillo
+  por -14 542
+  puerta comedor_sale principio
+union pie rellano_uno sendero
+  por 34 544
+  baranda
+union rellano_uno rellano_dos sendero
+  por 30 602
+  por 26 594
+  baranda
+union rellano_dos rellano_tres sendero
+  por 6 634
+  baranda

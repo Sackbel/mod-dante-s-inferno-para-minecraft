@@ -1,0 +1,99 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema calzada
+  suelo stone_bricks*3 cracked_stone_bricks*2 mossy_stone_bricks tuff
+  hondo stone*3 tuff*2
+  muro stone_bricks*4 cracked_stone_bricks*2 mossy_stone_bricks*2 tuff_bricks
+  pilar polished_tuff
+  remate stone_brick_slab
+  techo tuff_bricks*3 stone_bricks
+  luz lantern
+  escalon stone_brick_slab
+  baranda stone_brick_wall
+
+tema jardin
+  suelo podzol*3 coarse_dirt*2 moss_block mossy_cobblestone
+  hondo dirt*2 stone
+  muro mossy_stone_bricks*3 stone_bricks*2 cracked_stone_bricks mossy_cobblestone
+  pilar mossy_stone_bricks
+  remate mossy_stone_brick_slab
+  techo tuff_bricks
+  luz soul_lantern
+  escalon mossy_stone_brick_slab
+  baranda mossy_stone_brick_wall
+
+tema capilla
+  suelo polished_diorite*3 calcite*2 polished_blackstone
+  hondo calcite stone
+  muro calcite*4 diorite*2 cracked_stone_bricks
+  pilar quartz_pillar
+  remate smooth_quartz_slab
+  techo calcite*3 diorite
+  luz candle[candles=4,lit=true]
+  escalon smooth_quartz_slab
+  baranda diorite_wall
+
+tema galeria
+  suelo dark_oak_planks*4 spruce_planks
+  hondo dark_oak_planks stone
+  muro red_nether_bricks*3 nether_bricks*2 red_terracotta
+  pilar stripped_crimson_stem
+  remate dark_oak_slab
+  techo dark_oak_planks*3 crimson_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema gabinete
+  suelo dark_oak_planks*4 mangrove_planks*2 cherry_planks
+  hondo dark_oak_planks stone
+  muro pink_terracotta*4 magenta_terracotta na:carne
+  pilar stripped_cherry_log
+  remate cherry_slab
+  techo dark_oak_planks*3 cherry_planks
+  luz lantern
+  escalon cherry_slab
+  baranda cherry_fence
+
+tema aposento
+  suelo spruce_planks*4 stripped_spruce_wood
+  hondo dark_oak_planks stone
+  muro white_terracotta*5 light_gray_terracotta*2 stripped_birch_wood
+  pilar stripped_spruce_log
+  remate spruce_slab
+  techo spruce_planks*3 dark_oak_planks
+  luz candle[candles=3,lit=true]
+  escalon spruce_slab
+  baranda spruce_fence
+
+tema torre
+  suelo deepslate_tiles*3 polished_deepslate*2 cracked_deepslate_tiles
+  hondo deepslate
+  muro deepslate_bricks*4 cracked_deepslate_bricks*2 cobbled_deepslate
+  pilar polished_deepslate
+  remate deepslate_brick_slab
+  techo deepslate_bricks
+  luz soul_lantern
+  escalon deepslate_brick_slab
+  baranda deepslate_brick_wall
+
+tema banquete
+  suelo polished_blackstone*2 smooth_quartz*2 red_nether_bricks
+  hondo blackstone
+  muro calcite*4 white_terracotta*2 cracked_stone_bricks
+  pilar chiseled_quartz_block
+  remate smooth_quartz_slab
+  techo dark_oak_planks*2 crimson_planks
+  luz lantern
+  escalon smooth_quartz_slab
+  baranda diorite_wall
+
+tema ojo
+  suelo calcite*4 smooth_quartz*2 diorite
+  hondo calcite*2 tuff
+  muro calcite
+  pilar quartz_pillar
+  remate smooth_quartz_slab
+  techo calcite
+  luz soul_lantern
+  escalon smooth_quartz_slab
+  baranda diorite_wall

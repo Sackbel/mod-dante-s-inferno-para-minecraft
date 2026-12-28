@@ -1,5 +1,9 @@
 package com.nueveabismos.prueba;
 
+import net.minecraft.world.InteractionHand;
+import com.nueveabismos.combate.Arma;
+import com.nueveabismos.circulo.Velado;
+import com.nueveabismos.circulo.Vendaval;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.nueveabismos.entidad.Juez;
@@ -730,6 +734,52 @@ public final class PruebasCirculos {
         }
         prueba.assertTrue(z.condenado() != null && cargado(z.condenado()) && cargado(el) != cargado(otro), "carga a uno y le alza el mazo");
         return z.condenado();
+    }
+
+    // --- El segundo círculo ----------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "circulo20", timeoutTicks = 400)
+    public static void elFarolLoLlevaSoloElSepulturero(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo antes = circulo(prueba, Circulos.BASE + 2, "segundo", Progreso.leer(datos(Circulos.BASE + 2, 1)), List.of(el, otro));
+            prueba.assertFalse(antes.segundaDe(Hermano.SEPULTURERO), "en la capilla aún no");
+            Circulo c = circulo(prueba, Circulos.BASE + 2, "segundo", Progreso.leer(datos(Circulos.BASE + 2, 2)), List.of(el, otro));
+            prueba.assertTrue(c.segundaDe(Hermano.SEPULTURERO) && !c.segundaDe(Hermano.CAMPANERO), "desde la galería, solo Daniel");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo21", timeoutTicks = 400)
+    public static void elVendavalSoloAmainaConLaCampanaYTerminaAlLlegar(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 2, "segundo", Progreso.leer(datos(Circulos.BASE + 2, 5)), List.of(el, otro));
+            Vendaval v = new Vendaval();
+            v.empezar(c, List.of("rellano_dos", "8", "9", "viento_torre"));
+            for (ServerPlayer j : List.of(el, otro)) en(j, c.en("rellano_dos", -9, 0, -9));
+            prueba.assertFalse(v.tick(c, List.of(el, otro)), "sin llegar no acaba");
+            en(el, c.en("rellano_dos", 6, 0, 4));
+            prueba.assertFalse(v.resguardado(c, el) && v.resguardado(c, otro), "a cielo abierto no hay dónde taparse");
+            for (ServerPlayer j : List.of(el, otro)) en(j, v.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(v.tick(c, List.of(el, otro)), "con los dos allí, pasado");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo22", timeoutTicks = 400)
+    public static void elPuenteVeladoSoloExisteJuntoAlFarol(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 2, "segundo", Progreso.leer(datos(Circulos.BASE + 2, 2)), List.of(el, otro));
+            c.levantarCerca("balcon");
+            for (ServerPlayer j : List.of(el, otro)) en(j, c.en("balcon", 0, 0, -4));
+            Velado v = new Velado();
+            v.empezar(c, List.of("velo", "mirador", "0", "-4"));
+            BlockPos cerca = BlockPos.containing(c.en("balcon", 0, -1, 14)), lejos = BlockPos.containing(c.en("balcon", 0, -1, 26));
+            v.tick(c, List.of(el, otro));
+            prueba.assertTrue(prueba.getLevel().getBlockState(cerca).isAir(), "sin Farol no hay nada");
+            el.setItemInHand(InteractionHand.MAIN_HAND, Arma.FAROL.objeto().getDefaultInstance());
+            en(el, c.en("balcon", 0, 0, 12));
+            v.tick(c, List.of(el, otro));
+            prueba.assertTrue(prueba.getLevel().getBlockState(cerca).is(Registros.PUENTE.get()), "a su luz, sí");
+            prueba.assertTrue(prueba.getLevel().getBlockState(lejos).isAir(), "más allá, no");
+        });
     }
 
     // --- Ayudas ----------------------------------------------------------------------------------------

@@ -1,0 +1,45 @@
+# Nivel 12: un repaso por las salas.
+1: /nivel 12
+espera 200
+mira 0 -6
+foto b1
+1: /sala porton 0 -13 0
+2: /sala jardin 14 0 90
+espera 100
+foto b2
+1: /zona 1
+espera 80
+1: /sala nave 0 -24 0
+2: /sala sacristia -7 -5 -60
+espera 80
+foto b3
+1: /zona 2
+espera 80
+1: /sala cortinas 0 -20 0
+2: /sala balcon 0 -6 0
+espera 80
+foto b4
+1: /zona 3
+espera 80
+1: /sala gabinete -10 -10 -45
+2: /sala salon 0 -17 0
+espera 80
+foto b5
+1: /zona 5
+espera 80
+1: /sala pie 0 -11 0
+2: /sala rellano_dos 9 0 90
+espera 100
+foto b6
+1: /zona 6
+espera 80
+1: /sala banquete 0 -19 0
+2: /sala novias 0 -17 0
+espera 100
+foto b7
+1: /zona 7
+espera 80
+1: /sala ojo 0 -23 0
+2: /sala alcoba 10 0 90
+espera 100
+foto b8

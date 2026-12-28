@@ -1,0 +1,45 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "a": "nueveabismos:block/cortina_roja",
+  "b": "nueveabismos:block/cortina_marfil",
+  "c": "nueveabismos:block/cortina_roja_rota",
+  "d": "nueveabismos:block/cortina_marfil_rota",
+  "particle": "nueveabismos:block/cortina_roja"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    7.6
+   ],
+   "to": [
+    16,
+    16,
+    8.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#c"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#c"
+    }
+   }
+  }
+ ]
+}

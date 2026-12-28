@@ -794,3 +794,100 @@ textura('papeles',hojas)
 bloque('papeles',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/papeles','particle':'nueveabismos:block/papeles'},
  'elements':[{'from':[0,.3,0],'to':[16,.3,16],'faces':{k:{'uv':[0,0,16,16],'texture':'#t'} for k in('up','down')}}]},
  {'':[{'model':'nueveabismos:block/papeles','y':a} if a else {'model':'nueveabismos:block/papeles'} for a in(0,90,180,270)]})
+
+# --- 0.23.0: atrezo del segundo círculo ----------------------------------------------------------
+def carne(im):
+    noise(im,0,0,16,16,(92,30,36),9)
+    for _ in range(7):
+        x,y=random.randint(0,15),random.randint(0,15)
+        for _ in range(9):
+            px(im,x%16,y%16,(146,52,56)); px(im,(x+1)%16,y%16,(58,16,26))
+            x+=random.choice((-1,0,1)); y+=1
+    for _ in range(5): px(im,random.randint(0,15),random.randint(0,15),(196,112,110))
+textura('carne',carne)
+bloque('carne',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/carne'}})
+def marmol(im):
+    noise(im,0,0,16,16,(188,176,170),8)
+    for x0 in(3,11):
+        x=x0
+        for y in range(16):
+            px(im,x%16,y,(132,80,82)); x+=random.choice((-1,0,0,1))
+textura('amantes',marmol)
+def rostro(im):
+    marmol(im)
+    for x in(4,5,10,11): px(im,x,6,(92,72,74))
+    for x in range(6,10): px(im,x,11,(120,86,86))
+textura('amantes_cara',rostro)
+def tela(c,roto=0):
+    def f(im):
+        tono=[random.choice((-22,-8,4,14)) for _ in range(16)]
+        for x in range(16):
+            for y in range(16): px(im,x,y,[k+tono[x]+random.randint(-5,5) for k in c])
+        if roto:
+            for x in range(16):
+                for y in range(16-random.randint(0,roto),16): im.putpixel((x,y),(0,0,0,0))
+            for _ in range(roto*2):
+                x,y=random.randint(1,14),random.randint(2,14); im.putpixel((x,y),(0,0,0,0)); im.putpixel((x,y-1),(0,0,0,0))
+    return f
+textura('velo',tela((216,208,194),4))
+textura('vestido',tela((206,198,182)))
+textura('cortina_roja',tela((124,24,34)))
+textura('cortina_marfil',tela((196,182,160)))
+textura('cortina_roja_rota',tela((104,18,30),7))
+textura('cortina_marfil_rota',tela((180,166,146),7))
+def recortado(tex,els):
+    return {'ambientocclusion':False,'render_type':'minecraft:cutout','textures':dict({k:'nueveabismos:block/'+v for k,v in tex.items()},particle='nueveabismos:block/'+next(iter(tex.values()))),'elements':els}
+def variantes(nombre,tex,tipos):
+    for i,el in enumerate(tipos): dump(recortado(tex,el),A+f'models/block/{nombre}_{i}.json')
+    dump({'variants':{f'facing={f},tipo={i}':dict({'model':f'nueveabismos:block/{nombre}_{i}'},**({'y':g} if g else {})) for f,g in GIROS.items() for i in range(4)}},A+f'blockstates/{nombre}.json')
+def plano(t):
+    return [{'from':[0,0,7.6],'to':[16,16,8.4],'faces':{k:{'uv':[0,0,16,16],'texture':'#'+t} for k in('north','south')}}]
+variantes('cortina',{'a':'cortina_roja','b':'cortina_marfil','c':'cortina_roja_rota','d':'cortina_marfil_rota'},[plano(t) for t in 'abcd'])
+def c(a,b,t='t',f=None): return caras(a,b,t,f)
+peana=lambda:c([1,0,3],[15,3,13])
+def pareja(alto):
+    k=alto
+    e=[peana(),
+       c([2.5,3,5],[7.5,3+11*k,11]), c([8.5,3,5],[13.5,3+10*k,11]),
+       c([3.5,3+11*k,5.5],[8.2,3+19*k,10.5]), c([7.8,3+10*k,5.5],[12.5,3+17*k,10.5]),
+       c([4.6,3+19*k,5],[9,3+24*k,10],'t','f'), c([7.6,3+17.5*k,4.6],[11.8,3+22.5*k,9.4],'t','f'),
+       girado(c([2,3+14*k,3.4],[13,3+16*k,5.6]),'z',-22.5,(8,3+15*k,4)), girado(c([3,3+12*k,10.4],[14,3+14*k,12.6]),'z',22.5,(8,3+13*k,11))]
+    return e
+tumbados=[c([0,0,2],[16,2,14]),c([2,2,4],[13,6,9]),c([3,2,8],[15,5.5,12.5]),c([13,2,3.5],[16,7,7.5],'t','f'),c([0,2,8],[3.6,7,12],'t','f'),girado(c([5,5.5,3],[11,7,12]),'y',22.5,(8,6,8))]
+unidos=pareja(1)+[c([1,3,6],[3,12,8],'k'),c([13,3,9],[15,16,11],'k'),c([4,3,3],[12,6,5],'k'),c([6,8,4],[10,14,12],'k')]
+variantes('amantes',{'t':'amantes','f':'amantes_cara','k':'carne'},[pareja(1),pareja(.7),tumbados,unidos])
+def maniqui(cabeza,k=1,brazos=False):
+    e=[c([1.5,0,2],[14.5,4*k,14],'v'),c([3,4*k,3.5],[13,9*k,12.5],'v'),c([4.5,9*k,5],[11.5,14*k,11],'v'),
+       c([5.4,14*k,6],[10.6,17*k,10],'v'),c([4.4,17*k,5.6],[11.6,23*k,10.4],'v'),c([7,23*k,7],[9,25*k,9],'t')]
+    if cabeza: e+=[c([5.2,25*k,5.2],[10.8,30*k,10.8],'t'),c([4.6,19*k,11],[11.4,31*k,11.6],'o'),c([5,30*k,5],[11,31*k,11],'o'),c([4.6,21*k,4.6],[11.4,30.4*k,5.1],'o')]
+    if brazos: e+=[c([2.6,21*k,-2],[4.4,22.6*k,7],'t'),c([11.6,21*k,-2],[13.4,22.6*k,7],'t')]
+    else: e+=[girado(c([2.6,14*k,7],[4.4,22*k,9],'t'),'z',-22.5,(3.5,22*k,8)),girado(c([11.6,14*k,7],[13.4,22*k,9],'t'),'z',22.5,(12.5,22*k,8))]
+    return e
+variantes('novia',{'v':'vestido','t':'amantes','o':'velo'},[maniqui(True),maniqui(False),maniqui(True,.72),maniqui(True,1,True)])
+def lienzo_viejo(cual):
+    def f(im):
+        noise(im,0,0,16,16,((52,34,30),(30,38,44),(44,40,26),(46,24,34))[cual],6)
+        for y in range(3,14):
+            for x in range(4,12):
+                if (x-7.5)**2/13+(y-6.5)**2/12<1 or (y>9 and abs(x-7.5)<2+(y-9)): px(im,x,y,(176,150,132) if y<10 else ((90,30,38),(38,44,70),(60,66,40),(30,24,28))[cual])
+        for _ in range(4):
+            x,y=random.randint(4,9),random.randint(3,6)
+            for d in range(5): px(im,x+d//1,y+d,(214,204,190) if cual%2 else (20,12,14))
+    return f
+for i in range(4): textura(f'retrato_{i}',lienzo_viejo(i))
+textura('marco',lambda im:noise(im,0,0,16,16,(164,126,52),22))
+variantes('retrato',{'m':'marco','a':'retrato_0','b':'retrato_1','c':'retrato_2','d':'retrato_3'},
+ [[{'from':[2,1,15],'to':[14,15,16],'faces':{'north':{'uv':[0,0,16,16],'texture':'#'+t}}},c([1,0,14.5],[15,1.4,16],'m'),c([1,14.6,14.5],[15,16,16],'m'),c([1,1.4,14.5],[2.4,14.6,16],'m'),c([13.6,1.4,14.5],[15,14.6,16],'m')] for t in 'abcd'])
+textura('loza',lambda im:noise(im,0,0,16,16,(206,202,194),9))
+textura('tarta',tela((214,190,182)))
+textura('vino',lambda im:noise(im,0,0,16,16,(82,12,30),7))
+textura('cera',lambda im:noise(im,0,0,16,16,(212,196,150),8))
+textura('llama',lambda im:noise(im,0,0,16,16,(255,188,86),22))
+def vela(x,z,h): return [c([x,0,z],[x+1.4,h,z+1.4],'w'),brilla(c([x+.3,h,z+.3],[x+1.1,h+2,z+1.1],'f'),14)]
+def plato(x,z): return [c([x,0,z],[x+6,.6,z+6],'l'),c([x+1.6,.6,z+1.6],[x+4.4,1.6,z+4.4],'k')]
+def copa(x,z): return [c([x,0,z],[x+2.4,.5,z+2.4],'m'),c([x+.9,.5,z+.9],[x+1.5,3,z+1.5],'m'),c([x+.2,3,z+.2],[x+2.2,5,z+2.2],'m'),c([x+.5,5,z+.5],[x+1.9,5.2,z+1.9],'v')]
+variantes('banquete',{'l':'loza','k':'carne','m':'marco','v':'vino','w':'cera','f':'llama','p':'tarta'},
+ [plato(1,2)+plato(9,9)+copa(10,2)+copa(3,11),
+  [c([2,0,2],[14,1,14],'m'),c([3,1,3],[13,5,13],'p'),c([4.5,5,4.5],[11.5,9,11.5],'p'),c([6,9,6],[10,12,10],'p'),c([7.4,12,7.4],[8.6,14,8.6],'k')],
+  [c([5,0,5],[11,1,11],'m'),c([7.3,1,7.3],[8.7,9,8.7],'m'),c([2,8,7.4],[14,9,8.6],'m')]+[e for x in(2,7.3,12.6) for e in [c([x,9,7.4],[x+1.4,13,8.8],'w'),brilla(c([x+.3,13,7.7],[x+1.1,15,8.5],'f'),14)]],
+  copa(3,4)+[girado(c([7,0,8],[12,2,10],'m'),'y',45,(9,1,9))]+plato(8,1)+vela(12,12,4)])

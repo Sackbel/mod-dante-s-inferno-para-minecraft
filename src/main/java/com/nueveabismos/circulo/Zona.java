@@ -17,6 +17,8 @@ final class Zona {
     final int giro;
     /** Si a estas alturas ya deben llevar su segunda arma. */
     final boolean segundas;
+    /** Daniel ya lleva el Farol, aunque su hermano no tenga aún su segunda arma. */
+    boolean farol;
     final com.nueveabismos.juego.Ambiente ambiente;
     final List<Orden> ordenes;
     final List<Charla> charlas = new ArrayList<>();
@@ -33,9 +35,9 @@ final class Zona {
         this.ordenes = ordenes;
     }
 
-    /** «zona nombre [segundas]»; lo primero de debajo es siempre su punto de control. */
+    /** «zona nombre [segundas|farol]»; lo primero de debajo es siempre su punto de control. */
     static Zona leer(Obra o, Nodo n) {
-        n.hasta(n.tiene("segundas") ? 3 : 2);
+        n.hasta(n.tiene("segundas") || n.tiene("farol") ? 3 : 2);
         List<Nodo> pasos = new ArrayList<>(n.hijos()), charlas = pasos.stream().filter(h -> h.clave().equals("charla")).toList();
         pasos.removeAll(charlas);
         var ambiente = o.ambiente;
@@ -56,6 +58,7 @@ final class Zona {
         if (l.size() < 2 || l.get(0).tipo() != Orden.Tipo.PUNTO) throw n.fallo("una zona empieza por «punto» y sigue con lo que hay que hacer");
         Zona z = new Zona(n, l.get(0).donde(), l.get(0).n(), n.tiene("segundas"), ambiente, l.subList(1, l.size()));
         z.compania = compania;
+        z.farol = n.tiene("farol");
         for (Nodo c : charlas) {
             // charla sala x z radio frases...
             Sala s = o.sala(c, 1);

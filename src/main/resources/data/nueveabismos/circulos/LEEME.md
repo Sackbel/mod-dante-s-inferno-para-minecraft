@@ -68,6 +68,9 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 Reglas de pelea para cualquier círculo (`circulo/Reglas.java`): `java leccion [espera] golpe parry...` (consejos, `pista.leccion.*`), `java desprendimiento cada`
 (caen piedras), `java llamado` (todos van a por uno, por turnos) y `java tapar cuántos x z x z` (ataúdes abiertos de los que salen Rastreros hasta que los tapan).
 
+Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
+`java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
+
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).
 
