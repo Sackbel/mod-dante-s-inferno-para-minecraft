@@ -35,7 +35,7 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
-| 4 | Cooperativo completo: puntos de control y desconexiones | **Sigue** |
+| 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, niveles y árbol de habilidades | **Sigue** (0.8.0 y 0.9.0) |
 | – | Guion completo de la historia | Pendiente, antes de la 5 |
 | 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
 | 6 | Círculos 2 a 5 | Pendiente |
@@ -103,6 +103,30 @@ Los desbloqueos y mejoras por historia llegan al construir cada círculo.
 | Arco | Tres flechas al final del combo · la explosión deja el suelo ardiendo · la flecha cargada gana daño por enemigo atravesado · la lluvia dura más y frena |
 
 Los modelos de las armas ya son los definitivos: tres formas por arma.
+
+## Fase 4: partidas y progreso
+
+Pedido por el usuario: árbol de habilidades, sistema de niveles, sistema de dificultad, elector de dificultad
+y forma de borrar partidas. Se hace en dos entregas, cada una en su propia conversación. Lo marcado como
+*propuesta* se detalla y se confirma al empezar la entrega.
+
+### 0.8.0: partidas y dificultad
+
+- **Borrar partidas:** desde la lista de partidas del menú, con confirmación. Solo se ven y se borran las del mod.
+- **Elector de dificultad:** al crear una partida. La elige quien la crea y vale para los dos.
+- **Sistema de dificultad.** *Propuesta:* tres o cuatro niveles que cambian la vida, el daño y la agresividad de los
+  enemigos y el tiempo para levantar al hermano. La ventana de parry nunca baja de 0,15 s y el círculo rojo sigue
+  siendo solo para pesados, élites y jefes.
+- **Puntos de control y desconexiones** completos, que ya estaban en esta fase.
+
+### 0.9.0: niveles y árbol de habilidades
+
+- **Sistema de niveles:** cada hermano gana experiencia y sube de nivel. *Propuesta:* la experiencia es para los dos,
+  como las almas, y el nivel abre filas nuevas del árbol; las almas compran las habilidades.
+- **Árbol de habilidades:** pantalla con ramas, filas por nivel, habilidades unidas por líneas y descripción de la
+  elegida. La referencia es el árbol de *Dante's Inferno*, solo por su organización: ramas, nombres y arte son propios.
+  *Propuesta:* se abre en los altares de ánimas, cada hermano tiene una rama por arma y otra propia (vida, Furia,
+  cooperación), y las 16 mejoras de la 0.7.0 pasan a ser habilidades del árbol sin perder lo ya comprado.
 
 ## Reglas cooperativas
 
