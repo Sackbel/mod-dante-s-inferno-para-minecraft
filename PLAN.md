@@ -58,7 +58,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `guion/` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.17.0) |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.18.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -204,7 +204,7 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
      nadie se queda atrapado y `Circulo`, que hereda de `Mapa`, lo pasa al mundo poco a poco y lleva las zonas.
    - Lo único de cada círculo (mecánicas propias, jefe, momentos clave) sigue siendo Java, enganchado por nombre con `Ganchos`.
    - `PruebasCirculos` vale para cualquiera que se añada: se anda, se juega entero y se vuelve a cada punto de control.
-2. **Primer círculo**, en varias entregas: escenario y recorrido; enemigos y peleas; escenas y conversaciones; jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
+2. **Primer círculo**, en varias entregas: escenario y recorrido (hecho en la 0.18.0); enemigos y peleas; escenas y conversaciones; jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
 
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 

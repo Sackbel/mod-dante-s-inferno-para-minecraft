@@ -83,9 +83,7 @@ public final class Obra {
                 case "altura" -> altura = n.numero(1, "altura");
                 case "siguiente" -> siguiente = n.numero(1, "nivel");
                 case "ambiente" -> {
-                    try {
-                        ambiente = Ambiente.valueOf(n.palabra(1, "ambiente").toUpperCase(Locale.ROOT));
-                    } catch (IllegalArgumentException e) { throw n.fallo("no hay ambiente «" + n.palabras().get(1) + "»"); }
+                    ambiente = ambiente(n);
                 }
                 case "tema" -> apuntar(temas, n, Tema.leer(n));
                 case "pieza" -> apuntar(figuras, n, Figura.leer(n));
@@ -126,6 +124,12 @@ public final class Obra {
             boolean ultima = z == zonas.get(zonas.size() - 1), sale = !z.ordenes.isEmpty() && z.ordenes.get(z.ordenes.size() - 1).tipo() == Orden.Tipo.SALIDA;
             if (ultima != sale) throw z.nodo.fallo(ultima ? "la última zona debe acabar en «salida»" : "solo la última zona acaba en «salida»");
         }
+    }
+
+    static Ambiente ambiente(Nodo n) {
+        try {
+            return Ambiente.valueOf(n.sinHijos().palabra(1, "ambiente").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) { throw n.fallo("no hay ambiente «" + n.palabras().get(1) + "»"); }
     }
 
     private static <T> void apuntar(Map<String, T> donde, Nodo n, T que) {
@@ -313,6 +317,8 @@ public final class Obra {
                 case "reja" -> tipo = Puerta.Tipo.REJA;
                 case "zarza" -> tipo = Puerta.Tipo.ZARZA;
                 case "roca" -> tipo = Puerta.Tipo.ROCA;
+                case "ataudes" -> tipo = Puerta.Tipo.ATAUDES;
+                case "cajones" -> tipo = Puerta.Tipo.CAJONES;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
                 case "abierta" -> abierta = true;
@@ -457,6 +463,24 @@ public final class Obra {
                 int[] p = sitio(s, n, 1);
                 colgar(s.tema, p[0], s.y + n.numero(3, "alto"), p[1]);
             }
+            // compuerta nombre x z x z alto [tipo] [abierta]
+            case "compuerta" -> {
+                int[] p = sitio(s, n, 2), q = sitio(s, n, 4);
+                int alto = n.numero(6, "alto");
+                boolean abierta = n.tiene("abierta");
+                String t = n.largo() > 7 && !n.palabras().get(7).equals("abierta") ? n.palabras().get(7) : "reja";
+                n.hasta(7 + (n.largo() > 7 && t.equals(n.palabras().get(7)) ? 1 : 0) + (abierta ? 1 : 0));
+                Puerta.Tipo tipo;
+                try {
+                    tipo = Puerta.Tipo.valueOf(t.toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException e) { throw n.fallo("no hay puerta «" + t + "»"); }
+                Puerta c = new Puerta(n.palabra(1, "nombre"), tipo, abierta);
+                for (int x = Math.min(p[0], q[0]); x <= Math.max(p[0], q[0]); x++) for (int z = Math.min(p[1], q[1]); z <= Math.max(p[1], q[1]); z++) {
+                    for (int y = 1; y <= alto; y++) c.celdas.add(BlockPos.asLong(x, s.y + y, z));
+                    ocupado.add(new int[] {x, s.y, z, 1});
+                }
+                apuntarPuerta(n, c);
+            }
             case "adorno" -> Ganchos.adorno(n, n.palabra(1, "nombre")).poner(this, s);
             default -> throw n.fallo("no se entiende «" + n.clave() + "» en una sala");
         }
@@ -508,4 +532,9 @@ public final class Obra {
     // --- Para los adornos escritos en Java ----------------------------------------------------
 
     public void bloque(int x, int y, int z, BlockState b) { lienzo.poner(x, y, z, b); }
+    BlockState hay(int x, int y, int z) { return lienzo.en(x, y, z); }
+    /** Ni en la boca de un camino ni encima de algo que se usa. */
+    boolean libreDePaso(int x, int y, int z, int radio) { return !estorba(x, y, z, radio); }
+    /** Suelo llano de esa sala, sin nada encima y lejos de los pasos y de lo que se usa. */
+    boolean libre(Sala s, int x, int z, int radio) { return s.borde(x, z) < -1 - radio && !estorba(x, s.y, z, radio) && llano(s, x, z, radio); }
 }

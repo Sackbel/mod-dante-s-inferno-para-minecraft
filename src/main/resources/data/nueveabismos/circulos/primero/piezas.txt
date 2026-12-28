@@ -1,0 +1,178 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Atrezo. «na:lapida», «na:ataud» y «na:anima» miran hacia «facing» y tienen cuatro variantes en «tipo».
+pieza tumba
+  letra l na:lapida[facing=south,tipo=0]
+  letra t soul_soil
+  bajo .|t|t
+  capa l|.|.
+
+pieza tumba_rota
+  letra l na:lapida[facing=south,tipo=1]
+  letra t soul_soil
+  letra a na:ataud[facing=north,tipo=3]
+  bajo ..|t.|t.
+  capa l.|.a|..
+
+pieza ataud
+  letra a na:ataud[facing=north,tipo=2]
+  capa .|a|.
+
+pieza ataud_abierto
+  letra a na:ataud[facing=north,tipo=3]
+  capa .|a|.
+
+pieza velatorio
+  letra a na:ataud[facing=north,tipo=2]
+  letra p polished_andesite
+  letra c candle[candles=3,lit=true]
+  capa c.c|.p.|c.c
+  capa ...|.a.|...
+
+pieza raigon
+  letra r mangrove_roots
+  letra m muddy_mangrove_roots
+  capa mr.|.mm|..r
+  capa .r.|..m|...
+  capa ...|..r|...
+
+pieza cirios
+  letra p polished_andesite
+  letra c candle[candles=4,lit=true]
+  letra d candle[candles=2,lit=true]
+  capa pd|dp
+  capa c.|..
+
+pieza corro
+  letra n na:anima[facing=south,tipo=2]
+  letra s na:anima[facing=north,tipo=0]
+  letra o na:anima[facing=east,tipo=1]
+  capa .n.|o..|.s.
+
+pieza taquilla
+  letra m polished_andesite
+  letra w tuff_bricks
+  letra b iron_bars
+  letra l lantern[hanging=true]
+  letra s stone_brick_slab[type=top]
+  letra t stone_brick_slab
+  capa wwwww|w...w|mmmmm
+  capa wwwww|w...w|w...w
+  capa wwwww|w.l.w|wbbbw
+  capa sssss|sssss|sssss
+  capa .....|ttttt|.....
+
+pieza cordon
+  letra p polished_blackstone_wall
+  letra c chain[axis=x]
+  capa p...p
+  capa pcccp
+
+pieza sillares
+  letra s smooth_stone
+  letra a polished_andesite
+  letra l smooth_stone_slab
+  capa ss.|ssa|.aa
+  capa s..|sl.|..a
+
+pieza andamio
+  letra p spruce_fence
+  letra t spruce_slab[type=top]
+  letra l lantern
+  capa*2 p.p|...|p.p
+  capa ttt|ttt|ttt
+  capa p.p|.l.|p.p
+  capa p.p|...|p.p
+  capa ttt|ttt|ttt
+
+pieza banco_taller
+  letra m spruce_planks
+  letra p spruce_fence
+  letra s stonecutter
+  letra l na:lapida[facing=south,tipo=0]
+  letra c lantern
+  capa pmp
+  capa s.c
+
+pieza a_medias
+  letra s stone
+  letra a andesite
+  letra p polished_andesite
+  letra l smooth_stone
+  capa aas|sas|sla
+  capa ps.|sal|.l.
+  capa .s.|spl|.l.
+  capa ...|.p.|.l.
+
+pieza huesos
+  letra b bone_block[axis=x]
+  letra c bone_block[axis=z]
+  letra v bone_block
+  letra o na:osario
+  capa bb.|.ov|c..
+  capa ...|.v.|...
+
+pieza pira
+  letra o na:osario
+  letra c candle[candles=4,lit=true]
+  capa ooo|ooo|ooo
+  capa .o.|ooo|.o.
+  capa ...|.o.|...
+  capa ...|.c.|...
+
+pieza estante
+  letra c na:cajones
+  letra b bookshelf
+  letra r stripped_dark_oak_log
+  letra s dark_oak_slab
+  capa rcbcr
+  capa*2 rcccr
+  capa rbccr
+  capa sssss
+
+pieza mesa
+  letra m dark_oak_planks
+  letra p dark_oak_fence
+  letra c candle[candles=3,lit=true]
+  letra h na:papeles
+  capa pmp
+  capa chh
+
+pieza legajos
+  letra c na:cajones
+  letra h na:papeles
+  capa ch.|hcc
+  capa h..|.c.
+
+pieza papelajos
+  letra h na:papeles
+  capa h.h|.h.|hh.
+
+pieza bancada
+  letra b spruce_stairs[facing=south]
+  letra n na:anima[facing=north,tipo=1]
+  capa bbbbb
+
+pieza ventanilla
+  letra p chiseled_tuff_bricks
+  letra m dark_oak_planks
+  letra b iron_bars
+  letra l lantern[hanging=true]
+  letra t tuff_bricks
+  letra h na:papeles
+  letra c na:cajones
+  capa ccccc|p...p|pmmmp
+  capa ccccc|p...p|phbhp
+  capa ccccc|p.l.p|pbbbp
+  capa ttttt|ttttt|ttttt
+
+pieza archivador
+  letra c na:cajones
+  letra h na:papeles
+  capa*2 cc
+  capa h.
+
+pieza guardia
+  letra b polished_blackstone
+  letra a na:ataud[facing=south,tipo=0]
+  capa bbb|bbb|bbb
+  capa ...|.a.|...

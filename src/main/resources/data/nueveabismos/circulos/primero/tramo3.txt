@@ -1,0 +1,114 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. Las lápidas en blanco: islas blancas sobre el vacío.
+sala isla_uno
+  en -8 -30 430
+  forma irregular 19 16
+  tema blanco
+  muro 0
+  hondo 7
+  adorno lapidas
+  adorno colosos
+  esparce tumba_rota 3
+
+sala isla_raiz
+  en -48 -32 462
+  forma redonda 11 10
+  tema blanco
+  muro 0
+  hondo 6
+  losa peso -4 0
+  pon velatorio 3 -5
+  esparce tumba 2
+
+sala isla_campana
+  en 32 -32 462
+  forma redonda 11 10
+  tema blanco
+  muro 0
+  hondo 6
+  campana lejana 3 -2
+  esparce tumba 2
+
+sala isla_dos
+  en -8 -32 504
+  forma redonda 21 18
+  tema blanco
+  muro 0
+  hondo 8
+  tarima -12 -2 -9 2 2
+  adorno lapidas
+  adorno colosos
+  esparce tumba_rota 3
+
+sala isla_tres
+  en -8 -36 554
+  forma ochavada 16 13
+  tema blanco
+  muro 0
+  hondo 6
+  losa contrapeso -9 0
+  campana cercana 9 1
+  adorno colosos
+  esparce tumba 4
+
+sala isla_cuatro
+  en -8 -36 606
+  forma ochavada 20 17
+  tema blanco
+  muro 0
+  hondo 8
+  altar 13 -4
+  adorno lapidas
+  adorno colosos
+  esparce tumba_rota 3
+
+# el suelo se va cayendo: las lápidas obligan a zigzaguear
+sala corredera
+  en -8 -39 674
+  forma rectangular 8 38
+  tema blanco
+  muro 0
+  hondo 2
+  bloques -7 1 -22 1 1 -22 na:lapida[facing=north,tipo=0]
+  bloques -1 1 -12 7 1 -12 na:lapida[facing=north,tipo=3]
+  bloques -7 1 -2 0 1 -2 na:lapida[facing=north,tipo=2]
+  bloques 0 1 8 7 1 8 na:lapida[facing=north,tipo=0]
+  bloques -4 1 18 4 1 18 na:lapida[facing=north,tipo=3]
+  adorno colosos
+
+sala rellano
+  en -8 -42 731
+  forma irregular 14 12
+  tema blanco
+  muro 0
+  hondo 6
+  altar 6 -3
+  pon velatorio -6 3
+  esparce tumba 3
+
+union isla_uno isla_raiz raices
+  por -30 450
+  puerta primera_raiz principio abierta
+union isla_uno isla_campana sendero
+  por 14 450
+  ancho 4
+  baranda
+  puerta orilla_campana principio
+union isla_raiz isla_dos raices
+  por -34 486
+  puerta segunda_raiz principio
+union isla_campana isla_dos puente tablas
+  por 18 486
+  ancho 4
+union isla_dos isla_tres sendero
+  baranda
+  puerta isla_dos_sale principio
+union isla_tres isla_cuatro puente pasarela
+  ancho 5
+union isla_cuatro corredera sendero
+  puerta isla_cuatro_sale principio
+union corredera rellano sendero
+union rellano talud sendero
+  tema cantera
+  baranda
+  puerta rellano_sale principio

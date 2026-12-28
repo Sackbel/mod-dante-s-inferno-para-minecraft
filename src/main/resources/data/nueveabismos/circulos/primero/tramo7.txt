@@ -1,0 +1,106 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. La antesala: ventanillas, bancos y nadie que atienda.
+sala ventanillas
+  en 78 -143 1562
+  forma rectangular 22 15
+  tema antesala
+  muro 10
+  techo
+  pon ventanilla -14 11 2
+  pon ventanilla 14 11 2
+  pon ventanilla -14 -11
+  pon ventanilla 14 -11
+  pon cordon 0 -3
+  pon bancada -7 1
+  pon bancada 7 1
+  adorno platillos
+  esparce papelajos 6
+
+sala espera
+  en 38 -145 1598
+  forma rectangular 19 16
+  tema antesala
+  muro 11
+  techo
+  altar -14 -10
+  pon bancada -11 -4
+  pon bancada 11 -4
+  pon bancada -11 5
+  pon bancada 11 5
+  pon guardia 0 12 2
+  adorno cola_suelta
+  esparce papelajos 5
+
+sala careos
+  en -2 -147 1638
+  forma cruz 21 19
+  tema antesala
+  muro 13
+  techo
+  adorno platillos
+  pon guardia -17 0 3
+  pon guardia 17 0 1
+  esparce archivador 4
+  esparce papelajos 4
+
+sala prueba
+  en -2 -149 1702
+  forma rectangular 11 29
+  tema antesala
+  muro 10
+  techo
+  bloques -10 1 -10 -2 1 -10 na:cajones
+  bloques -10 2 -10 -2 2 -10 na:cajones
+  bloques 2 1 1 10 2 1 na:cajones
+  bloques -10 1 12 -2 2 12 na:cajones
+  adorno platillos
+  pon velatorio 7 -24
+  esparce papelajos 5
+
+sala alguacil
+  en -2 -151 1770
+  forma redonda 25 22
+  tema antesala
+  muro 17
+  techo
+  pilares 7
+  adorno platillos
+  pon guardia -19 0 3
+  pon guardia 19 0 1
+  pon guardia -12 13
+  pon guardia 12 13
+
+sala vispera
+  en -2 -153 1820
+  forma ochavada 12 11
+  tema juzgado
+  muro 10
+  techo
+  altar 6 0
+  pon velatorio -6 0
+  esparce cirios 2
+
+union ventanillas espera pasillo
+  por 60 1586
+  puerta ventanillas_sale principio
+  puerta espera_entra abierta
+union espera careos pasillo
+  por 20 1626
+  puerta espera_sale principio
+  puerta careos_entra abierta
+union careos prueba pasillo
+  puerta careos_sale principio
+union prueba alguacil pasillo
+  ancho 6
+  alto 6
+  puerta prueba_sale principio
+  puerta alguacil_entra abierta
+union alguacil vispera pasillo
+  tema juzgado
+  puerta alguacil_sale principio
+union vispera juzgado pasillo
+  tema juzgado
+  ancho 7
+  alto 8
+  puerta vispera_sale principio ataudes
+  puerta juzgado_entra abierta ataudes

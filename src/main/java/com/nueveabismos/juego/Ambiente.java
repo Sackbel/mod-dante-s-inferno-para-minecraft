@@ -3,7 +3,9 @@ package com.nueveabismos.juego;
 /** Luz, cielo y niebla de cada parte del juego. Lo decide el servidor y lo pinta el cliente. */
 public enum Ambiente {
     /** El de los abismos: sin cielo y con niebla espesa. */
-    HONDO, TARDE, OCASO, NOCHE, ALBA, SIMA;
+    HONDO, TARDE, OCASO, NOCHE, ALBA, SIMA,
+    /** Al raso y sin cielo, gris por todas partes; y bajo techo, a la luz de las velas. */
+    LIMBO, OSARIO, ARCHIVO;
 
     private static final Ambiente[] TODOS = values();
 

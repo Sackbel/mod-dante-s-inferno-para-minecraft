@@ -15,10 +15,12 @@ final class Zona {
     final int giro;
     /** Si a estas alturas ya deben llevar su segunda arma. */
     final boolean segundas;
+    final com.nueveabismos.juego.Ambiente ambiente;
     final List<Orden> ordenes;
     final List<Charla> charlas = new ArrayList<>();
 
-    private Zona(Nodo nodo, BlockPos punto, int giro, boolean segundas, List<Orden> ordenes) {
+    private Zona(Nodo nodo, BlockPos punto, int giro, boolean segundas, com.nueveabismos.juego.Ambiente ambiente, List<Orden> ordenes) {
+        this.ambiente = ambiente;
         this.nodo = nodo;
         id = nodo.palabra(1, "nombre");
         this.punto = punto;
@@ -32,9 +34,14 @@ final class Zona {
         n.hasta(n.tiene("segundas") ? 3 : 2);
         List<Nodo> pasos = new ArrayList<>(n.hijos()), charlas = pasos.stream().filter(h -> h.clave().equals("charla")).toList();
         pasos.removeAll(charlas);
+        var ambiente = o.ambiente;
+        for (Nodo h : List.copyOf(pasos)) if (h.clave().equals("ambiente")) {
+            ambiente = Obra.ambiente(h);
+            pasos.remove(h);
+        }
         List<Orden> l = Orden.leer(o, pasos, null);
         if (l.size() < 2 || l.get(0).tipo() != Orden.Tipo.PUNTO) throw n.fallo("una zona empieza por «punto» y sigue con lo que hay que hacer");
-        Zona z = new Zona(n, l.get(0).donde(), l.get(0).n(), n.tiene("segundas"), l.subList(1, l.size()));
+        Zona z = new Zona(n, l.get(0).donde(), l.get(0).n(), n.tiene("segundas"), ambiente, l.subList(1, l.size()));
         for (Nodo c : charlas) {
             // charla sala x z radio frases...
             Sala s = o.sala(c.sinHijos(), 1);

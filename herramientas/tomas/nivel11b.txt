@@ -1,0 +1,46 @@
+# Nivel 11, segunda mitad.
+1: /nivel 11
+espera 120
+1: /zona 10
+espera 80
+1: /sala osario 0 -12 0
+2: /sala nicho_a2 3 -5 60
+espera 50
+foto b1
+1: /zona 11
+espera 60
+1: /sala costillar 0 -26 0
+2: /sala calavera -12 -6 -70
+espera 80
+foto b2
+1: /zona 13
+espera 80
+1: /sala recepcion 0 -10 0
+2: /sala laberinto -8 -20 -20
+espera 60
+foto b3
+1: /zona 15
+espera 60
+1: /sala nombres 0 -11 0
+2: /sala lectura 0 -15 0
+espera 60
+foto b4
+1: /zona 16
+espera 60
+1: /sala ventanillas 0 -13 0
+2: /sala espera 0 -13 0
+espera 60
+foto b5
+1: /zona 18
+espera 60
+1: /sala alguacil 0 -18 0
+2: /sala prueba 0 -26 0
+espera 60
+foto b6
+1: /zona 19
+espera 80
+1: /sala juzgado 0 -30 0
+2: /sala juzgado 14 -14 30
+mira 0 -14
+espera 50
+foto b7

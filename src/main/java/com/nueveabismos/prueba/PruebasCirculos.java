@@ -63,6 +63,8 @@ public final class PruebasCirculos {
             Progreso p = Progreso.leer(datos(n, 0));
             Circulo c = circulo(prueba, n, id, p, List.of(el, otro));
             Automata a = new Automata(c, List.of(el, otro));
+            for (int k = 0; k < 2000 && !c.levantado(); k++) c.tick();
+            prueba.assertTrue(c.levantado(), "todo lo que se ve queda levantado");
             int zona = -1, desde = 0, i = 0;
             for (; i < 200_000 && p.nivel() == n; i++) {
                 if (p.zona() != zona) {
@@ -73,8 +75,7 @@ public final class PruebasCirculos {
                 a.tick();
             }
             prueba.assertTrue(p.nivel() != n, "se sale de " + id);
-            prueba.assertTrue(a.enemigos > 0 && a.vivos <= Mapa.TOPE_VIVOS, "con sus peleas: " + a.enemigos + ", " + a.vivos + " a la vez");
-            prueba.assertTrue(c.levantado(), "y todo levantado");
+            prueba.assertTrue((a.enemigos > 0 || !c.conPeleas()) && a.vivos <= Mapa.TOPE_VIVOS, "con sus peleas: " + a.enemigos + ", " + a.vivos + " a la vez");
         }));
     }
 
@@ -150,6 +151,66 @@ public final class PruebasCirculos {
             el.setOnGround(false);
             en(el, c.en("carpa", 0, -20, 9));
             prueba.assertFalse(c.fuera(el), "por el agujero hay adonde caer");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo5", timeoutTicks = 400)
+    public static void elAtaudSeLlevaEntreLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, 3)), List.of(el, otro));
+            Vec3 caja = c.en("feretros", 0, 0, -9);
+            en(el, caja.add(1, 0, 0));
+            en(otro, caja.add(-1, 0, 0));
+            c.tick();
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) != null && c.faena(Hermano.CAMPANERO) != null, "se ofrece a los dos");
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            c.tick();
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) != null, "uno ya lo tiene y espera al otro");
+            c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+            for (int i = 0; i < 4; i++) {
+                en(el, caja.add(1, 0, i));
+                en(otro, caja.add(-1, 0, i));
+                c.tick();
+            }
+            en(otro, caja.add(-9, 0, 3));
+            c.tick();
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO) != null && c.faena(Hermano.CAMPANERO).donde().z > caja.z + 2, "si se separan, se queda donde iba");
+            prueba.assertFalse(c.abierta("feretros_sale"), "y la puerta sigue cerrada");
+            en(otro, caja.add(-1, 0, 3));
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+            for (int i = 3; i <= 20; i++) {
+                en(el, caja.add(1, 0, i));
+                en(otro, caja.add(-1, 0, i));
+                c.tick();
+            }
+            prueba.assertTrue(c.abierta("feretros_sale"), "al dejarlo en su sitio, se abre");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo6", timeoutTicks = 400)
+    public static void elSueloQueSeCaeSeRehaceSiUnoVuelve(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, 6)), List.of(el, otro));
+            for (int i = 0; i < 40; i++) c.tick();
+            BlockPos fila = BlockPos.containing(c.en("corredera", 0, -1, -30));
+            Vec3 a = c.en("corredera", 0, 0, -28);
+            en(el, a);
+            for (int i = 0; i < 60; i++) c.tick();
+            prueba.assertFalse(prueba.getLevel().getBlockState(fila).isAir(), "no empieza con uno solo");
+            en(otro, a);
+            for (int i = 0; i < 60; i++) c.tick();
+            prueba.assertTrue(prueba.getLevel().getBlockState(fila).isAir(), "con los dos dentro, se cae por detrás");
+            en(otro, c.en("isla_cuatro", 0, 0, 0));
+            c.tick();
+            prueba.assertFalse(prueba.getLevel().getBlockState(fila).isAir(), "si uno vuelve al punto, se rehace");
+            en(el, c.en("corredera", 0, 0, 36));
+            en(otro, c.en("corredera", 0, 0, 36));
+            c.tick();
+            en(el, c.en("rellano", 0, 0, 0));
+            en(otro, c.en("rellano", 0, 0, 0));
+            c.tick();
+            prueba.assertValueEqual(c.zona(), 7, "y al llegar los dos se sigue");
         });
     }
 
@@ -250,6 +311,10 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo2") public static void tras2(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo3") public static void antes3(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo3") public static void tras3(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo5") public static void antes5(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo5") public static void tras5(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo6") public static void antes6(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo6") public static void tras6(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo4") public static void antes4(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo4") public static void tras4(ServerLevel n) { limpiar(n); }
 }

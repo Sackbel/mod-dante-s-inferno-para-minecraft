@@ -6,6 +6,7 @@ import com.nueveabismos.entidad.FueraDeLaMano;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +30,7 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.CANTERO.get(), c -> new EnemigoRenderer<>(c, new CanteroModelo(c.getResourceManager()), 0.45F));
             e.registerEntityRenderer(Registros.ESCRIBANO.get(), c -> new EnemigoRenderer<>(c, new EscribanoModelo(c.getResourceManager()), 0.45F));
             e.registerEntityRenderer(Registros.VECINO.get(), VecinoRenderer::new);
+            e.registerEntityRenderer(Registros.FERETRO.get(), c -> new DisplayRenderer.BlockDisplayRenderer(c) {});
             e.registerEntityRenderer(Registros.PIEDRA.get(), PiedraRenderer::new);
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
@@ -52,6 +54,7 @@ public final class Cliente {
             ItemBlockRenderTypes.setRenderLayer(Registros.RAIZ.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.ZARZA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.REJA.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(Registros.PAPELES.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.PUENTE.get(), RenderType.translucent());
         }));
         modBus.addListener(Controles::registrarTeclas);

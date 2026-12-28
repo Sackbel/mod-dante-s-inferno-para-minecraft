@@ -1,0 +1,6 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Primer círculo. Se baja de y = 0 a y = -153 en ocho tramos, cada uno con su tema y su archivo.
+incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt tramo6.txt tramo7.txt tramo8.txt zonas.txt
+altura 200
+ambiente limbo
+siguiente 0

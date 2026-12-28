@@ -7,13 +7,12 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.17.0 (fase 5, constructor de círculos)
+## Contenido de la versión 0.18.0 (fase 5, primer círculo: escenario y recorrido)
 
-- **Constructor de círculos:** cada círculo se describe en unos pocos archivos de texto (salas, caminos, puertas, peleas, tareas y
-  conversaciones) y el mod lo levanta solo, poco a poco para que no dé tirones.
-- **Comprobación automática:** antes de publicar, el ordenador anda y juega entero cada círculo, y avisa si alguien pudiera quedarse atrapado.
-- **Caídas mejor medidas:** se puede saltar a un piso de más abajo sin que el juego lo tome por una caída al vacío.
-- Al jugar no cambia nada todavía: es la base de los nueve círculos. Se ha probado con uno inventado, que no sale en las partidas.
+- **El escenario del primer círculo, entero:** ocho tramos seguidos, cada uno con su aspecto, sus materiales y su luz, y veinte puntos de control.
+- **Tareas para los dos por el camino:** llevar algo pesado sin separarse, abrirse paso el uno al otro desde sitios distintos, correr cuando toca...
+- **Luz nueva:** cada tramo tiene la suya, y se pasa de una a otra poco a poco.
+- Todavía no se llega a él jugando: le faltan las peleas, las escenas y el jefe, que van en las próximas versiones.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -66,7 +65,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.17.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.18.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

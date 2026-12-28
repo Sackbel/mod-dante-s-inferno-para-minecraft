@@ -1,0 +1,43 @@
+# Nivel 11, primera mitad.
+1: /nivel 11
+espera 160
+mira 20 -12
+foto a1
+1: /zona 1
+espera 60
+1: /sala raigambre 0 -12 0
+2: /sala boca 0 -12 0
+espera 60
+foto a2
+1: /zona 2
+espera 80
+1: /sala llano 0 -30 0
+2: /sala llano 20 -4 40
+espera 60
+foto a3
+1: /sala turnos 0 -14 0
+2: /sala feretros 0 -14 0
+espera 60
+foto a4
+1: /zona 4
+espera 60
+1: /sala isla_uno 0 -12 0
+2: /sala isla_dos 0 -14 0
+espera 80
+foto a5
+1: /sala corredera 0 -36 0
+2: /sala isla_raiz 3 5 40
+espera 50
+foto a6
+1: /zona 7
+espera 60
+1: /sala talud 0 -16 0
+2: /sala taller 0 -13 0
+espera 60
+foto a7
+1: /zona 9
+espera 60
+1: /sala nido -22 -6 -80
+2: /sala gruas 0 -12 0
+espera 60
+foto a8

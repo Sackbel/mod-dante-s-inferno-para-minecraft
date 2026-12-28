@@ -14,11 +14,13 @@ import com.nueveabismos.entidad.Vecino;
 import com.nueveabismos.juego.Altar;
 import com.nueveabismos.juego.Brasero;
 import com.nueveabismos.juego.Hermano;
+import com.nueveabismos.juego.Estampa;
 import com.nueveabismos.juego.Losa;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
@@ -77,6 +79,11 @@ public final class Registros {
             ENTIDADES.register("vecino", () -> EntityType.Builder.of(Vecino::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F).eyeHeight(1.6F).noSave().noSummon().clientTrackingRange(8).updateInterval(2).build("vecino"));
 
+    /** Un bloque que se lleva a pulso. No se guarda: quien lo saca lo vuelve a poner. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Display.BlockDisplay>> FERETRO =
+            ENTIDADES.register("feretro", () -> EntityType.Builder.<Display.BlockDisplay>of(Display.BlockDisplay::new, MobCategory.MISC)
+                    .sized(0, 0).clientTrackingRange(8).updateInterval(1).noSave().build("feretro"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Piedra>> PIEDRA =
             ENTIDADES.register("piedra", () -> EntityType.Builder.<Piedra>of(Piedra::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(6).updateInterval(1).build("piedra"));
@@ -112,6 +119,22 @@ public final class Registros {
             pieza(MapColor.COLOR_CYAN).noOcclusion().lightLevel(e -> 13));
     /** Cierra el paso hasta que lo quema una flecha. */
     public static final DeferredBlock<Block> ZARZA = BLOQUES.registerBlock("zarza", Block::new, pieza(MapColor.PLANT).noOcclusion());
+
+    /** Atrezo del primer círculo. Las ánimas de la cola se atraviesan. */
+    public static final DeferredBlock<Estampa> ANIMA = BLOQUES.registerBlock("anima", p -> new Estampa(p, 16),
+            pieza(MapColor.COLOR_LIGHT_GRAY).noCollission().noOcclusion());
+    public static final DeferredBlock<Estampa> LAPIDA = BLOQUES.registerBlock("lapida", p -> new Estampa(p, 16, 10, 16, 16),
+            pieza(MapColor.STONE).noOcclusion());
+    /** De pie, cerrado y abierto; tumbado, cerrado y abierto. */
+    public static final DeferredBlock<Estampa> ATAUD = BLOQUES.registerBlock("ataud", p -> new Estampa(p, 24, 24, 8, 8),
+            pieza(MapColor.WOOD).noOcclusion());
+    public static final DeferredBlock<Block> ATAUDES = BLOQUES.registerBlock("ataudes", Block::new, pieza(MapColor.WOOD));
+    public static final DeferredBlock<Block> CAJONES = BLOQUES.registerBlock("cajones", Block::new, pieza(MapColor.WOOD));
+    public static final DeferredBlock<Block> OSARIO = BLOQUES.registerBlock("osario", Block::new, pieza(MapColor.SAND));
+    public static final DeferredBlock<Block> BALANZA = BLOQUES.registerBlock("balanza", Block::new,
+            pieza(MapColor.GOLD).noCollission().noOcclusion());
+    public static final DeferredBlock<Block> PAPELES = BLOQUES.registerBlock("papeles", Block::new,
+            pieza(MapColor.SAND).noCollission().noOcclusion());
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

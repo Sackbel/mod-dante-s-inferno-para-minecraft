@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "nueveabismos:block/cajones_0",
+    "weight": 6
+   },
+   {
+    "model": "nueveabismos:block/cajones_1"
+   },
+   {
+    "model": "nueveabismos:block/cajones_2"
+   }
+  ]
+ }
+}

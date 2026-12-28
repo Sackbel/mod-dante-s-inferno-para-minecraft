@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -42,7 +43,14 @@ final class Cielo extends DimensionSpecialEffects {
             Ambiente.OCASO, new Luz(0x9A6E6C, 0x302A38, 1.05F, 0x7A4E50, 26, 104, 0x2C2F54, 0x6E4A60, 0xFF7A3C, 1, 3, 262, 40),
             Ambiente.NOCHE, new Luz(0x3E4E74, 0x181C2A, 1.05F, 0x10162A, 20, 92, 0x070B1A, 0x0E1630, 0x5A70A0, -1, 42, 60, 170),
             Ambiente.ALBA, new Luz(0xA9B3BC, 0x3A3F48, 0.75F, 0xA9B0B4, 9, 58, 0x7C8A99, 0x9DA6AC, 0xD8C4B4, 0, 6, 84, 0),
-            Ambiente.SIMA, new Luz(0x2A3238, 0x20262C, 1.1F, 0x06090C, 6, 62, 0x020304, 0x040608, 0x06090C, 0, 0, 0, 0)));
+            Ambiente.SIMA, new Luz(0x2A3238, 0x20262C, 1.1F, 0x06090C, 6, 62, 0x020304, 0x040608, 0x06090C, 0, 0, 0, 0),
+            Ambiente.LIMBO, new Luz(0x9A9FA6, 0x2C2F36, 1.0F, 0x7C8086, 16, 104, 0x3A3D44, 0x5C6067, 0x7C8086, 0, 0, 0, 0),
+            Ambiente.OSARIO, new Luz(0x56626C, 0x3C444C, 1.3F, 0x0C1216, 12, 76, 0x030506, 0x070A0C, 0x0C1216, 0, 0, 0, 0),
+            Ambiente.ARCHIVO, new Luz(0x6A5C4E, 0x5C4E42, 1.35F, 0x1E1712, 16, 84, 0x0A0806, 0x130F0B, 0x1E1712, 0, 0, 0, 0)));
+    /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
+    private static final int PASO = 60;
+    private static Luz desde, mezclada;
+    private static int pasando;
     private static final int LADOS = 24;
     /** Altura de cada franja del cielo, y cuánto tiene ya de cada color: del horizonte al medio y del medio a lo alto. */
     private static final float[] FRANJAS = {-24, 0, 7, 24, 52, 90}, MEZCLA = {0, 0, 0.35F, 1, 1.6F, 2};
@@ -53,13 +61,26 @@ final class Cielo extends DimensionSpecialEffects {
     static void registrar() {
         Paquetes.alRecibirCielo = p -> {
             boolean antes = actual == Ambiente.HONDO;
-            actual = Ambiente.de(p.ambiente());
+            Ambiente nuevo = Ambiente.de(p.ambiente());
+            boolean suave = nuevo != actual && nuevo.ordinal() >= Ambiente.SIMA.ordinal() && actual.ordinal() >= Ambiente.SIMA.ordinal();
+            desde = suave ? luz() : null;
+            mezclada = desde;
+            pasando = 0;
+            actual = nuevo;
             // en los abismos las caras de los bloques se sombrean de otra manera
             if (antes != (actual == Ambiente.HONDO)) Minecraft.getInstance().levelRenderer.allChanged();
             if (callado()) Minecraft.getInstance().getMusicManager().stopPlaying();
         };
         var bus = NeoForge.EVENT_BUS;
-        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> actual = Ambiente.HONDO);
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            actual = Ambiente.HONDO;
+            desde = mezclada = null;
+        });
+        bus.addListener((ClientTickEvent.Post e) -> {
+            if (desde == null) return;
+            if (++pasando >= PASO) desde = mezclada = null;
+            else mezclada = entre(desde, LUCES.get(actual), pasando / (float) PASO);
+        });
         bus.addListener((ViewportEvent.ComputeFogColor e) -> {
             if (!activo()) return;
             int c = luz().niebla;
@@ -79,14 +100,19 @@ final class Cielo extends DimensionSpecialEffects {
 
     static Ambiente actual() { return actual; }
 
-    private static boolean callado() { return actual == Ambiente.NOCHE || actual == Ambiente.ALBA || actual == Ambiente.SIMA; }
+    private static boolean callado() { return actual == Ambiente.NOCHE || actual == Ambiente.ALBA || actual.ordinal() >= Ambiente.SIMA.ordinal(); }
 
     private static boolean activo() {
         ClientLevel m = Minecraft.getInstance().level;
         return actual != Ambiente.HONDO && m != null && Partida.es(m);
     }
 
-    private static Luz luz() { return LUCES.get(actual); }
+    private static Luz luz() { return mezclada != null ? mezclada : LUCES.get(actual); }
+
+    private static Luz entre(Luz a, Luz b, float k) {
+        return new Luz(mezcla(a.sol, b.sol, k), mezcla(a.sombra, b.sombra, k), Mth.lerp(k, a.fuego, b.fuego), mezcla(a.niebla, b.niebla, k), Mth.lerp(k, a.cerca, b.cerca), Mth.lerp(k, a.lejos, b.lejos),
+                mezcla(a.cenit, b.cenit, k), mezcla(a.medio, b.medio, k), mezcla(a.resplandor, b.resplandor, k), b.astro, b.altura, b.lado, b.estrellas);
+    }
 
     @Override public Vec3 getBrightnessDependentFogColor(Vec3 color, float brillo) { return color; }
     @Override public boolean isFoggyAt(int x, int z) { return actual == Ambiente.HONDO; }

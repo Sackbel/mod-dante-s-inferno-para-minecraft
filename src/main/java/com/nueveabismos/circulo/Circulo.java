@@ -38,6 +38,8 @@ public final class Circulo extends Mapa {
     /** Trozos de mundo que se levantan de golpe junto al punto de control, y tiempo por tick para el resto. */
     private static final int CERCA = 5;
     private static final long POR_TICK = 6_000_000;
+    /** Más allá no se levanta nada: la niebla lo tapa, y cuesta fotogramas. */
+    private static final int LEJOS = 11;
     private static final int CAIDA = 14, ENTRE_TOQUES = 6;
 
     /** Una lista de órdenes en marcha: la de los dos o, separados, la de cada uno. */
@@ -152,7 +154,7 @@ public final class Circulo extends Mapa {
 
     // --- Lo que pregunta la partida ------------------------------------------------------------
 
-    @Override public Ambiente ambiente() { return obra.ambiente; }
+    @Override public Ambiente ambiente() { return zonaActual().ambiente; }
     @Override public boolean segundasArmas() { return zonaActual().segundas; }
     @Override protected int inicio(int zona) { return obra.zonas.get(zona).punto.getZ(); }
     @Override public Vec3 puntoDeControl(int lado) { return alLado(centro(zonaActual().punto), zonaActual().giro, lado * 0.9); }
@@ -221,11 +223,19 @@ public final class Circulo extends Mapa {
                     mejor = t;
                 }
             }
+            if (nota > LEJOS * LEJOS) return;
             levantar(mejor);
         }
     }
 
-    public boolean levantado() { return pendientes.isEmpty(); }
+    /** Mientras se construye un círculo puede no tener todavía ninguna. */
+    public boolean conPeleas() { return obra.zonas.stream().anyMatch(z -> z.ordenes.stream().anyMatch(o -> o.tipo() == Orden.Tipo.PELEA)); }
+
+    /** Ya está todo lo que se puede ver desde donde están. */
+    public boolean levantado() {
+        return pendientes.keySet().longStream().noneMatch(t -> jugadores.get().stream()
+                .anyMatch(j -> Mth.square(ChunkPos.getX(t) - j.chunkPosition().x) + Mth.square(ChunkPos.getZ(t) - j.chunkPosition().z) <= LEJOS * LEJOS));
+    }
 
     @Override
     protected void bloque(int x, int y, int z, net.minecraft.world.level.block.state.BlockState s) {
@@ -243,6 +253,7 @@ public final class Circulo extends Mapa {
             case REJA -> abierta ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE;
             case ZARZA -> abierta ? SoundEvents.FIRECHARGE_USE : SoundEvents.VINE_PLACE;
             case ROCA -> SoundEvents.DEEPSLATE_BREAK;
+            case ATAUDES, CAJONES -> SoundEvents.BARREL_OPEN;
             case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
@@ -500,5 +511,9 @@ public final class Circulo extends Mapa {
 
     /** Lo que tiene que hacer ahora ese hermano, o null si ya ha acabado lo suyo. */
     Orden pendiente(Hermano h) { return principal.de(h).actual(); }
+    Vec3 metaDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        return a == null ? null : a.meta(this, h);
+    }
     Obra obra() { return obra; }
 }

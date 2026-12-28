@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.17.0
+
+- **Constructor de círculos:** cada círculo se describe en unos pocos archivos de texto (salas, caminos, puertas, peleas, tareas y
+  conversaciones) y el mod lo levanta solo, poco a poco para que no dé tirones.
+- **Comprobación automática:** antes de publicar, el ordenador anda y juega entero cada círculo, y avisa si alguien pudiera quedarse atrapado.
+- **Caídas mejor medidas:** se puede saltar a un piso de más abajo sin que el juego lo tome por una caída al vacío.
+- Al jugar no cambia nada todavía: es la base de los nueve círculos. Se ha probado con uno inventado, que no sale en las partidas.
+
 ## 0.16.0
 
 - **Prólogo completo:** las partidas nuevas empiezan aquí. Es un tramo de historia, sin combates, para jugarlo con calma: se camina, se

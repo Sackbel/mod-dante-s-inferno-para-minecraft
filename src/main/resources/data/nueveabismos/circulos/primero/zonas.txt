@@ -1,0 +1,397 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Cada zona es un punto de control. «PELEA» y «ESCENA» marcan dónde va lo que falta: la pelea, justo ahí; las puertas de su sala ya se cierran antes y
+# se abren después. Una sala con «_entra» se cierra al llegar; con «_sale», se abre al acabar.
+
+# ---- 1. La fosa ----
+zona fosa
+  punto fondo 0 -6 0
+  titulo primero.fosa
+  # ESCENA: la llegada
+  tarea accion fondo 0 9 primero.apartar 4
+    pista primero.fondo
+  abrir fondo_sale
+  llegar revuelta
+  punto revuelta 0 -11 0
+  cerrar revuelta_entra
+  pausa 20
+  # PELEA 1: revuelta
+  abrir revuelta_sale
+  llegar galeria
+
+zona raigambre
+  punto galeria 2 -4 0
+  tarea golpe galeria 0 9 primero.tapon 6
+    pista primero.tapon
+  abrir tapon
+  llegar raigambre
+  punto raigambre 0 -11 0
+  cerrar raigambre_entra
+  pausa 20
+  # PELEA 2: raigambre
+  abrir raigambre_sale
+  llegar boca
+  punto boca -7 -9 0
+  cerrar boca_entra
+  pausa 20
+  # PELEA 3: boca
+  abrir boca_sale
+  llegar llano
+
+# ---- 2. La cola ----
+zona cola
+  punto llano 0 -32 0
+  cerrar boca_sale
+  titulo primero.cola
+  llegar llano 0 -14 9
+    pista primero.cola
+  # ESCENA: alguien conocido se cuela, en (0, -14)
+  tarea accion llano 16 11 primero.numero 1
+    pista primero.numero
+  pausa 30
+  abrir llano_sale
+  llegar turnos
+  punto turnos -4 -13 0
+  cerrar turnos_entra
+  pausa 20
+  # PELEA 4: turnos
+  abrir turnos_sale
+  llegar feretros
+
+zona feretro
+  punto feretros 0 -15 0
+  cerrar turnos_sale
+  java feretro feretros 0 -9 feretros 0 11
+    pista primero.feretro
+  abrir feretros_sale
+  llegar despedida
+  punto despedida 15 -6 60
+  cerrar despedida_entra
+  pausa 20
+  # ESCENA: decisión 1.2, con un ánima de la cola, en (0, 2)
+  # PELEA 5: despedida
+  abrir despedida_sale
+  llegar isla_uno
+
+# ---- 3. Las lápidas en blanco ----
+zona islas
+  punto isla_uno 0 -11 0
+  cerrar despedida_sale
+  titulo primero.islas
+  pausa 20
+  # PELEA 6: isla_uno
+  separados
+    sepulturero
+      llegar isla_raiz
+        pista raiz
+      punto isla_raiz 2 2 0
+      pisar peso
+        pista losa
+      abrir orilla_campana
+      llegar isla_dos
+        pista primero.espera_campana
+    campanero
+      llegar isla_campana
+        pista reja
+      punto isla_campana 0 4 0
+      tocar lejana tiende tablas 280
+        pista campana
+      abrir segunda_raiz
+      llegar isla_dos
+        pista cruza
+
+zona contrapeso
+  punto isla_dos 0 -4 0
+  cerrar orilla_campana primera_raiz segunda_raiz
+  pausa 20
+  # PELEA 7: isla_dos
+  abrir isla_dos_sale
+  llegar isla_tres
+  tocar cercana mientras contrapeso tiende pasarela 360
+    pista sepulturero losa_puerta
+    pista campanero campana_puerta
+  llegar isla_cuatro
+    pista cruza
+
+zona derrumbe
+  punto isla_cuatro 0 -12 0
+  pausa 20
+  # PELEA 8: isla_cuatro
+  abrir isla_cuatro_sale
+  java derrumbe corredera
+    pista primero.corre
+  llegar rellano
+
+# ---- 4. El nido de piedra ----
+zona cantera
+  punto rellano 0 -4 0
+  titulo primero.nido
+  abrir rellano_sale
+  llegar talud
+  punto talud 0 -13 0
+  cerrar rellano_sale
+  pausa 20
+  # PELEA 9: talud
+  abrir talud_sale
+  llegar taller
+  punto taller -8 -11 -60
+  cerrar taller_entra
+  pausa 20
+  # PELEA 10: taller
+  abrir taller_sale
+  llegar gruas
+
+zona grua
+  punto gruas -4 -13 0
+  cerrar taller_sale
+  separados
+    sepulturero
+      tarea accion gruas 14 3 primero.manivela 6
+        pista primero.manivela
+      pisar plancha
+        pista primero.plancha
+    campanero
+      tarea golpe gruas -14 1 primero.cuna 5
+        pista primero.cuna
+      tocar del_taller
+        pista primero.aviso
+  abrir trampilla
+  llegar nido
+    pista primero.salta
+
+zona nido
+  punto nido -16 8 -95
+  cerrar trampilla
+  pausa 20
+  # PELEA 11: nido (jefe menor)
+  abrir nido_sale
+  llegar escombrera
+
+# ---- 5. El osario ----
+zona osario
+  ambiente osario
+  punto escombrera 0 -5 0
+  cerrar nido_sale
+  titulo primero.osario
+  abrir escombrera_sale
+  llegar osario
+  punto osario 0 -8 0
+  cerrar escombrera_sale
+  # ESCENA: se separan, en (0, -4)
+  abrir dintel_a dintel_b
+  separados
+    sepulturero
+      llegar nicho_a1
+        pista primero.izquierda
+      pisar hueso_a
+        pista primero.losa_hermano
+      abrir pared_b1
+      llegar nicho_a2
+        pista primero.pared
+      tarea golpe nicho_a2 0 2 primero.huesos 5
+        pista primero.huesos
+      abrir pared_b2
+      llegar nicho_a3
+        pista primero.pared
+      pisar hueso_c
+        pista primero.losa_hermano
+      abrir pared_b3
+      llegar reencuentro
+        pista primero.pared
+    campanero
+      llegar nicho_b1
+        pista primero.derecha
+      tarea accion nicho_b1 0 2 primero.cadena 4
+        pista primero.cadena
+      abrir pared_a1
+      llegar nicho_b2
+        pista primero.pared
+      tocar sorda
+        pista primero.sorda
+      abrir pared_a2
+      llegar nicho_b3
+        pista primero.pared
+      tarea golpe nicho_b3 0 2 primero.huesos 5
+        pista primero.huesos
+      abrir pared_a3
+      llegar reencuentro
+        pista primero.pared
+
+zona costillar
+  ambiente osario
+  punto reencuentro 0 -9 0
+  cerrar pared_a3 pared_b3
+  pausa 20
+  # PELEA 12: reencuentro
+  abrir reencuentro_sale
+  llegar costillar
+  llegar calavera
+  punto calavera 0 -13 0
+  cerrar calavera_entra
+  pausa 20
+  # PELEA 13: calavera
+  abrir calavera_sale
+  llegar nichos
+
+zona nichos
+  ambiente osario
+  punto nichos 14 0 90
+  cerrar nichos_entra
+  pausa 20
+  # PELEA 14: nichos
+  abrir nichos_sale
+  llegar recepcion
+
+# ---- 6. El archivo ----
+zona archivo
+  ambiente archivo
+  punto recepcion 0 -8 0
+  cerrar nichos_sale
+  titulo primero.archivo
+  tarea accion recepcion 0 1 primero.timbre 3
+    pista primero.timbre
+  pausa 30
+  abrir recepcion_sale
+  llegar laberinto 0 -21 7
+  punto laberinto 0 -21 0
+  cerrar recepcion_sale
+  abrir entra_a entra_b
+  separados
+    sepulturero
+      tarea accion laberinto -8 -12 primero.cajon 3
+        pista primero.cajon
+      abrir fila_b1
+      tarea golpe laberinto -22 -5 primero.atasco 4
+        pista primero.atasco
+      abrir fila_b2
+      pisar peana_a
+        pista primero.peana
+      abrir fila_b3
+      tarea accion laberinto -18 12 primero.cajon 5
+        pista primero.cajon
+      abrir fila_b4
+      llegar laberinto 0 21 7
+        pista primero.sal
+    campanero
+      tarea golpe laberinto 8 -12 primero.atasco 3
+        pista primero.atasco
+      abrir fila_a1
+      tarea accion laberinto 22 -5 primero.cajon 4
+        pista primero.cajon
+      abrir fila_a2
+      pisar peana_b
+        pista primero.peana
+      abrir fila_a3
+      tarea golpe laberinto 20 12 primero.atasco 5
+        pista primero.atasco
+      abrir fila_a4
+      llegar laberinto 0 21 7
+        pista primero.sal
+
+zona lectura
+  ambiente archivo
+  punto laberinto 0 21 0
+  cerrar fila_a4 fila_b4
+  abrir laberinto_sale
+  llegar lectura
+  punto lectura 0 -13 0
+  cerrar lectura_entra
+  pausa 20
+  # PELEA 15: lectura
+  abrir lectura_sale
+  llegar nombres
+
+zona nombres
+  ambiente archivo
+  punto nombres 0 -6 0
+  cerrar lectura_sale
+  separados
+    sepulturero
+      tarea accion nombres -10 2 primero.su_cajon 1
+        pista primero.su_cajon
+    campanero
+      tarea accion nombres 10 2 primero.su_cajon 1
+        pista primero.su_cajon
+  # ESCENA: lo que lee cada uno y decisión 1.1, en (0, 0)
+  pausa 20
+  abrir nombres_sale
+  llegar deposito
+  punto deposito 0 -13 0
+  cerrar deposito_entra
+  pausa 20
+  # PELEA 16: deposito
+  abrir deposito_sale
+  llegar ventanillas
+
+# ---- 7. La antesala ----
+zona ventanillas
+  ambiente archivo
+  punto ventanillas 0 -10 0
+  cerrar deposito_sale
+  titulo primero.antesala
+  separados
+    sepulturero
+      tarea accion ventanillas 14 -7 primero.ventanilla 1
+        pista primero.ventanilla1
+      pausa 20
+      tarea accion ventanillas 14 7 primero.ventanilla 1
+        pista primero.ventanilla2
+      pausa 20
+      tarea accion ventanillas -14 7 primero.ventanilla 1
+        pista primero.ventanilla3
+    campanero
+      tarea accion ventanillas -14 -7 primero.ventanilla 1
+        pista primero.ventanilla1
+      pausa 20
+      tarea accion ventanillas -14 7 primero.ventanilla 1
+        pista primero.ventanilla2
+      pausa 20
+      tarea golpe ventanillas 14 7 primero.mostrador 3
+        pista primero.mostrador
+  abrir ventanillas_sale
+  llegar espera
+  punto espera 13 -9 40
+  cerrar espera_entra
+  pausa 20
+  # PELEA 17: espera
+  abrir espera_sale
+  llegar careos
+
+zona careos
+  ambiente archivo
+  punto careos 4 -14 0
+  cerrar careos_entra
+  pausa 20
+  # PELEA 18: careos
+  abrir careos_sale
+  llegar prueba
+  punto prueba 0 -25 0
+  cerrar careos_sale
+  java feretro prueba 0 -20 prueba 0 23
+    pista primero.prueba
+  abrir prueba_sale
+  llegar alguacil
+
+zona alguacil
+  ambiente archivo
+  punto alguacil 0 -16 0
+  cerrar alguacil_entra
+  pausa 20
+  # PELEA 19: alguacil (jefe menor)
+  abrir alguacil_sale
+  llegar vispera
+
+# ---- 8. El juzgado ----
+zona juzgado
+  ambiente limbo
+  punto vispera 0 -6 0
+  cerrar alguacil_sale
+  abrir vispera_sale
+  llegar juzgado
+  punto juzgado 0 -26 0
+  cerrar juzgado_entra
+  titulo primero.juzgado
+  # PELEA 20: juzgado (jefe). Las losas de los platos ya están
+  pisar plato_a plato_b
+    pista primero.platos
+  # ESCENA: el cierre
+  salida juzgado 0 12

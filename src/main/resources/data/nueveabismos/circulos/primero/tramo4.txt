@@ -1,0 +1,81 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. El Nido de Piedra: una cantera donde se esculpen enemigos.
+sala talud
+  en -8 -47 780
+  forma irregular 22 19
+  tema cantera
+  muro 12
+  roto 5
+  tarima 11 3 15 7 3
+  esparce a_medias 4 2
+  esparce sillares 4 2
+
+sala taller
+  en 38 -51 812
+  forma rectangular 18 16
+  tema cantera
+  muro 10
+  techo
+  pilares 6
+  pon banco_taller -11 -9
+  pon banco_taller 11 -9
+  pon banco_taller -12 9
+  pon andamio 12 8
+  pon a_medias 12 1
+  esparce sillares 4 2
+
+sala gruas
+  en 78 -55 848
+  forma cruz 21 20
+  tema cantera
+  muro 13
+  roto 3
+  campana del_taller 14 -4
+  losa plancha -14 -4
+  pon a_medias -14 5
+  pon andamio 14 5
+  adorno grua
+  esparce sillares 3
+
+sala nido
+  en 82 -88 856
+  forma redonda 33 30
+  tema cantera
+  muro 17
+  roto 5
+  hondo 5
+  foso -20 -10 -15 -4 2
+  adorno inacabado
+  esparce a_medias 5 3
+  esparce sillares 4 3
+
+sala escombrera
+  en 82 -91 912
+  forma irregular 16 13
+  tema cantera
+  muro 8
+  roto 3
+  altar 7 -3
+  pon cirios -7 4
+  esparce tumba_rota 4
+  esparce sillares 2
+
+union talud taller pasillo
+  por 14 800
+  alto 6
+  puerta talud_sale principio
+  puerta taller_entra abierta
+union taller gruas pasillo
+  por 58 830
+  alto 6
+  puerta taller_sale principio
+union gruas nido caida 0 7
+  ancho 7
+  puerta trampilla
+union nido escombrera pasillo
+  ancho 6
+  alto 7
+  puerta nido_sale principio
+union escombrera osario pasillo
+  tema hueso
+  puerta escombrera_sale principio

@@ -1,12 +1,14 @@
 package com.nueveabismos.circulo;
 
 import com.nueveabismos.escena.Escena;
+import com.nueveabismos.juego.Hermano;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Lo que un círculo tiene de único y no cabe en sus archivos: escenas, mecánicas, jefes y adornos. Se escribe en Java y los archivos lo llaman
@@ -19,6 +21,8 @@ public final class Ganchos {
         default void empezar(Circulo c, List<String> datos) {}
         /** Cada tick. Devuelve si ha terminado; en una pelea, nadie lo mira: acaba con el último enemigo. */
         boolean tick(Circulo c, List<ServerPlayer> todos);
+        /** Adónde ha de ir ese hermano para que acabe, o null si basta con esperar. Lo usan las pruebas. */
+        default Vec3 meta(Circulo c, Hermano h) { return null; }
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
         default void acabar(Circulo c) {}
     }

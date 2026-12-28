@@ -1,0 +1,141 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. El osario: se baja separados, cada uno por un lado del mismo muro.
+sala osario
+  en 82 -95 954
+  forma redonda 16 15
+  tema hueso
+  muro 14
+  techo
+  pon pira 0 5
+  esparce huesos 4
+
+# nichos de Daniel, a la izquierda
+sala nicho_a1
+  en 90 -100 992
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  losa hueso_a 2 0
+  adorno rendijas
+  esparce huesos 1
+sala nicho_a2
+  en 90 -106 1022
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  pon pira 4 -4
+  adorno rendijas
+sala nicho_a3
+  en 90 -112 1052
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  losa hueso_c 2 0
+  adorno rendijas
+
+# nichos de David, a la derecha
+sala nicho_b1
+  en 74 -100 992
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  pon pira -4 4
+sala nicho_b2
+  en 74 -106 1022
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  campana sorda -2 1
+sala nicho_b3
+  en 74 -112 1052
+  forma rectangular 7 8
+  tema hueso
+  muro 7
+  techo
+  pon pira -4 -4
+
+sala reencuentro
+  en 82 -117 1096
+  forma ochavada 20 17
+  tema hueso
+  muro 12
+  techo
+  foso 9 3 13 7 2
+  esparce huesos 5 2
+  esparce pira 2 2
+
+sala costillar
+  en 82 -121 1152
+  forma rectangular 8 27
+  tema hueso
+  muro 0
+  hondo 4
+  adorno costillas
+  esparce huesos 3
+
+sala calavera
+  en 82 -125 1210
+  forma redonda 22 19
+  tema hueso
+  muro 15
+  roto 4
+  adorno calavera
+  esparce huesos 4 2
+  esparce pira 2 2
+
+sala nichos
+  en 38 -129 1246
+  forma cruz 22 20
+  tema hueso
+  muro 11
+  techo
+  altar -14 4
+  pon pira 14 -4
+  pon velatorio 14 4
+  esparce ataud 2
+  esparce huesos 4
+
+union osario nicho_a1 pasillo
+  por 90 976
+  ancho 3
+  puerta dintel_a principio
+union osario nicho_b1 pasillo
+  por 74 976
+  ancho 3
+  puerta dintel_b principio
+union nicho_a1 nicho_a2 pasillo
+  ancho 3
+  puerta pared_a1 principio ataudes
+union nicho_a2 nicho_a3 pasillo
+  ancho 3
+  puerta pared_a2 principio ataudes
+union nicho_b1 nicho_b2 pasillo
+  ancho 3
+  puerta pared_b1 principio ataudes
+union nicho_b2 nicho_b3 pasillo
+  ancho 3
+  puerta pared_b2 principio ataudes
+union nicho_a3 reencuentro pasillo
+  por 90 1070
+  ancho 3
+  puerta pared_a3 principio ataudes
+union nicho_b3 reencuentro pasillo
+  por 74 1070
+  ancho 3
+  puerta pared_b3 principio ataudes
+union reencuentro costillar sendero
+  puerta reencuentro_sale principio
+union costillar calavera sendero
+  puerta calavera_entra abierta
+union calavera nichos pasillo
+  por 60 1236
+  puerta calavera_sale principio
+  puerta nichos_entra abierta
+union nichos recepcion pasillo
+  tema archivo
+  puerta nichos_sale principio

@@ -1,0 +1,70 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 2. La cola: una llanura de ceniza por la que da vueltas una sola fila.
+sala llano
+  en 0 -18 220
+  forma irregular 46 40
+  tema llano
+  muro 5
+  roto 3
+  pilares 14
+  pon taquilla 16 14
+  adorno cola
+  esparce cirios 5
+  esparce tumba 5 2
+
+sala turnos
+  en 32 -21 290
+  forma ochavada 21 18
+  tema llano
+  muro 9
+  roto 3
+  pon cordon -9 -6
+  pon cordon 9 -6
+  pon cordon -12 0
+  pon cordon 12 0
+  pon cordon -9 7
+  pon cordon 9 7
+  adorno cola_suelta
+  esparce cirios 3
+
+sala feretros
+  en 32 -23 338
+  forma cruz 21 19
+  tema llano
+  muro 8
+  roto 2
+  tarima -1 15 1 16 1
+  pon velatorio 15 3
+  pon velatorio -15 3
+  pon ataud 14 -4
+  pon ataud -14 -4
+  esparce cirios 3
+
+sala despedida
+  en -8 -26 374
+  forma irregular 25 19
+  tema llano
+  muro 7
+  roto 4
+  altar 12 -9
+  adorno cola_suelta
+  esparce corro 3
+  esparce tumba 4 2
+
+union llano turnos pasillo
+  por 20 256
+  ancho 6
+  puerta llano_sale principio
+  puerta turnos_entra abierta
+union turnos feretros sendero
+  ancho 7
+  baranda
+  puerta turnos_sale principio
+union feretros despedida pasillo
+  por 20 360
+  puerta feretros_sale principio
+  puerta despedida_entra abierta
+union despedida isla_uno sendero
+  tema blanco
+  baranda
+  puerta despedida_sale principio

@@ -607,3 +607,150 @@ bloque('altar',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/alt
   luz(cubo([3,14,3],[13,15,13],'a'))]
   +[cubo([x,12,z],[x+2.4,18.5,z+2.4],'b') for x in(.4,13.2) for z in(.4,13.2)]
   +[luz(cubo([x+.6,18.5,z+.6],[x+1.8,20,z+1.8],'a')) for x in(.4,13.2) for z in(.4,13.2)]})
+
+# --- 0.18.0: atrezo del primer círculo. Mira al norte; las variantes van en «tipo» -------------------
+import math
+def caras(a,b,tex,frente=None):
+    """Caja con cada cara recortada a su tamaño, sin estirar el dibujo."""
+    f={}
+    for k in('north','south','east','west','up','down'):
+        w=abs(b[0]-a[0]) if k in('north','south','up','down') else abs(b[2]-a[2])
+        h=abs(b[2]-a[2]) if k in('up','down') else abs(b[1]-a[1])
+        w,h=min(16,w),min(16,h); u=(16-w)/2; v=(16-h) if k in('up','down') else max(0,min(16-h,(-b[1])%16))
+        f[k]={'uv':[u,v,u+w,v+h],'texture':'#'+(frente if frente and k=='north' else tex)}
+    return {'from':a,'to':b,'faces':f}
+def girado(e,eje,a,o=(8,8,8)): e['rotation']={'origin':list(o),'axis':eje,'angle':a}; return e
+def brilla(e,l): e['neoforge_data']={'block_light':l,'sky_light':0}; return e
+GIROS={'north':0,'east':90,'south':180,'west':270}
+def estampa(nombre,tex,tipos):
+    """Cuatro modelos, uno por variante, girados hacia los cuatro lados."""
+    for i,el in enumerate(tipos):
+        dump({'ambientocclusion':False,'textures':dict({k:'nueveabismos:block/'+v for k,v in tex.items()},particle='nueveabismos:block/'+next(iter(tex.values()))),'elements':el},A+f'models/block/{nombre}_{i}.json')
+    dump({'variants':{f'facing={f},tipo={i}':dict({'model':f'nueveabismos:block/{nombre}_{i}'},**({'y':g} if g else {})) for f,g in GIROS.items() for i in range(4)}},A+f'blockstates/{nombre}.json')
+def px(im,x,y,c): im.putpixel((x,y),tuple(max(0,min(255,int(k))) for k in c)+(255,))
+def pano(c,v):
+    def f(im):
+        tono=[random.randint(-v,v) for _ in range(16)]
+        for x in range(16):
+            for y in range(16): d=tono[x]+random.randint(-5,5)-(10 if (x+y//5)%5==0 else 0); px(im,x,y,[k+d for k in c])
+    return f
+textura('anima',pano((138,142,150),13))
+textura('anima_capucha',pano((84,88,98),9))
+def cara(im):
+    noise(im,0,0,16,16,(198,202,206),5)
+    for x in range(16): px(im,x,8,(150,154,162)); px(im,x,11,(166,170,176))
+textura('anima_cara',cara)
+def papel(im):
+    noise(im,0,0,16,16,(214,204,176),6)
+    for y in range(2,15,3):
+        for x in range(2,14):
+            if random.random()<.75: px(im,x,y,(98,88,80))
+textura('papel',papel)
+def alma(k,baja=0,adelante=0,mano=False):
+    s=lambda x,y,z:[8+(x-8)*k,y*k,8+(z-8)*k]
+    c=lambda a,b,t,f=None,l=3: brilla(caras(s(*a),s(*b),t,f),l)
+    e=[c((3.5,0,5),(12.5,9,11.5),'t'),c((4,9,5.4),(12,20,11),'t'),c((3.2,13,5.8),(12.8,20.5,10.6),'c'),
+       c((4,14,3.4),(12,17,5.8),'t'),
+       c((5,20-baja,5-adelante),(11,27-baja,11-adelante),'c'),c((5.9,20.6-baja,4.6-adelante),(10.1,25.6-baja,5.4-adelante),'a',l=9)]
+    if mano: e.append(c((6,16.5,2.4),(10,22,2.8),'p',l=8))
+    return e
+estampa('anima',{'t':'anima','c':'anima_capucha','a':'anima_cara','p':'papel'},[alma(1),alma(.86,1,1),alma(1.04,3,3),alma(.95,1,1.4,True)])
+# lápidas a las que les han arrancado el nombre
+def lapida(im):
+    noise(im,0,0,16,16,(168,170,168),9)
+    for _ in range(9): px(im,random.randint(0,15),random.randint(0,15),(118,128,112))
+    for i in range(16): px(im,i,0,(204,206,202)); px(im,i,15,(112,116,112))
+textura('lapida',lapida)
+def lapida_frente(im):
+    lapida(im); noise(im,4,3,8,8,(140,140,138),16)
+    for _ in range(5):
+        x,y=random.randint(4,8),random.randint(3,9)
+        for i in range(3): px(im,x+i,y+(i%2),(92,92,94))
+textura('lapida_frente',lapida_frente)
+base=lambda:caras([1,0,3.5],[15,2,12.5],'t')
+estampa('lapida',{'t':'lapida','f':'lapida_frente'},[
+ [base(),caras([2,2,6],[14,15,10],'t','f'),caras([3.4,15,6],[12.6,17.4,10],'t'),caras([5.4,17.4,6],[10.6,19,10],'t')],
+ [base(),caras([2,2,6],[14,9,10],'t','f'),caras([2,9,6],[9,12.4,10],'t'),caras([2,12.4,6],[5.4,14.6,10],'t'),girado(caras([8,0,.4],[14,2.2,5],'t'),'y',22.5)],
+ [base(),caras([6,2,6.4],[10,24,9.6],'t'),caras([1.6,13,6.4],[14.4,17.4,9.6],'t')],
+ [base(),girado(caras([2.4,.6,6],[13.6,17,9.6],'t','f'),'x',-22.5,(8,1,8)),girado(caras([4.6,17,6],[11.4,19,9.6],'t'),'x',-22.5,(8,1,8))]])
+def madera(im):
+    pano((74,54,42),9)(im)
+    for y in(4,11):
+        for x in range(16): px(im,x,y,(46,33,27))
+def tapa(im):
+    madera(im)
+    for y in range(3,14): px(im,7,y,(146,112,62)); px(im,8,y,(112,84,46))
+    for x in range(5,11): px(im,x,6,(146,112,62))
+textura('ataud',madera); textura('ataud_tapa',tapa)
+textura('ataud_dentro',lambda im:noise(im,0,0,16,16,(38,28,34),5))
+PERFIL=((0,8,4),(8,20,5.6),(20,25,6.8),(25,30,4.8))
+def de_pie(abierto):
+    e=[]
+    for y0,y1,r in PERFIL:
+        if not abierto: e.append(caras([8-r,y0,5],[8+r,y1,12],'t','f' if y0==8 else None)); continue
+        e+=[caras([8-r,y0,11],[8+r,y1,12],'d'),caras([8-r,y0,5],[8-r+1,y1,11],'t'),caras([8+r-1,y0,5],[8+r,y1,11],'t')]
+    if abierto: e+=[caras([4,0,5],[12,1,11],'t'),caras([3.2,29,5],[12.8,30,11],'t')]
+    return e
+def tumbado(abierto):
+    e=[]
+    for y0,y1,r in PERFIL:
+        z0,z1=y0-7,y1-7
+        if not abierto: e+=[caras([8-r,0,z0],[8+r,6.4,z1],'t'),caras([8-r+.6,6.4,z0],[8+r-.6,8,z1],'t','t')]; continue
+        e+=[caras([8-r,0,z0],[8+r,1,z1],'d'),caras([8-r,1,z0],[8-r+1,7,z1],'t'),caras([8+r-1,1,z0],[8+r,7,z1],'t')]
+    if abierto: e+=[caras([4,1,-7],[12,7,-6],'t'),caras([3.2,1,22],[12.8,7,23],'t')]
+    else: e+=[caras([7.4,8,-4],[8.6,8.6,20],'b'),caras([4.6,8,11],[11.4,8.6,12.4],'b')]
+    return e
+estampa('ataud',{'t':'ataud','f':'ataud_tapa','d':'ataud_dentro','b':'altar_bronce'},[de_pie(False),de_pie(True),tumbado(False),tumbado(True)])
+# muros enteros: pies de ataúd, cajones con etiqueta y calaveras
+def pies(im):
+    noise(im,0,0,16,16,(30,24,26),4)
+    for y in range(1,15):
+        r=5-abs(y-5)*(.75 if y<5 else .28); r=min(6,r+1.2)
+        for x in range(16):
+            if abs(x-7.5)<=r: px(im,x,y,[k+random.randint(-6,6)-(26 if abs(x-7.5)>r-1 else 0) for k in(92,66,50)])
+    for y in range(4,12): px(im,7,y,(150,116,66)); px(im,8,y,(116,88,50))
+    for x in range(5,11): px(im,x,6,(150,116,66))
+textura('ataudes',pies)
+def cajones(abierto):
+    def f(im):
+        noise(im,0,0,16,16,(48,34,26),4)
+        for i,(x0,y0) in enumerate(((0,0),(8,0),(0,5),(8,5),(0,10),(8,10))):
+            h=5 if y0<10 else 6
+            if i==abierto:
+                noise(im,x0+1,y0+1,6,h-2,(18,13,12),3)
+                for x in range(x0+2,x0+6): px(im,x,y0+1,(214,204,176)); px(im,x,y0+2,(188,176,146))
+                continue
+            noise(im,x0+1,y0,6,h-1,(108,78,52),7)
+            for x in range(x0+1,x0+7): px(im,x,y0,(140,104,70))
+            for x in range(x0+2,x0+6): px(im,x,y0+2,(210,200,170))
+            px(im,x0+3,y0+3,(60,48,40))
+    return f
+for i,a in enumerate((9,3,4)): textura(f'cajones_{i}',cajones(a))
+textura('cajones_tapa',madera)
+for i in range(3): dump({'parent':'minecraft:block/cube_column','textures':{'side':f'nueveabismos:block/cajones_{i}','end':'nueveabismos:block/cajones_tapa'}},A+f'models/block/cajones_{i}.json')
+dump({'variants':{'':[{'model':'nueveabismos:block/cajones_0','weight':6},{'model':'nueveabismos:block/cajones_1'},{'model':'nueveabismos:block/cajones_2'}]}},A+'blockstates/cajones.json')
+bloque('ataudes',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/ataudes'}})
+def calaveras(im):
+    noise(im,0,0,16,16,(56,48,42),6)
+    for x0,y0 in((0,0),(8,0),(4,8),(12,8)):
+        d=random.randint(-10,8)
+        for y in range(7):
+            for x in range(1,7):
+                if (y in(0,6) and x in(1,6)) or (y>4 and x in(1,6)): continue
+                px(im,(x0+x)%16,y0+y,[k+d+random.randint(-7,7)-y*5 for k in(206,196,170)])
+        for x in(2,5): px(im,(x0+x)%16,y0+3,(34,28,26)); px(im,(x0+x)%16,y0+2,(52,44,40))
+        px(im,(x0+3)%16,y0+4,(80,68,58)); px(im,(x0+3)%16,y0+6,(60,50,44)); px(im,(x0+5)%16,y0+6,(60,50,44))
+textura('osario',calaveras)
+bloque('osario',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/osario'}})
+# plato de balanza: cuelga de una cadena
+bloque('balanza',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/altar_bronce','particle':'nueveabismos:block/altar_bronce'},
+ 'elements':[caras([1,0,1],[15,1.4,15],'t'),caras([1,1.4,1],[15,3,2],'t'),caras([1,1.4,14],[15,3,15],'t'),caras([1,1.4,2],[2,3,14],'t'),caras([14,1.4,2],[15,3,14],'t')]
+  +[girado(caras([7.7,1.4,a],[8.3,17,a+.6],'t'),'x',g,(8,16,8)) for a,g in((7.7,22.5),(7.7,-22.5))]+[girado(caras([7.7,1.4,7.7],[8.3,17,8.3],'t'),'z',g,(8,16,8)) for g in(22.5,-22.5)]})
+def hojas(im):
+    for x0,y0 in((1,2),(8,1),(4,8),(10,10)):
+        for y in range(5):
+            for x in range(4): px(im,x0+x,y0+y,(98,88,80) if y%2 and x%3 else [k+random.randint(-8,8) for k in(214,204,176)])
+textura('papeles',hojas)
+bloque('papeles',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/papeles','particle':'nueveabismos:block/papeles'},
+ 'elements':[{'from':[0,.3,0],'to':[16,.3,16],'faces':{k:{'uv':[0,0,16,16],'texture':'#t'} for k in('up','down')}}]},
+ {'':[{'model':'nueveabismos:block/papeles','y':a} if a else {'model':'nueveabismos:block/papeles'} for a in(0,90,180,270)]})

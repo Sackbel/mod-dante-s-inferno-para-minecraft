@@ -1,0 +1,13 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 8. El juzgado, levantado con ataúdes.
+sala juzgado
+  en -2 -157 1886
+  forma redonda 36 34
+  tema juzgado
+  muro 28
+  roto 6
+  pilares 9
+  hondo 6
+  losa plato_a 14 0
+  losa plato_b -14 0
+  adorno tribunal

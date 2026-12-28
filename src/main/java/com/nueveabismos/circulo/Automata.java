@@ -78,6 +78,14 @@ public final class Automata {
                 llevar(j, o.donde());
                 Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);
             }
+            case JAVA -> {
+                Vec3 m = c.metaDeJava(Hermano.de(j));
+                if (m == null) return;
+                j.moveTo(m.x, m.y, m.z, 0, 0);
+                j.setOnGround(true);
+                var f = c.faena(Hermano.de(j));
+                if (f != null && f.alcanza(j)) f.alPulsar().accept(j);
+            }
             case SALIDA -> llevar(j, o.donde());
             default -> { }
         }

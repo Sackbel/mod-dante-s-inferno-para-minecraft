@@ -1,0 +1,39 @@
+# Nivel 11: lo que se mueve, y los sitios con peor luz.
+1: /nivel 11
+espera 160
+foto c1
+espera 200
+foto c2
+1: /zona 3
+espera 60
+1: /sala feretros 2 -9 90
+2: /sala feretros -2 -9 -90
+espera 30
+pulsa key.nueveabismos.rematar 4
+espera 10
+mira 0 10
+pulsa key.forward 50
+foto c3
+1: /zona 6
+espera 40
+1: /sala corredera 0 -29 0
+2: /sala corredera 3 -27 180
+espera 75
+foto c4
+1: /zona 9
+espera 60
+1: /sala nido -8 -2 -90
+2: /sala nido -4 20 -130
+espera 40
+foto c5
+1: /zona 10
+espera 60
+2: /sala nicho_a2 0 -5 0
+1: /sala nicho_b2 -3 -5 -40
+espera 40
+foto c6
+1: /zona 18
+espera 60
+2: /sala juzgado 0 -30 0
+espera 60
+foto c7

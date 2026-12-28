@@ -13,7 +13,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Hecha | Pieza | Modelo |
 |---|---|---|
 | Sí (0.17.0) | Constructor de círculos | Opus |
-| | Círculo 1: escenario y recorrido | Opus |
+| Sí (0.18.0) | Círculo 1: escenario y recorrido | Opus |
 | | Círculo 1: enemigos y peleas | Opus |
 | | Círculo 1: escenas y conversaciones | Opus |
 | | Círculo 1: jefe | Opus |
@@ -24,11 +24,14 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
-- Cómo se escribe un círculo: `src/main/resources/data/nueveabismos/circulos/LEEME.md`. Ejemplo completo, en `feria/` al lado.
-- El primer círculo es el nivel 11: su carpeta y una línea en `circulo/Circulos.java`. `NivelDos` acaba hoy en el nivel 0; el prólogo debe pasar al 11 cuando esté.
-- En la pieza de escenario basta con salas, uniones y zonas con `llegar`; las peleas y las `cita` se añaden en las piezas siguientes.
-- Los archivos de los círculos de verdad destripan la historia, sobre todo `textos.txt`: aviso en la primera línea.
-- Un círculo dura 1 hora como mínimo: conviene partirlo en varios archivos de salas, uno por tramo.
+- El primer círculo es el nivel 11: `src/main/resources/data/nueveabismos/circulos/primero/` (destripa). Cómo se escribe: `circulos/LEEME.md`, al lado.
+- Peleas: en `primero/zonas.txt`, cada línea `# PELEA n: sala` va donde está; se cambia por `pelea sala` y sus oleadas, y se quita la `pausa 20` de encima.
+  Las puertas ya se cierran antes y se abren después. Cuántos enemigos: «Tamaño de los círculos» en `PLAN.md`.
+- `# ESCENA` marca igual dónde van las citas y decisiones. Las `charla` están sin poner.
+- Sus decorados y mecánicas están en `circulo/Primero.java` y en las clases que apunta.
+- El prólogo aún lleva al nivel 0, y el 11 también acaba ahí. Al tener peleas, cambiar `Prologo.java` (`cambiarNivel(0)`) para que pase al 11
+  y quitar el regalo de almas de `Partida.regalar`.
+- Para verlo: `herramientas/tomas/nivel11a.txt`, `nivel11b.txt` y `nivel11c.txt`; tardan casi 2 minutos cada uno, así que en segundo plano.
 
 ## Por comprobar al final
 
@@ -37,3 +40,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Fluidez en un PC con gráficos integrados. Aquí el prólogo va más lento que los niveles de prueba.
 - Sonido de todo el juego: aquí no se oye.
 - Dos PC de verdad en LAN.
+- Duración del primer círculo jugando de verdad: debe pasar de 1 hora. Andando se recorren unos 2 km; el resto son peleas, escenas y tareas.

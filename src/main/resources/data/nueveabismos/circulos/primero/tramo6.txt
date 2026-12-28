@@ -1,0 +1,120 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. El archivo: madera, velas y cajones con nombres.
+sala recepcion
+  en 38 -133 1294
+  forma rectangular 15 13
+  tema archivo
+  muro 10
+  techo
+  adorno estantes
+  altar 10 -6
+  bloques -7 1 4 7 1 4 dark_oak_planks
+  bloques -7 2 4 -4 2 4 na:papeles
+  bloques 5 2 4 6 2 4 candle[candles=3,lit=true]
+  bloques -2 1 4 -1 1 4 air
+  bloques 1 1 4 2 1 4 dark_oak_planks
+  esparce archivador 3
+  esparce papelajos 4
+
+# Dos laberintos gemelos: lo que uno mueve le abre paso al otro
+sala laberinto
+  en 38 -135 1352
+  forma rectangular 29 27
+  tema archivo
+  muro 13
+  techo
+  adorno estantes
+  bloques -28 1 -16 28 6 -16 na:cajones*5 bookshelf
+  bloques 0 1 -15 0 6 15 na:cajones*5 bookshelf
+  bloques -28 1 16 28 6 16 na:cajones*5 bookshelf
+  bloques -28 1 -8 28 6 -8 na:cajones*5 bookshelf
+  bloques -28 1 0 28 6 0 na:cajones*5 bookshelf
+  bloques -28 1 8 28 6 8 na:cajones*5 bookshelf
+  bloques 14 1 -16 16 6 -16 air
+  bloques -16 1 -16 -14 6 -16 air
+  compuerta entra_a -16 -16 -14 -16 5 cajones
+  compuerta entra_b 14 -16 16 -16 5 cajones
+  bloques -26 1 -8 -24 6 -8 air
+  bloques 24 1 -8 26 6 -8 air
+  compuerta fila_a1 -26 -8 -24 -8 5 cajones
+  compuerta fila_b1 24 -8 26 -8 5 cajones
+  bloques -5 1 0 -3 6 0 air
+  bloques 3 1 0 5 6 0 air
+  compuerta fila_a2 -5 0 -3 0 5 cajones
+  compuerta fila_b2 3 0 5 0 5 cajones
+  bloques -26 1 8 -24 6 8 air
+  bloques 24 1 8 26 6 8 air
+  compuerta fila_a3 -26 8 -24 8 5 cajones
+  compuerta fila_b3 24 8 26 8 5 cajones
+  bloques -5 1 16 -3 6 16 air
+  bloques 3 1 16 5 6 16 air
+  compuerta fila_a4 -5 16 -3 16 5 cajones
+  compuerta fila_b4 3 16 5 16 5 cajones
+  losa peana_a -22 4
+  losa peana_b 10 4
+  pon mesa -10 -4
+  pon mesa 10 -4
+  pon mesa -12 12
+  pon mesa 14 12
+  pon mesa -20 21
+  pon mesa 20 21
+  esparce papelajos 9
+  esparce legajos 4
+
+sala lectura
+  en 38 -137 1416
+  forma ochavada 21 18
+  tema archivo
+  muro 14
+  techo
+  adorno estantes
+  pon mesa -12 -6
+  pon mesa 12 -6
+  pon mesa -12 7
+  pon mesa 12 7
+  esparce legajos 4 2
+  esparce papelajos 6
+
+sala nombres
+  en 78 -139 1454
+  forma redonda 15 14
+  tema archivo
+  muro 24
+  techo
+  pilares 9
+  adorno estantes
+  pon mesa -8 -5
+  pon mesa 8 -5
+  pon cirios 0 6
+  esparce papelajos 5
+
+sala deposito
+  en 78 -141 1504
+  forma rectangular 21 18
+  tema archivo
+  muro 12
+  techo
+  adorno estantes
+  pon estante -12 -8
+  pon estante 12 -8
+  pon estante -12 0
+  pon estante 12 0
+  pon estante -12 8
+  pon estante 12 8
+  esparce legajos 3
+  esparce papelajos 5
+
+union recepcion laberinto pasillo
+  puerta recepcion_sale principio
+union laberinto lectura pasillo
+  puerta laberinto_sale principio
+  puerta lectura_entra abierta
+union lectura nombres pasillo
+  por 58 1440
+  puerta lectura_sale principio
+union nombres deposito pasillo
+  puerta nombres_sale principio cajones
+  puerta deposito_entra abierta
+union deposito ventanillas pasillo
+  tema antesala
+  puerta deposito_sale principio

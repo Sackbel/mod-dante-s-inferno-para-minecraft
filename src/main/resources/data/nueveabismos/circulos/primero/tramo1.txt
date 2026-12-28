@@ -1,0 +1,80 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. El fondo de la fosa: tierra, raíces y ataúdes reventados.
+sala fondo
+  en 0 0 0
+  forma irregular 15 14
+  tema fosa
+  muro 28
+  roto 3
+  hondo 5
+  altar 7 -4
+  pon ataud_abierto -5 3 1
+  adorno fosa
+  esparce raigon 2
+  esparce ataud 1
+
+sala revuelta
+  en 0 -3 44
+  forma ochavada 19 16
+  tema fosa
+  muro 13
+  roto 4
+  tarima 10 4 13 7 2
+  adorno raices
+  pon velatorio -11 7
+  esparce ataud_abierto 3 2
+  esparce raigon 3 2
+
+sala galeria
+  en -36 -6 76
+  forma irregular 14 12
+  tema fosa
+  muro 9
+  techo
+  adorno raices
+  pon cirios 7 4
+  esparce ataud 2
+  esparce raigon 2
+
+sala raigambre
+  en -36 -10 114
+  forma irregular 20 17
+  tema fosa
+  muro 13
+  techo
+  foso -13 -4 -9 1 2
+  adorno raices
+  pon velatorio 10 6
+  esparce raigon 5 2
+  esparce ataud_abierto 2
+
+sala boca
+  en 0 -14 148
+  forma redonda 20 17
+  tema fosa
+  muro 11
+  roto 5
+  adorno raices
+  esparce tumba 5
+  esparce raigon 2
+
+union fondo revuelta pasillo
+  alto 6
+  puerta fondo_sale principio
+  puerta revuelta_entra abierta
+union revuelta galeria pasillo
+  por -20 62
+  puerta revuelta_sale principio
+union galeria raigambre pasillo
+  ancho 5
+  puerta tapon medio ataudes
+  puerta raigambre_entra abierta
+union raigambre boca pasillo
+  por -14 128
+  puerta raigambre_sale principio
+  puerta boca_entra abierta
+union boca llano sendero
+  tema llano
+  ancho 7
+  baranda
+  puerta boca_sale principio

@@ -6,11 +6,11 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 **Para añadir uno:** la carpeta, su línea en `circulo/Circulos.java` (el primero es el nivel 11) y, si tiene algo propio, una clase como `circulo/Feria.java`.
 **Para comprobarlo:** `python3 herramientas/probar.py PruebasCirculos` (15 s: lo levanta, lo anda, lo juega entero y vuelve a cada punto de control).
-**Para verlo:** `/nivel 11`, `/zona n` y `/sala nombre x z giro` en un guion de `ver.py`; de modelo, `herramientas/tomas/circulo.txt`.
+**Para verlo:** `/nivel 11`, `/zona n` y `/sala nombre x z giro` en un guion de `ver.py`; de modelo, `herramientas/tomas/circulo.txt`; los del primero, `nivel11a.txt` y `nivel11b.txt`.
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -18,6 +18,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 `stone*4 gravel` reparte cuatro a uno, a manchas. Los bloques del mod llevan `na:` delante (`na:reja`); los estados, entre corchetes.
 
 `pieza nombre`: atrezo dibujado. `letra m oak_planks` y luego `capa mm|m.` de abajo arriba, con las filas separadas por `|`. El punto no toca lo que haya.
+Atrezo del mod: `na:anima`, `na:lapida` y `na:ataud` (con `facing` y `tipo` de 0 a 3), `na:ataudes`, `na:cajones`, `na:osario`, `na:balanza` y `na:papeles`.
 `capa*3` repite; `bajo` sustituye el suelo.
 
 ## Salas
@@ -32,17 +33,19 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 | `vacio x z x z` | Agujero al abismo |
 | `bloques x y z x y z suelo` | A mano: una parte del tema o bloques |
 | `altar x z` · `losa nombre x z` · `campana nombre x z` · `brasero nombre x z alto` · `raiz x z alto` | |
+| `compuerta nombre x z x z alto [tipo] [abierta]` | Una puerta dentro de la sala: para muros que se mueven |
 | `adorno nombre` | Escrito en Java |
 
 ## Uniones: `union a b tipo`
 
 - `pasillo` cerrado, `sendero` sobre el vacío, `puente NOMBRE` que aparece y desaparece, `raices` para balancearse y `caida x z` (agujero en el suelo de `a`, encima de `b`).
 - Debajo: `por x z` (puntos de paso, medidos desde el origen del círculo), `ancho 5`, `alto 5`, `baranda`, `tema t`.
-- `puerta nombre [reja|zarza|roca] [principio|medio] [abierta]`. En una caída es una trampilla. Sin decir dónde, va al final.
+- `puerta nombre [reja|zarza|roca|ataudes|cajones] [principio|medio] [abierta]`. En una caída es una trampilla. Sin decir dónde, va al final.
 
 ## Zonas: `zona nombre [segundas]`
 
 Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llevan la segunda arma. Lo primero es `punto`; la última zona acaba en `salida`.
+`ambiente x` cambia la luz solo en esa zona.
 
 | Línea | Se cumple |
 |---|---|
@@ -57,6 +60,8 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `prender brasero-o-zarza` | Con una flecha |
 | `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso |
 | `java nombre datos...` | Cuando lo diga la clase |
+| `java feretro sala x z sala x z` | Llevar un ataúd entre los dos de un sitio al otro, sin separarse |
+| `java derrumbe sala` | El suelo de esa sala larga (sin muros) se cae detrás de ellos. Va antes de un punto nuevo |
 | `separados` | Debajo, `sepulturero` y `campanero`, cada uno con su lista; se cumple cuando acaban los dos |
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
