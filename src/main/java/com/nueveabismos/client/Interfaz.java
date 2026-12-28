@@ -6,9 +6,9 @@ import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.juego.Dificultad;
+import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Partida;
-import java.util.Arrays;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.HttpUtil;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -34,16 +33,12 @@ import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Interfaz de la partida lineal: sustituye a la de Minecraft y muestra vida, especial y hermano caído. */
+/** Interfaz de la partida lineal: sustituye a la de Minecraft y muestra avisos, esperas y al hermano caído. */
 final class Interfaz {
-    static final int MARGEN = 32, ANCHO_VIDA = 110;
-    private static final int FONDO = 0xB0101418, ROJO = 0xFFB4382E, ROJO_CLARO = 0xFFE86A55, HUESO = 0xFFE8E0CC, ORO = 0xFFE0A94A, VERDE = 0xFF8FE3D0;
+    private static final int FONDO = 0xB0101418, ROJO_CLARO = 0xFFE86A55, HUESO = 0xFFE8E0CC, ORO = 0xFFE0A94A, VERDE = 0xFF8FE3D0;
     private static final Set<ResourceLocation> OCULTAS = Set.of(VanillaGuiLayers.HOTBAR, VanillaGuiLayers.EXPERIENCE_BAR,
             VanillaGuiLayers.EXPERIENCE_LEVEL, VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL,
             VanillaGuiLayers.AIR_LEVEL, VanillaGuiLayers.SELECTED_ITEM_NAME, VanillaGuiLayers.EFFECTS, VanillaGuiLayers.CROSSHAIR);
-    private static float vidaMostrada = 1;
-    /** Ticks que faltan para repetir el especial de cada arma. */
-    private static final int[] ESPERAS = new int[Arma.values().length];
     private static boolean publicada, junto;
     /** Puerto fijo si está libre: así el hermano puede volver a entrar aunque se cierre y abra la partida. */
     private static final int PUERTO = 24899, TICKS_GUARDADO = 50;
@@ -59,7 +54,6 @@ final class Interfaz {
         bus.addListener((ToastAddEvent e) -> { if (enPartida()) e.setCanceled(true); });
         bus.addListener(Interfaz::abrirPantalla);
         bus.addListener(Interfaz::tick);
-        Paquetes.alRecibirEspera = p -> ESPERAS[Math.floorMod(p.arma(), ESPERAS.length)] = p.ticks();
         Paquetes.alRecibirReglas = p -> {
             dificultad = Dificultad.de(p.dificultad());
             espera = p.espera();
@@ -73,6 +67,12 @@ final class Interfaz {
         };
     }
 
+    /** El cliente no conoce la elección de nadie: se deduce del arma. */
+    static Hermano hermano(Arma a) {
+        for (Hermano h : Hermano.values()) if (h != Hermano.NINGUNO && h.puedeUsar(a)) return h;
+        return Hermano.NINGUNO;
+    }
+
     static Dificultad dificultad() { return dificultad; }
 
     static boolean enPartida() {
@@ -82,11 +82,9 @@ final class Interfaz {
 
     static void limpiar() {
         Caidos.CLIENTE.clear();
-        Arrays.fill(ESPERAS, 0);
         publicada = junto = false;
         espera = guardado = 0;
         dificultad = Dificultad.DESCENSO;
-        vidaMostrada = 1;
     }
 
     /** Inventario, logros y contactos no existen en este juego. */
@@ -98,7 +96,7 @@ final class Interfaz {
 
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
-        for (int i = 0; i < ESPERAS.length; i++) if (ESPERAS[i] > 0) ESPERAS[i]--;
+        Hud.tick(mc.player);
         if (espera > 0) espera--;
         if (guardado > 0) guardado--;
         Caidos.CLIENTE.replaceAll((id, p) -> p.quedan() > 0 && p.progreso() == 0
@@ -135,25 +133,6 @@ final class Interfaz {
         LocalPlayer j = mc.player;
         if (j == null || mc.options.hideGui || j.isSpectator() || !enPartida()) return;
         int h = g.guiHeight(), w = g.guiWidth();
-        Arma arma = Arma.de(j);
-        if (arma != null) {
-            vidaMostrada = Mth.lerp(Math.min(1, reloj.getRealtimeDeltaTicks() * 0.3F), vidaMostrada, j.getHealth() / j.getMaxHealth());
-            arma(g, j.getMainHandItem(), arma, h - 29, true);
-            int otro = j.getInventory().selected == 0 ? 1 : 0;
-            ItemStack guardada = j.getInventory().getItem(otro);
-            if (Arma.de(guardada) != null) {
-                arma(g, guardada, Arma.de(guardada), h - 55, false);
-                g.drawString(mc.font, mc.options.keyHotbarSlots[otro].getTranslatedKeyMessage(), 33, h - 48, 0xFFC9C2B2);
-            }
-            barra(g, MARGEN, h - 28, ANCHO_VIDA, 8, vidaMostrada, vidaMostrada < 0.3F ? ROJO_CLARO : ROJO);
-        }
-        // bajo la fila de almas del compañero
-        int y = 43;
-        for (Player o : mc.level.players()) {
-            if (o == j || Arma.de(o) == null) continue;
-            barra(g, 8, y, 70, 4, o.getHealth() / o.getMaxHealth(), Caidos.caido(o) ? 0xFF6B6257 : ROJO);
-            y += 8;
-        }
         if (Controles.apuntando(j) && !Caidos.caido(j)) {
             g.fill(w / 2 - 2, h / 2 - 2, w / 2 + 2, h / 2 + 2, 0x90101418);
             g.fill(w / 2 - 1, h / 2 - 1, w / 2 + 1, h / 2 + 1, HUESO);
@@ -195,20 +174,6 @@ final class Interfaz {
             centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Controles.ESQUIVAR.getTranslatedKeyMessage()), h / 2 + 34, HUESO);
         } else if (Gancho.cercana() != null && Fijado.objetivo() == null) {
             centrado(g, mc, Component.translatable("hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
-        }
-    }
-
-    /** Recuadro de un arma con la espera de su especial. */
-    private static void arma(GuiGraphics g, ItemStack objeto, Arma a, int y, boolean enMano) {
-        int espera = ESPERAS[a.ordinal()];
-        g.fill(7, y, 29, y + 22, FONDO);
-        g.renderOutline(7, y, 22, 22, espera > 0 || !enMano ? 0xFF5A5448 : a == Arma.BADAJO || a == Arma.ARCO ? ORO : VERDE);
-        g.renderItem(objeto, 10, y + 3);
-        if (espera > 0 && a.espera() > 0) {
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 200);
-            g.fill(8, y + 21 - Math.round(20F * espera / a.espera()), 28, y + 21, 0xC0101418);
-            g.pose().popPose();
         }
     }
 

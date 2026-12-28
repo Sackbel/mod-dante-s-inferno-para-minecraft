@@ -207,6 +207,48 @@ en.update({'dificultad.nueveabismos.penitente':'Penitent','dificultad.nueveabism
 'hud.nueveabismos.esperando':'Waiting for your brother','hud.nueveabismos.esperando.texto':'The descent continues when he returns','hud.nueveabismos.reunidos':'Together again: %s','hud.nueveabismos.guardado':'Checkpoint saved',
 'zona.nueveabismos.0.0':'The arena','zona.nueveabismos.0.1':'The abyss','zona.nueveabismos.0.2':'The door for two','zona.nueveabismos.0.3':'The final fight','zona.nueveabismos.0.4':'The light',
 'zona.nueveabismos.1.0':'The second weapons','zona.nueveabismos.1.1':'The hidden path','zona.nueveabismos.1.2':'The braziers','zona.nueveabismos.1.3':'The final fight','zona.nueveabismos.1.4':'The light'})
+# --- 0.9.0: árbol, magia y bendiciones ----------------------------------------------------------
+for d in(es,en):
+    for k in('hud.nueveabismos.furia','hud.nueveabismos.almas'): d.pop(k,None)
+def dones(d,t):
+    for k,(n,*l) in t.items():
+        d['don.nueveabismos.'+k]=n
+        for i,x in enumerate(l): d[f'don.nueveabismos.{k}.{i+1}']=x
+def favores(d,t):
+    for k,(n,x) in t.items(): d['bendicion.nueveabismos.'+k]=n; d[f'bendicion.nueveabismos.{k}.texto']=x
+dones(es,{'plegaria':('Plegaria','Cura 3 corazones a los dos hermanos si están cerca.','Cura 4 corazones y reduce un 20 % el daño durante 5 segundos.','Además, levanta al hermano caído si está cerca.'),
+'halo':('Halo','Absorbe entero el próximo golpe. Dura 10 segundos.','Protege también a tu hermano si está cerca.','Al romperse, derriba a los enemigos ligeros de alrededor.'),
+'vida':('Vida','Suma 1,5 corazones a tu vida máxima.','Suma otros 1,5 corazones a tu vida máxima.','Suma 2 corazones más a tu vida máxima.'),
+'magia':('Magia','La barra de magia crece un 15 %.','La barra de magia crece otro 15 %.','La barra de magia crece otro 15 %.'),
+'lamento':('Lamento','Un grito que hiere y empuja a los enemigos de delante.','Hace más daño y llega más lejos.','Además, abre la guardia de los enemigos pesados.'),
+'fosa':('Fosa','Un charco de sombra que hiere y frena a quien lo pisa.','Es más grande y dura más.','Además, te cura cuando hiere.'),
+'fuerza':('Fuerza','Tus golpes y hechizos hacen un 5 % más de daño.','Otro 5 % más de daño.','Otro 5 % más de daño.'),
+'furia':('Furia','La Furia se carga un 10 % más deprisa.','Se carga otro 10 % más deprisa.','Se carga otro 10 % más deprisa.')})
+dones(en,{'plegaria':('Prayer','Heals 3 hearts to both brothers when close.','Heals 4 hearts and reduces damage by 20% for 5 seconds.','It also lifts a fallen brother nearby.'),
+'halo':('Halo','Absorbs the next hit entirely. Lasts 10 seconds.','Also protects your brother when close.','When it breaks, it knocks down light enemies around you.'),
+'vida':('Life','Adds 1.5 hearts to your maximum life.','Adds another 1.5 hearts to your maximum life.','Adds 2 more hearts to your maximum life.'),
+'magia':('Magic','The magic bar grows by 15%.','The magic bar grows by another 15%.','The magic bar grows by another 15%.'),
+'lamento':('Lament','A scream that wounds and pushes the enemies ahead.','Deals more damage and reaches further.','It also breaks the guard of heavy enemies.'),
+'fosa':('Pit','A pool of shadow that wounds and slows those who step on it.','It is bigger and lasts longer.','It also heals you when it wounds.'),
+'fuerza':('Strength','Your hits and spells deal 5% more damage.','Another 5% more damage.','Another 5% more damage.'),
+'furia':('Fury','Fury charges 10% faster.','It charges another 10% faster.','It charges another 10% faster.')})
+favores(es,{'aliento':('Segundo aliento','La próxima vez que caigas, te levantas solo con la mitad de la vida.'),'mano':('Mano tendida','La próxima vez que tu hermano caiga, lo levantas con solo tocarlo.'),
+'manto':('Manto','Recibes un 25 % menos de daño en la próxima pelea.'),'caliz':('Cáliz','Tu magia se recupera el doble de rápido en la próxima pelea.'),'ira':('Ira guardada','Empiezas la próxima pelea con la Furia llena.')})
+favores(en,{'aliento':('Second Breath','The next time you fall, you get up on your own with half your life.'),'mano':('Outstretched Hand','The next time your brother falls, you lift him with a touch.'),
+'manto':('Mantle','You take 25% less damage in the next fight.'),'caliz':('Chalice','Your magic recovers twice as fast in the next fight.'),'ira':('Stored Wrath','You start the next fight with full Fury.')})
+M='menu.nueveabismos.'
+es.update({'rama.nueveabismos.sacra':'Sacra','rama.nueveabismos.impia':'Impía',M+'arbol':'Árbol de habilidades',M+'nivel':'Nivel %s',M+'abrir':'abrir',M+'abrir.boton':'Abrir',M+'abierto':'Abierto',M+'nivel.texto':'Permite comprar las habilidades de nivel %s de esta rama.',
+M+'comprar':'Comprar',M+'volver':'Volver',M+'ajustes':'Ajustes',M+'hechizos':'Hechizos equipados',M+'hueco':'Vacío',M+'requiere':'Requiere %s y el nivel %s abierto.',M+'requiere.nivel':'Requiere el nivel %s abierto.',M+'mejora.pie':'Se compra en cualquier orden; cada una sube el precio de las demás.',
+M+'arbol.ayuda':'Elige una habilidad para ver qué hace. Las compras no se pueden deshacer.',M+'arbol.pelea':'En plena pelea o caído solo puedes consultar el árbol.',M+'arbol.equipar':'Adquirida. Pulsa uno de los dos huecos del centro para llevarla.',
+M+'altar.pie':'Ofrece almas a cambio de una bendición. Solo puedes llevar una.',M+'altar.una':'Se gasta una sola vez.',M+'altar.lleva':'Ya llevas %s. Podrás ofrecer de nuevo cuando la gastes.',M+'ofrecer':'Ofrecer',M+'cerrar':'Cerrar',
+'pista.nueveabismos.altar':'Tienes almas para una bendición: acércate al altar','juego.nueveabismos.regalo':'Regalo de prueba: %s almas. Pulsa Esc para abrir el árbol.','hud.nueveabismos.hermano.caido':'Caído  ·  %s s',
+'key.nueveabismos.magia1':'Primer hechizo','key.nueveabismos.magia2':'Segundo hechizo'})
+en.update({'rama.nueveabismos.sacra':'Sacred','rama.nueveabismos.impia':'Profane',M+'arbol':'Skill tree',M+'nivel':'Level %s',M+'abrir':'open',M+'abrir.boton':'Open',M+'abierto':'Open',M+'nivel.texto':'Lets you buy the level %s skills of this branch.',
+M+'comprar':'Buy',M+'volver':'Back',M+'ajustes':'Settings',M+'hechizos':'Equipped spells',M+'hueco':'Empty',M+'requiere':'Requires %s and level %s open.',M+'requiere.nivel':'Requires level %s open.',M+'mejora.pie':'Buy them in any order; each one raises the price of the rest.',
+M+'arbol.ayuda':'Choose a skill to see what it does. Purchases cannot be undone.',M+'arbol.pelea':'During a fight or while down you can only look at the tree.',M+'arbol.equipar':'Owned. Click one of the two slots in the middle to carry it.',
+M+'altar.pie':'Offer souls in exchange for a blessing. You can only carry one.',M+'altar.una':'It is spent after a single use.',M+'altar.lleva':'You already carry %s. You can offer again once it is spent.',M+'ofrecer':'Offer',M+'cerrar':'Close',
+'pista.nueveabismos.altar':'You have souls for a blessing: go to the altar','juego.nueveabismos.regalo':'Test gift: %s souls. Press Esc to open the tree.','hud.nueveabismos.hermano.caido':'Down  ·  %s s',
+'key.nueveabismos.magia1':'First spell','key.nueveabismos.magia2':'Second spell'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

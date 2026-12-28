@@ -23,7 +23,7 @@ Dos hermanos, ambos hombres, un sepulturero y un campanero, descienden para recu
 vendidas en un pacto que uno de los dos oculta.
 
 El guion completo se escribe **antes de la fase 5**: Claude propone y el usuario corrige. Los mapas se
-construyen a partir de él. La fase 8 queda para escenas, voces, textos y música.
+construyen a partir de él. La fase 14 queda para escenas, voces, textos y música.
 
 Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nueva partida** empezará en él.
 
@@ -35,13 +35,12 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
-| 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, niveles y árbol de habilidades | **Sigue**: 0.8.0 hecha, falta la 0.9.0 |
+| 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Pendiente, antes de la 5 |
-| 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
-| 6 | Círculos 2 a 5 | Pendiente |
-| 7 | Círculos 6 a 9 | Pendiente |
-| 8 | Escenas, voces, textos y música | Pendiente |
-| 9 | Pulido | Pendiente |
+| 5 | Primer círculo, en varias entregas, y diseño final de sus enemigos | Pendiente |
+| 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
+| 14 | Escenas, voces, textos y música | Pendiente |
+| 15 | Pulido | Pendiente |
 
 ## Fase 2: hermanos y armas
 
@@ -91,7 +90,7 @@ Los desbloqueos y mejoras por historia llegan al construir cada círculo.
 ## Fase 3: almas y mejoras
 
 - Cada enemigo da su valor completo a los dos hermanos, lo derrote quien lo derrote; el remate también.
-- Se gastan en los **altares de ánimas** con `E`, fuera de las peleas: uno al empezar cada nivel y otro antes de la pelea final.
+- Se gastaban en los **altares de ánimas**; desde la 0.9.0, en el árbol. Hay un altar al empezar cada nivel y otro antes de la pelea final.
 - Cada hermano mejora solo sus armas, en el orden que quiera. En cada arma cuestan 60, 90, 140 y 200 almas. No se pueden deshacer.
 - Con dos mejoras el arma pasa a su segunda forma y con cuatro a la tercera. Cada forma da un 10 % más de daño y la ven los dos.
 
@@ -106,15 +105,13 @@ Los modelos de las armas ya son los definitivos: tres formas por arma.
 
 ## Fase 4: partidas y progreso
 
-Pedido por el usuario: árbol de habilidades, sistema de niveles, sistema de dificultad, elector de dificultad
-y forma de borrar partidas. Se hace en dos entregas, cada una en su propia conversación. Lo marcado como
-*propuesta* se detalla y se confirma al empezar la entrega.
+Pedido por el usuario: árbol de habilidades, magia, dificultad y forma de borrar partidas. Se hizo en dos entregas.
 
 ### 0.8.0: partidas y dificultad (hecha)
 
 - **Menú de inicio:** escena propia con los nueve círculos en profundidad y una señal de cada uno: balanzas y lápidas,
   amantes en el huracán, fauces, oro, barca y manos, sepulcros en llamas, árboles que sangran, máscaras y hielo.
-  Todas las pantallas propias comparten la escena, la letra y los botones. Música y detalles de la historia: fase 8.
+  Todas las pantallas propias comparten la escena, la letra y los botones. Música y detalles de la historia: fase 14.
 - **Partidas:** lista con nivel, zona, dificultad y fecha, y borrado con confirmación. Solo las del mod.
 - **Dificultad:** Penitente, Descenso (la normal), Condena y Abismo. Se elige al crear la partida, vale para los dos y no
   se cambia después. Cambia vida, daño, espera entre ataques, atacantes a la vez y tiempo de rescate; la tabla está en
@@ -124,14 +121,35 @@ y forma de borrar partidas. Se hace en dos entregas, cada una en su propia conve
 - **Desconexiones:** el que queda espera en el punto de control con la zona reiniciada; al volver el otro, cuenta de
   3 segundos. A solas solo se practica la arena, y solo hasta que los dos hermanos jueguen juntos por primera vez.
 
-### 0.9.0: niveles y árbol de habilidades
+### 0.9.0: árbol, magia y bendiciones (hecha)
 
-- **Sistema de niveles:** cada hermano gana experiencia y sube de nivel. *Propuesta:* la experiencia es para los dos,
-  como las almas, y el nivel abre filas nuevas del árbol; las almas compran las habilidades.
-- **Árbol de habilidades:** pantalla con ramas, filas por nivel, habilidades unidas por líneas y descripción de la
-  elegida. La referencia es el árbol de *Dante's Inferno*, solo por su organización: ramas, nombres y arte son propios.
-  *Propuesta:* se abre en los altares de ánimas, cada hermano tiene una rama por arma y otra propia (vida, Furia,
-  cooperación), y las 16 mejoras de la 0.7.0 pasan a ser habilidades del árbol sin perder lo ya comprado.
+- **Sin experiencia ni niveles de combate:** todo se paga con almas y las mejoras de arma se compran en cualquier orden.
+- **Magia:** dos hechizos equipados (`Q` y `F`), de cualquier rama. La barra se recupera sola y al golpear. Los dos
+  hermanos pueden usar las dos ramas y cada uno compra las suyas. Los próximos círculos pueden añadir hechizos.
+- **Ramas sacra e impía:** cuatro tipos de habilidad en cada una y tres niveles por tipo. Abrir cada nivel cuesta 150, 250
+  y 350 almas por rama, y cada habilidad 80, 150 y 220. Cada una pide su nivel abierto y la anterior de su tipo. El detalle
+  está en el README.
+- **Coste completo por hermano:** 6.080 almas, de las que 980 son de las armas.
+- **Árbol con `Esc`:** se compra en cualquier sitio fuera de las peleas; en ellas solo se consulta. La Furia pasa a la `G`.
+- **Altares:** dejan de vender mejoras y dan bendiciones de un solo uso, una por hermano.
+- **Interfaz nueva** de hierro y hueso, con el arma, las tres barras, los hechizos, la bendición y el hermano.
+- **Regalo de 600 almas** por hermano en los niveles de prueba. **Se quita al hacer el primer círculo.**
+
+### Almas por enemigo
+
+Valen para todos los círculos y dificultades, y cada hermano recibe el valor completo.
+
+| Ligero | Élite | Pesado | Jefe menor | Jefe del círculo | Remate |
+|---|---|---|---|---|---|
+| 5 | 10 | 20 | 50 | 100 | +2 |
+
+## Tamaño de los círculos
+
+- Cada círculo es **gigante**, con buena narrativa y muchos enemigos. El mínimo es **1 hora por círculo casi en speedrun**.
+- Por eso cada círculo es una fase propia, dividida en varias entregas.
+- **Estimación por círculo:** unas 20 peleas con 120 ligeros, 25 élites, 15 pesados, 2 jefes menores y el jefe: 163 enemigos
+  y unas 1.430 almas con 40 remates. Si unas 400 van a bendiciones, el árbol se completa al final del círculo 6.
+- Precios y almas se ajustan al jugar el primer círculo de verdad.
 
 ## Reglas cooperativas
 

@@ -66,7 +66,10 @@ public final class Almas {
 
     @SubscribeEvent
     static void alEntrar(PlayerEvent.PlayerLoggedInEvent evento) {
-        if (evento.getEntity() instanceof ServerPlayer jugador) difundir(jugador.server, null);
+        if (evento.getEntity() instanceof ServerPlayer jugador) {
+            difundir(jugador.server, null);
+            Arbol.informar(jugador, false);
+        }
     }
 
     @SubscribeEvent

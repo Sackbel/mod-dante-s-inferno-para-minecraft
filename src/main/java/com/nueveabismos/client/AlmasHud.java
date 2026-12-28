@@ -18,11 +18,13 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Marcador de almas y vuelo de las que suelta cada enemigo hasta los dos hermanos. */
+/** Aviso de almas ganadas y vuelo de las que suelta cada enemigo hasta los dos hermanos. */
 final class AlmasHud {
-    private static final int VUELO = 22, TICKS_AVISO = 40, VERDE = 0xFF8FE3D0;
+    private static final int VUELO = 22, TICKS_AVISO = 70;
     private static final List<Vuelo> VUELOS = new ArrayList<>();
     private static int ganadas, aviso;
+    /** Lo que ha comprado el propio jugador, según el servidor. */
+    static PaquetesAlmas.Estado estado = PaquetesAlmas.Estado.VACIO;
 
     /** Un alma: sale despedida hacia un lado y después corre hacia su dueño. */
     private static final class Vuelo {
@@ -54,7 +56,7 @@ final class AlmasHud {
 
     static void registrar() {
         PaquetesAlmas.alRecibirCosecha = AlmasHud::cosecha;
-        PaquetesAlmas.alRecibirAltar = AltarAnimas::recibir;
+        PaquetesAlmas.alRecibirEstado = AlmasHud::recibir;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             ClientLevel mundo = Minecraft.getInstance().level;
             if (mundo == null) return;
@@ -65,6 +67,7 @@ final class AlmasHud {
             MarcadorAlmas.actual = List.of();
             VUELOS.clear();
             aviso = 0;
+            estado = PaquetesAlmas.Estado.VACIO;
         });
     }
 
@@ -91,27 +94,25 @@ final class AlmasHud {
         return 0;
     }
 
-    static void dibujar(GuiGraphics g, DeltaTracker tiempo) {
+    private static void recibir(PaquetesAlmas.Estado p) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null || mc.screen instanceof AltarAnimas) return;
-        int y = 8;
-        for (MarcadorAlmas.Entrada e : MarcadorAlmas.actual) {
-            if (!e.id().equals(mc.player.getUUID())) continue;
-            Component t = Component.translatable("hud.nueveabismos.almas", e.almas());
-            fila(g, mc, t, y, VERDE);
-            if (aviso > 0) g.drawString(mc.font, "+" + ganadas, 24 + mc.font.width(t), y + 3, Math.max(8, Math.min(255, aviso * 16)) << 24 | VERDE & 0xFFFFFF);
-            y += 16;
-        }
-        for (MarcadorAlmas.Entrada e : MarcadorAlmas.actual) {
-            if (e.id().equals(mc.player.getUUID())) continue;
-            fila(g, mc, Component.literal(e.nombre() + ": " + e.almas()), y, 0xFFC9C2B2);
-            y += 16;
-        }
+        estado = p;
+        if (p.altar() && mc.screen == null) mc.setScreen(new PantallaAltar());
     }
 
-    private static void fila(GuiGraphics g, Minecraft mc, Component texto, int y, int color) {
-        g.fill(8, y, 18 + mc.font.width(texto), y + 14, 0x90101418);
-        g.fill(8, y, 10, y + 14, color);
-        g.drawString(mc.font, texto, 14, y + 3, color);
+    /** Solo asoma al ganarlas; el total está siempre en el árbol y en el altar. */
+    static void dibujar(GuiGraphics g, DeltaTracker tiempo) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.player == null || aviso <= 0 || mc.screen instanceof Pantalla) return;
+        float k = g.guiHeight() / 1080F;
+        Component total = Component.literal(String.valueOf(propias()));
+        Lamina.opacidad = Math.min(1, aviso / 15F);
+        g.pose().pushPose();
+        g.pose().scale(k, k, 1);
+        float x = g.guiWidth() / k - 70 - Lamina.ancho(total, 40);
+        Lamina.precio(g, propias(), x, 80, 40, Lamina.VERDE);
+        Lamina.texto(g, Component.literal("+" + ganadas), x + 25, 116, 26, Lamina.VERDE);
+        Lamina.opacidad = 1;
+        g.pose().popPose();
     }
 }

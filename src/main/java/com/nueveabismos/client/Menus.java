@@ -45,7 +45,7 @@ final class Menus {
         Screen s = e.getNewScreen();
         if (s instanceof TitleScreen || s instanceof JoinMultiplayerScreen) e.setNewScreen(new Principal());
         else if (s != null && s.getClass() == DisconnectedScreen.class) e.setNewScreen(new Desconectado(((DesconexionAcceso) s).nueveabismos$detalles().reason()));
-        else if (s instanceof PauseScreen p && p.showsPauseMenu() && Interfaz.enPartida()) e.setNewScreen(new Pausa());
+        else if (s instanceof PauseScreen p && p.showsPauseMenu() && Interfaz.enPartida()) e.setNewScreen(new PantallaArbol());
     }
 
     /** Las pantallas de Minecraft que quedan, como las opciones, comparten la escena cuando no hay partida. */
@@ -378,14 +378,20 @@ final class Menus {
         }
     }
 
-    private static final class Pausa extends Base {
-        Pausa() { super(t("pausa")); }
+    /** Se abre desde el árbol. */
+    static final class Pausa extends Base {
+        private final Screen anterior;
+
+        Pausa(Screen anterior) {
+            super(t("pausa"));
+            this.anterior = anterior;
+        }
 
         @Override
         protected void init() {
             columna(height / 2 - 22);
-            boton(t("seguir"), this::onClose);
-            boton(t("opciones"), () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+            boton(t("seguir"), () -> minecraft.setScreen(null));
+            boton(t("ajustes"), () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
             boton(t(minecraft.isLocalServer() ? "guardar" : "desconectar"), () -> {
                 boolean propia = minecraft.isLocalServer();
                 minecraft.level.disconnect();
@@ -403,7 +409,8 @@ final class Menus {
 
         @Override void encabezado(GuiGraphics g) { Fondo.texto(g, Fondo.letra(title), izquierda() + 8, height / 2F - 66, 2, Fondo.ORO); }
 
-        @Override public void onClose() { minecraft.setScreen(null); }
+        @Override public boolean isPauseScreen() { return false; }
+        @Override public void onClose() { minecraft.setScreen(anterior); }
 
         @Override
         public void render(GuiGraphics g, int x, int y, float parcial) {

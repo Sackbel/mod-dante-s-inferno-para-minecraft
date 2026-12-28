@@ -53,7 +53,7 @@ public class Lapidario extends EnemigoAbismo {
     @Override protected float aguanteMaximo() { return 70; }
     @Override public int ticksAviso(Accion a) { return a == Accion.ATAQUE ? 22 : 30; }
     @Override protected int ticksAtaque(Accion a) { return a == Accion.ATAQUE ? 40 : 56; }
-    @Override public int almas() { return 40; }
+    @Override public int almas() { return 20; }
     @Override public float danoRemate() { return getMaxHealth() * 0.6F; }
 
     /** La lápida lo cubre por delante salvo si ataca, está indefenso o le han roto la guardia. */

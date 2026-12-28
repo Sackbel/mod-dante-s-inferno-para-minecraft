@@ -1,0 +1,10 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "nueveabismos:cinzel.ttf",
+   "size": 30,
+   "oversample": 1
+  }
+ ]
+}

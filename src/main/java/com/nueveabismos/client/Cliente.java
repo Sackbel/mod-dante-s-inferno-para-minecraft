@@ -39,7 +39,7 @@ public final class Cliente {
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerBelowAll(NueveAbismos.id("avisos"), Avisos::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) ->
-                e.registerBelowAll(NueveAbismos.id("furia"), FuriaHud::dibujar));
+                e.registerBelowAll(NueveAbismos.id("combate"), Hud::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerBelow(VanillaGuiLayers.CHAT, NueveAbismos.id("interfaz"), Interfaz::dibujar));
         modBus.addListener((RegisterDimensionSpecialEffectsEvent e) ->
@@ -52,6 +52,7 @@ public final class Cliente {
         }));
         modBus.addListener(Controles::registrarTeclas);
         Interfaz.registrar();
+        Hud.registrar();
         NeoForge.EVENT_BUS.addListener(Menus::abrir);
         NeoForge.EVENT_BUS.addListener(Menus::fondo);
         NeoForge.EVENT_BUS.addListener(Gancho::dibujar);

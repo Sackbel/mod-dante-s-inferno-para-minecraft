@@ -3,6 +3,8 @@ package com.nueveabismos.combate;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.almas.Almas;
+import com.nueveabismos.almas.Arbol;
+import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.combate.Paquetes.Tipo;
@@ -52,7 +54,7 @@ import org.joml.Vector3f;
 public final class Combate {
     public static final int VENTANA_PARRY = 4;
     public static final int CARGA_MINIMA = 12;
-    public static final int ALMAS_REMATE = 5;
+    public static final int ALMAS_REMATE = 2;
     public static final float ALCANCE_REMATE = 5;
     /** Ticks para pulsar de nuevo y convertir el paso en voltereta. */
     public static final int VENTANA_VOLTERETA = 7;
@@ -101,6 +103,8 @@ public final class Combate {
         /** Compañero al que está levantando y raíz de la que cuelga. */
         ServerPlayer levantado;
         BlockPos raiz;
+        /** El que está conjurando. */
+        Arbol.Don hechizo;
         final int[] especialListo = new int[Arma.values().length];
         float furia, rapidez = 1;
         boolean enFuria;
@@ -197,6 +201,10 @@ public final class Combate {
                 ServerPlayer caido = Caidos.alcanzable(j);
                 if (caido == null || !libre(e, t)) return;
                 e.pendiente = null;
+                if (Bendicion.MANO.gastar(j)) {
+                    Caidos.alzar(caido);
+                    return;
+                }
                 iniciar(j, e, Movimiento.LEVANTAR, 0);
                 e.levantado = caido;
             }
@@ -266,6 +274,12 @@ public final class Combate {
                     else e.lanzada.regresar();
                 } else if (ahora(j) >= e.especialListo[arma.ordinal()]) iniciar(j, e, arma.especial, 0);
             }
+            case MAGIA1, MAGIA2 -> {
+                Arbol.Don hechizo = Arbol.equipado(j, tipo == Tipo.MAGIA2 ? 1 : 0);
+                if (!Magia.puede(j, hechizo)) return;
+                e.hechizo = hechizo;
+                iniciar(j, e, Movimiento.CONJURO, 0);
+            }
             case ARMA1, ARMA2 -> cambiarArma(j, e, tipo == Tipo.ARMA2 ? 1 : 0);
             case FURIA -> {
                 if (e.enFuria || e.furia < FURIA_MAXIMA) return;
@@ -303,9 +317,16 @@ public final class Combate {
     private static void ganarFuria(ServerPlayer j, float cantidad) {
         Estado e = estado(j);
         if (e.enFuria || e.furia >= FURIA_MAXIMA) return;
-        e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad * GANANCIA_FURIA);
+        e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad * GANANCIA_FURIA * Arbol.ritmoFuria(j));
         if (e.furia >= FURIA_MAXIMA) sonar(j, SoundEvents.BELL_RESONATE, 0.8F, 1.2F);
         Paquetes.enviar(j, new Paquetes.Furia(e.furia / FURIA_MAXIMA, false));
+    }
+
+    public static void llenarFuria(ServerPlayer j) {
+        Estado e = estado(j);
+        if (e.enFuria) return;
+        e.furia = FURIA_MAXIMA;
+        Paquetes.enviar(j, new Paquetes.Furia(1, false));
     }
 
     private static void gastarFuria(ServerPlayer j, Estado e) {
@@ -384,10 +405,26 @@ public final class Combate {
         if (m.empuje > 0) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
         if (enemigo != null && o.isAlive()) enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
         ganarFuria(j, m.esFuerte() ? 5 : 1.5F);
+        Magia.ganar(j, m.esFuerte() ? 3 : 1);
         if (furia) j.heal(CURA_FURIA / 2);
         if (m == Movimiento.FILO) cosechar(j, o);
         if (m != Movimiento.LLUVIA && m != Movimiento.FAROL_CARGADO && m != Movimiento.RESCOLDO) impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
         j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(), 6, 0.2, 0.3, 0.2, 0.3);
+    }
+
+    /** Golpe de un hechizo: no recarga la magia. Devuelve si ha herido. */
+    static boolean golpeMagico(ServerPlayer j, LivingEntity o, Movimiento m, float base) {
+        EnemigoAbismo enemigo = o instanceof EnemigoAbismo x ? x : null;
+        float factor = enemigo != null ? enemigo.factorDano(m, j) : 1;
+        Vec3 antes = o.getDeltaMovement();
+        o.invulnerableTime = 0;
+        if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano * factor * Arbol.fuerza(j) * (estado(j).enFuria ? DANO_FURIA : 1))) return false;
+        o.setDeltaMovement(antes);
+        if (m.empuje > 0 && factor == 1) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
+        if (enemigo != null && o.isAlive()) enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
+        ganarFuria(j, m.esFuerte() ? 5 : 0.5F);
+        if (m.esFuerte()) impacto(j, o, Fuerza.FUERTE);
+        return true;
     }
 
     private static float dano(ServerPlayer j, Movimiento m) {
@@ -501,6 +538,7 @@ public final class Combate {
         e.bloqueando = false;
         guardarFuera(e);
         Disparos.cesar(j);
+        Magia.cesar(j);
         if (e.movimiento != Movimiento.NINGUNO) iniciar(j, e, Movimiento.NINGUNO, 0);
     }
 
@@ -573,12 +611,13 @@ public final class Combate {
                     || e.raiz.getCenter().distanceTo(j.position()) > ALCANCE_RAIZ + 6) iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
-        if (m.esAtaque() && !m.esDisparo() && antes < m.golpe - 2 && t >= m.golpe - 2) {
+        if (m.esAtaque() && !m.esDisparo() && m != Movimiento.CONJURO && antes < m.golpe - 2 && t >= m.golpe - 2) {
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
                     0.8F, m.esFuerte() ? 0.6F : Math.min(1.4F, 0.9F + 0.12F * m.ordinal()));
         }
         if (m.esAtaque() && antes < m.golpe && t >= m.golpe) {
             if (m == Movimiento.REMATE) consumarRemate(j, e);
+            else if (m == Movimiento.CONJURO) Magia.conjurar(j, e.hechizo);
             else if (m == Movimiento.LANZAR) soltarSegadora(j, e);
             else if (m == Movimiento.CAMPANADA) tanerCampanada(j, e);
             else if (m == Movimiento.FAROL_DEJAR) dejarFarol(j, e);
@@ -637,6 +676,7 @@ public final class Combate {
                 if (factor == 1) enemigo.reaccionar(reaccion, j);
             }
             ganarFuria(j, m.esFuerte() ? 6 : 3);
+            Magia.ganar(j, m.esFuerte() ? 5 : 2.5F);
             if (furia) j.heal(CURA_FURIA);
             if (arma == Arma.SEGADORA) cosechar(j, o);
             impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
@@ -663,6 +703,7 @@ public final class Combate {
         sonar(j, SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5F);
         j.heal(h != null ? 6 : 4);
         ganarFuria(j, 15);
+        Magia.ganar(j, 15);
         Almas.repartir(j, v, ALMAS_REMATE);
         if (Arma.de(j) == Arma.SEGADORA && !sinArma(j)) cosechar(j, v);
     }
@@ -741,18 +782,21 @@ public final class Combate {
         if (!(evento.getEntity() instanceof ServerPlayer j) || fuente.getEntity() == null
                 || fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         if (FarolPuesto.ampara(j)) evento.setAmount(evento.getAmount() * DANO_AMPARO);
-        Estado e = ESTADOS.get(j.getUUID());
-        if (e == null) return;
+        evento.setAmount(evento.getAmount() * Magia.defensa(j));
+        Estado e = estado(j);
         if (e.movimiento.esDeBadajo() && e.movimiento.esFuerte() && Mejora.HIERRO.la(j)) evento.setAmount(evento.getAmount() * DANO_HIERRO);
         if (ahora(j) < e.invulnerableHasta) {
             evento.setCanceled(true);
             return;
         }
         Vec3 origen = fuente.getSourcePosition();
-        if (e.movimiento != Movimiento.BLOQUEO || origen == null
-                || Math.abs(diferencia(j.getYRot(), origen.x - j.getX(), origen.z - j.getZ())) > 75) return;
         EnemigoAbismo enemigo = fuente.getEntity() instanceof EnemigoAbismo x ? x : null;
-        if (enemigo != null && enemigo.atacaImparable()) return;
+        if (e.movimiento != Movimiento.BLOQUEO || origen == null
+                || Math.abs(diferencia(j.getYRot(), origen.x - j.getX(), origen.z - j.getZ())) > 75
+                || enemigo != null && enemigo.atacaImparable()) {
+            if (Magia.absorber(j)) evento.setCanceled(true);
+            return;
+        }
         LivingEntity atacante = fuente.getEntity() instanceof LivingEntity x ? x : j;
         Vec3 frente = j.getEyePosition().add(j.getLookAngle().scale(0.8));
         if (ahora(j) <= e.parryHasta) {
@@ -764,6 +808,7 @@ public final class Combate {
             j.serverLevel().sendParticles(ParticleTypes.END_ROD, frente.x, frente.y, frente.z, 16, 0.1, 0.1, 0.1, 0.18);
             sonar(j, SoundEvents.ANVIL_LAND, 0.5F, 1.8F);
             ganarFuria(j, 12);
+            Magia.ganar(j, 8);
             impacto(j, atacante, Fuerza.PARRY);
         } else {
             evento.setAmount(evento.getAmount() * DANO_BLOQUEADO);

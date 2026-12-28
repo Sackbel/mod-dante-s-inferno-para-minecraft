@@ -1,7 +1,8 @@
 package com.nueveabismos.juego;
 
 import com.nueveabismos.Registros;
-import com.nueveabismos.almas.Mejora;
+import com.nueveabismos.almas.Arbol;
+import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.ArrayList;
@@ -101,7 +102,7 @@ public abstract class Mapa {
         if (!pelea && reloj % 30 == 0) {
             for (ServerPlayer j : todos) {
                 Component p = Caidos.caido(j) ? null : pista(j, todos);
-                if (p == null && !Caidos.caido(j) && Mejora.alcanza(j) && !enAltar(j) && altarCercano(j, AVISO_ALTAR)) p = texto("altar");
+                if (p == null && !Caidos.caido(j) && Bendicion.alcanza(j) && !enAltar(j) && altarCercano(j, AVISO_ALTAR)) p = texto("altar");
                 if (p != null) j.displayClientMessage(p, true);
             }
         }
@@ -147,6 +148,7 @@ public abstract class Mapa {
         oleada = 0;
         espera = 20;
         cerrar(detras);
+        Bendicion.alEmpezarPelea(jugadores.get());
     }
 
     private void pelear(List<ServerPlayer> todos) {
@@ -158,6 +160,7 @@ public abstract class Mapa {
         espera = 30;
         if (oleada(++oleada)) return;
         pelea = false;
+        Bendicion.alGanarPelea(todos);
         peleaGanada(todos);
     }
 
@@ -165,6 +168,7 @@ public abstract class Mapa {
         enemigos.forEach(EnemigoAbismo::discard);
         enemigos.clear();
         pelea = false;
+        for (ServerPlayer j : jugadores.get()) Arbol.informar(j, false);
     }
 
     protected void aparecer(EntityType<? extends EnemigoAbismo> tipo, int z, int cuantos) {

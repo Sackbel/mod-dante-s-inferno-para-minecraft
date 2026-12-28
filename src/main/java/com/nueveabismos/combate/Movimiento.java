@@ -66,7 +66,12 @@ public enum Movimiento {
     CARGADO2(22, 6, 16, 1.6F, 4.2F, 360, 16, 0, 0, Reaccion.LANZAR),
     FILO(0, 0, 0, 0.9F, 0, 0, 6, 0.2F, 0),
     ONDA_ECO(0, 0, 0, 1.0F, 8.5F, 40, 15, 0.3F, 0, Reaccion.DERRIBO),
-    RESCOLDO(0, 0, 0, 0.25F, 0, 0, 2, 0, 0);
+    RESCOLDO(0, 0, 0, 0.25F, 0, 0, 2, 0, 0),
+    /** Gesto común de los hechizos. Los demás son el golpe que da cada uno. */
+    CONJURO(20, 8, 14, 0, 0, 0, 0, 0, 0),
+    LAMENTO(0, 0, 0, 1.5F, 0, 0, 20, 1.1F, 0),
+    LAMENTO_HONDO(0, 0, 0, 1.5F, 0, 0, 26, 1.1F, 0),
+    FOSA(0, 0, 0, 0.4F, 0, 0, 3, 0, 0);
 
     public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 
@@ -111,7 +116,7 @@ public enum Movimiento {
     public boolean esDisparo() { return ordinal() >= FAROL1.ordinal() && ordinal() <= LLUVIA.ordinal(); }
 
     /** Golpes que apartan un escudo o una lápida. */
-    public boolean rompeGuardia() { return this == EMPUJON || this == CARGADO || this == CARGADO2 || this == ONDA_ECO || this == ONDA || this == BADAJO_CARGADO; }
+    public boolean rompeGuardia() { return this == EMPUJON || this == LAMENTO_HONDO || this == CARGADO || this == CARGADO2 || this == ONDA_ECO || this == ONDA || this == BADAJO_CARGADO; }
 
     Movimiento siguientePuno() {
         return switch (this) {

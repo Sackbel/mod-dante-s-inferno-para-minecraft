@@ -131,6 +131,21 @@ public final class Registros {
             DATOS.register("mejoras", () -> AttachmentType.builder(() -> 0)
                     .serialize(Codec.INT).copyOnDeath().build());
 
+    /** Ramas, habilidades y hechizos equipados, según {@link com.nueveabismos.almas.Arbol}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> ARBOL =
+            DATOS.register("arbol", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT).copyOnDeath().build());
+
+    /** Bendición que lleva, contando desde 1, o 0 si no lleva ninguna. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> BENDICION =
+            DATOS.register("bendicion", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT).copyOnDeath().build());
+
+    /** Si ya ha recibido las almas de prueba. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> REGALO =
+            DATOS.register("regalo", () -> AttachmentType.builder(() -> false)
+                    .serialize(Codec.BOOL).copyOnDeath().build());
+
     static {
         PESTANAS.register("principal", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.nueveabismos"))

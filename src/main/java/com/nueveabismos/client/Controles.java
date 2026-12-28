@@ -45,13 +45,15 @@ final class Controles {
     static final KeyMapping CORRER = tecla("correr", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT);
     static final KeyMapping AGACHAR = tecla("agachar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL);
     static final KeyMapping ESPECIAL = tecla("especial", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R);
-    static final KeyMapping FURIA = tecla("furia", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q);
+    static final KeyMapping FURIA = tecla("furia", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G);
+    static final KeyMapping MAGIA1 = tecla("magia1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q);
+    static final KeyMapping MAGIA2 = tecla("magia2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F);
     static final KeyMapping CAMARA = tecla("camara", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V);
 
     private static final int TICKS_PARA_PESADO = 5, MEMORIA_ESQUIVA = 6;
     private static final double RADIO_PELEA = 10;
     private static int ataquePulsado, proximaEsquiva, ventanaVoltereta, esquivaPendiente;
-    private static boolean cargando, bloqueando, avancePendiente, levantando;
+    private static boolean cargando, bloqueando, avancePendiente, levantando, mudada;
     /** Dirección pedida con las teclas de movimiento, en grados respecto a la cámara; NaN si no hay ninguna. */
     private static float direccion = Float.NaN;
 
@@ -62,7 +64,16 @@ final class Controles {
     }
 
     static void registrarTeclas(RegisterKeyMappingsEvent e) {
-        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, ESPECIAL, FURIA, CAMARA}) e.register(t);
+        for (KeyMapping t : new KeyMapping[] {FIJAR, ESQUIVAR, REMATAR, CORRER, AGACHAR, ESPECIAL, FURIA, MAGIA1, MAGIA2, CAMARA}) e.register(t);
+    }
+
+    /** Hasta la 0.8.0 la Furia estaba en la Q, y así quedó guardada: si coincide con un hechizo, vuelve a su tecla. */
+    private static void mudarFuria() {
+        mudada = true;
+        if (!FURIA.same(MAGIA1) && !FURIA.same(MAGIA2)) return;
+        FURIA.setKey(FURIA.getDefaultKey());
+        KeyMapping.resetMapping();
+        Minecraft.getInstance().options.save();
     }
 
     static void registrarEventos() {
@@ -91,14 +102,13 @@ final class Controles {
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             Fijado.soltar();
             AnimacionJugador.limpiar();
-            FuriaHud.limpiar();
+            Hud.limpiar();
             Gancho.limpiar();
             Interfaz.limpiar();
             bloqueando = cargando = levantando = false;
             ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
         Paquetes.alRecibirEstado = Controles::estado;
-        Paquetes.alRecibirFuria = FuriaHud::recibir;
         Paquetes.alRecibirImpacto = Controles::impacto;
         Paquetes.alRecibirGancho = Gancho::recibir;
     }
@@ -121,7 +131,12 @@ final class Controles {
 
     private static void pulsado(InputConstants.Key tecla, int accion) {
         Minecraft mc = Minecraft.getInstance();
-        if (accion != GLFW.GLFW_PRESS || !enCombate(mc)) return;
+        if (accion != GLFW.GLFW_PRESS) return;
+        // esas teclas ahora son de los hechizos: ni tirar el arma al suelo ni pasarla a la otra mano
+        if (enCombate(mc) || Interfaz.enPartida()) for (KeyMapping k : new KeyMapping[] {mc.options.keyDrop, mc.options.keySwapOffhand}) {
+            if (k.isActiveAndMatches(tecla)) while (k.consumeClick()) { }
+        }
+        if (!enCombate(mc)) return;
         LocalPlayer j = mc.player;
         if (Gancho.colgado(j)) {
             if (ESQUIVAR.isActiveAndMatches(tecla)) Gancho.soltar(j, true);
@@ -133,11 +148,14 @@ final class Controles {
             enviar(j, Tipo.LIGERO, encarar(j));
         }
         if (ESQUIVAR.isActiveAndMatches(tecla) && (ventanaVoltereta > 0 || enPelea(j))) esquivaPendiente = MEMORIA_ESQUIVA;
-        // con el arma en la mano, esa tecla no debe tirarla al suelo
-        if (mc.options.keyDrop.isActiveAndMatches(tecla)) while (mc.options.keyDrop.consumeClick()) { }
         if (Interfaz.enPartida()) cambiarArma(mc, j, tecla);
         if (ESPECIAL.isActiveAndMatches(tecla)) especial(j);
         if (FURIA.isActiveAndMatches(tecla)) enviar(j, Tipo.FURIA, 0);
+        for (KeyMapping k : new KeyMapping[] {MAGIA1, MAGIA2}) {
+            if (!k.isActiveAndMatches(tecla)) continue;
+            encarar(j);
+            enviar(j, k == MAGIA1 ? Tipo.MAGIA1 : Tipo.MAGIA2, 0);
+        }
         if (REMATAR.isActiveAndMatches(tecla)) {
             Player caido = Caidos.cercano(j);
             if (caido != null) {
@@ -151,7 +169,7 @@ final class Controles {
             if (victima == null && !altar && !enPelea(j)) return;
             // la misma tecla abre el inventario: en plena pelea se descarta esa pulsación
             if (mc.options.keyInventory.isActiveAndMatches(tecla)) while (mc.options.keyInventory.consumeClick()) { }
-            if (altar) PacketDistributor.sendToServer(new PaquetesAlmas.Compra(-1));
+            if (altar) PacketDistributor.sendToServer(new PaquetesAlmas.Compra(PaquetesAlmas.Que.ALTAR, 0));
             if (victima == null) return;
             mirar(j, victima);
             enviar(j, Tipo.REMATAR, 0);
@@ -247,6 +265,8 @@ final class Controles {
     private static void tick(ClientTickEvent.Post evento) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer j = mc.player;
+        // las teclas guardadas se leen al acabar la carga, no antes
+        if (!mudada && mc.getOverlay() == null) mudarFuria();
         if (j == null) return;
         boolean combate = enCombate(mc);
 

@@ -116,7 +116,7 @@ final class Fondo {
     }
 
     /** Luz verdosa que se apaga hacia el borde. */
-    private static void resplandor(GuiGraphics g, float x, float y, float rx, float ry, float fuerza) {
+    static void resplandor(GuiGraphics g, float x, float y, float rx, float ry, float fuerza) {
         VertexConsumer v = g.bufferSource().getBuffer(RenderType.gui());
         Matrix4f m = g.pose().last().pose();
         int lados = 20, centro = (int) (Mth.clamp(fuerza, 0, 1) * 255) << 24 | 0x8FE3D0;
@@ -127,6 +127,24 @@ final class Fondo {
                 v.addVertex(m, x + Mth.cos(a) * rx, y + Mth.sin(a) * ry, 0).setColor(0x008FE3D0);
             }
         }
+    }
+
+    /** El pozo solo, sin animar, como fondo tenue de otra pantalla. */
+    static void pozo(GuiGraphics g, float x, float y, float ancho, int color) { Lamina.imagen(g, POZO, x, y, ancho, ancho * ALTO / ANCHO, 0, 0, 1, 1, color); }
+
+    /** Parte de un círculo, desde arriba y en el sentido de las agujas del reloj. */
+    static void sector(GuiGraphics g, float x, float y, float r, float parte, int color) {
+        VertexConsumer v = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f m = g.pose().last().pose();
+        int pasos = Math.max(1, Mth.ceil(24 * Mth.clamp(parte, 0, 1)));
+        float a = Mth.TWO_PI * Mth.clamp(parte, 0, 1) / pasos;
+        for (int i = 0; i < pasos; i++) {
+            v.addVertex(m, x, y, 0).setColor(color);
+            v.addVertex(m, x + Mth.sin(a * (i + 1)) * r, y - Mth.cos(a * (i + 1)) * r, 0).setColor(color);
+            v.addVertex(m, x + Mth.sin(a * (i + 0.5F)) * r, y - Mth.cos(a * (i + 0.5F)) * r, 0).setColor(color);
+            v.addVertex(m, x + Mth.sin(a * i) * r, y - Mth.cos(a * i) * r, 0).setColor(color);
+        }
+        g.flush();
     }
 
     static void horizontal(GuiGraphics g, float x0, float y0, float x1, float y1, int izquierda, int derecha) {

@@ -21,6 +21,7 @@ public final class Paquetes {
     public static Consumer<Estado> alRecibirEstado = p -> {};
     public static Consumer<Impacto> alRecibirImpacto = p -> {};
     public static Consumer<Furia> alRecibirFuria = p -> {};
+    public static Consumer<Magia> alRecibirMagia = p -> {};
     public static Consumer<Espera> alRecibirEspera = p -> {};
     public static Consumer<Caido> alRecibirCaido = p -> {};
     public static Consumer<Gancho> alRecibirGancho = p -> {};
@@ -30,7 +31,7 @@ public final class Paquetes {
 
     public enum Tipo {
         LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, ESPECIAL, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN,
-        LEVANTAR_INICIO, LEVANTAR_FIN, SOLTAR, ARMA1, ARMA2;
+        LEVANTAR_INICIO, LEVANTAR_FIN, SOLTAR, ARMA1, ARMA2, MAGIA1, MAGIA2;
         private static final Tipo[] TODOS = values();
     }
 
@@ -64,6 +65,14 @@ public final class Paquetes {
         static final StreamCodec<RegistryFriendlyByteBuf, Furia> CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, Furia::carga, ByteBufCodecs.BOOL, Furia::activa, Furia::new);
         @Override public Type<Furia> type() { return TIPO; }
+    }
+
+    /** Servidor a su jugador: magia, de 0 a 1, y ticks que faltan para repetir cada hechizo equipado. */
+    public record Magia(float carga, int primera, int segunda) implements CustomPacketPayload {
+        public static final Type<Magia> TIPO = new Type<>(NueveAbismos.id("magia"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Magia> CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, Magia::carga, ByteBufCodecs.VAR_INT, Magia::primera, ByteBufCodecs.VAR_INT, Magia::segunda, Magia::new);
+        @Override public Type<Magia> type() { return TIPO; }
     }
 
     /** Servidor a clientes: un golpe conectó. */
@@ -140,7 +149,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("9");
+        var r = evento.registrar("10");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });
@@ -158,6 +167,7 @@ public final class Paquetes {
         r.playToClient(Elegir.TIPO, Elegir.CODEC, (p, c) -> alRecibirElegir.accept(p));
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));
         r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));
+        r.playToClient(Magia.TIPO, Magia.CODEC, (p, c) -> alRecibirMagia.accept(p));
         r.playToClient(Impacto.TIPO, Impacto.CODEC, (p, c) -> alRecibirImpacto.accept(p));
     }
 

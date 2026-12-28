@@ -1,6 +1,7 @@
 package com.nueveabismos.combate;
 
 import com.nueveabismos.NueveAbismos;
+import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
 import java.util.Comparator;
@@ -67,11 +68,20 @@ public final class Caidos {
             }
             return true;
         }
-        ponerEnPie(caido);
-        caido.setHealth(caido.getMaxHealth() * VIDA_AL_LEVANTAR);
-        Combate.proteger(caido, 40);
-        caido.level().playSound(null, caido.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
+        alzar(caido);
         return false;
+    }
+
+    /** Lo levanta al instante. */
+    static void alzar(ServerPlayer caido) {
+        ponerEnPie(caido);
+        revivir(caido, VIDA_AL_LEVANTAR);
+    }
+
+    private static void revivir(ServerPlayer j, float parte) {
+        j.setHealth(j.getMaxHealth() * parte);
+        Combate.proteger(j, 40);
+        j.level().playSound(null, j.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
     }
 
     static void dejarDeLevantar(ServerPlayer caido) {
@@ -107,6 +117,11 @@ public final class Caidos {
         j.setHealth(1);
         j.clearFire();
         if (ESTADOS.containsKey(j.getUUID())) return;
+        if (Bendicion.ALIENTO.gastar(j)) {
+            revivir(j, 0.5F);
+            j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.5), j.getZ(), 60, 0.4, 0.8, 0.4, 0.12);
+            return;
+        }
         Combate.detener(j);
         Estado e = new Estado();
         ESTADOS.put(j.getUUID(), e);

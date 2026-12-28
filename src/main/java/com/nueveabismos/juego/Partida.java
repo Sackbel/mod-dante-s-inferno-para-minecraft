@@ -2,10 +2,13 @@ package com.nueveabismos.juego;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.almas.Almas;
+import com.nueveabismos.almas.Arbol;
 import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Magia;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.List;
@@ -55,6 +58,7 @@ public final class Partida {
     /** Cada nivel se construye en su propio sitio: así no hay que borrar el anterior. */
     private static final int SEPARACION = 1000;
     private static final int JUGADORES = 2;
+    public static final int ALMAS_REGALO = 600;
 
     private static Mapa nivel;
     private static Encuentro encuentro = new Encuentro();
@@ -132,6 +136,7 @@ public final class Partida {
         MinecraftServer s = evento.getServer();
         for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
             if (nivel.segundasArmas() && Hermano.de(j) != Hermano.NINGUNO) j.setData(Registros.SEGUNDA, true);
+            if (Hermano.de(j) != Hermano.NINGUNO && !j.getData(Registros.REGALO)) regalar(j);
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
@@ -170,6 +175,14 @@ public final class Partida {
 
     private static boolean cuenta;
 
+    /** Los niveles de prueba dan pocas almas: con estas se puede estrenar la magia. Se quitarán con el primer círculo. */
+    private static void regalar(ServerPlayer j) {
+        j.setData(Registros.REGALO, true);
+        Almas.dar(j, ALMAS_REGALO);
+        Arbol.informar(j, false);
+        j.sendSystemMessage(Component.translatable("juego.nueveabismos.regalo", ALMAS_REGALO));
+    }
+
     private static void difundirEspera(MinecraftServer s) {
         for (ServerPlayer j : s.getPlayerList().getPlayers()) informar(j);
     }
@@ -199,9 +212,9 @@ public final class Partida {
         // si alguien ya ocupa su hermano, vuelve a elegir
         if (otros.stream().anyMatch(o -> Hermano.de(o) == Hermano.de(j))) j.setData(Registros.HERMANO, Hermano.NINGUNO);
         j.setGameMode(GameType.ADVENTURE);
+        equipar(j);
         j.setHealth(j.getMaxHealth());
         colocar(j);
-        equipar(j);
         informar(j);
         if (Hermano.de(j) == Hermano.NINGUNO) pedirEleccion(j);
     }
@@ -234,6 +247,7 @@ public final class Partida {
             Combate.detener(j);
             Caidos.ponerEnPie(j);
             j.setHealth(j.getMaxHealth());
+            Magia.restaurar(j);
             if (nivel == null) mover(j, s.overworld().getSharedSpawnPos().getBottomCenter());
         }
         if (nivel == null) return;
@@ -273,6 +287,7 @@ public final class Partida {
 
     /** El inventario no existe como tal: solo las armas propias, en los dos primeros huecos, y una en la mano. */
     public static void equipar(ServerPlayer j) {
+        Arbol.aplicar(j);
         Inventory inv = j.getInventory();
         Hermano h = Hermano.de(j);
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -287,7 +302,12 @@ public final class Partida {
         }
     }
 
-    /** Puede gastar almas: está junto a un altar, en pie y sin pelea. */
+    public static boolean peleando() { return nivel != null && nivel.peleando(); }
+
+    /** Puede gastar almas en el árbol: está en pie y sin pelea. */
+    public static boolean puedeComprar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && !nivel.peleando(); }
+
+    /** Puede ofrecer almas: está junto a un altar, en pie y sin pelea. */
     public static boolean enAltar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && nivel.enAltar(j); }
 
     @SubscribeEvent

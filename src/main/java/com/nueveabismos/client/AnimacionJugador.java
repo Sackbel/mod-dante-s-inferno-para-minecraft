@@ -131,6 +131,13 @@ public final class AnimacionJugador {
                 {27, -30, 0, 0, -34, 28, 0, 0, 34, 0}, {34, -20, 0, 0, -10, 0, 0, 0, 0, 0}});
     }
 
+    static {
+        // el arma baja a un lado, la mano libre se alza y se abre
+        CLAVES.put(Movimiento.CONJURO, new float[][] {
+                {0, -20, 0, 14, -40, 0, -10, 10, 6, 0}, {5, -10, 0, 34, -70, 0, 20, 34, 14, 30},
+                {8.3F, -14, 0, 30, -128, 0, -16, -22, -8, 30}, {13, -14, 0, 26, -120, 0, -18, -18, -6, 30}, {20, -20, 0, 0, -10, 0, 0, 0, 0, 0}});
+    }
+
     // El Badajo pesa: más recogida atrás, el torso acompaña y la vuelta es lenta
     static {
         CLAVES.put(Movimiento.BADAJO1, new float[][] {

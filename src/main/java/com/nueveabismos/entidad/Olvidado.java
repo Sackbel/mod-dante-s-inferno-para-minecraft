@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Alma del Limbo cuyo nombre ya nadie recuerda. Enemigo ligero: todos sus ataques admiten parry. */
 public class Olvidado extends EnemigoAbismo {
-    public static final int ALMAS = 10;
+    public static final int ALMAS = 5;
     /** La carrera empieza antes del golpe para que el impacto coincida con el final del anillo. */
     private static final int INICIO_EMBESTIDA = 13;
 

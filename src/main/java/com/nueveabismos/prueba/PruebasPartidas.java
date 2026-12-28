@@ -62,7 +62,7 @@ public final class PruebasPartidas {
             prueba.assertValueEqual(o.getMaxHealth(), 40 * d.vida, "vida en " + d);
             prueba.assertValueEqual(o.getHealth(), o.getMaxHealth(), "nace entero en " + d);
             prueba.assertTrue(Math.abs(o.getAttributeValue(Attributes.ATTACK_DAMAGE) - 4 * d.dano) < 0.001, "daño en " + d);
-            prueba.assertValueEqual(o.almas(), 10, "las almas no cambian en " + d);
+            prueba.assertValueEqual(o.almas(), com.nueveabismos.entidad.Olvidado.ALMAS, "las almas no cambian en " + d);
             // el golpe más fuerte que existe, el aplastamiento, multiplica por 1,6
             double peor = crear(prueba, Registros.LAPIDARIO.get(), d).getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.6;
             prueba.assertTrue(peor < VIDA_JUGADOR, "ningún golpe mata de una vez en " + d + ": " + peor);

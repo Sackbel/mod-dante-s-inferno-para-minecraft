@@ -6,7 +6,7 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md).
 
-## Contenido de la versión 0.8.0 (fase 4, primera entrega)
+## Contenido de la versión 0.9.0 (fase 4, completa)
 
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
@@ -24,7 +24,7 @@ El plan completo está en [PLAN.md](PLAN.md).
   | Espera entre ataques | ×1,4 | ×1 | ×0,75 | ×0,55 |
   | Atacan a la vez a un hermano | 1 | 2 | 3 | 3 |
   | Tiempo para levantar al hermano | 30 s | 20 s | 15 s | 10 s |
-- **Puntos de control:** la partida se guarda al llegar a cada uno y al comprar una mejora.
+- **Puntos de control:** la partida se guarda al llegar a cada uno y al comprar algo.
 - **Desconexiones:** si uno se va, la zona se reinicia y el otro lo espera en el punto de control, sin enemigos. Al
   volver, siguen tras una cuenta de 3 segundos. Un corte brusco de la red puede tardar unos 30 segundos en notarse.
 - **Dos hermanos:** cada jugador elige uno al empezar y solo puede usar sus dos armas. La segunda se
@@ -62,12 +62,34 @@ El plan completo está en [PLAN.md](PLAN.md).
 - **Furia de Ánimas:** se llena peleando; durante 8 segundos golpeas más rápido y fuerte y recuperas vida.
 - **Flechas:** avisan de los ataques que vienen de fuera de la pantalla.
 - **Aguante:** cada golpe vacía la barra amarilla. Al agotarse, el enemigo queda aturdido y
-  se puede rematar. El remate cura 2 corazones y da 5 almas extra.
-- **Almas:** 10 por Olvidado y 40 por Lapidario **para cada hermano**, lo derrote quien lo derrote. Se
-  conservan al morir y al guardar, también las de la 0.6.0.
-- **Altares de ánimas:** ahí se gastan las almas, fuera de las peleas. Hay uno al empezar cada nivel y otro
-  antes de la pelea final. Cada arma tiene cuatro mejoras, que cuestan 60, 90, 140 y 200 almas, en el orden
-  que quieras. No se pueden deshacer.
+  se puede rematar. El remate cura 2 corazones y da 2 almas extra.
+- **Almas:** 5 por Olvidado, 20 por Lapidario y 2 más por remate, **para cada hermano**, lo derrote quien lo derrote.
+  Se conservan al morir y al guardar. Mientras los niveles sean de prueba, cada hermano recibe **600 de regalo**, una vez.
+- **Árbol de habilidades:** se abre con `Esc` y se compra en cualquier sitio, salvo en plena pelea. Nada se puede deshacer.
+  - *Ramas:* cada una tiene tres niveles, que se abren en orden por 150, 250 y 350 almas. Las habilidades de cada
+    nivel cuestan 80, 150 y 220, y piden la anterior de su mismo tipo.
+
+    | Sacra | | Impía | |
+    |---|---|---|---|
+    | **Plegaria** (hechizo) | Cura a los dos; después también protege y levanta al caído | **Lamento** (hechizo) | Onda que hiere y empuja; después llega más lejos y abre guardias |
+    | **Halo** (hechizo) | Absorbe el próximo golpe; después cubre al hermano y derriba al romperse | **Fosa** (hechizo) | Charco que hiere y frena; después crece y te cura |
+    | **Vida** | +1,5, +1,5 y +2 corazones | **Fuerza** | +5 % de daño por nivel |
+    | **Magia** | Barra un 15 % mayor por nivel | **Furia** | Se carga un 10 % más rápido por nivel |
+  - *Armas:* cada una tiene cuatro mejoras, que cuestan 60, 90, 140 y 200 almas en el orden que quieras.
+- **Magia:** se llevan dos hechizos, de la rama que quieras. Cada uno gasta parte de la barra azul, que se recupera sola
+  y más deprisa al golpear. Para cambiarlos, elige un hechizo en el árbol y pulsa uno de los dos huecos del centro.
+- **Altares de ánimas:** ofrecen **bendiciones**. Se lleva una como mucho y se gasta con un solo uso. Las tres últimas
+  duran hasta ganar la pelea, aunque haya que repetirla.
+
+  | Bendición | Almas | Efecto |
+  |---|---|---|
+  | Segundo aliento | 200 | La próxima vez que caigas, te levantas solo con media vida |
+  | Mano tendida | 120 | La próxima vez que tu hermano caiga, lo levantas al tocarlo |
+  | Manto | 100 | 25 % menos de daño en la próxima pelea |
+  | Cáliz | 100 | La magia se recupera el doble de rápido en la próxima pelea |
+  | Ira guardada | 80 | Empiezas la próxima pelea con la Furia llena |
+- **Interfaz:** arma, vida, magia, Furia, hechizos y bendición abajo a la izquierda, y el hermano arriba. Se atenúa sin
+  pelea. Un hechizo apagado se está recargando o le falta magia.
 - **Formas:** con dos mejoras el arma cambia de aspecto y con cuatro vuelve a cambiar. Cada forma da un 10 %
   más de daño.
 
@@ -98,7 +120,9 @@ El plan completo está en [PLAN.md](PLAN.md).
 | Especial del Arco | `R`: lluvia de ceniza |
 | Balancearse (Segadora) | `R` mirando a una raíz, teclas de movimiento para impulsarse y `Espacio` para soltarse |
 | Tocar una campana (Badajo) | Golpearla |
-| Furia de Ánimas | `Q` con la barra llena |
+| Primer y segundo hechizo | `Q` / `F` |
+| Furia de Ánimas | `G` con la barra llena |
+| Árbol de habilidades | `Esc`; dentro, **Opciones** lleva a los ajustes y a salir |
 | Correr / agacharse | `Shift` / `Ctrl` |
 | Fijar o soltar enemigo | Clic con la rueda del ratón |
 | Cambiar de enemigo fijado | Girar la rueda |
@@ -109,7 +133,7 @@ cámara.
 
 Sin enemigo fijado, el personaje corre hacia donde pulses y la cámara gira aparte.
 
-Se pueden cambiar en Opciones > Controles > Nueve Abismos.
+Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
 
 ## Instalar (en las dos PC)
 
@@ -118,7 +142,7 @@ Se pueden cambiar en Opciones > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.8.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.9.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -142,13 +166,16 @@ Requiere Java 21.
 ./gradlew runClient2          # segundo cliente (Jugador2)
 ```
 
-Las texturas, los modelos y los textos se generan con tres programas (necesitan Pillow y NumPy):
+Las texturas, los modelos y los textos se generan con cuatro programas (necesitan Pillow y NumPy):
 
 ```
 python3 herramientas/arte.py src/main/resources    # todo menos las armas
 python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
 python3 herramientas/menu.py src/main/resources    # menú de inicio; necesita las armas ya hechas
+python3 herramientas/interfaz.py src/main/resources   # árbol, altar e interfaz de combate
 ```
+
+`interfaz.py` imprime la posición de cada pieza: si cambia alguna, hay que copiarlas a `client/Pieza.java`.
 
 La letra de los menús es Cinzel, de The Cinzel Project Authors, con licencia SIL Open Font License 1.1
 (`src/main/resources/assets/nueveabismos/font/licencia_cinzel.txt`).

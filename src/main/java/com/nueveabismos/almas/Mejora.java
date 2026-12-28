@@ -5,11 +5,8 @@ import com.nueveabismos.combate.Arma;
 import com.nueveabismos.juego.Hermano;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
@@ -64,7 +61,7 @@ public enum Mejora {
 
     public String clave() { return "mejora.nueveabismos." + name().toLowerCase(Locale.ROOT); }
 
-    // --- Cuentas, iguales en el servidor y en la pantalla del altar -----------------------------
+    // --- Cuentas, iguales en el servidor y en la pantalla ---------------------------------------
 
     public boolean en(int compradas) { return (compradas & 1 << ordinal()) != 0; }
     public static int cuantas(int compradas, Arma a) { return Integer.bitCount(compradas >> a.ordinal() * POR_ARMA & 15); }
@@ -95,24 +92,15 @@ public enum Mejora {
     public static int compradas(Player j) { return j.getData(Registros.MEJORAS); }
     public boolean la(Player j) { return en(compradas(j)); }
     public static int forma(Player j, Arma a) { return forma(compradas(j), a); }
-    /** Multiplicador del daño según la forma del arma. */
-    public static float fuerza(Player j, Arma a) { return a == null ? 1 : 1 + DANO_POR_FORMA * (forma(compradas(j), a) - 1); }
+    /** Multiplicador del daño según la forma del arma y la rama impía. */
+    public static float fuerza(Player j, Arma a) { return Arbol.fuerza(j) * (a == null ? 1 : 1 + DANO_POR_FORMA * (forma(compradas(j), a) - 1)); }
 
     private static boolean lleva(ServerPlayer j, Arma a) {
         Hermano h = Hermano.de(j);
         return h.arma == a || h.segunda == a && a != null && j.getData(Registros.SEGUNDA);
     }
 
-    /** Si le alcanza para alguna mejora de las armas que ya tiene. */
-    public static boolean alcanza(ServerPlayer j) {
-        for (Arma a : Arma.values()) {
-            int coste = coste(compradas(j), a);
-            if (lleva(j, a) && coste > 0 && Almas.de(j) >= coste) return true;
-        }
-        return false;
-    }
-
-    /** Gasta las almas y aplica la mejora. No se puede deshacer. Quien llama comprueba que haya un altar cerca. */
+    /** Gasta las almas y aplica la mejora. No se puede deshacer. Quien llama comprueba que no haya pelea. */
     public boolean comprar(ServerPlayer j) {
         int antes = compradas(j), coste = coste(antes, arma);
         if (en(antes) || !lleva(j, arma) || Almas.de(j) < coste) return false;
@@ -120,9 +108,7 @@ public enum Mejora {
         j.setData(Registros.MEJORAS, ahora);
         Almas.dar(j, -coste);
         boolean cambia = forma(ahora, arma) > forma(antes, arma);
-        j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.6), j.getZ(), cambia ? 70 : 24, 0.4, 0.7, 0.4, cambia ? 0.12 : 0.04);
-        j.level().playSound(null, j.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5F, 0.8F);
-        j.level().playSound(null, j.blockPosition(), cambia ? SoundEvents.TOTEM_USE : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, cambia ? 0.5F : 1.2F, cambia ? 1.2F : 0.7F);
+        Arbol.celebrar(j, cambia);
         if (cambia) {
             Component aviso = Component.translatable("juego.nueveabismos.forma", arma.objeto().getDescription());
             for (ServerPlayer o : j.server.getPlayerList().getPlayers()) o.displayClientMessage(aviso, true);
