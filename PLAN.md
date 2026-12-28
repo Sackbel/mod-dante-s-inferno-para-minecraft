@@ -57,7 +57,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `GUION.md` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.14.0) |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.15.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -186,10 +186,15 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
   tope de 8 enemigos vivos y 2 pesados, zarpazo doble, carga, entrada desde la tierra y muertes propias. Valen para todos los círculos.
 - **Peleas: tres enemigos nuevos del primer círculo (hecho en la 0.14.0):** Rastrero (agarra y el hermano libera), Cantero (pedradas que
   se devuelven con un parry) y Escribano (élite que refuerza a otro si no se le interrumpe). Nadie ataca en rojo a un jugador agarrado.
+- **Sistema de escenas, botones y decisiones (hecho en la 0.15.0):** paquete `escena`. El servidor lleva la escena paso a paso (`Marcha`) y cada
+  cliente dibuja la suya (`EscenaCliente`); cada pantalla recibe solo lo que debe ver. `Cita` es el aviso, en un sitio o junto a un jefe,
+  y `Mapa.citar` lo pone en un nivel. Los botones dependen de la dificultad; el tiempo de las decisiones, no.
+  Margen para pulsar a la vez: 0,6 s o más, sin contar el retraso de la red. Lo decidido se guarda al acabar la escena o al fallar un botón,
+  y no se vuelve a preguntar. Probado con dos juegos conectados, con retraso, tirones y cortes a mitad.
 
 ### Entregas siguientes
 
-Construir el sistema de escenas, botones y decisiones, el prólogo y el primer círculo con ese aspecto.
+Falta construir el prólogo y el primer círculo con ese aspecto.
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 
 ## Reglas cooperativas

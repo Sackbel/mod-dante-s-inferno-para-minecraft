@@ -1,6 +1,7 @@
 package com.nueveabismos.combate;
 
 import com.nueveabismos.NueveAbismos;
+import com.nueveabismos.escena.PaquetesEscena;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
 import java.util.Optional;
@@ -149,7 +150,8 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("11");
+        var r = evento.registrar("12");
+        PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });

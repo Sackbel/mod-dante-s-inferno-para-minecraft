@@ -12,6 +12,7 @@ import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Magia;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.escena.Escenas;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -242,6 +243,7 @@ public final class Partida {
     }
 
     private static void alPunto(MinecraftServer s) {
+        Escenas.cortar();
         List<ServerPlayer> todos = List.copyOf(s.getPlayerList().getPlayers());
         for (ServerPlayer j : todos) {
             Combate.detener(j);
@@ -305,10 +307,10 @@ public final class Partida {
     public static boolean peleando() { return nivel != null && nivel.peleando(); }
 
     /** Puede gastar almas en el árbol: está en pie y sin pelea. */
-    public static boolean puedeComprar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && !nivel.peleando(); }
+    public static boolean puedeComprar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && !nivel.peleando() && !Escenas.activa(); }
 
     /** Puede ofrecer almas: está junto a un altar, en pie y sin pelea. */
-    public static boolean enAltar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && nivel.enAltar(j); }
+    public static boolean enAltar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && !Escenas.activa() && nivel.enAltar(j); }
 
     @SubscribeEvent
     static void alTirar(ItemTossEvent evento) { if (es(evento.getPlayer().level())) evento.setCanceled(true); }

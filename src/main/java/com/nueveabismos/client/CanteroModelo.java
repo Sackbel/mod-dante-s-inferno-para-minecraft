@@ -62,7 +62,7 @@ final class CanteroModelo extends OlvidadoModelo<Cantero> {
     public void setupAnim(Cantero e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
         super.setupAnim(e, paso, fuerzaPaso, edad, giroCabeza, inclinacion);
         int t = e.tiempoAccion();
-        piedra.visible = e.isAlive() && e.accion() == Accion.ATAQUE_LARGO && t >= 8 && t < Cantero.SUELTA;
+        piedra.visible = e.isAlive() && e.postura() == Accion.ATAQUE_LARGO && t >= 8 && t < Cantero.SUELTA;
         // las lápidas pesan: el cuévano se balancea al andar
         cesta.zRot += Mth.sin(paso * 1.5F) * 0.07F * Math.min(1, fuerzaPaso * 2);
         if (!lejos) cesta.xRot += atras * 0.12F;

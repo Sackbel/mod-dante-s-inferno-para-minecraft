@@ -14,6 +14,7 @@ import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
 import java.util.Comparator;
@@ -138,6 +139,7 @@ public final class Combate {
     // --- Entrada ---------------------------------------------------------------------------
 
     public static void recibir(ServerPlayer j, Paquetes.Accion accion) {
+        if (Escenas.en(j)) return;
         Estado e = estado(j);
         if (accion.tipo() == Tipo.BLOQUEO_FIN) {
             e.bloqueando = false;
@@ -538,6 +540,9 @@ public final class Combate {
         Magia.cesar(j);
         if (e.movimiento != Movimiento.NINGUNO) iniciar(j, e, Movimiento.NINGUNO, 0);
     }
+
+    /** Solo se ve: ni golpea ni cuenta como movimiento. Lo usan las escenas. */
+    public static void representar(ServerPlayer j, Movimiento m) { Paquetes.difundir(j, new Paquetes.Estado(j.getId(), m, 0, 1)); }
 
     public static void proteger(ServerPlayer j, int ticks) { estado(j).invulnerableHasta = ahora(j) + ticks; }
 

@@ -27,10 +27,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.HttpUtil;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Interfaz de la partida lineal: sustituye a la de Minecraft y muestra avisos, esperas y al hermano caído. */
@@ -51,6 +53,8 @@ final class Interfaz {
     static void registrar() {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((RenderGuiLayerEvent.Pre e) -> { if (enPartida() && OCULTAS.contains(e.getName())) e.setCanceled(true); });
+        bus.addListener((RenderGuiLayerEvent.Pre e) -> { if (EscenaCliente.oculta(e.getName())) e.setCanceled(true); });
+        bus.addListener((RenderNameTagEvent e) -> { if (EscenaCliente.activa()) e.setCanRender(TriState.FALSE); });
         bus.addListener((ToastAddEvent e) -> { if (enPartida()) e.setCanceled(true); });
         bus.addListener(Interfaz::abrirPantalla);
         bus.addListener(Interfaz::tick);

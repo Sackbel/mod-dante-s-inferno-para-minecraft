@@ -108,6 +108,7 @@ final class Controles {
             Hud.limpiar();
             Gancho.limpiar();
             Interfaz.limpiar();
+            EscenaCliente.limpiar();
             bloqueando = cargando = levantando = false;
             ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
@@ -118,7 +119,7 @@ final class Controles {
 
     private static boolean enCombate(Minecraft mc) {
         return mc.player != null && mc.screen == null && mc.player.isAlive() && !mc.player.isSpectator()
-                && Combate.armado(mc.player) && !Caidos.caido(mc.player);
+                && Combate.armado(mc.player) && !Caidos.caido(mc.player) && !EscenaCliente.activa();
     }
 
     /** Hay pelea si se ha fijado a alguien o un enemigo cercano ya va a por algún jugador. */
@@ -133,6 +134,7 @@ final class Controles {
     }
 
     private static void pulsado(InputConstants.Key tecla, int accion) {
+        if (EscenaCliente.pulsado(tecla, accion)) return;
         Minecraft mc = Minecraft.getInstance();
         if (accion != GLFW.GLFW_PRESS) return;
         // esas teclas ahora son de los hechizos: ni tirar el arma al suelo ni pasarla a la otra mano
@@ -271,9 +273,10 @@ final class Controles {
         // las teclas guardadas se leen al acabar la carga, no antes
         if (!mudada && mc.getOverlay() == null) mudarFuria();
         if (j == null) return;
+        EscenaCliente.tick();
         boolean combate = enCombate(mc);
 
-        while (CAMARA.consumeClick()) Camara.encender(mc.options.getCameraType() == CameraType.FIRST_PERSON);
+        while (CAMARA.consumeClick()) if (!EscenaCliente.activa()) Camara.encender(mc.options.getCameraType() == CameraType.FIRST_PERSON);
         while (FIJAR.consumeClick()) if (combate) Fijado.alternar(j);
         if (!Combate.armado(j)) Fijado.soltar();
         Fijado.tick(j);
@@ -296,6 +299,7 @@ final class Controles {
             levantando = false;
             enviar(j, Tipo.LEVANTAR_FIN, 0);
         }
+        if (EscenaCliente.activa()) avancePendiente = false;
         avanzarConElGolpe(j);
         Gancho.tick(j, direccion);
     }
@@ -372,6 +376,13 @@ final class Controles {
     private static void moverse(MovementInputUpdateEvent e) {
         if (!(e.getEntity() instanceof LocalPlayer j)) return;
         Input i = e.getInput();
+        if (EscenaCliente.activa()) {
+            i.forwardImpulse = i.leftImpulse = 0;
+            i.jumping = i.shiftKeyDown = false;
+            j.setSprinting(false);
+            direccion = Float.NaN;
+            return;
+        }
         boolean quieto = Math.abs(i.forwardImpulse) < 0.01F && Math.abs(i.leftImpulse) < 0.01F;
         direccion = quieto ? Float.NaN : (float) (Mth.atan2(-i.leftImpulse, i.forwardImpulse) * Mth.RAD_TO_DEG);
         if (!Combate.armado(j)) return;

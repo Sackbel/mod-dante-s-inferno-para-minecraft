@@ -6,7 +6,23 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
 
-## Contenido de la versión 0.14.0 (fase 5, tres enemigos nuevos)
+## Contenido de la versión 0.15.0 (fase 5, sistema de escenas)
+
+Al jugar no se nota casi nada nuevo: esta versión trae el sistema con el que se harán el prólogo y el primer círculo.
+
+- **Escenas para los dos:** cuando aparece el aviso, los dos se acercan y pulsan `E`. Ven la misma escena, con la cámara, las franjas
+  negras y los textos de cada pantalla. Mientras dura no hay control, los enemigos esperan y nada de fuera hiere.
+  Si uno está caído, hay que levantarlo antes. Una escena ya vista se salta si los dos mantienen `E`.
+- **Botones:** a la vez, de uno solo o cada uno el suyo; de pulsar, mantener o machacar. Salen las teclas que tenga puestas cada jugador.
+- **Fallar hiere a los dos.** No tumba a quien tiene toda la vida, pero sí puede tumbar a quien iba mal. Con un jefe, además, este recupera algo
+  de vida: hay que volver a quitársela para que reaparezca el aviso, y se sigue desde el último botón superado.
+- **Decisiones:** entre los dos, de uno solo o sin ver lo que elige el otro, siempre con límite de tiempo. Solo cuentan cuando
+  quedan guardadas para los dos.
+- **Cosas distintas para cada uno:** una pantalla puede enseñar textos e imágenes que la otra no recibe.
+- **Desconexiones:** si la red da un tirón, la escena espera y nadie falla por ello. Si uno se va, se corta, el otro recupera el control y
+  la escena empieza de nuevo cuando vuelva.
+
+### De la 0.14.0
 
 - **Rastrero:** media alma que se arrastra deprisa y salta a tus piernas. Si te **agarra**, no puedes andar, saltar ni esquivar
   y te muerde: tu hermano te lo quita de un golpe; solo, aguanta un par de segundos o pégale para acortarlo. Un parry, la guardia o
@@ -56,6 +72,10 @@ El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la hist
   | Espera entre ataques | ×1,4 | ×1 | ×0,75 | ×0,55 |
   | Atacan a la vez a un hermano | 1 | 2 | 3 | 3 |
   | Tiempo para levantar al hermano | 30 s | 20 s | 15 s | 10 s |
+  | Tiempo para responder a un botón | ×1,5 | ×1 | ×0,8 | ×0,65 |
+  | Cuánto hay que machacar o mantener | ×0,6 | ×1 | ×1,25 | ×1,5 |
+  | Daño al fallar un botón | ×0,6 | ×1 | ×1,4 | ×1,75 |
+  | Vida que recupera el jefe si fallan | 5 % | 8 % | 10 % | 12 % |
 - **Puntos de control:** la partida se guarda al llegar a cada uno y al comprar algo.
 - **Desconexiones:** si uno se va, la zona se reinicia y el otro lo espera en el punto de control, sin enemigos. Al
   volver, siguen tras una cuenta de 3 segundos. Un corte brusco de la red puede tardar unos 30 segundos en notarse.
@@ -174,7 +194,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.14.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.15.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -197,6 +217,9 @@ Requiere Java 21.
 ./gradlew runClient           # cliente de prueba (Jugador1)
 ./gradlew runClient2          # segundo cliente (Jugador2)
 ```
+
+Con `-Ppruebas`, los dos clientes tienen una escena inventada, ajena a la historia: `/feria toda`, `/feria botones`, `/feria jefe` y `/bajar`
+(deja a los enemigos sin apenas vida). En el juego normal esas órdenes no existen.
 
 Las texturas, los modelos y los textos se generan con cinco programas (necesitan Pillow y NumPy):
 

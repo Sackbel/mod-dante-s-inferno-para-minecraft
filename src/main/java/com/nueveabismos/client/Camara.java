@@ -31,11 +31,19 @@ public final class Camara {
 
     public static boolean libre() { return libre; }
 
+    /** Al volver de una escena, la vista queda detrás del personaje. */
+    static void mirarComo(LocalPlayer j) {
+        giro = j.getYRot();
+        inclinacion = 0;
+        seguida = null;
+    }
+
     static float giro(LocalPlayer j) { return libre ? giro : j.getYRot(); }
 
     static float inclinacion(LocalPlayer j) { return libre ? inclinacion : j.getXRot(); }
 
     public static void girar(double x, double y) {
+        if (EscenaCliente.activa()) return;
         giro += (float) x * 0.15F;
         inclinacion = Mth.clamp(inclinacion + (float) y * 0.15F, -75, 75);
     }
@@ -99,7 +107,7 @@ public final class Camara {
     }
 
     static void campo(ViewportEvent.ComputeFov e) {
-        if (e.usedConfiguredFov() && activa()) e.setFOV(e.getFOV() * CAMPO);
+        if (e.usedConfiguredFov() && (activa() || EscenaCliente.activa())) e.setFOV(e.getFOV() * CAMPO * EscenaCliente.campo());
     }
 
     static void angulos(ViewportEvent.ComputeCameraAngles e) {
@@ -107,7 +115,10 @@ public final class Camara {
         float dt = Math.min(0.1F, (ahora - ultimoFotograma) / 1e9F);
         ultimoFotograma = ahora;
         if (Minecraft.getInstance().player instanceof LocalPlayer j) seguir(j, (float) e.getPartialTick(), dt);
-        if (libre) {
+        if (EscenaCliente.conCamara()) {
+            e.setYaw(EscenaCliente.giro());
+            e.setPitch(EscenaCliente.inclinacion());
+        } else if (libre) {
             e.setYaw(giro);
             e.setPitch(inclinacion);
         }

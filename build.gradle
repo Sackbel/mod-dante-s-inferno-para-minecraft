@@ -86,6 +86,9 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // Con -Ppruebas, las órdenes /feria y /bajar abren la escena inventada de prueba
+            if (project.hasProperty('pruebas')) systemProperty 'nueveabismos.pruebas', 'true'
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.

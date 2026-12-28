@@ -82,7 +82,7 @@ final class EscribanoModelo extends OlvidadoModelo<Escribano> {
     @Override
     public void setupAnim(Escribano e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
         super.setupAnim(e, paso, fuerzaPaso, edad, giroCabeza, inclinacion);
-        float k = !e.isAlive() ? 0.01F : e.accion() == Accion.ESCRIBIR ? 1.7F + Mth.sin(edad * 1.3F) * 0.4F : 1;
+        float k = !e.isAlive() ? 0.01F : e.postura() == Accion.ESCRIBIR ? 1.7F + Mth.sin(edad * 1.3F) * 0.4F : 1;
         punta.xScale = punta.yScale = punta.zScale = k;
         if (lejos) return;
         colgar(pliego, -1, edad, 3, 0.45F);

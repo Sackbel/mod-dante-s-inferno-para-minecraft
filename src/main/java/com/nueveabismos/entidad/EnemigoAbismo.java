@@ -44,7 +44,9 @@ public abstract class EnemigoAbismo extends Monster {
     /** Solo ATAQUE_IMPARABLE y CARGA se anuncian en rojo, y solo deben usarlos enemigos pesados, élites y jefes. */
     public enum Accion {
         NINGUNA, ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE, TAMBALEO, ATURDIDO, REMATADO, DERRIBADO, LANZADO, ENRAIZADO,
-        ATAQUE_DOBLE, CARGA, SURGIR, AGARRAR, ESCRIBIR
+        ATAQUE_DOBLE, CARGA, SURGIR, AGARRAR, ESCRIBIR,
+        /** Un jefe sin fuerzas que espera la escena de botones. */
+        RENDIDO
     }
 
     private static final Accion[] ACCIONES = Accion.values();
@@ -84,6 +86,8 @@ public abstract class EnemigoAbismo extends Monster {
     private int marca;
     private ServerPlayer marcadoPor;
     protected int esperaAtaque = 20;
+    /** Vida de la que no baja hasta superar una escena. */
+    private float limite;
     private Dificultad dificultad = Dificultad.DESCENSO;
     /** Ticks que le quedan bajo el efecto de la campanada. */
     private int campana;
@@ -177,6 +181,8 @@ public abstract class EnemigoAbismo extends Monster {
     }
 
     public Accion accion() { return ACCIONES[Math.floorMod(entityData.get(ACCION), ACCIONES.length)]; }
+    /** Para las animaciones: rendido y rematado se ven aturdidos. */
+    public Accion postura() { return accion() == Accion.RENDIDO ? Accion.ATURDIDO : accion(); }
     public int tiempoAccion() { return tiempo; }
     /** De 0 (a punto de caer) a 1 (entero). */
     public float aguante() { return entityData.get(AGUANTE); }
@@ -188,7 +194,7 @@ public abstract class EnemigoAbismo extends Monster {
     /** Un pesado que ya está siendo rematado: el otro hermano aún puede sumarse. */
     public boolean admiteOtroRemate() { return isAlive() && esPesado() && accion() == Accion.REMATADO && tiempo <= Combate.VENTANA_REMATE_DOBLE; }
     public boolean sePuedeRematar() { return isAlive() && accion() == Accion.ATURDIDO; }
-    protected boolean indefenso() { return accion() == Accion.ATURDIDO || accion() == Accion.REMATADO; }
+    protected boolean indefenso() { return accion() == Accion.ATURDIDO || accion() == Accion.REMATADO || accion() == Accion.RENDIDO; }
 
     /** Entra en la pelea saliendo de la tierra. */
     public void surgir() {
@@ -198,7 +204,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     @Override
     public boolean isInvulnerableTo(DamageSource fuente) {
-        return super.isInvulnerableTo(fuente) || surgiendo() && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return super.isInvulnerableTo(fuente) || (surgiendo() || accion() == Accion.RENDIDO) && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -532,8 +538,43 @@ public abstract class EnemigoAbismo extends Monster {
     /** Un pesado a la carrera se lo lleva por delante. */
     void arrollado() { if (!indefenso() && !surgiendo() && accion() != Accion.DERRIBADO && accion() != Accion.LANZADO) iniciar(Accion.DERRIBADO); }
 
+    // --- Escenas ---------------------------------------------------------------------------
+
+    public void limitar(float vida) { limite = vida; }
+
+    @Override
+    public void setHealth(float vida) { super.setHealth(limite > 0 ? Math.max(vida, limite) : vida); }
+
+    public void rendir() {
+        gastarMarca();
+        iniciar(Accion.RENDIDO);
+    }
+
+    /** Vuelve a la pelea con más vida. */
+    public void rehacerse(float vida) {
+        if (!isAlive()) return;
+        heal(vida);
+        entityData.set(AGUANTE, 1F);
+        iniciar(Accion.NINGUNA);
+    }
+
+    /** Muere al acabar la escena, y sus almas son para los dos. */
+    public void vencer(ServerPlayer j) {
+        limite = 0;
+        iniciar(Accion.NINGUNA);
+        invulnerableTime = 0;
+        hurt(damageSources().playerAttack(j), getMaxHealth() * 100);
+    }
+
+    /** Deja lo que estuviera haciendo antes de quedarse quieto. */
+    public void calmar() {
+        if (estaAtacando() || accion() == Accion.AGARRAR || accion() == Accion.ESCRIBIR) iniciar(Accion.NINGUNA);
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+    }
+
     public void sufrirParry(Player j) {
-        if (accion() == Accion.REMATADO) return;
+        if (accion() == Accion.REMATADO || accion() == Accion.RENDIDO) return;
         iniciar(Accion.TAMBALEO);
         perderAguante(DANO_AGUANTE_PARRY, true);
         knockback(0.4, j.getX() - getX(), j.getZ() - getZ());

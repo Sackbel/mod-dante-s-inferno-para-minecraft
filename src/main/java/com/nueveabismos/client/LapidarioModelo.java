@@ -206,7 +206,7 @@ final class LapidarioModelo extends EnemigoModelo<Lapidario> {
         animateWalk(CAMINAR, paso + desfase, fuerzaPaso, 1.5F, 2.5F);
         animate(e.reposo, REPOSO, edad + desfase);
         boolean muerto = e.muerte.isStarted();
-        Accion a = e.accion() == Accion.REMATADO ? Accion.ATURDIDO : e.accion();
+        Accion a = e.postura() == Accion.REMATADO ? Accion.ATURDIDO : e.postura();
         AnimationDefinition gesto = muerto ? MUERTE : switch (a) {
             case ATAQUE -> BARRIDO;
             case ATAQUE_IMPARABLE -> APLASTAMIENTO;

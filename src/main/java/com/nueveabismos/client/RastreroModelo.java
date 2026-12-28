@@ -197,7 +197,7 @@ final class RastreroModelo extends EnemigoModelo<Rastrero> {
         animateWalk(ARRASTRARSE, paso + desfase, fuerzaPaso, 1.9F, 2.5F);
         animate(e.reposo, REPOSO, edad + desfase);
         boolean muerto = e.muerte.isStarted();
-        Accion a = e.accion() == Accion.REMATADO ? Accion.ATURDIDO : e.accion();
+        Accion a = e.postura() == Accion.REMATADO ? Accion.ATURDIDO : e.postura();
         AnimationDefinition gesto = muerto ? MUERTE : gesto(a);
         if (gesto != null) animate(muerto ? e.muerte : e.gesto, gesto, edad);
         animate(e.sacudida, SACUDIDA, edad);

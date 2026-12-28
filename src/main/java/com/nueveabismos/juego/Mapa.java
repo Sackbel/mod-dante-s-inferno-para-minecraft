@@ -6,6 +6,8 @@ import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.escena.Cita;
+import com.nueveabismos.escena.Escenas;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -50,6 +52,8 @@ public abstract class Mapa {
     protected int reloj, oleada;
     protected boolean pelea;
     private int espera, salida, ultimaOleada;
+    /** Escena que espera a los dos, en el camino o en plena pelea con un jefe. */
+    private Cita cita;
     public static final double ALCANCE_ALTAR = 3;
     private static final double AVISO_ALTAR = 14;
     private final List<BlockPos> altares = new ArrayList<>();
@@ -101,9 +105,16 @@ public abstract class Mapa {
     // --- Avance ----------------------------------------------------------------------------
 
     public final void tick() {
+        // durante una escena no corre nada del nivel
+        if (Escenas.activa()) return;
         reloj++;
         List<ServerPlayer> todos = jugadores.get();
         if (todos.isEmpty()) return;
+        if (cita != null) {
+            cita.tick(todos, progreso, progreso.dificultad());
+            if (cita != null && cita.acabada()) cita = null;
+            if (Escenas.activa()) return;
+        }
         if (pelea) pelear(todos);
         else avanzarZona(todos);
         if (!pelea && reloj % 30 == 0) {
@@ -188,7 +199,14 @@ public abstract class Mapa {
         peleaGanada(todos);
     }
 
+    /** Solo puede haber una a la vez. */
+    protected final void citar(Cita c) {
+        if (cita != null) cita.cancelar();
+        cita = c;
+    }
+
     protected final void limpiarPelea() {
+        citar(null);
         enemigos.forEach(EnemigoAbismo::discard);
         enemigos.clear();
         bajoTierra.clear();

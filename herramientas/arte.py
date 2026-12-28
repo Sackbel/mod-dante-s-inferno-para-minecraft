@@ -124,10 +124,10 @@ en.update({'block.nueveabismos.altar':'Altar of Souls',
 'mejora.nueveabismos.tormenta':'Storm','mejora.nueveabismos.tormenta.texto':'The rain lasts longer and slows enemies.'})
 # --- 0.8.0: partidas y dificultad -------------------------------------------------------------
 es.update({'dificultad.nueveabismos.penitente':'Penitente','dificultad.nueveabismos.descenso':'Descenso','dificultad.nueveabismos.condena':'Condena','dificultad.nueveabismos.abismo':'Abismo',
-'dificultad.nueveabismos.penitente.texto':'Fácil. Los enemigos aguantan y hieren menos, y atacan de uno en uno a cada hermano.\n\n30 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.penitente.texto':'Fácil. Los enemigos aguantan y hieren menos, y atacan de uno en uno a cada hermano. Las escenas de botones dan más tiempo.\n\n30 segundos para levantar al hermano caído.',
 'dificultad.nueveabismos.descenso.texto':'Normal. El combate tal como se pensó: hay que leer los anillos y ayudarse.\n\n20 segundos para levantar al hermano caído.',
-'dificultad.nueveabismos.condena.texto':'Difícil. Los enemigos aguantan un 30 % más, hieren un 40 % más y atacan de tres en tres.\n\n15 segundos para levantar al hermano caído.',
-'dificultad.nueveabismos.abismo.texto':'Muy difícil. Más vida, casi el doble de daño y apenas un respiro entre ataques.\n\n10 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.condena.texto':'Difícil. Los enemigos aguantan un 30 % más, hieren un 40 % más y atacan de tres en tres. En las escenas de botones hay menos tiempo y se machaca más.\n\n15 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.abismo.texto':'Muy difícil. Más vida, casi el doble de daño y apenas un respiro entre ataques. Las escenas de botones apenas perdonan.\n\n10 segundos para levantar al hermano caído.',
 'menu.nueveabismos.dificultad':'Elige la dificultad','menu.nueveabismos.dificultad.nota':'Vale para los dos hermanos y no se puede cambiar después.','menu.nueveabismos.dificultad.actual':'Dificultad: %s',
 'menu.nueveabismos.partidas':'Partidas','menu.nueveabismos.partida':'Partida %s','menu.nueveabismos.partida.lugar':'Nivel %s  ·  %s  ·  %s','menu.nueveabismos.partida.detalle':'%s  ·  %s',
 'menu.nueveabismos.sin_partidas':'No quedan partidas guardadas.','menu.nueveabismos.pagina':'%s de %s','menu.nueveabismos.siguiente':'Más antiguas','menu.nueveabismos.anterior':'Más recientes',
@@ -140,10 +140,10 @@ es.update({'dificultad.nueveabismos.penitente':'Penitente','dificultad.nueveabis
 'zona.nueveabismos.1.0':'Las segundas armas','zona.nueveabismos.1.1':'El sendero oculto','zona.nueveabismos.1.2':'Los braseros','zona.nueveabismos.1.3':'La pelea final','zona.nueveabismos.1.4':'La luz de salida'})
 en=dict(es,**en)
 en.update({'dificultad.nueveabismos.penitente':'Penitent','dificultad.nueveabismos.descenso':'Descent','dificultad.nueveabismos.condena':'Condemned','dificultad.nueveabismos.abismo':'Abyss',
-'dificultad.nueveabismos.penitente.texto':'Easy. Enemies are weaker and attack each brother one at a time.\n\n30 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.penitente.texto':'Easy. Enemies are weaker and attack each brother one at a time. Button scenes give you more time.\n\n30 seconds to lift your fallen brother.',
 'dificultad.nueveabismos.descenso.texto':'Normal. Combat as intended: read the rings and help each other.\n\n20 seconds to lift your fallen brother.',
-'dificultad.nueveabismos.condena.texto':'Hard. Enemies have 30% more health, deal 40% more damage and attack in threes.\n\n15 seconds to lift your fallen brother.',
-'dificultad.nueveabismos.abismo.texto':'Very hard. More health, almost double damage and barely a pause between attacks.\n\n10 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.condena.texto':'Hard. Enemies have 30% more health, deal 40% more damage and attack in threes. Button scenes are quicker and need more mashing.\n\n15 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.abismo.texto':'Very hard. More health, almost double damage and barely a pause between attacks. Button scenes barely forgive.\n\n10 seconds to lift your fallen brother.',
 'menu.nueveabismos.dificultad':'Choose the difficulty','menu.nueveabismos.dificultad.nota':'It applies to both brothers and cannot be changed later.','menu.nueveabismos.dificultad.actual':'Difficulty: %s',
 'menu.nueveabismos.partidas':'Saved games','menu.nueveabismos.partida':'Game %s','menu.nueveabismos.partida.lugar':'Level %s  ·  %s  ·  %s',
 'menu.nueveabismos.sin_partidas':'No saved games left.','menu.nueveabismos.pagina':'%s of %s','menu.nueveabismos.siguiente':'Older','menu.nueveabismos.anterior':'Newer',
@@ -196,6 +196,10 @@ M+'arbol.ayuda':'Choose a skill to see what it does. Purchases cannot be undone.
 M+'altar.pie':'Offer souls in exchange for a blessing. You can only carry one.',M+'altar.una':'It is spent after a single use.',M+'altar.lleva':'You already carry %s. You can offer again once it is spent.',M+'ofrecer':'Offer',M+'cerrar':'Close',
 'pista.nueveabismos.altar':'You have souls for a blessing: go to the altar','juego.nueveabismos.regalo':'Test gift: %s souls. Press Esc to open the tree.','hud.nueveabismos.hermano.caido':'Down  ·  %s s',
 'key.nueveabismos.magia1':'First spell','key.nueveabismos.magia2':'Second spell'})
+# --- 0.15.0: escenas, botones y decisiones ----------------------------------------------------
+E='escena.nueveabismos.'
+es.update({E+'pulsar':'Pulsa',E+'mantener':'Mantén',E+'machacar':'¡Machaca!',E+'juntos.pulsar':'¡A la vez!',E+'juntos.mantener':'Mantengan los dos',E+'juntos.machacar':'¡Machaquen los dos!',E+'tu':'Tú',E+'hermano':'Tu hermano',E+'ambos':'Los dos',E+'oculto':'Pregúntaselo a tu hermano',E+'decide_otro':'Decide tu hermano',E+'acuerdo':'Tienen que elegir lo mismo',E+'acuerdo.distinto':'No están de acuerdo',E+'secreto':'Tu hermano no ve lo que eliges',E+'secreto.ya':'Tu hermano ya ha elegido',E+'turno':'Decides tú',E+'contar':'Tu hermano no lo sabrá por el juego',E+'contar.ya':'Hecho',E+'saltar':'Mantengan [%s] los dos para saltar',E+'aviso':'Pulsen los dos',E+'aviso.acercate':'Acérquense los dos',E+'aviso.falta':'Falta tu hermano',E+'aviso.te_esperan':'Tu hermano te espera',E+'aviso.caido':'Levanta antes a tu hermano'})
+en.update({E+'pulsar':'Press',E+'mantener':'Hold',E+'machacar':'Mash!',E+'juntos.pulsar':'Together!',E+'juntos.mantener':'Both hold',E+'juntos.machacar':'Both mash!',E+'tu':'You',E+'hermano':'Your brother',E+'ambos':'Both',E+'oculto':'Ask your brother',E+'decide_otro':'Your brother decides',E+'acuerdo':'You must choose the same',E+'acuerdo.distinto':'You disagree',E+'secreto':'Your brother cannot see your choice',E+'secreto.ya':'Your brother has chosen',E+'turno':'You decide',E+'contar':'The game will not tell your brother',E+'contar.ya':'Done',E+'saltar':'Both hold [%s] to skip',E+'aviso':'Both press',E+'aviso.acercate':'Both come closer',E+'aviso.falta':'Waiting for your brother',E+'aviso.te_esperan':'Your brother is waiting',E+'aviso.caido':'Lift your brother first'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

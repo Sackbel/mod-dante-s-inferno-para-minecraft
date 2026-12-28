@@ -88,8 +88,10 @@ final class Avisos {
     }
 
     /** Flecha alrededor del centro: arriba es delante, abajo es detrás. */
-    static void flecha(GuiGraphics g, Minecraft mc, Entity e, int color) {
-        double dx = e.getX() - mc.player.getX(), dz = e.getZ() - mc.player.getZ();
+    static void flecha(GuiGraphics g, Minecraft mc, Entity e, int color) { flecha(g, mc, e.position(), color); }
+
+    static void flecha(GuiGraphics g, Minecraft mc, Vec3 p, int color) {
+        double dx = p.x - mc.player.getX(), dz = p.z - mc.player.getZ();
         float a = ((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.gameRenderer.getMainCamera().getYRot()) * Mth.DEG_TO_RAD;
         float sx = Mth.sin(a), sy = -Mth.cos(a), r = g.guiHeight() * 0.34F;
         float x = g.guiWidth() / 2F + sx * r, y = g.guiHeight() / 2F + sy * r;
@@ -105,7 +107,7 @@ final class Avisos {
     private static Vec3 altura(LivingEntity e, float parcial) { return e.getPosition(parcial).add(0, e.getBbHeight() * 0.66, 0); }
 
     /** Centro en pantalla (x, y), píxeles por bloque a esa distancia y distancia a la cámara; null si queda detrás. */
-    private static float[] proyectar(GuiGraphics g, Vec3 punto) {
+    static float[] proyectar(GuiGraphics g, Vec3 punto) {
         Vec3 o = punto.subtract(camara);
         Vector4f v = VISTA.transform(new Vector4f((float) o.x, (float) o.y, (float) o.z, 1));
         if (v.w <= 0.05F) return null;

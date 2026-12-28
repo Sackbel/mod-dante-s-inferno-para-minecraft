@@ -188,6 +188,8 @@ final class Lamina {
         return y;
     }
 
+    static float altoParrafo(Component t, float talla, float maximo) { return letra().split(con(t, talla), Math.round(maximo / escala(talla))).size() * talla * 1.35F; }
+
     private static void escribir(GuiGraphics g, FormattedCharSequence t, float x, float y, float talla, int color) {
         int c = apagar(color);
         // el juego toma por opaca una letra casi transparente

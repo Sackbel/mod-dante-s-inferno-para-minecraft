@@ -24,7 +24,7 @@ final class Indicadores {
         Minecraft mc = Minecraft.getInstance();
         boolean fijado = o == Fijado.objetivo();
         EnemigoAbismo enemigo = o instanceof EnemigoAbismo x ? x : null;
-        if (!o.isAlive() || mc.player == null || mc.options.hideGui || !fijado && enemigo == null) return;
+        if (!o.isAlive() || mc.player == null || mc.options.hideGui || EscenaCliente.activa() || !fijado && enemigo == null) return;
         PoseStack pose = e.getPoseStack();
         MultiBufferSource buffer = e.getMultiBufferSource();
 

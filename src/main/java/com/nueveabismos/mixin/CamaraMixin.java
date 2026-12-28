@@ -1,6 +1,7 @@
 package com.nueveabismos.mixin;
 
 import com.nueveabismos.client.Camara;
+import com.nueveabismos.client.EscenaCliente;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -24,6 +25,11 @@ abstract class CamaraMixin {
     @Inject(method = "setup", at = @At("TAIL"))
     private void nueveabismos$hombro(BlockGetter nivel, Entity entidad, boolean separada, boolean invertida,
                                      float parcial, CallbackInfo ci) {
+        Vec3 escena = EscenaCliente.camara(parcial);
+        if (escena != null) {
+            setPosition(escena);
+            return;
+        }
         if (!separada || invertida || !Camara.activa()) return;
         Vec3 mover = Camara.desplazamiento(new Vec3(getLeftVector()).scale(-1));
         double largo = mover.length(), margen = 0.2;

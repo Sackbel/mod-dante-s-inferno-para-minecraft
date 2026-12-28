@@ -408,7 +408,7 @@ public final class PruebasPeleas {
 
     // --- Turnos ----------------------------------------------------------------------------
 
-    @GameTest(template = "vacio", batch = "peleas4", timeoutTicks = 700)
+    @GameTest(template = "vacio", batch = "peleas4", timeoutTicks = 1800)
     public static void losGolpesNuncaLleganPegadosYSeRepartenEntreLosDos(GameTestHelper prueba) {
         BlockPos o = explanada(prueba, 6200);
         ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
@@ -437,9 +437,10 @@ public final class PruebasPeleas {
             }
             if (todos.stream().filter(e -> e.getTarget() == otro).count() >= 2) reparto[0]++;
         });
-        prueba.runAfterDelay(500, () -> {
-            prueba.assertTrue(ataques[0] > 200, "no dejan de atacar: " + ataques[0]);
-            prueba.assertTrue(reparto[0] > 250, "y no van todos a por el mismo: " + reparto[0]);
+        // un rato largo: en uno corto, tardar en arrancar pesaba más que el ritmo
+        prueba.runAfterDelay(1500, () -> {
+            prueba.assertTrue(ataques[0] > 600, "no dejan de atacar: " + ataques[0]);
+            prueba.assertTrue(reparto[0] > 750, "y no van todos a por el mismo: " + reparto[0]);
             todos.forEach(EnemigoAbismo::discard);
             fin(prueba, el, otro);
         });
