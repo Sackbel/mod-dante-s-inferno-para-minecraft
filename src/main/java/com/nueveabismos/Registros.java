@@ -10,6 +10,7 @@ import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.Olvidado;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.entidad.Vecino;
 import com.nueveabismos.juego.Altar;
 import com.nueveabismos.juego.Brasero;
 import com.nueveabismos.juego.Hermano;
@@ -17,6 +18,7 @@ import com.nueveabismos.juego.Losa;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
@@ -70,6 +72,10 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Escribano>> ESCRIBANO =
             ENTIDADES.register("escribano", () -> EntityType.Builder.of(Escribano::new, MobCategory.MONSTER)
                     .sized(0.75F, 2.35F).eyeHeight(2.05F).clientTrackingRange(8).build("escribano"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Vecino>> VECINO =
+            ENTIDADES.register("vecino", () -> EntityType.Builder.of(Vecino::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.6F).noSave().noSummon().clientTrackingRange(8).updateInterval(2).build("vecino"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Piedra>> PIEDRA =
             ENTIDADES.register("piedra", () -> EntityType.Builder.<Piedra>of(Piedra::new, MobCategory.MISC)
@@ -146,7 +152,9 @@ public final class Registros {
     /** Personaje de cada jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Hermano>> HERMANO =
             DATOS.register("hermano", () -> AttachmentType.builder(() -> Hermano.NINGUNO)
-                    .serialize(Hermano.CODEC).copyOnDeath().build());
+                    .serialize(Hermano.CODEC).copyOnDeath()
+                    // los jugadores de las pruebas no hablan este idioma
+                    .sync((de, j) -> j.connection != null && j.connection.hasChannel(net.neoforged.neoforge.network.payload.SyncAttachmentsPayload.TYPE), ByteBufCodecs.VAR_INT.map(Hermano::de, Hermano::ordinal)).build());
 
     /** Si el jugador ya ha conseguido la segunda arma de su hermano. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SEGUNDA =
@@ -227,6 +235,7 @@ public final class Registros {
             e.put(RASTRERO.get(), Rastrero.crearAtributos().build());
             e.put(CANTERO.get(), Cantero.crearAtributos().build());
             e.put(ESCRIBANO.get(), Escribano.crearAtributos().build());
+            e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });
     }

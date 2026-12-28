@@ -60,7 +60,9 @@ final class Menus {
     private static List<Guardadas.Partida> guardadas() { return Guardadas.listar(Minecraft.getInstance().getLevelSource().getBaseDir()); }
 
     private static Component lugar(Progreso p) {
-        return t("partida.lugar", p.nivel() + 1, Component.translatable("zona.nueveabismos." + p.nivel() + "." + p.zona()), Component.translatable(p.dificultad().clave()));
+        boolean prologo = p.nivel() == Progreso.PROLOGO;
+        Component zona = Component.translatable("zona.nueveabismos." + (prologo ? "prologo" : p.nivel()) + "." + p.zona()), dificultad = Component.translatable(p.dificultad().clave());
+        return prologo ? t("partida.prologo", zona, dificultad) : t("partida.lugar", p.nivel() + 1, zona, dificultad);
     }
 
     private static void nuevaPartida(Screen anterior, Dificultad d) {

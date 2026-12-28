@@ -349,6 +349,72 @@ async function escribano(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,16.2,0]),
  const lu=hs(B,'luz',[0,24.4,3.3]);[[0,3.4],[0,.6],[0,-2.2]].forEach(([x,y],i)=>{caja(lu,[x,y,0],[.3,1.8,.24],M.anima);caja(lu,[x+(i-1)*.4,y+(i%2?.5:-.3),0],[1.3,.3,.24],M.anima)});
  return g}
 
+// --- vecinos: mismo esqueleto que los hermanos; cada uno cambia de medidas, ropa y cabeza
+Object.assign(M,{lino:{c:[206,194,168],n:8,e:'tela'}, linoO:{c:[158,146,120],n:8,e:'tela'}, harina:{c:[228,220,204],n:9,e:'tela'}, granate:{c:[112,52,46],n:8,e:'tela'}, granateO:{c:[80,38,36],n:7,e:'tela'},
+ oliva:{c:[104,104,66],n:8,e:'tela'}, olivaO:{c:[76,78,50],n:7,e:'tela'}, pardo:{c:[110,84,58],n:8,e:'tela'}, pardoO:{c:[80,60,42],n:7,e:'tela'}, luto:{c:[44,42,48],n:6,e:'tela'}, lutoO:{c:[30,29,34],n:5,e:'tela'},
+ mostaza:{c:[158,120,56],n:9,e:'tela'}, mostazaO:{c:[118,88,42],n:8,e:'tela'}, azul:{c:[70,86,108],n:8,e:'tela'}, azulO:{c:[50,62,82],n:7,e:'tela'}, pielv:{c:[206,158,126],n:6,e:'piel'}, pielV:{c:[196,150,122],n:8,e:'piel'},
+ castano:{c:[92,60,38],n:10,e:'pelo'}, trigo:{c:[176,136,80],n:11,e:'pelo'}, cano:{c:[196,192,182],n:9,e:'pelo'}, gris:{c:[128,122,114],n:10,e:'pelo'}, azabache:{c:[44,36,34],n:8,e:'pelo'},
+ pielAnimal:{c:[96,70,48],n:14,e:'pelo'}, can:{c:[150,122,84],n:12,e:'pelo'}, canO:{c:[104,80,54],n:11,e:'pelo'}, fuego:{c:[255,206,110],n:12,e:''}, madera:{c:[104,76,48],n:10,e:'cuero'}, cana:{c:[128,98,62],n:10,e:'cuero'}});
+const VECINOS={
+ ines:{piel:'pielv',pelo:'trigo',ropa:'oliva',falda:'olivaO',largo:8.6,ancho:.86,cab:1.22,mujer:1,iris:'#6a8a5a',trenzas:1,vela:1,panuelo:0,parche:1},
+ nino:{piel:'pielv',pelo:'castano',ropa:'mostaza',ancho:.86,cab:1.22,iris:'#5a4030',mechas:1,largo:4.4},
+ nina:{piel:'pielv',pelo:'castano',ropa:'azul',falda:'azulO',largo:8.6,ancho:.84,cab:1.2,mujer:1,iris:'#5a4030',trenzas:1,cofia:'lino'},
+ sancha:{piel:'pielv',pelo:'castano',ropa:'granate',falda:'granateO',largo:11,ancho:1.24,pecho:1,mujer:1,iris:'#6a4a34',cofia:'harina',delantal:'harina',arremangada:1,colorete:1},
+ gil:{piel:'pielV',pelo:'gris',ropa:'pardoO',falda:'pardoO',largo:9.6,ancho:.96,iris:'#4a5a5a',parcheOjo:1,piel2:1,gorro:'granateO',perilla:'gris',bolsa:1,ojeras:'#9a7060'},
+ beltran:{piel:'pielV',pelo:'gris',ropa:'pardo',falda:'pardo',largo:11.4,ancho:1.1,iris:'#5a4a3a',tonsura:1,capucha:'pardoO',cordon:1,llaves:1,cruz:1,ojeras:'#a87a68'},
+ viejo1:{piel:'pielV',pelo:'cano',ropa:'azulO',largo:5.6,ancho:.98,iris:'#7a8a92',calvo:1,barba:'cano',larga:1,cano:1,ojeras:'#a07868',baston:1},
+ viejo2:{piel:'pielV',pelo:'gris',ropa:'olivaO',largo:5.6,ancho:1.02,iris:'#5a5040',gorro:'pardoO',barba:'gris',ojeras:'#a07868',manta:'granateO'},
+ mencia:{piel:'pielv',pelo:'azabache',ropa:'luto',falda:'luto',largo:11.4,ancho:.92,mujer:1,iris:'#4a3a30',velo:'lutoO',ojeras:'#b07a70'},
+ hombre:{piel:'pielV',pelo:'castano',ropa:'mostazaO',largo:5.6,ancho:1.08,iris:'#4a3a2a',barba:'castano',mechas:1,chaleco:'pardoO'},
+ mujer:{piel:'pielv',pelo:'gris',ropa:'azul',falda:'azulO',largo:11,ancho:1,mujer:1,iris:'#5a6a7a',cofia:'linoO',delantal:'linoO'},
+};
+async function vecino(o){const g=new T.Group(),C=gr(hs(g,'cadera',[0,13,0]),[0,-13,0]),B=gr(hs(C,'torso',[0,14,0]),[0,-14,0]),a=o.ancho||1,R=M[o.ropa],F=M[o.falda||o.ropa],P=M[o.piel],H=M[o.pelo];
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*2.05*a,12.6,0]);caja(l,[0,-3.1,0],[3.7,6.4,3.9],M.calza);const r=hs(l,'pierna'+k,[0,-6.3,0]);caja(r,[0,-1.4,0],[3.4,3.2,3.6],M.calza);
+  caja(r,[0,-4,0],[3.8,4.6,4.1],M.cueroO,{barro:1.6});caja(hs(r,'pie'+k,[0,-4.5,0]),[0,-1,.8],[4,1.6,5.8],M.cueroO,{barro:1.2})}
+ // la falda son paneles que siguen a las piernas
+ const L=o.largo;for(const[x,z,w,d,rx,rz,f]of[[0,-2.5,8.2,.7,.06,0,1],[-4,0,.7,5,0,-.06,3],[4,0,.7,5,0,.06,4],[-2.1,2.5,4.3,.7,-.05,0,5],[2.1,2.5,4.3,.7,-.05,0,6]]){
+  const p=hs(C,'faldon'+f,[x*a,13.8,z*(.6+.4*a)],[0,0,0],[rx,0,rz]);caja(p,[0,-L/2,0],[w>1?w*a:w,L,d>1?d*(.6+.4*a):d],F,{roto:o.falda?.8:1.4,f,barro:o.falda?1:0})}
+ caja(B,[0,15.2,0],[7.6*a,5,4.8*(.6+.4*a)],R);caja(B,[0,20,0],[8.4*a,6,5.1*(.6+.4*a)],R,{p:{4:(f,w,b)=>{for(let j=1;j<b;j+=3)f('#00000030',w>>1,j,1,2)}}});
+ if(o.pecho||o.mujer&&o.cab==undefined)caja(B,[0,19.6,2.6*(.6+.4*a)],[6.6*a,3.2,1.6],R);
+ if(o.chaleco)caja(B,[0,19,0],[8.8*a,7,5.6*(.6+.4*a)],M[o.chaleco],{roto:1});
+ if(o.cordon){caja(C,[0,14.2,0],[8.2*a,1.1,5.6],M.soga);const q=hs(C,'soga',[2.2,14,2.9]);caja(q,[0,-2.6,0],[.8,5,.7],M.soga);caja(q,[0,-4.4,0],[1.2,1.1,1.1],M.soga)}else caja(C,[0,14.1,0],[8*a,1.2,5.4*(.6+.4*a)],M.cueroO);
+ if(o.llaves){const q=hs(C,'bolsa',[-3.4*a,13.8,2.8]);caja(q,[0,-.6,0],[1.5,1.5,.4],M.hierro);for(let i=0;i<3;i++)caja(q,[-.6+i*.6,-2.4,0],[.4,2.4,.4],M.hierro,{r:[0,0,(i-1)*.2]})}
+ if(o.bolsa){const q=hs(C,'bolsa',[-3*a,14,3]);caja(q,[0,-1.7,0],[3,3.4,2],M.cuero);caja(q,[0,-.4,0],[2,.9,1.6],M.bronce)}
+ if(o.cruz){caja(B,[0,19.4,2.95*(.6+.4*a)+.1],[.7,3,.5],M.madera);caja(B,[0,20,2.95*(.6+.4*a)+.12],[2.2,.7,.5],M.madera)}
+ if(o.delantal){caja(B,[0,18.6,2.7*(.6+.4*a)+(o.mujer?1:.3)],[6*a,5.6,.6],M[o.delantal]);const q=hs(C,'delantal',[0,14,2.9*(.6+.4*a)]);caja(q,[0,-4.2,.2],[6.4*a,8.6,.6],M[o.delantal],{roto:.8,barro:.8})}
+ if(o.piel2){caja(B,[0,23,-.1],[9.4*a,2,6],M.pielAnimal);caja(B,[0,20.4,2.7],[2.2,6,.8],M.pielAnimal)}
+ if(o.manta){caja(B,[0,22.8,-.2],[9.8*a,2.2,6.2],M[o.manta]);for(const s of[-1,1])caja(B,[s*3.4*a,19.6,2.7],[2.4,6,.7],M[o.manta],{roto:1.4,f:s+2})}
+ if(o.capucha)caja(B,[0,23.4,-.6],[8.6*a,2.2,6.4],M[o.capucha]);
+ if(o.parche)caja(C,[-1.6,8.6,2.8],[.1,.1,.1],M.parche);
+ // cabeza, con su propio tamaño
+ const e=o.cab||1,h=hs(B,'cabeza',[0,23.4,.2]),q=(p,s,m,x)=>caja(h,p.map(v=>v*e),s.map(v=>v*e),m,x);
+ q([0,.2/e,-.2],[3.2,1.8,3.2],P);q([0,4.6,0],[7.4,7.4,7],P,{p:{4:ojo(7,0,o.iris,{parpado:'#8a5e4c',ojera:o.ojeras,extra:(f,s)=>{f('#a05a4c',6+s,12,4,1);if(o.colorete){f('#c07a60',2,10,2,1);f('#c07a60',13+s*2,10,2,1)}
+  if(o.ojeras){f('#a5745e',3,5,3,1);f('#a5745e',10,5,3,1);f('#9a6a56',4,11,1,2);f('#9a6a56',12,11,1,2)}if(o.parcheOjo){f('#241a16',9,6,5,4);for(let i=0;i<9;i++)f('#241a16',9-i>-1?9-i:0,5-(i>>1)>-1?5-(i>>1):0)}}})}});
+ q([0,4,3.8],[1.3,2,1],P);for(const s of[-1,1])q([s*3.85,4.1,-.3],[.8,1.9,1.5],P);
+ for(const s of[-1,1])if(!(o.parcheOjo&&s>0))q([s*1.9,6.15,3.6],[2.2,.5,.5],M[o.barba||o.pelo]);
+ const pa=hs(h,'parpados',[0,0,0]);const an=7.4*e,sa=(Math.round(an*D)-16)/2|0;for(const x of o.parcheOjo?[4.5]:[4.5,11.5])caja(pa,[(x+sa)/D-an/2,8.3*e-8/D,3.52*e],[1.6,1.1,.16],P);
+ if(o.barba){q([0,1,3.5],[5.6,2.2,1.2],M[o.barba]);q([0,2.55,3.8],[3.6,.7,.7],M[o.barba]);for(const s of[-1,1])q([s*3.4,2.4,1.4],[1.1,3.8,3.8],M[o.barba]);if(o.larga)q([0,-1.4,3.3],[4,3.4,1],M[o.barba],{roto:1})}
+ if(o.perilla)q([0,.2,3.6],[2.2,2.4,.9],M[o.perilla]);
+ if(o.calvo){q([0,5,-3.6],[7.8,3.4,1],H,{roto:.6});for(const s of[-1,1])q([s*3.75,5,-1.4],[.8,3,4],H)}
+ else if(o.tonsura){q([0,6.6,-3.5],[7.8,3.6,1.2],H);for(const s of[-1,1])q([s*3.75,6.6,-.6],[.9,3,6],H);q([0,7.9,3.4],[7.6,.9,.8],H)}
+ else{q([0,8.2,-.4],[7.9,1.7,7.4],H);q([0,o.mujer?4.2:5,-3.6],[7.8,o.mujer?8.4:6.8,1.4],H,{roto:1});for(const s of[-1,1])q([s*3.75,6.2,-1.1],[.9,4,5.2],H);
+  if(o.mechas)[[-2.4,8.6,3,.4],[.2,8.9,3.2,-.3],[2.4,8.5,2.8,.3],[-1,9.3,-.6,.3],[1.8,9.2,-1.6,-.3]].forEach(([x,y,z,r])=>q([x,y,z],[2.2,1.6,2.6],H,{r:[r,r*.6,r]}));else q([0,8,3.4],[7.4,1.2,.9],H)}
+ if(o.trenzas)for(const s of[-1,1]){q([s*4.1,3,-1.6],[1.5,2,1.6],H,{r:[0,0,s*.12]});q([s*4.5,1,-1.5],[1.3,2.2,1.4],H,{r:[0,0,s*.16]});q([s*4.75,-.7,-1.5],[1.1,1.4,1.2],M.soga)}
+ if(o.cofia){q([0,8.4,-.8],[8.6,2.2,8],M[o.cofia]);q([0,6,-4.2],[8.4,5.4,1.6],M[o.cofia]);for(const s of[-1,1])q([s*4.15,6.4,-1.6],[.9,4.6,5],M[o.cofia])}
+ if(o.velo){q([0,8.8,-.5],[8.8,1.4,8.4],M[o.velo]);q([0,2.6,-4.3],[9,13.4,1],M[o.velo],{roto:1.6});for(const s of[-1,1])q([s*4.35,3.6,-.8],[.8,11,7],M[o.velo],{roto:1.4,f:s+2})}
+ if(o.gorro){q([0,8.8,-.4],[8.6,2,8.2],M[o.gorro]);q([0,10,-1],[6.6,1.6,6.4],M[o.gorro],{r:[-.12,0,.06]});if(o.piel2)q([0,7.7,-.1],[8.8,1,8.4],M.pielAnimal)}
+ for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*(4.2*a+1.6),21.8,0]);caja(b,[0,-2.2,0],[3.3,6,3.7],R);const c=hs(b,'codo'+k,[0,-5.1,0]);
+  if(o.arremangada){caja(c,[0,-.4,0],[3.6,1.6,3.9],R);caja(c,[0,-3.4,0],[2.9,4.6,3.1],P)}else{caja(c,[0,-1.6,0],[3.2,4,3.5],R);caja(c,[0,-4.4,0],o.cordon||o.velo||o.piel2?[4,2.4,4.4]:[3,2.2,3.2],o.cordon||o.velo||o.piel2?R:P)}
+  const m=hs(c,'mano'+k,[0,-6.4,0]);caja(m,[0,0,0],[2.8,2.6,3],P);caja(m,[-s*1.5,.1,.8],[.8,1.7,1.1],P);
+  if(o.vela&&s<0){const v=hs(m,'vela',[0,-.4,1.2]);caja(v,[0,0,2.2],[1.7,1.7,4.6],M.cera);caja(v,[-.8,.6,1.4],[.7,.8,3],M.cera);caja(v,[0,0,4.9],[.4,.4,.9],M.cueroO);caja(v,[0,0,5.9],[1,1,1.6],M.fuego);caja(v,[0,0,7],[.5,.5,1],M.fuego)}
+  if(o.baston&&s<0){const v=hs(m,'baston',[0,0,0]);caja(v,[0,0,-4],[1,1,17],M.cana);caja(v,[0,0,4.8],[1.6,1.6,1.4],M.cana)}}
+ return g}
+async function perro(){const g=new T.Group(),c=hs(g,'cuerpo',[0,6.4,0]);caja(c,[0,0,-1],[4.6,4.4,9.6],M.can);caja(c,[0,.3,3.6],[5.2,5,3.4],M.canO);caja(c,[0,2.1,-1],[3.4,.8,8.6],M.canO);
+ const h=hs(c,'cabeza',[0,2.6,5]);caja(h,[0,1,1],[4.4,4.2,4],M.can,{p:{4:(f,a,b)=>{f('#1a1210',1,3,2,2);f('#1a1210',a-3,3,2,2)}}});caja(h,[0,.1,4],[2.3,2,2.8],M.canO);caja(h,[0,.8,5.5],[1.1,.8,.5],M.hueco);for(const s of[-1,1])caja(h,[s*2.1,2.2,.2],[1,2.8,1.8],M.canO,{r:[0,0,s*.3]});
+ const q=hs(c,'cola',[0,1.4,-5.6]);caja(q,[0,1.4,-1],[1.1,4,1.1],M.canO,{r:[-.7,0,0]});
+ for(const s of[-1,1])for(const[k,z]of[['A',3.4],['T',-4.4]]){const p=hs(g,'pata'+k+(s<0?'D':'I'),[s*1.6,5,z]);caja(p,[0,-2.2,0],[1.5,5.4,1.7],M.can);caja(p,[0,-4.5,.3],[1.7,1,2.2],M.canO,{barro:.6})}
+ return g}
+
 // --- escena
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.LinearToneMapping;r.toneMappingExposure=.8;document.body.prepend(r.domElement);r.setScissorTest(true);
 function escena(calida){const s=new T.Scene();s.background=new T.Color('#3a3e47');s.fog=new T.Fog('#3a3e47',95,190);s.add(new T.HemisphereLight('#c9d6e6','#4a3d33',1.5));
@@ -356,7 +422,7 @@ function escena(calida){const s=new T.Scene();s.background=new T.Color('#3a3e47'
  const c=new T.DirectionalLight(calida?'#ff9a4a':'#5fe0cf',1.9);c.position.set(30,24,-34);s.add(c);
  const f=new T.Mesh(new T.CircleGeometry(170,48),new T.MeshStandardMaterial({color:'#4a4a4e',roughness:1}));f.rotation.x=-Math.PI/2;f.position.y=.05;f.receiveShadow=true;s.add(f);return s}
 function vista(s,x,w,pos,mira,fov,y=0,h=H){const c=new T.PerspectiveCamera(fov,w/h,1,400);c.position.set(...pos);c.lookAt(...mira);r.setViewport(x,H-y-h,w,h);r.setScissor(x,H-y-h,w,h);r.render(s,c)}
-const nom={david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',enemigos:'Tamaños en el juego'};document.querySelector('h1').textContent=nom[V];
+const nom={david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',enemigos:'Tamaños en el juego',vecinos:'Vecinos',vecinos2:'Vecinos'};document.querySelector('h1').textContent=nom[V];
 if(V=='juntos'){const s=escena(true),a=await david(),b=await daniel();a.position.set(14,0,0);a.rotation.y=-.14;b.position.set(-9,0,1);b.rotation.y=.1;s.add(a,b);vista(s,0,W,[0,23,98],[-1,20.5,0],32)}
 else if(V=='enemigos'){const s=escena(true);let i=0;for(const[f,x,r]of[[rastrero,-76,.3],[olvidado,-50,.2],[daniel,-24,.08],[david,-2,-.04],[cantero,23,-.1],[escribano,48,-.16],[lapidario,80,-.24]]){const p=await f();p.position.set(x,0,0);p.rotation.y=r;s.add(p)}s.fog.near=200;s.fog.far=330;vista(s,0,W,[2,31,212],[2,20,0],34)}
 else if(V=='olvidado'||V=='lapidario'){const o=V=='olvidado',s=escena(!o),g=await(o?olvidado:lapidario)(),u=W/100;if(!o){s.fog.near=145;s.fog.far=240}s.add(g);
@@ -368,13 +434,14 @@ else if({rastrero,cantero,escribano}[V]){const s=escena(false),g=await{rastrero,
  const[y,z,a,b]={rastrero:[6,74,[[11,17,46],[0,7,10]],[[-46,26,8],[0,4,1]]],cantero:[19,80,[[7,30,42],[0,30,6]],[[-20,34,-40],[0,26,-5]]],escribano:[22,94,[[6,38,42],[0,38,4]],[[-22,30,42],[0,25,8]]]}[V];
  vista(s,0,38*u,[-z*.3,y+(V=='rastrero'?18:5),z],[0,y-2,0],37);g.rotation.y=Math.PI;vista(s,38*u,35*u,[-z*.3,y+(V=='rastrero'?26:5),z],[0,y-2,0],37);g.rotation.y=0;
  vista(s,73*u,27*u,...a,26,0,H/2);vista(s,73*u,27*u,...b,30,H/2,H/2)}
+else if(V.startsWith('vecinos')){const s=escena(true);let i=0;for(const n of V=='vecinos'?['beltran','sancha','gil','mencia','viejo1','viejo2']:['hombre','mujer','ines','nino','nina','perro']){const p=n=='perro'?await perro():await vecino(VECINOS[n]);p.position.set(-50+i++*20,0,0);p.rotation.y=.25;s.add(p)}s.fog.near=200;s.fog.far=330;vista(s,0,W,[0,30,118],[0,17,0],34)}
 else{const f=V=='david'?david:daniel,s=escena(V=='david'),g=await f();s.add(g);const u=W/100;
  const x0=V=='david'?-3:-9;vista(s,0,38*u,[x0-20,25,82],[x0,20.5,0],37);
  g.rotation.y=Math.PI;vista(s,38*u,35*u,[-x0-20,25,82],[-x0-1,20.5,0],37);g.rotation.y=0;
  const X=V=='david'?[17,32,56]:[7,31,V=='daniel'?34:30];vista(s,73*u,27*u,X,V=='david'?[0,28.5,0]:[0,27.6,0],V=='david'?30:28,0,V=='daniel'?H/2:H);
  if(V=='daniel'){const s2=escena(false),q=await daniel(true);s2.add(q);vista(s2,73*u,27*u,X,[0,27.6,0],28,H/2,H/2)}}
-window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,piedra:pedrada})[nombre]();quieto=false;g.updateMatrixWorld(true);
- const enemigo=nombre!='david'&&nombre!='daniel',L=nombre=='lapidario'?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
+window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,piedra:pedrada,perro})[nombre]?.()??await vecino(VECINOS[nombre]);quieto=false;g.updateMatrixWorld(true);
+ const enemigo=!['david','daniel','perro'].includes(nombre)&&!VECINOS[nombre],L=nombre=='lapidario'?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
  g.traverse(o=>{if(o.name)hu.push(o)});const de=o=>{while(o&&!o.name)o=o.parent;return o};
  const piezas=[];if(enemigo)g.traverse(o=>{if(o.isMesh&&o.material.every(q=>q.visible&&!q.alphaTest)){const{width:a,height:b,depth:c}=o.geometry.parameters;piezas.push({o,h:de(o),i:o.matrixWorld.clone().invert(),t:[a/2,b/2,c/2]})}});
  const oculta=(o,h,k)=>{const P=o.geometry.attributes.position,e=[0,1,2,3].map(j=>new T.Vector3().fromBufferAttribute(P,k*4+j).applyMatrix4(o.matrixWorld));

@@ -4,6 +4,8 @@ import com.nueveabismos.juego.Hermano;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
@@ -52,6 +54,10 @@ public final class Paso {
     int aparece, desvanece;
     Predicate<Memoria> cuando = m -> true;
     Consumer<Marcha> alEmpezar = m -> {};
+    BiConsumer<Marcha, Hermano> alIntentarSolo;
+    String carrera;
+    /** Lo que pasa en mitad del paso, y en qué tick. */
+    final Map<Integer, Consumer<Marcha>> momentos = new TreeMap<>();
 
     private Paso(int ticks) { this.ticks = ticks; }
 
@@ -150,6 +156,24 @@ public final class Paso {
     /** Lo que hace el servidor al llegar aquí: mover a alguien, un golpe fingido, un sonido... */
     public Paso alEmpezar(Consumer<Marcha> c) {
         alEmpezar = c;
+        return this;
+    }
+
+    /** Algo que pasa a los {@code tick} ticks de empezar este paso. */
+    public Paso al(int tick, Consumer<Marcha> c) {
+        momentos.merge(tick, c, Consumer::andThen);
+        return this;
+    }
+
+    /** Con dos que deben mantener a la vez: lo que pasa cada vez que uno lo intenta sin el otro. */
+    public Paso siUnoSolo(BiConsumer<Marcha, Hermano> c) {
+        alIntentarSolo = c;
+        return this;
+    }
+
+    /** Gana quien pulse antes, y queda anotado en la partida con esa clave. */
+    public Paso carrera(String clave) {
+        carrera = clave;
         return this;
     }
 

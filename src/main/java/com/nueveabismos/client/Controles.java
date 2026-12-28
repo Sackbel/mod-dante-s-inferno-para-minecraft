@@ -15,6 +15,7 @@ import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.FueraDeLaMano;
 import java.util.Comparator;
 import net.minecraft.client.CameraType;
+import com.nueveabismos.juego.Hermano;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
@@ -116,6 +117,9 @@ final class Controles {
         Paquetes.alRecibirImpacto = Controles::impacto;
         Paquetes.alRecibirGancho = Gancho::recibir;
     }
+
+    /** Lleva a su hermano, con armas o sin ellas: la cámara y el andar son los de este juego. */
+    static boolean enPersonaje(Player j) { return Combate.armado(j) || Interfaz.enPartida() && Hermano.de(j) != Hermano.NINGUNO; }
 
     private static boolean enCombate(Minecraft mc) {
         return mc.player != null && mc.screen == null && mc.player.isAlive() && !mc.player.isSpectator()
@@ -267,6 +271,15 @@ final class Controles {
         }
     }
 
+    /** Cada juego hace caer al suyo; el otro se dibuja a la misma altura aunque llegue con retraso. */
+    private static void caerJuntos(LocalPlayer j) {
+        for (Player o : j.level().players()) {
+            if (o == j || AnimacionJugador.movimiento(o) != Movimiento.CAER) continue;
+            o.setPos(o.getX(), j.getY() - 0.4, o.getZ());
+            o.yo = o.yOld = j.yo - 0.4;
+        }
+    }
+
     private static void tick(ClientTickEvent.Post evento) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer j = mc.player;
@@ -274,6 +287,7 @@ final class Controles {
         if (!mudada && mc.getOverlay() == null) mudarFuria();
         if (j == null) return;
         EscenaCliente.tick();
+        if (AnimacionJugador.movimiento(j) == Movimiento.CAER) caerJuntos(j);
         boolean combate = enCombate(mc);
 
         while (CAMARA.consumeClick()) if (!EscenaCliente.activa()) Camara.encender(mc.options.getCameraType() == CameraType.FIRST_PERSON);
@@ -385,7 +399,7 @@ final class Controles {
         }
         boolean quieto = Math.abs(i.forwardImpulse) < 0.01F && Math.abs(i.leftImpulse) < 0.01F;
         direccion = quieto ? Float.NaN : (float) (Mth.atan2(-i.leftImpulse, i.forwardImpulse) * Mth.RAD_TO_DEG);
-        if (!Combate.armado(j)) return;
+        if (!enPersonaje(j)) return;
 
         if (Caidos.caido(j)) {
             i.jumping = i.shiftKeyDown = false;
@@ -417,7 +431,7 @@ final class Controles {
         float f = switch (m) {
             case NINGUNO, PASO, ESQUIVA -> 1;
             case BLOQUEO, CARGANDO -> 0.45F;
-            case REMATE, LEVANTAR -> 0;
+            case REMATE, LEVANTAR, CAVAR, TIRAR, DAR -> 0;
             default -> m.esDisparo() ? 0.6F : 0.3F;
         };
         if (f == 1) return;

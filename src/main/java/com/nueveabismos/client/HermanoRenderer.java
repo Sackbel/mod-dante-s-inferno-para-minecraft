@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 /** Dibuja a David o a Daniel en lugar del personaje de Minecraft. */
 final class HermanoRenderer extends PlayerRenderer {
     private static final EnumMap<Hermano, HermanoRenderer> TODOS = new EnumMap<>(Hermano.class);
-    /** El servidor no envía quién es cada uno, pero sus armas son solo suyas. */
+    /** Fuera de una partida nadie elige hermano, pero las armas son solo de uno. */
     private static final Map<Integer, Hermano> VISTOS = new HashMap<>();
 
     private HermanoRenderer(EntityRendererProvider.Context c, Hermano h) {
@@ -46,6 +46,7 @@ final class HermanoRenderer extends PlayerRenderer {
     static void limpiar() { VISTOS.clear(); }
 
     static Hermano de(Player j) {
+        if (Hermano.de(j) != Hermano.NINGUNO) return Hermano.de(j);
         Arma a = Arma.de(j);
         if (a != null) VISTOS.put(j.getId(), Hermano.CAMPANERO.puedeUsar(a) ? Hermano.CAMPANERO : Hermano.SEPULTURERO);
         return VISTOS.get(j.getId());

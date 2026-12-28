@@ -43,6 +43,9 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
 
     private static Cuadro cuadro;
     private static PaquetesEscena.Aviso aviso;
+    private static PaquetesEscena.Habla habla;
+    private static PaquetesEscena.Tajo faena;
+    private static int hablando;
     private static Votos votos;
     private static int t, resultado, latido;
     private static boolean bien, pausada, sujeto;
@@ -61,7 +64,9 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     static void limpiar() {
         terminar();
         aviso = null;
-        franja = 0;
+        habla = null;
+        faena = null;
+        franja = hablando = 0;
     }
 
     // --- Mensajes del servidor -------------------------------------------------------------
@@ -107,6 +112,13 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
 
     @Override public void pausa(boolean si) { pausada = si; }
     @Override public void fin() { terminar(); }
+    @Override
+    public void habla(PaquetesEscena.Habla p) {
+        habla = p.ticks() > 0 ? p : null;
+        hablando = p.ticks();
+    }
+
+    @Override public void faena(PaquetesEscena.Tajo p) { faena = p.abierta() ? p : null; }
     @Override public void aviso(PaquetesEscena.Aviso p) { aviso = p.abierto() ? p : null; }
 
     private static void terminar() {
@@ -144,6 +156,11 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
         LocalPlayer j = mc.player;
         if (j == null || mc.screen != null) return cuadro != null;
         if (cuadro == null) {
+            if (accion == GLFW.GLFW_PRESS && aMano(j) && tecla(faena.boton()).isActiveAndMatches(k)) {
+                vaciar(mc.options.keyInventory);
+                PacketDistributor.sendToServer(new PaquetesEscena.Pulsa(PaquetesEscena.Pulsa.CITA, faena.boton(), true));
+                return true;
+            }
             if (accion != GLFW.GLFW_PRESS || !alcanza(j) || !Controles.REMATAR.isActiveAndMatches(k) || Caidos.cercano(j) != null) return false;
             vaciar(mc.options.keyInventory);
             PacketDistributor.sendToServer(new PaquetesEscena.Pulsa(PaquetesEscena.Pulsa.CITA, Boton.ACCION, true));
@@ -179,6 +196,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (resultado > 0) resultado--;
+        if (hablando > 0 && --hablando == 0) habla = null;
         if (cuadro == null) return;
         if (!pausada) t++;
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -242,7 +260,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
 
     static void dibujar(GuiGraphics g, DeltaTracker reloj) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || cuadro == null && franja < 0.01F && aviso == null && resultado == 0) return;
+        if (mc.player == null || cuadro == null && franja < 0.01F && aviso == null && resultado == 0 && habla == null && faena == null) return;
         float parcial = reloj.getGameTimeDeltaPartialTick(true), dt = Math.min(1, reloj.getRealtimeDeltaTicks() * 0.35F);
         franja = Mth.lerp(dt, franja, cuadro != null ? 1 : 0);
         float k = Math.min(g.guiHeight() / 1080F, g.guiWidth() / 1500F), w = g.guiWidth() / k, h = g.guiHeight() / k;
@@ -254,6 +272,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             suyoVisto = Mth.lerp(Math.min(1, dt * 1.6F), suyoVisto, suyo);
             cuadro.vista().imagen().ifPresent(i -> Lamina.imagen(g, i, 0, 0, w, h, 0, 0, 1, 1, -1));
             fundido(g, w, h, parcial);
+            cuadro.vista().titulo().ifPresent(l -> letrero(g, l, w, h, parcial));
         }
         if (resultado > 0) {
             int a = Math.round(0x78 * (resultado - parcial) / VER_RESULTADO);
@@ -263,8 +282,9 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             Lamina.rect(g, 0, 0, w + 1, FRANJA * franja, NEGRO);
             Lamina.rect(g, 0, h - FRANJA * franja, w + 1, FRANJA * franja + 1, NEGRO);
         }
+        if (habla != null && !mc.options.hideGui) subtitulo(g, habla.quien(), habla.texto(), w, h);
         if (cuadro != null) {
-            subtitulos(g, w, h);
+            if (habla == null) subtitulos(g, w, h);
             if (pausada) {
                 Lamina.rect(g, 0, h / 2 - 60, w + 1, 120, FONDO);
                 Lamina.centrado(g, Component.translatable("hud.nueveabismos.esperando"), w / 2, h / 2 + 12, 40, Lamina.ORO);
@@ -275,7 +295,10 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             }
         }
         g.pose().popPose();
-        if (cuadro == null && aviso != null && mc.screen == null && !Caidos.caido(mc.player)) cita(g, mc, k);
+        if (cuadro == null && mc.screen == null && !mc.options.hideGui && !Caidos.caido(mc.player)) {
+            if (aviso != null) cita(g, mc, k);
+            else if (faena != null) faena(g, mc, k);
+        }
         g.flush();
     }
 
@@ -296,14 +319,30 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     private static void subtitulos(GuiGraphics g, float w, float h) {
         for (Vista.Linea l : cuadro.vista().lineas()) {
             if (t < l.desde() || t >= l.desde() + l.ticks()) continue;
-            boolean nadie = l.quien().getString().isEmpty();
-            float maximo = Math.min(w - 160, 1250), alto = Lamina.altoParrafo(l.texto(), 34, maximo), y = h - FRANJA - 34 - alto;
-            Fondo.horizontal(g, w / 2 - 760, y - (nadie ? 20 : 62), w / 2, h - FRANJA - 12, 0x00101418, FONDO);
-            Fondo.horizontal(g, w / 2, y - (nadie ? 20 : 62), w / 2 + 760, h - FRANJA - 12, FONDO, 0x00101418);
-            if (!nadie) Lamina.centrado(g, l.quien(), w / 2, y - 20, 27, Lamina.ORO);
-            Lamina.parrafo(g, l.texto(), w / 2, y + 26, 34, maximo, true, Lamina.HUESO);
+            subtitulo(g, l.quien(), l.texto(), w, h);
             return;
         }
+    }
+
+    private static void subtitulo(GuiGraphics g, Component quien, Component texto, float w, float h) {
+        boolean nadie = quien.getString().isEmpty();
+        float maximo = Math.min(w - 160, 1250), alto = Lamina.altoParrafo(texto, 34, maximo), y = h - FRANJA - 34 - alto;
+        Fondo.horizontal(g, w / 2 - 760, y - (nadie ? 20 : 62), w / 2, h - FRANJA - 12, 0x00101418, FONDO);
+        Fondo.horizontal(g, w / 2, y - (nadie ? 20 : 62), w / 2 + 760, h - FRANJA - 12, FONDO, 0x00101418);
+        if (!nadie) Lamina.centrado(g, quien, w / 2, y - 20, 27, Lamina.ORO);
+        Lamina.parrafo(g, texto, w / 2, y + 26, 34, maximo, true, Lamina.HUESO);
+    }
+
+    /** Se enciende despacio, con el espacio entre sus filetes abriéndose. */
+    private static void letrero(GuiGraphics g, Component texto, float w, float h, float parcial) {
+        float p = Mth.clamp((t + parcial - 10) / 50, 0, 1), a = p * p * (3 - 2 * p);
+        int alfa = Math.round(255 * a) << 24;
+        if (a < 0.03F) return;
+        float talla = Math.min(150, 150 * (w - 160) / Math.max(1, Lamina.ancho(texto, 150))), medio = Lamina.ancho(texto, talla) / 2 * (0.4F + 0.6F * a);
+        Lamina.centrado(g, texto, w / 2 + 5, h / 2 + talla * 0.36F + 6, talla, alfa & 0xC0000000);
+        Lamina.centrado(g, texto, w / 2, h / 2 + talla * 0.36F, talla, alfa | Lamina.ORO & 0xFFFFFF);
+        Lamina.filete(g, w / 2 - medio, w / 2 + medio, h / 2 - talla * 0.72F, alfa | Lamina.ORO & 0xFFFFFF);
+        Lamina.filete(g, w / 2 - medio, w / 2 + medio, h / 2 + talla * 0.78F, alfa | Lamina.ORO & 0xFFFFFF);
     }
 
     // --- Botones ---------------------------------------------------------------------------
@@ -412,6 +451,32 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
 
     private static boolean alcanza(LocalPlayer j) {
         return aviso != null && !Caidos.caido(j) && j.position().subtract(aviso.donde()).horizontalDistance() <= aviso.radio();
+    }
+
+    private static boolean aMano(LocalPlayer j) {
+        return faena != null && !Caidos.caido(j) && j.position().subtract(faena.donde()).horizontalDistance() <= faena.radio();
+    }
+
+    /** Un botón pequeño sobre lo que se puede hacer. De lejos, solo si está marcado. */
+    private static void faena(GuiGraphics g, Minecraft mc, float k) {
+        boolean cerca = aMano(mc.player);
+        if (!cerca && !faena.marcada()) return;
+        float[] p = Avisos.proyectar(g, faena.donde());
+        if (p == null || p[0] < 0 || p[1] < 0 || p[0] > g.guiWidth() || p[1] > g.guiHeight()) {
+            if (!cerca) Avisos.flecha(g, mc, faena.donde(), Lamina.ORO);
+            if (!cerca) return;
+            p = new float[] {g.guiWidth() / 2F, g.guiHeight() * 0.55F};
+        }
+        g.pose().pushPose();
+        g.pose().scale(k, k, 1);
+        float x = p[0] / k, y = Mth.clamp(p[1] / k, 150, g.guiHeight() / k - 330), r = cerca ? 40 : 22;
+        Fondo.sector(g, x, y, r + 5, 1, cerca ? 0xC0E9BE68 : 0x70B9AD97);
+        Fondo.sector(g, x, y, r, 1, 0xE0101418);
+        if (cerca) {
+            simbolo(g, faena.boton(), x, y, 0.58F, Lamina.HUESO);
+            rotulo(g, faena.texto(), x, y + 80, 25, Lamina.HUESO);
+        }
+        g.pose().popPose();
     }
 
     private static void cita(GuiGraphics g, Minecraft mc, float k) {

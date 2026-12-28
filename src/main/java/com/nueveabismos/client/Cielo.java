@@ -1,0 +1,191 @@
+package com.nueveabismos.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.juego.Ambiente;
+import com.nueveabismos.juego.Partida;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** Cielo, niebla y color de la luz de cada {@link Ambiente}. En los abismos queda como siempre: niebla espesa y nada arriba. */
+final class Cielo extends DimensionSpecialEffects {
+    /**
+     * {@code sol}: luz que llega a lo que está al raso; {@code sombra}: la que queda bajo techo; {@code fuego}: fuerza de velas y faroles.
+     * {@code astro}: 1, sol; -1, luna; 0, nada. Su altura y su lado, en grados.
+     */
+    private record Luz(int sol, int sombra, float fuego, int niebla, float cerca, float lejos, int cenit, int medio, int resplandor, int astro, float altura, float lado, int estrellas) {}
+
+    private static final Map<Ambiente, Luz> LUCES = new EnumMap<>(Map.of(
+            Ambiente.TARDE, new Luz(0xF4DCB4, 0x4A4350, 0.95F, 0xD9B488, 34, 118, 0x5B7FA6, 0xB4B0A2, 0xFFC46A, 1, 17, 250, 0),
+            Ambiente.OCASO, new Luz(0x9A6E6C, 0x302A38, 1.05F, 0x7A4E50, 26, 104, 0x2C2F54, 0x6E4A60, 0xFF7A3C, 1, 3, 262, 40),
+            Ambiente.NOCHE, new Luz(0x3E4E74, 0x181C2A, 1.05F, 0x10162A, 20, 92, 0x070B1A, 0x0E1630, 0x5A70A0, -1, 42, 60, 170),
+            Ambiente.ALBA, new Luz(0xA9B3BC, 0x3A3F48, 0.75F, 0xA9B0B4, 9, 58, 0x7C8A99, 0x9DA6AC, 0xD8C4B4, 0, 6, 84, 0),
+            Ambiente.SIMA, new Luz(0x2A3238, 0x20262C, 1.1F, 0x06090C, 6, 62, 0x020304, 0x040608, 0x06090C, 0, 0, 0, 0)));
+    private static final int LADOS = 24;
+    /** Altura de cada franja del cielo, y cuánto tiene ya de cada color: del horizonte al medio y del medio a lo alto. */
+    private static final float[] FRANJAS = {-24, 0, 7, 24, 52, 90}, MEZCLA = {0, 0, 0.35F, 1, 1.6F, 2};
+    private static Ambiente actual = Ambiente.HONDO;
+
+    Cielo() { super(Float.NaN, true, SkyType.NONE, false, false); }
+
+    static void registrar() {
+        Paquetes.alRecibirCielo = p -> {
+            boolean antes = actual == Ambiente.HONDO;
+            actual = Ambiente.de(p.ambiente());
+            // en los abismos las caras de los bloques se sombrean de otra manera
+            if (antes != (actual == Ambiente.HONDO)) Minecraft.getInstance().levelRenderer.allChanged();
+            if (callado()) Minecraft.getInstance().getMusicManager().stopPlaying();
+        };
+        var bus = NeoForge.EVENT_BUS;
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> actual = Ambiente.HONDO);
+        bus.addListener((ViewportEvent.ComputeFogColor e) -> {
+            if (!activo()) return;
+            int c = luz().niebla;
+            e.setRed((c >> 16 & 255) / 255F);
+            e.setGreen((c >> 8 & 255) / 255F);
+            e.setBlue((c & 255) / 255F);
+        });
+        bus.addListener((ViewportEvent.RenderFog e) -> {
+            if (!activo() || e.getMode() == FogRenderer.FogMode.FOG_SKY) return;
+            float lejos = Math.min(luz().lejos, Minecraft.getInstance().gameRenderer.getRenderDistance());
+            e.setNearPlaneDistance(Math.min(luz().cerca, lejos * 0.5F));
+            e.setFarPlaneDistance(lejos);
+            e.setCanceled(true);
+        });
+        bus.addListener((SelectMusicEvent e) -> { if (activo() && callado()) e.setMusic(null); });
+    }
+
+    static Ambiente actual() { return actual; }
+
+    private static boolean callado() { return actual == Ambiente.NOCHE || actual == Ambiente.ALBA || actual == Ambiente.SIMA; }
+
+    private static boolean activo() {
+        ClientLevel m = Minecraft.getInstance().level;
+        return actual != Ambiente.HONDO && m != null && Partida.es(m);
+    }
+
+    private static Luz luz() { return LUCES.get(actual); }
+
+    @Override public Vec3 getBrightnessDependentFogColor(Vec3 color, float brillo) { return color; }
+    @Override public boolean isFoggyAt(int x, int z) { return actual == Ambiente.HONDO; }
+    @Override public boolean constantAmbientLight() { return actual == Ambiente.HONDO; }
+
+    // --- Luz ------------------------------------------------------------------------------------
+
+    @Override
+    public void adjustLightmapColors(ClientLevel mundo, float parcial, float oscuro, float temblor, float cielo, int bloque, int alto, Vector3f color) {
+        if (actual == Ambiente.HONDO) {
+            // allí abajo no hay cielo, aunque nada lo tape
+            float b = LightTexture.getBrightness(mundo.dimensionType(), bloque) * temblor;
+            float base = LightTexture.getBrightness(mundo.dimensionType(), 0) * (oscuro * 0.95F + 0.05F);
+            color.set(b, b * ((b * 0.6F + 0.4F) * 0.6F + 0.4F), b * (b * b * 0.6F + 0.4F))
+                    .add(Mth.lerp(0.35F, oscuro, 1) * base, Mth.lerp(0.35F, oscuro, 1) * base, base).lerp(new Vector3f(0.75F), 0.04F);
+            return;
+        }
+        Luz l = luz();
+        float raso = (float) Math.pow(alto / 15F, 1.5), x = bloque / 15F, b = x / (4 - 3 * x) * (temblor / 1.5F) * l.fuego * (1 - 0.6F * raso * claridad(l.sol));
+        color.set(canal(l, 16, raso) + b, canal(l, 8, raso) + b * (0.52F + 0.3F * b), canal(l, 0, raso) + b * (0.2F + 0.3F * b * b));
+    }
+
+    private static float claridad(int c) { return ((c >> 16 & 255) + (c >> 8 & 255) + (c & 255)) / 765F; }
+
+    private static float canal(Luz l, int d, float raso) { return Mth.lerp(raso, (l.sombra >> d & 255) / 255F, (l.sol >> d & 255) / 255F); }
+
+    // --- Cielo -----------------------------------------------------------------------------------
+
+    @Override
+    public boolean renderSky(ClientLevel mundo, int ticks, float parcial, Matrix4f vista, Camera camara, Matrix4f proyeccion, boolean niebla, Runnable ponerNiebla) {
+        if (actual == Ambiente.HONDO) return false;
+        Luz l = luz();
+        PoseStack pose = new PoseStack();
+        pose.mulPose(vista);
+        Matrix4f m = pose.last().pose();
+        FogRenderer.setupNoFog();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.disableCull();
+        BufferBuilder t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Vector3f astro = direccion(l.altura, l.lado);
+        for (int f = 0; f < FRANJAS.length - 1; f++) for (int i = 0; i < LADOS; i++) {
+            punto(t, m, l, astro, f, i);
+            punto(t, m, l, astro, f, i + 1);
+            punto(t, m, l, astro, f + 1, i + 1);
+            punto(t, m, l, astro, f + 1, i);
+        }
+        BufferUploader.drawWithShader(t.buildOrThrow());
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        if (l.estrellas > 0 || l.astro != 0) {
+            t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            Random azar = new Random(9);
+            for (int i = 0; i < l.estrellas; i++) {
+                float alto = 12 + azar.nextFloat() * 74, giro = azar.nextFloat() * 360, talla = 0.16F + azar.nextFloat() * 0.26F;
+                float late = 0.55F + 0.45F * Mth.sin((ticks + parcial) * 0.05F + i * 2.1F);
+                mancha(t, m, direccion(alto, giro), talla, (int) (150 * late) << 24 | 0xDCE6FF);
+            }
+            if (l.astro != 0) {
+                int c = l.astro > 0 ? 0xFFE9B8 : 0xC8D4EC;
+                for (int i = 4; i > 0; i--) mancha(t, m, astro, (l.astro > 0 ? 4 : 2.4F) + i * i * (l.astro > 0 ? 1.3F : 0.8F), 0x16000000 | c);
+                mancha(t, m, astro, l.astro > 0 ? 4.4F : 3, 0xF0000000 | c);
+            }
+            BufferUploader.drawWithShader(t.buildOrThrow());
+        }
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        ponerNiebla.run();
+        return true;
+    }
+
+    private static Vector3f direccion(float alto, float lado) {
+        float a = alto * Mth.DEG_TO_RAD, g = lado * Mth.DEG_TO_RAD;
+        return new Vector3f(Mth.cos(a) * Mth.sin(g), Mth.sin(a), Mth.cos(a) * Mth.cos(g));
+    }
+
+    private static void punto(BufferBuilder t, Matrix4f m, Luz l, Vector3f astro, int f, int i) {
+        Vector3f d = direccion(FRANJAS[f], i * 360F / LADOS);
+        float k = MEZCLA[f], cerca = (float) Math.pow(Math.max(0, d.dot(astro)), 5) * (f == 0 ? 0.4F : 0.75F);
+        int c = k <= 1 ? mezcla(l.niebla, l.medio, k) : mezcla(l.medio, l.cenit, k - 1);
+        c = mezcla(c, l.resplandor, cerca);
+        t.addVertex(m, d.x * 100, d.y * 100, d.z * 100).setColor(0xFF000000 | c);
+    }
+
+    private static void mancha(BufferBuilder t, Matrix4f m, Vector3f d, float talla, int color) {
+        Vector3f lado = new Vector3f(d).cross(0, 1, 0).normalize(talla), alto = new Vector3f(lado).cross(d).normalize(talla);
+        for (int i = 0; i < 4; i++) {
+            float a = i == 0 || i == 3 ? -1 : 1, b = i < 2 ? -1 : 1;
+            t.addVertex(m, d.x * 99 + lado.x * a + alto.x * b, d.y * 99 + lado.y * a + alto.y * b, d.z * 99 + lado.z * a + alto.z * b).setColor(color);
+        }
+    }
+
+    private static int mezcla(int a, int b, float k) {
+        k = Mth.clamp(k, 0, 1);
+        int r = 0;
+        for (int d = 0; d <= 16; d += 8) r |= Math.round(Mth.lerp(k, a >> d & 255, b >> d & 255)) << d;
+        return r;
+    }
+}

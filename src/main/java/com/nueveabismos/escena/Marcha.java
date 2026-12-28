@@ -35,6 +35,8 @@ public final class Marcha implements Memoria {
     public static final int DUDA = 10;
     /** Diferencia entre los dos al pulsar a la vez, y tiempo de más para el retraso de la red. */
     public static final int MARGEN = 12;
+    /** Lo que se le deja a uno solo antes de frenarlo, y cada cuánto. */
+    private static final int SOLO = 14, PACIENCIA = 90;
     private static final int HOLGURA = 3, RETRASO_MAXIMO = 20;
     /** Lo que se ve el fallo antes de volver a la pelea y la elección antes de seguir. */
     public static final int VER_FALLO = 16, VER_ELECCION = 36, VER_ACUERDO = 16;
@@ -74,6 +76,8 @@ public final class Marcha implements Memoria {
     private final List<Fin> gestos = new ArrayList<>();
     /** No se repite de una escena a otra: así nunca vale una pulsación atrasada. */
     private static int numero;
+    /** Ticks que lleva uno solo manteniendo, y los que faltan para volver a reñirle. */
+    private int solo, paciencia;
     private int indice, punto, t, reloj, cierre = -1;
     private boolean pausada, fallando, terminada;
 
@@ -159,6 +163,7 @@ public final class Marcha implements Memoria {
         numero++;
         t = 0;
         cierre = -1;
+        solo = paciencia = 0;
         lados.values().forEach(Lado::limpiar);
         for (Hermano h : lados.keySet()) enviar(h, cuadro(h));
     }
@@ -221,6 +226,9 @@ public final class Marcha implements Memoria {
         t++;
         Escenas.visto(escena.id(), indice);
         Paso p = paso();
+        Consumer<Marcha> ahora = p.momentos.get(t);
+        if (ahora != null) ahora.accept(this);
+        if (terminada) return;
         if (p.pregunta != null) decidir(p);
         else if (!p.mandos.isEmpty()) botones(p);
         else tomar(p);
@@ -243,9 +251,14 @@ public final class Marcha implements Memoria {
 
     /** Hasta el próximo botón o decisión. */
     private void saltar() {
+        // lo que se mueve o cambia de sitio debe quedar como si se hubiera visto
+        paso().momentos.forEach((cuando, c) -> { if (cuando > t) c.accept(this); });
         while (indice + 1 < escena.pasos().size() && escena.pasos().get(indice + 1).esToma()) {
             indice++;
-            if (paso().cuando.test(this)) paso().alEmpezar.accept(this);
+            if (paso().cuando.test(this)) {
+                paso().alEmpezar.accept(this);
+                paso().momentos.values().forEach(c -> c.accept(this));
+            }
             if (terminada) return;
         }
         siguiente();
@@ -293,6 +306,16 @@ public final class Marcha implements Memoria {
             alguno |= l.hecho;
         }
         if (t % 4 == 0) avances();
+        if (p.alIntentarSolo != null) intentarSolo(p);
+        if (p.carrera != null && alguno) {
+            // al que va por detrás en la red se le espera un poco: puede que haya pulsado antes
+            int primero = lados.values().stream().filter(l -> l.pulsado >= 0).mapToInt(l -> l.pulsado).min().orElse(t);
+            if (!todos && t < primero + MARGEN) return;
+            Lado a = lados.get(Hermano.SEPULTURERO), b = lados.get(Hermano.CAMPANERO);
+            nuevas.put(p.carrera, (b.pulsado < 0 || a.pulsado >= 0 && a.pulsado < b.pulsado ? Hermano.SEPULTURERO : Hermano.CAMPANERO).name().toLowerCase(java.util.Locale.ROOT));
+            acertar();
+            return;
+        }
         boolean casados = p.juntos && p.mandos.values().iterator().next().gesto() == Gesto.PULSAR && !p.libre;
         if (todos) {
             Lado a = lados.get(Hermano.SEPULTURERO), b = lados.get(Hermano.CAMPANERO);
@@ -311,6 +334,15 @@ public final class Marcha implements Memoria {
                 return;
             }
         }
+    }
+
+    private void intentarSolo(Paso p) {
+        Lado a = lados.get(Hermano.SEPULTURERO), b = lados.get(Hermano.CAMPANERO);
+        if (paciencia > 0) paciencia--;
+        solo = a.abajo != b.abajo ? solo + 1 : 0;
+        if (solo < SOLO || paciencia > 0) return;
+        paciencia = PACIENCIA;
+        p.alIntentarSolo.accept(this, a.abajo ? Hermano.SEPULTURERO : Hermano.CAMPANERO);
     }
 
     private Lado otro(Hermano h) { return lados.get(h == Hermano.SEPULTURERO ? Hermano.CAMPANERO : Hermano.SEPULTURERO); }

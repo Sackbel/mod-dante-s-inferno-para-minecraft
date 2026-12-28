@@ -1,6 +1,5 @@
 package com.nueveabismos.client;
 
-import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.entidad.EnemigoAbismo;
@@ -50,7 +49,7 @@ public final class Camara {
 
     /** Al entrar o salir del modo libre, cámara y cuerpo se igualan para que la vista no salte. */
     static void actualizarModo(LocalPlayer j) {
-        boolean ahora = activa() && j.isAlive() && !j.isPassenger() && Combate.armado(j)
+        boolean ahora = activa() && j.isAlive() && !j.isPassenger() && Controles.enPersonaje(j)
                 && Minecraft.getInstance().getCameraEntity() == j;
         if (ahora && !libre) {
             giro = j.getYRot();

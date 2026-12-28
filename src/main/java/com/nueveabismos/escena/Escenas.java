@@ -5,6 +5,7 @@ import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.escena.Escena.Final;
 import com.nueveabismos.juego.Dificultad;
 import com.nueveabismos.juego.Hermano;
+import com.nueveabismos.juego.Partida;
 import com.nueveabismos.juego.Progreso;
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +73,10 @@ public final class Escenas {
 
     public static void pulsar(ServerPlayer j, int numero, Paso.Boton b, boolean abajo) {
         if (marcha != null) marcha.pulsar(j, numero, b, abajo);
-        else if (numero == PaquetesEscena.Pulsa.CITA && abajo) Cita.pulsar(j);
+        else if (numero == PaquetesEscena.Pulsa.CITA && abajo) {
+            if (b == Paso.Boton.ACCION) Cita.pulsar(j);
+            Partida.faena(j, b);
+        }
     }
 
     public static void votar(ServerPlayer j, int numero, int opcion) { if (marcha != null) marcha.votar(j, numero, opcion); }

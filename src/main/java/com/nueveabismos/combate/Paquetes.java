@@ -28,6 +28,7 @@ public final class Paquetes {
     public static Consumer<Gancho> alRecibirGancho = p -> {};
     public static Consumer<Elegir> alRecibirElegir = p -> {};
     public static Consumer<Reglas> alRecibirReglas = p -> {};
+    public static Consumer<Cielo> alRecibirCielo = p -> {};
     public static Runnable alGuardar = () -> {};
 
     public enum Tipo {
@@ -149,8 +150,15 @@ public final class Paquetes {
         @Override public Type<Eleccion> type() { return TIPO; }
     }
 
+    /** Servidor a clientes: luz y cielo del lugar. */
+    public record Cielo(int ambiente) implements CustomPacketPayload {
+        public static final Type<Cielo> TIPO = new Type<>(NueveAbismos.id("cielo"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Cielo> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Cielo::ambiente, Cielo::new);
+        @Override public Type<Cielo> type() { return TIPO; }
+    }
+
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("12");
+        var r = evento.registrar("13");
         PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
@@ -165,6 +173,7 @@ public final class Paquetes {
         r.playToClient(Caido.TIPO, Caido.CODEC, (p, c) -> alRecibirCaido.accept(p));
         r.playToClient(Gancho.TIPO, Gancho.CODEC, (p, c) -> alRecibirGancho.accept(p));
         r.playToClient(Reglas.TIPO, Reglas.CODEC, (p, c) -> alRecibirReglas.accept(p));
+        r.playToClient(Cielo.TIPO, Cielo.CODEC, (p, c) -> alRecibirCielo.accept(p));
         r.playToClient(Guardado.TIPO, Guardado.CODEC, (p, c) -> alGuardar.run());
         r.playToClient(Elegir.TIPO, Elegir.CODEC, (p, c) -> alRecibirElegir.accept(p));
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));

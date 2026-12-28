@@ -71,7 +71,17 @@ public enum Movimiento {
     CONJURO(20, 8, 14, 0, 0, 0, 0, 0, 0),
     LAMENTO(0, 0, 0, 1.5F, 0, 0, 20, 1.1F, 0),
     LAMENTO_HONDO(0, 0, 0, 1.5F, 0, 0, 26, 1.1F, 0),
-    FOSA(0, 0, 0, 0.4F, 0, 0, 3, 0, 0);
+    FOSA(0, 0, 0, 0.4F, 0, 0, 3, 0, 0),
+    // Gestos sin pelea. Los largos duran hasta que otro los sustituye
+    CAVAR(18, -1, 0, 0, 0, 0, 0, 0, 0),
+    TIRAR(18, -1, 0, 0, 0, 0, 0, 0, 0),
+    DAR(30, -1, 0, 0, 0, 0, 0, 0, 0),
+    INCLINARSE(70, -1, 0, 0, 0, 0, 0, 0, 0),
+    SUJETAR(26, -1, 0, 0, 0, 0, 0, 0, 0),
+    SENTADO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
+    DORMIDO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
+    DESPIERTO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
+    CAER(100000, -1, 0, 0, 0, 0, 0, 0, 0);
 
     public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 
@@ -104,6 +114,10 @@ public enum Movimiento {
         return orden >= 0 && orden < TODOS.length ? TODOS[orden] : NINGUNO;
     }
 
+    public boolean dePelea() { return ordinal() < CAVAR.ordinal(); }
+    /** Gesto sin pelea que acaba solo. */
+    public boolean esGesto() { return ordinal() >= CAVAR.ordinal() && ordinal() <= SUJETAR.ordinal(); }
+
     public boolean esAtaque() { return golpe >= 0; }
 
     public boolean esFuerte() { return aguante >= 14; }
@@ -114,6 +128,8 @@ public enum Movimiento {
 
     /** Se suelta con {@link Disparos}, en vez de golpear a quien esté delante. */
     public boolean esDisparo() { return ordinal() >= FAROL1.ordinal() && ordinal() <= LLUVIA.ordinal(); }
+
+    public boolean tumbado() { return this == DORMIDO || this == DESPIERTO; }
 
     /** Golpes que apartan un escudo o una lápida. */
     public boolean rompeGuardia() { return this == EMPUJON || this == LAMENTO_HONDO || this == CARGADO || this == CARGADO2 || this == ONDA_ECO || this == ONDA || this == BADAJO_CARGADO; }

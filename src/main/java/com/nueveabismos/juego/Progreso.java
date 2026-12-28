@@ -21,6 +21,8 @@ public final class Progreso extends SavedData implements Memoria {
     private Dificultad dificultad = Dificultad.DESCENSO;
     /** Los dos hermanos ya han jugado juntos: desde entonces nadie sigue solo. */
     private boolean juntos;
+    /** Antes del primer nivel, que en las partidas viejas ya era el 0. */
+    public static final int PROLOGO = -1;
     private static final int VINCULO = 50;
     private final Map<String, String> decisiones = new TreeMap<>();
     /** Escenas ya vistas enteras. */
@@ -73,10 +75,10 @@ public final class Progreso extends SavedData implements Memoria {
     /** Las partidas anteriores a la 0.8.0 no guardaban dificultad ni si ya estaban los dos. */
     public static Progreso leer(CompoundTag datos) {
         Progreso p = new Progreso();
-        p.nivel = Math.clamp(datos.getInt("nivel"), 0, 1);
-        p.zona = Math.clamp(datos.getInt("zona"), 0, Nivel.SUPERADO);
+        p.nivel = Math.clamp(datos.getInt("nivel"), PROLOGO, 1);
+        p.zona = Math.clamp(datos.getInt("zona"), 0, p.nivel == PROLOGO ? Prologo.FOSA : Nivel.SUPERADO);
         if (datos.contains("dificultad")) p.dificultad = Dificultad.de(datos.getInt("dificultad"));
-        p.juntos = datos.getBoolean("juntos") || p.nivel > 0 || p.zona > Nivel.ABISMO;
+        p.juntos = datos.getBoolean("juntos") || p.nivel > 0 || p.nivel == 0 && p.zona > Nivel.ABISMO;
         CompoundTag d = datos.getCompound("decisiones");
         for (String id : d.getAllKeys()) p.decisiones.put(id, d.getString(id));
         for (Tag t : datos.getList("escenas", Tag.TAG_STRING)) p.vistas.add(t.getAsString());

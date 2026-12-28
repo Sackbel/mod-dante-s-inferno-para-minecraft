@@ -6,10 +6,16 @@ import com.nueveabismos.almas.Bendicion;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.escena.Cita;
 import com.nueveabismos.escena.Escenas;
+import com.nueveabismos.escena.Faena;
+import com.nueveabismos.escena.PaquetesEscena;
+import com.nueveabismos.escena.Voces;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,6 +29,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -54,6 +61,9 @@ public abstract class Mapa {
     private int espera, salida, ultimaOleada;
     /** Escena que espera a los dos, en el camino o en plena pelea con un jefe. */
     private Cita cita;
+    /** Lo que cada hermano puede hacer ahora mismo, y lo que se dice por el camino. */
+    private final Map<Hermano, Faena> faenas = new EnumMap<>(Hermano.class);
+    protected final Voces voces = new Voces();
     public static final double ALCANCE_ALTAR = 3;
     private static final double AVISO_ALTAR = 14;
     private final List<BlockPos> altares = new ArrayList<>();
@@ -79,6 +89,12 @@ public abstract class Mapa {
     protected abstract int inicio(int zona);
     /** Si a estas alturas cada hermano ya debe tener su segunda arma. */
     public boolean segundasArmas() { return false; }
+    /** Si ya llevan sus armas; si no, en la mano va lo que diga {@link #enMano}. */
+    public boolean armados() { return true; }
+    public ItemStack enMano(Hermano h) { return ItemStack.EMPTY; }
+    public Ambiente ambiente() { return Ambiente.HONDO; }
+    /** Hacia dónde mira cada uno al aparecer en su punto de control. */
+    protected float giroDeControl(ServerPlayer j) { return 0; }
 
     /** Una campana suena o una flecha de ceniza se clava en esa posición, relativa al origen. */
     public void campana(BlockPos p) {}
@@ -95,7 +111,7 @@ public abstract class Mapa {
     public final Vec3 puntoDeControl(int lado) { return local(0.5 + lado * 1.5, 1, inicio(zona()) + 0.5); }
 
     /** Cada hermano en su lado. */
-    final Vec3 puntoDeControl(ServerPlayer j) {
+    protected Vec3 puntoDeControl(ServerPlayer j) {
         return puntoDeControl(switch (Hermano.de(j)) { case SEPULTURERO -> -1; case CAMPANERO -> 1; default -> 0; });
     }
 
@@ -110,6 +126,8 @@ public abstract class Mapa {
         reloj++;
         List<ServerPlayer> todos = jugadores.get();
         if (todos.isEmpty()) return;
+        voces.tick(todos);
+        if (reloj % 20 == 0) todos.forEach(this::informarFaena);
         if (cita != null) {
             cita.tick(todos, progreso, progreso.dificultad());
             if (cita != null && cita.acabada()) cita = null;
@@ -205,8 +223,28 @@ public abstract class Mapa {
         cita = c;
     }
 
+    /** Le da a un hermano algo que hacer, o se lo quita con null. */
+    protected final void faena(Hermano h, Faena f) {
+        if (f == null ? faenas.remove(h) == null : faenas.put(h, f) == f) return;
+        for (ServerPlayer j : jugadores.get()) if (Hermano.de(j) == h) informarFaena(j);
+    }
+
+    public final Faena faena(Hermano h) { return faenas.get(h); }
+
+    private void informarFaena(ServerPlayer j) {
+        Faena f = faenas.get(Hermano.de(j));
+        Paquetes.enviar(j, f == null ? PaquetesEscena.Tajo.NINGUNO : PaquetesEscena.Tajo.de(f));
+    }
+
+    final void faena(ServerPlayer j, com.nueveabismos.escena.Paso.Boton b) {
+        Faena f = faenas.get(Hermano.de(j));
+        if (f != null && f.boton() == b && f.alcanza(j) && !Caidos.caido(j)) f.alPulsar().accept(j);
+    }
+
     protected final void limpiarPelea() {
         citar(null);
+        voces.callar(jugadores.get());
+        for (Hermano h : List.copyOf(faenas.keySet())) faena(h, null);
         enemigos.forEach(EnemigoAbismo::discard);
         enemigos.clear();
         bajoTierra.clear();

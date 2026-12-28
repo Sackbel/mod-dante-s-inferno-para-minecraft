@@ -5,10 +5,19 @@ sepulturero y un campanero, descienden por los nueve círculos del infierno. Es 
 original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
+Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.15.0 (fase 5, sistema de escenas)
+## Contenido de la versión 0.16.0 (fase 5, prólogo)
 
-Al jugar no se nota casi nada nuevo: esta versión trae el sistema con el que se harán el prólogo y el primer círculo.
+- **Prólogo completo:** las partidas nuevas empiezan aquí. Es un tramo de historia, sin combates, para jugarlo con calma: se camina, se
+  escucha y se hacen cosas entre los dos. Hacen falta los dos desde el primer momento.
+- **Un lugar nuevo**, con su propia luz y su gente, muy distinto de los niveles de prueba.
+- **Conversaciones al pasar:** saltan solas cuando los dos están cerca. Si se alejan, se cortan; no hay prisa.
+- **Tareas:** cuando a un hermano le toca hacer algo, ve la tecla sobre ello.
+- **Las partidas anteriores no cambian:** siguen en el nivel donde estaban. Para ver el prólogo hay que empezar una nueva.
+- Al terminarlo se pasa, de momento, a los dos niveles de prueba.
+
+### De la 0.15.0
 
 - **Escenas para los dos:** cuando aparece el aviso, los dos se acercan y pulsan `E`. Ven la misma escena, con la cámara, las franjas
   negras y los textos de cada pantalla. Mientras dura no hay control, los enemigos esperan y nada de fuera hiere.
@@ -194,7 +203,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.15.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.16.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -205,7 +214,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
 3. Jugador 2: **Unirse al compañero** y espera a que aparezca la partida.
 4. Si se corta la conexión del jugador 2: **Volver a entrar**. Si se cerró la partida, el jugador 1 debe abrirla antes.
 
-La arena se puede jugar a solas para practicar hasta que entre el segundo hermano. Desde entonces hacen falta los dos.
+El prólogo no empieza hasta que han entrado los dos y cada uno ha elegido hermano.
 
 ## Desarrollo
 

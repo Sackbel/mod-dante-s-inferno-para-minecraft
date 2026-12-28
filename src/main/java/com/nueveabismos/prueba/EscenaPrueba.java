@@ -5,6 +5,7 @@ import static com.nueveabismos.escena.Paso.Boton.GOLPE;
 import static com.nueveabismos.escena.Paso.Boton.GUARDIA;
 import static com.nueveabismos.escena.Paso.Boton.SALTO;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
 import com.nueveabismos.NueveAbismos;
@@ -115,6 +116,37 @@ public final class EscenaPrueba {
                 }
                 default -> { }
             }
+            return 1;
+        })));
+        e.getDispatcher().register(Commands.literal("zona").then(Commands.argument("n", IntegerArgumentType.integer(0, 5)).executes(x -> {
+            Partida.irAZona(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "n"));
+            return 1;
+        })));
+        // «ver x y z x y z»: cámara fija, en décimas y relativa al prólogo; «sitio x y z»: ir allí
+        for (String que : new String[] {"ver", "sitio"}) e.getDispatcher().register(Commands.literal(que).then(Commands.argument("c", StringArgumentType.greedyString()).executes(x -> {
+            ServerPlayer j = x.getSource().getPlayerOrException();
+            double[] c = java.util.Arrays.stream(StringArgumentType.getString(x, "c").split(" ")).mapToDouble(v -> Double.parseDouble(v) / 10).toArray();
+            Vec3 o = new Vec3(-1000, 64, 0);
+            if (que.equals("sitio")) j.teleportTo(j.serverLevel(), o.x + c[0], o.y + c[1], o.z + c[2], c.length > 3 ? (float) c[3] * 10 : 0, 0);
+            else if (c.length < 6) com.nueveabismos.combate.Paquetes.enviar(j, new com.nueveabismos.escena.PaquetesEscena.Fin());
+            else com.nueveabismos.combate.Paquetes.enviar(j, new com.nueveabismos.escena.PaquetesEscena.Cuadro(-5, 0, Vista.de(Plano.fijo(o.add(c[0], c[1], c[2]), o.add(c[3], c[4], c[5]))), 0, 0, false, false, List.of(), java.util.Optional.empty()));
+            return 1;
+        })));
+        // «cuantas»: al registro, las entidades de cada tipo
+        e.getDispatcher().register(Commands.literal("cuantas").executes(x -> {
+            var hay = new java.util.TreeMap<String, Integer>();
+            for (var o : x.getSource().getLevel().getAllEntities()) hay.merge(o.getType().toShortString() + (o instanceof net.minecraft.world.entity.item.ItemEntity i ? " " + i.getItem() : o instanceof net.minecraft.world.entity.Display d ? " " + d.blockPosition().toShortString() : ""), 1, Integer::sum);
+            com.mojang.logging.LogUtils.getLogger().info("CUANTAS {}", hay);
+            return 1;
+        }));
+        // «calle n v»: al punto n de la calle, mirando al siguiente o, a la vuelta (v = -1), al anterior
+        e.getDispatcher().register(Commands.literal("calle").then(Commands.argument("c", StringArgumentType.greedyString()).executes(x -> {
+            ServerPlayer j = x.getSource().getPlayerOrException();
+            String[] c = StringArgumentType.getString(x, "c").split(" ");
+            double[][] r = com.nueveabismos.juego.Hondovalle.CALLE;
+            double[] a = r[Integer.parseInt(c[0])], b = r[Integer.parseInt(c[0]) + Integer.parseInt(c[1])];
+            int bx = (int) Math.floor(-1000 + a[0]), bz = (int) Math.floor(a[1]);
+            j.teleportTo(j.serverLevel(), -1000 + a[0], j.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), a[1], (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[1] - a[1])), 0);
             return 1;
         })));
         e.getDispatcher().register(Commands.literal("bajar").executes(x -> {

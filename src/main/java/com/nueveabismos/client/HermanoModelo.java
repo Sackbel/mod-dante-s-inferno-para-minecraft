@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Cuerpo de un hermano, creado con herramientas/hermanos.js. Mide en dieciseisavos de bloque, con los pies en y = 0 y el
+ * Cuerpo de un hermano o de un vecino, creado con herramientas/hermanos.js. Mide en dieciseisavos de bloque, con los pies en y = 0 y el
  * frente hacia +z; cada hueso guarda dónde está en ese espacio. La postura la calcula {@link Esqueleto}.
  */
 final class HermanoModelo extends PlayerModel<AbstractClientPlayer> {
@@ -52,12 +52,13 @@ final class HermanoModelo extends PlayerModel<AbstractClientPlayer> {
     private final Map<String, Hueso> huesos = new HashMap<>();
     private final Hueso[] todos;
 
-    HermanoModelo(Hermano h, ResourceManager recursos) {
+    HermanoModelo(Hermano h, ResourceManager recursos) { this("hermanos", h == Hermano.CAMPANERO ? "david" : "daniel", h, recursos); }
+
+    HermanoModelo(String carpeta, String nombre, Hermano h, ResourceManager recursos) {
         super(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot(), false);
         hermano = h;
-        String nombre = h == Hermano.CAMPANERO ? "david" : "daniel";
         textura = NueveAbismos.id("textures/entity/" + nombre + ".png");
-        try (DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(recursos.open(NueveAbismos.id("hermanos/" + nombre + ".bin"))))) {
+        try (DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(recursos.open(NueveAbismos.id(carpeta + "/" + nombre + ".bin"))))) {
             todos = new Hueso[d.readShort()];
             for (int i = 0; i < todos.length; i++) {
                 String clave = new String(d.readNBytes(d.readShort()), StandardCharsets.ISO_8859_1);

@@ -4,7 +4,6 @@ import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.entidad.FueraDeLaMano;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +28,7 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.RASTRERO.get(), c -> new EnemigoRenderer<>(c, new RastreroModelo(c.getResourceManager()), 0.45F));
             e.registerEntityRenderer(Registros.CANTERO.get(), c -> new EnemigoRenderer<>(c, new CanteroModelo(c.getResourceManager()), 0.45F));
             e.registerEntityRenderer(Registros.ESCRIBANO.get(), c -> new EnemigoRenderer<>(c, new EscribanoModelo(c.getResourceManager()), 0.45F));
+            e.registerEntityRenderer(Registros.VECINO.get(), VecinoRenderer::new);
             e.registerEntityRenderer(Registros.PIEDRA.get(), PiedraRenderer::new);
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
@@ -47,7 +47,7 @@ public final class Cliente {
                 e.registerBelow(VanillaGuiLayers.CHAT, NueveAbismos.id("interfaz"), Interfaz::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(EscenaCliente.CAPA, EscenaCliente::dibujar));
         modBus.addListener((RegisterDimensionSpecialEffectsEvent e) ->
-                e.register(NueveAbismos.id("abismo"), new DimensionSpecialEffects.NetherEffects()));
+                e.register(NueveAbismos.id("abismo"), new Cielo()));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             ItemBlockRenderTypes.setRenderLayer(Registros.RAIZ.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.ZARZA.get(), RenderType.cutout());
@@ -56,6 +56,7 @@ public final class Cliente {
         }));
         modBus.addListener(Controles::registrarTeclas);
         Interfaz.registrar();
+        Cielo.registrar();
         Hud.registrar();
         EscenaCliente.registrar();
         NeoForge.EVENT_BUS.addListener(Menus::abrir);

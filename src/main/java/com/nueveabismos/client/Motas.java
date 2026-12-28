@@ -30,6 +30,7 @@ final class Motas {
         ORO(Pincel.GLINT, 1, 14, 28, 0.13F, 0.03F, 0xFFF0B8, 0xE8A83A, 1, LUZ, -0.001F, 0.93F),
         CURA(Pincel.CRUZ, 1, 20, 32, 0.075F, 0.05F, 0xFFF2C0, 0xD8B050, 0.9F, LUZ | DE_PIE, -0.002F, 0.93F),
         SOMBRA(Pincel.HUMO, 4, 16, 28, 0.24F, 0.42F, 0x3A0A0A, 0x080204, 0.6F, 0, -0.002F, 0.94F),
+        ALIENTO(Pincel.HUMO, 4, 20, 34, 0.05F, 0.26F, 0xE8EEF2, 0xC8D2D8, 0.34F, 0, -0.0012F, 0.90F),
         MANO(Pincel.MANO, 1, 15, 24, 0.42F, 0.42F, 0xC07870, 0x501818, 1, DE_PIE, 0, 1);
 
         final int dibujo, variantes, vida, vidaMas, color0, color1, rasgos;

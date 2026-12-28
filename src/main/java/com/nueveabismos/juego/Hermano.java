@@ -31,7 +31,7 @@ public enum Hermano {
         return NINGUNO;
     }
 
-    /** Solo servidor: el cliente no conoce la elección, le basta con el arma que recibe. */
+    /** En los dos lados. */
     public static Hermano de(Player j) { return j.getData(Registros.HERMANO); }
 
     public String clave() { return "hermano.nueveabismos." + name().toLowerCase(java.util.Locale.ROOT); }

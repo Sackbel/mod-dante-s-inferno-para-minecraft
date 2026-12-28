@@ -3,6 +3,9 @@ package com.nueveabismos.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nueveabismos.Registros;
 import com.nueveabismos.client.Motas.Mota;
+import com.nueveabismos.entidad.Vecino;
+import com.nueveabismos.juego.Ambiente;
+import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Movimiento;
@@ -1152,6 +1155,16 @@ public final class Efectos {
 
     // --- Tick y dibujo ---------------------------------------------------------------------
 
+    /** Vaho del amanecer. */
+    private static void aliento(Entity e) {
+        if (!(e instanceof Vecino || e instanceof Player j && Hermano.de(j) == Hermano.CAMPANERO) || mc().player.distanceToSqr(e) > 900) return;
+        float giro = e.getYHeadRot() * Mth.DEG_TO_RAD;
+        double x = -Mth.sin(giro), z = Mth.cos(giro);
+        mota(Mota.ALIENTO, e.getX() + x * 0.36, e.getEyeY() - 0.12, e.getZ() + z * 0.36, x * 0.022, 0.004, z * 0.022, 1);
+    }
+
+    private static Minecraft mc() { return Minecraft.getInstance(); }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != mundo) {
@@ -1175,7 +1188,11 @@ public final class Efectos {
         TRAZOS.removeIf(t -> t.edad >= t.vida);
         for (Trazo.Mancha m : CHARCOS) m.edad++;
         while (!CHARCOS.isEmpty() && CHARCOS.peekFirst().edad >= CHARCOS.peekFirst().vida) CHARCOS.removeFirst();
-        for (Entity e : mundo.entitiesForRendering()) seguir(e);
+        boolean frio = Cielo.actual() == Ambiente.ALBA;
+        for (Entity e : mundo.entitiesForRendering()) {
+            seguir(e);
+            if (frio && (reloj + e.getId() * 17) % 58 < 5) aliento(e);
+        }
         for (Iterator<Rastro> i = RASTROS.values().iterator(); i.hasNext();) if (i.next().tick()) i.remove();
     }
 

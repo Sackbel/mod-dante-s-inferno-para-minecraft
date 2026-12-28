@@ -1,7 +1,6 @@
 package com.nueveabismos.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.juego.Hermano;
 import net.minecraft.Util;
@@ -29,7 +28,7 @@ final class ElegirHermano extends Screen {
     @Override public void renderBackground(GuiGraphics g, int x, int y, float parcial) { Fondo.escena(g, 0.6F); }
 
     @Override
-    public void tick() { if (minecraft.player != null && Arma.de(minecraft.player) != null) onClose(); }
+    public void tick() { if (minecraft.player != null && Hermano.de(minecraft.player) != Hermano.NINGUNO) onClose(); }
 
     private int ancho() { return Math.min(170, width / 2 - 20); }
     private int arriba() { return Math.max(40, height / 2 - 100); }

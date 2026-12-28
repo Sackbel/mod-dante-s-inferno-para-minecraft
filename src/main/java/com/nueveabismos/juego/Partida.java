@@ -19,12 +19,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -61,6 +65,8 @@ public final class Partida {
     private static final int JUGADORES = 2;
     public static final int ALMAS_REGALO = 600;
 
+    private static final ResourceLocation ESCALON = NueveAbismos.id("escalon");
+
     private static Mapa nivel;
     private static Encuentro encuentro = new Encuentro();
     /** Dificultad de la partida que se está creando desde el menú, o null si se abre una que ya existía. */
@@ -96,7 +102,10 @@ public final class Partida {
         // evita el aviso de "mundo experimental" cada vez que se continúa la partida
         if (s.getWorldData() instanceof PrimaryLevelData datos) datos.withConfirmedWarning(true);
         s.setDifficultyLocked(true);
-        if (nueva != null) Progreso.de(mundo).dificultad(nueva);
+        if (nueva != null) {
+            Progreso.de(mundo).dificultad(nueva);
+            Progreso.de(mundo).cambiarNivel(Progreso.PROLOGO);
+        }
         nueva = null;
         encuentro = new Encuentro();
         porGuardar = avisarGuardado = false;
@@ -107,7 +116,11 @@ public final class Partida {
         MinecraftServer s = mundo.getServer();
         Progreso p = Progreso.de(mundo);
         BlockPos origen = ORIGEN.east(SEPARACION * p.nivel());
-        nivel = p.nivel() == 0 ? new Nivel(mundo, origen, p, () -> activos(s)) : new NivelDos(mundo, origen, p, () -> activos(s));
+        nivel = switch (p.nivel()) {
+            case Progreso.PROLOGO -> new Prologo(mundo, origen, p, () -> activos(s));
+            case 0 -> new Nivel(mundo, origen, p, () -> activos(s));
+            default -> new NivelDos(mundo, origen, p, () -> activos(s));
+        };
         nivel.construir();
         mundo.setDefaultSpawnPos(BlockPos.containing(nivel.puntoDeControl(0)), 0);
     }
@@ -137,15 +150,19 @@ public final class Partida {
         MinecraftServer s = evento.getServer();
         for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
             if (nivel.segundasArmas() && Hermano.de(j) != Hermano.NINGUNO) j.setData(Registros.SEGUNDA, true);
-            if (Hermano.de(j) != Hermano.NINGUNO && !j.getData(Registros.REGALO)) regalar(j);
+            if (Hermano.de(j) != Hermano.NINGUNO && !j.getData(Registros.REGALO) && nivel.progreso.nivel() != Progreso.PROLOGO) regalar(j);
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
-            if (j.getY() < ORIGEN.getY() - 14) {
+            if (j.getY() < ORIGEN.getY() - 14 && !Escenas.en(j)) {
                 Combate.detener(j);
                 colocar(j);
                 j.hurt(j.damageSources().fall(), 4);
             }
+        }
+        if (nivel.ambiente() != cielo) {
+            cielo = nivel.ambiente();
+            for (ServerPlayer j : s.getPlayerList().getPlayers()) Paquetes.enviar(j, new Paquetes.Cielo(cielo.ordinal()));
         }
         List<ServerPlayer> dos = activos(s);
         if (dos.size() >= JUGADORES && !nivel.progreso.juntos()) {
@@ -175,6 +192,8 @@ public final class Partida {
     }
 
     private static boolean cuenta;
+    /** El último que se ha enviado. */
+    private static Ambiente cielo = Ambiente.HONDO;
 
     /** Los niveles de prueba dan pocas almas: con estas se puede estrenar la magia. Se quitarán con el primer círculo. */
     private static void regalar(ServerPlayer j) {
@@ -215,6 +234,7 @@ public final class Partida {
         j.setGameMode(GameType.ADVENTURE);
         equipar(j);
         j.setHealth(j.getMaxHealth());
+        Paquetes.enviar(j, new Paquetes.Cielo(nivel.ambiente().ordinal()));
         colocar(j);
         informar(j);
         if (Hermano.de(j) == Hermano.NINGUNO) pedirEleccion(j);
@@ -226,11 +246,11 @@ public final class Partida {
         if (nivel.peleando()) {
             for (ServerPlayer o : activos(j.server)) if (o != j && o.getY() >= ORIGEN.getY()) p = o.position();
         }
-        mover(j, p);
+        mover(j, p, nivel.giroDeControl(j));
     }
 
-    private static void mover(ServerPlayer j, Vec3 p) {
-        j.teleportTo((ServerLevel) j.level(), p.x, p.y, p.z, 0, 0);
+    private static void mover(ServerPlayer j, Vec3 p, float giro) {
+        j.teleportTo((ServerLevel) j.level(), p.x, p.y, p.z, giro, 0);
         j.setDeltaMovement(Vec3.ZERO);
         j.hurtMarked = true;
         j.resetFallDistance();
@@ -242,6 +262,12 @@ public final class Partida {
         if (nivel != null) for (ServerPlayer j : s.getPlayerList().getPlayers()) j.displayClientMessage(Component.translatable("juego.nueveabismos.volver"), true);
     }
 
+    /** Solo para las pruebas. */
+    public static void irAZona(MinecraftServer s, int zona) {
+        nivel.progreso.avanzar(zona);
+        alPunto(s);
+    }
+
     private static void alPunto(MinecraftServer s) {
         Escenas.cortar();
         List<ServerPlayer> todos = List.copyOf(s.getPlayerList().getPlayers());
@@ -250,7 +276,7 @@ public final class Partida {
             Caidos.ponerEnPie(j);
             j.setHealth(j.getMaxHealth());
             Magia.restaurar(j);
-            if (nivel == null) mover(j, s.overworld().getSharedSpawnPos().getBottomCenter());
+            if (nivel == null) mover(j, s.overworld().getSharedSpawnPos().getBottomCenter(), 0);
         }
         if (nivel == null) return;
         nivel.reiniciarZona();
@@ -292,12 +318,20 @@ public final class Partida {
         Arbol.aplicar(j);
         Inventory inv = j.getInventory();
         Hermano h = Hermano.de(j);
+        boolean armados = nivel == null || nivel.armados();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            Arma a = i == 0 ? h.arma : i == 1 && j.getData(Registros.SEGUNDA) ? h.segunda : null;
+            Arma a = !armados ? null : i == 0 ? h.arma : i == 1 && j.getData(Registros.SEGUNDA) ? h.segunda : null;
             if (a != null && !inv.getItem(i).is(a.objeto())) inv.setItem(i, a.objeto().getDefaultInstance());
-            else if (a == null && !inv.getItem(i).isEmpty()) inv.setItem(i, ItemStack.EMPTY);
+            else if (a == null) {
+                ItemStack otra = i == 0 && !armados ? nivel.enMano(h) : ItemStack.EMPTY;
+                if (!ItemStack.isSameItem(inv.getItem(i), otra)) inv.setItem(i, otra);
+            }
             if (a != null) Mejora.vestir(inv.getItem(i), Mejora.forma(j, a));
         }
+        // con un arma en la mano ya se suben los escalones; sin ella hay que darlo aparte
+        var escalon = j.getAttribute(Attributes.STEP_HEIGHT);
+        if (armados) escalon.removeModifier(ESCALON);
+        else if (!escalon.hasModifier(ESCALON)) escalon.addTransientModifier(new AttributeModifier(ESCALON, 0.5, AttributeModifier.Operation.ADD_VALUE));
         if (inv.selected > (h.segunda != null && j.getData(Registros.SEGUNDA) ? 1 : 0)) {
             inv.selected = 0;
             j.connection.send(new ClientboundSetCarriedItemPacket(0));
@@ -323,7 +357,11 @@ public final class Partida {
     /** Cada zona crea sus enemigos y objetos: los que quedaron guardados de otra sesión sobran. */
     @SubscribeEvent
     static void alAparecer(EntityJoinLevelEvent evento) {
-        if (evento.loadedFromDisk() && (evento.getEntity() instanceof EnemigoAbismo || evento.getEntity() instanceof ItemEntity) && es(evento.getLevel())) evento.setCanceled(true);
+        if (!es(evento.getLevel())) return;
+        boolean objeto = evento.getEntity() instanceof ItemEntity;
+        // al rehacer los campos del pueblo, el trigo viejo se soltaría por el suelo
+        if (objeto && nivel instanceof Prologo
+                || evento.loadedFromDisk() && (objeto || evento.getEntity() instanceof EnemigoAbismo || evento.getEntity() instanceof Display)) evento.setCanceled(true);
     }
 
     // --- Fuego ------------------------------------------------------------------------------
@@ -337,6 +375,8 @@ public final class Partida {
         Efecto.en(j.serverLevel(), Efecto.Clase.FUEGO, p.getCenter().add(0, 0.1, 0), 1);
         if (nivel != null) nivel.flechazo(p);
     }
+
+    public static void faena(ServerPlayer j, com.nueveabismos.escena.Paso.Boton b) { if (nivel != null && !Escenas.activa()) nivel.faena(j, b); }
 
     // --- Campanas --------------------------------------------------------------------------
 

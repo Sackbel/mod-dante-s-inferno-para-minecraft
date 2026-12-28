@@ -8,9 +8,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /** Lo que ve y lee una pantalla durante un paso. Cada hermano puede tener la suya. */
-public record Vista(Optional<Plano> plano, List<Linea> lineas, Optional<ResourceLocation> imagen) {
+public record Vista(Optional<Plano> plano, List<Linea> lineas, Optional<ResourceLocation> imagen, Optional<Component> titulo) {
     /** Sin plano, la cámara se queda como estaba. */
-    public static final Vista VACIA = new Vista(Optional.empty(), List.of(), Optional.empty());
+    public static final Vista VACIA = new Vista(Optional.empty(), List.of(), Optional.empty(), Optional.empty());
 
     /** Subtítulo: desde qué tick, cuántos dura, quién habla (vacío si nadie) y qué dice. */
     public record Linea(int desde, int ticks, Component quien, Component texto) {}
@@ -26,13 +26,16 @@ public record Vista(Optional<Plano> plano, List<Linea> lineas, Optional<Resource
         public Plano campo(float c) { return new Plano(ojo, mira, ojoFin, miraFin, entidad, c); }
     }
 
-    public static Vista de(Plano p) { return new Vista(Optional.of(p), List.of(), Optional.empty()); }
+    public static Vista de(Plano p) { return new Vista(Optional.of(p), List.of(), Optional.empty(), Optional.empty()); }
 
     public Vista dice(int desde, int ticks, Component quien, Component texto) {
         List<Linea> todas = new ArrayList<>(lineas);
         todas.add(new Linea(desde, ticks, quien, texto));
-        return new Vista(plano, List.copyOf(todas), imagen);
+        return new Vista(plano, List.copyOf(todas), imagen, titulo);
     }
 
-    public Vista imagen(ResourceLocation i) { return new Vista(plano, lineas, Optional.of(i)); }
+    public Vista imagen(ResourceLocation i) { return new Vista(plano, lineas, Optional.of(i), titulo); }
+
+    /** Letrero grande en el centro, que aparece poco a poco. */
+    public Vista titulo(Component t) { return new Vista(plano, lineas, imagen, Optional.of(t)); }
 }

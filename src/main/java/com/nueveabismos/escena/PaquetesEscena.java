@@ -32,6 +32,8 @@ public final class PaquetesEscena {
         void pausa(boolean si);
         void fin();
         void aviso(Aviso p);
+        void habla(Habla p);
+        void faena(Tajo p);
     }
     public static Receptor receptor;
 
@@ -45,7 +47,7 @@ public final class PaquetesEscena {
             ComponentSerialization.STREAM_CODEC, Vista.Linea::quien, ComponentSerialization.STREAM_CODEC, Vista.Linea::texto, Vista.Linea::new);
     private static final StreamCodec<RegistryFriendlyByteBuf, Vista> VISTA = StreamCodec.composite(
             ByteBufCodecs.optional(PLANO), Vista::plano, LINEA.apply(ByteBufCodecs.list()), Vista::lineas,
-            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Vista::imagen, Vista::new);
+            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Vista::imagen, ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), Vista::titulo, Vista::new);
 
     /** Botón que sale en pantalla. {@code oculto}: el que solo ve el otro. */
     public record Tecla(Hermano quien, boolean tuyo, Boton boton, Gesto gesto, int meta, boolean oculto) {
@@ -131,6 +133,26 @@ public final class PaquetesEscena {
         @Override public Type<Aviso> type() { return TIPO; }
     }
 
+    /** Una frase fuera de los pasos de una escena. {@code ticks} es 0 para callar. */
+    public record Habla(int ticks, Component quien, Component texto) implements CustomPacketPayload {
+        public static final Type<Habla> TIPO = new Type<>(NueveAbismos.id("habla"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Habla> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Habla::ticks, ComponentSerialization.STREAM_CODEC, Habla::quien, ComponentSerialization.STREAM_CODEC, Habla::texto, Habla::new);
+        @Override public Type<Habla> type() { return TIPO; }
+    }
+
+    /** Lo que se ve de una {@link Faena}. */
+    public record Tajo(boolean abierta, Vec3 donde, float radio, Boton boton, Component texto, boolean marcada) implements CustomPacketPayload {
+        public static final Tajo NINGUNO = new Tajo(false, Vec3.ZERO, 0, Boton.ACCION, Component.empty(), false);
+        public static final Type<Tajo> TIPO = new Type<>(NueveAbismos.id("faena"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Tajo> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Tajo::abierta, PUNTO, Tajo::donde, ByteBufCodecs.FLOAT, Tajo::radio,
+                ByteBufCodecs.idMapper(i -> Boton.TODOS[Math.floorMod(i, Boton.TODOS.length)], Boton::ordinal), Tajo::boton, ComponentSerialization.STREAM_CODEC, Tajo::texto,
+                ByteBufCodecs.BOOL, Tajo::marcada, Tajo::new);
+        @Override public Type<Tajo> type() { return TIPO; }
+
+        public static Tajo de(Faena f) { return new Tajo(true, f.donde(), f.radio(), f.boton(), f.texto(), f.marcada()); }
+    }
+
     /** Cliente a servidor. {@code numero}: el del paso al que responde, o {@link #CITA} para el aviso. */
     public record Pulsa(int numero, Boton boton, boolean abajo) implements CustomPacketPayload {
         public static final int CITA = 0;
@@ -165,6 +187,8 @@ public final class PaquetesEscena {
         aCliente(r, Pausa.TIPO, Pausa.CODEC, p -> receptor.pausa(p.si()));
         aCliente(r, Fin.TIPO, Fin.CODEC, p -> receptor.fin());
         aCliente(r, Aviso.TIPO, Aviso.CODEC, p -> receptor.aviso(p));
+        aCliente(r, Habla.TIPO, Habla.CODEC, p -> receptor.habla(p));
+        aCliente(r, Tajo.TIPO, Tajo.CODEC, p -> receptor.faena(p));
         r.playToServer(Pulsa.TIPO, Pulsa.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer j) Escenas.pulsar(j, p.numero(), p.boton(), p.abajo()); });
         r.playToServer(Vota.TIPO, Vota.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer j) Escenas.votar(j, p.numero(), p.opcion()); });
         r.playToServer(Latido.TIPO, Latido.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer j) Escenas.latido(j); });

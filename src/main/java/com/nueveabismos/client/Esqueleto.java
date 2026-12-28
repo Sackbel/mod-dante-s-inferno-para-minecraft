@@ -28,6 +28,9 @@ final class Esqueleto {
         float mirarLado, mirarAbajo;
         /** Dirección en que se mueve, vista desde el cuerpo: x a su izquierda y z al frente. */
         float haciaX, haciaZ = 1, subida;
+        /** Ojos: 0 parpadean, 1 cerrados, 2 abiertos. {@code sentado}: de 0, de pie, a 1. */
+        int ojos;
+        float sentado;
         boolean suelo = true, corre, agachado, pelea, caido;
         /** Brazo derecho, brazo izquierdo, torso (giro, inclinación) y filo, en radianes y con los signos del juego. */
         final float[] pose = new float[9];
@@ -35,6 +38,7 @@ final class Esqueleto {
 
     // valores que persiguen a su objetivo para que nada salte
     private float alcanceD = 0.86F, alcanceI = 0.86F, muneca, agarre, avanzado, abierto, hundido, recogido, aire, marcha, giroX, giroZ = 1;
+    private float asiento = -1;
     private float capa, capaRapidez, balanceo, balanceoRapidez;
     private float pelea;
     private float antes = Float.NaN;
@@ -80,7 +84,7 @@ final class Esqueleto {
                 pon(guardia, -58, -20, 6, -56, 30, 0, -22, 6, 0, 0.82F, 0);
             }
         }
-        if (!david && f < 0.1F) {
+        if (d.hermano == Hermano.SEPULTURERO && f < 0.1F) {
             // Daniel no se está quieto: cambia de postura y de vez en cuando se rasca la nuca
             float vuelta = d.edad % 260, r = suave((vuelta - 170) / 8) * suave((214 - vuelta) / 8);
             libre[3] = Mth.lerp(r, libre[3], -158 + Mth.sin(d.edad * 1.1F) * 7);
@@ -169,6 +173,13 @@ final class Esqueleto {
             case PASO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.7F; oAvanzado = 4.5F; oAbierto = 3; oHundido = 2.6F; }
             case ESQUIVA -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.62F; oRecogido = 1 - suave((t - 7) / 3); oHundido = 1.5F; }
             case LEVANTAR -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.95F; oAvanzado = 5.5F; oHundido = 5.2F; oAbierto = 1.5F; }
+            case CAVAR -> { oAgarre = 0; oAlcanceD = 0.86F; oAlcanceI = 0.94F; oHundido = 2.4F + 1.8F * golpeLento(t, 5, 12); oAvanzado = 3; }
+            case TIRAR -> { oAgarre = 0; oAlcanceD = oAlcanceI = Mth.lerp(golpeLento(t, 4, 10), 0.98F, 0.6F); oHundido = 0.6F + 2.6F * golpeLento(t, 4, 10); oAbierto = 1.8F; }
+            case DAR -> { oAgarre = 0; oAlcanceI = 0.84F; oAlcanceD = Mth.lerp(golpeLento(t, 8, 22), 0.8F, 0.98F); oHundido = 1; oAvanzado = 2; }
+            case INCLINARSE -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oHundido = 0.4F + 3 * golpeLento(t, 12, 56); oAvanzado = 2.5F; }
+            case SUJETAR -> { oAgarre = 0; oAlcanceI = 0.8F; oAlcanceD = 1; oAvanzado = -4; oAbierto = 2; }
+            case SENTADO, DORMIDO, DESPIERTO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.76F; oHundido = 0; oAvanzado = 0; oAbierto = 0.6F; }
+            case CAER -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oAbierto = 3; oRecogido = 0.35F; }
             case BALANCEO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 1; oRecogido = 0.25F; }
             case BADAJO_CARGADO -> { oRecogido = 0.7F * suave((t - 3) / 3) * (1 - suave((t - 10) / 3)); oAbierto = 3; }
             default -> { }
@@ -186,6 +197,9 @@ final class Esqueleto {
         }
     }
 
+    /** Sube hasta {@code a} y empieza a bajar en {@code b}. */
+    private static float golpeLento(float t, float a, float b) { return suave(t / a) * (1 - suave((t - b) / (a + 2))); }
+
     // --- Cálculo ----------------------------------------------------------------------------
 
     void resolver(Datos d, HermanoModelo m) {
@@ -193,7 +207,7 @@ final class Esqueleto {
         antes = d.edad;
         boolean david = d.hermano == Hermano.CAMPANERO, accion = d.movimiento != Movimiento.NINGUNO;
         System.arraycopy(d.pose, 0, ultima, 0, 9);
-        pelea = Mth.clamp(pelea + (d.pelea || accion ? dt / 5 : -dt / 14), 0, 1);
+        pelea = Mth.clamp(pelea + (d.pelea || accion && d.movimiento.dePelea() ? dt / 5 : -dt / 14), 0, 1);
         float rapido = 1 - (float) Math.exp(-dt / 0.75F), medio = 1 - (float) Math.exp(-dt / 1.8F);
         alcanceD += (oAlcanceD - alcanceD) * rapido;
         alcanceI += (oAlcanceI - alcanceI) * rapido;
@@ -203,6 +217,7 @@ final class Esqueleto {
         abierto += (oAbierto - abierto) * medio;
         hundido += (oHundido - hundido) * rapido;
         recogido += (oRecogido - recogido) * rapido;
+        asiento = asiento < 0 ? d.sentado : asiento + (d.sentado - asiento) * medio;
         aire += ((d.suelo || d.caido ? 0 : 1) - aire) * medio;
         marcha += (d.fuerza - marcha) * rapido;
         giroX += (d.haciaX - giroX) * medio;
@@ -215,7 +230,7 @@ final class Esqueleto {
 
         // cadera y torso
         HermanoModelo.Hueso cadera = m.hueso("cadera"), torso = m.hueso("torso"), cabeza = m.hueso("cabeza");
-        cadera.lugar.translation(0, cadera.origen.y - hundido - bote, -5 * Mth.sin(inclina) * (1 - recogido))
+        cadera.lugar.translation(0, cadera.origen.y - hundido - bote - asiento * (cadera.origen.y - 3.6F), -5 * Mth.sin(inclina) * (1 - recogido))
                 .rotateY(giro * 0.45F).rotateX(inclina * 0.4F).rotateZ(Mth.sin(ciclo) * anda * (david ? 0.05F : 0.03F));
         cadera.lugar.transformPosition(v.set(torso.origen));
         torso.lugar.translation(v).rotateY(giro).rotateX(inclina).rotateZ(-Mth.sin(ciclo) * anda * 0.03F);
@@ -233,6 +248,9 @@ final class Esqueleto {
             float x = s * (Math.abs(muslo.origen.x) + 0.2F + abierto * (1 - anda * 0.7F)), z = s * avanzado * (1 - anda * 0.6F);
             mano.set(x - Mth.cos(fase) * largo * giroX, tobillo + sube, z - Mth.cos(fase) * largo * giroZ);
             float punta = 0;
+            // sentado, los pies cuelgan por debajo del asiento
+            mano.y -= 7.6F * asiento;
+            mano.z = Mth.lerp(asiento, mano.z, 7 + s * 0.6F);
             if (aire > 0.01F) {
                 // en el aire una rodilla sube y la otra pierna se queda atrás
                 mano.lerp(v.set(x * 0.8F, hombro.y - alza * (s < 0 ? 0.72F : 0.93F), s < 0 ? 2.5F : -3), aire);
@@ -243,7 +261,7 @@ final class Esqueleto {
                 punta += 0.4F * recogido;
             }
             // el talón se levanta cuando el pie queda atrás
-            punta += Mth.clamp((-mano.z - 3) * 0.09F, 0, 0.6F) * (1 - aire);
+            punta += Mth.clamp((-mano.z - 3) * 0.09F, 0, 0.6F) * (1 - aire) * (1 - asiento);
             mano.y += Mth.sin(Math.min(punta, 0.6F)) * 2.2F * (1 - aire) * (1 - recogido);
             polo.set(s * (0.12F + abierto * 0.09F), 0, 1).rotateY(giro * 0.3F);
             doblar(hombro, mano, -pierna.origen.y, -pie.origen.y, polo);
@@ -376,7 +394,7 @@ final class Esqueleto {
     }
 
     private void cara(Datos d, HermanoModelo m) {
-        m.hueso("parpados").visible = d.caido || d.edad % (d.hermano == Hermano.CAMPANERO ? 91 : 67) < 2.5F;
+        m.hueso("parpados").visible = d.ojos == 1 || d.ojos == 0 && (d.caido || d.edad % (d.hermano == Hermano.CAMPANERO ? 91 : 67) < 2.5F);
         if (m.hueso("capucha") == null) return;
         // Daniel se cubre para pelear
         boolean cubierto = pelea > 0.5F || d.caido;

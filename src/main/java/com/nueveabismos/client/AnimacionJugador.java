@@ -189,6 +189,26 @@ public final class AnimacionJugador {
                 {0, -120, 0, 0, -60, 0, 0, 0, 4, 0}, {3, -178, 0, 6, -168, 10, 0, 0, 6, 0}, {4, -178, 0, 6, -168, 10, 0, 0, 6, 0}});
     }
 
+    // Gestos sin pelea
+    static {
+        CLAVES.put(Movimiento.CAVAR, new float[][] {
+                {0, -40, -18, 0, -56, 20, 0, 16, 14, 0}, {5, -26, -20, 0, -44, 22, 0, 10, 44, 0}, {8, -30, -20, 0, -48, 22, 0, 16, 40, 0},
+                {13, -58, -10, 10, -78, 26, 0, 46, 8, 0}, {18, -40, -14, 0, -52, 16, 0, 10, 8, 0}});
+        CLAVES.put(Movimiento.TIRAR, new float[][] {
+                {0, -150, -10, 0, -160, 10, 0, 0, -2, 0}, {3, -168, -12, 0, -174, 12, 0, 0, -8, 0}, {8, -62, -20, 0, -76, 20, 0, 0, 24, 0},
+                {12, -76, -18, 0, -92, 18, 0, 0, 16, 0}, {18, -140, -10, 0, -150, 10, 0, 0, 0, 0}});
+        CLAVES.put(Movimiento.DAR, new float[][] {
+                {0, -20, 0, 4, -8, 0, -4, 0, 4, 0}, {9, -66, -8, 0, -10, 0, -6, -14, 26, 0}, {20, -64, -8, 0, -10, 0, -6, -14, 26, 0}, {30, -10, 0, 4, -6, 0, -4, 0, 2, 0}});
+        CLAVES.put(Movimiento.INCLINARSE, new float[][] {
+                {0, -16, 0, 4, -16, 0, -4, 0, 4, 0}, {14, -58, -10, 0, -52, 12, 0, 0, 48, 0}, {54, -54, -12, 0, -50, 14, 0, 4, 50, 0}, {70, -8, 0, 4, -8, 0, -4, 0, 2, 0}});
+        CLAVES.put(Movimiento.SUJETAR, new float[][] {
+                {0, -40, 0, 0, -10, 0, -6, 10, 0, 0}, {3, -92, -6, 0, 10, 0, -14, -26, 10, 0}, {8, -84, 10, 0, 14, 0, -16, 14, -8, 0}, {18, -84, 10, 0, 10, 0, -14, 12, -6, 0}, {26, -10, 0, 0, -4, 0, 0, 0, 0, 0}});
+        CLAVES.put(Movimiento.SENTADO, new float[][] {{0, -48, -8, 0, -48, 8, 0, 0, 5, 0}, {1, -48, -8, 0, -48, 8, 0, 0, 5, 0}});
+        CLAVES.put(Movimiento.DORMIDO, new float[][] {{0, -26, -26, 0, -26, 26, 0, 0, 0, 0}, {1, -26, -26, 0, -26, 26, 0, 0, 0, 0}});
+        CLAVES.put(Movimiento.DESPIERTO, CLAVES.get(Movimiento.DORMIDO));
+        CLAVES.put(Movimiento.CAER, new float[][] {{0, -30, 0, 40, -30, 0, -40, 0, 10, 0}, {8, -140, 0, 60, -120, 0, -66, 6, 24, 0}, {60, -120, 0, 70, -146, 0, -54, -8, 30, 0}, {200, -140, 0, 58, -120, 0, -70, 6, 24, 0}});
+    }
+
     // El Farol se tiende hacia el enemigo; el Arco se sostiene al frente y la otra mano tensa la cuerda
     static {
         CLAVES.put(Movimiento.FAROL1, new float[][] {
@@ -279,6 +299,7 @@ public final class AnimacionJugador {
 
     static void aplicar(AbstractClientPlayer j, HermanoModelo m, float paso, float fuerza, float edad, float giro, float inclinacion) {
         Anim a = ACTIVAS.computeIfAbsent(j.getId(), i -> new Anim());
+        if (a.movimiento.esGesto() && a.tiempo(edad) >= a.movimiento.duracion) iniciar(j, Movimiento.NINGUNO, 0, 1);
         Esqueleto.Datos d = a.datos;
         d.hermano = m.hermano;
         d.arma = FueraDeLaMano.es(j) || Caidos.caido(j) ? null : Arma.de(j);
@@ -293,6 +314,10 @@ public final class AnimacionJugador {
         d.corre = j.isSprinting();
         d.agachado = j.isCrouching();
         d.caido = Caidos.caido(j);
+        // ni tumbado ni sentado gira el cuerpo tras la cabeza
+        if (a.movimiento.duracion == 100000) j.yBodyRot = j.yBodyRotO = j.getYRot();
+        d.sentado = a.movimiento == Movimiento.SENTADO ? 1 : 0;
+        d.ojos = a.movimiento == Movimiento.DORMIDO ? 1 : a.movimiento == Movimiento.DESPIERTO ? 2 : 0;
         double x = j.getX() - j.xo, z = j.getZ() - j.zo, largo = Math.sqrt(x * x + z * z);
         d.subida = (float) (j.getY() - j.yo);
         if (largo > 0.02) {
@@ -337,7 +362,8 @@ public final class AnimacionJugador {
         Anim a = ACTIVAS.get(j.getId());
         if (a == null) return;
         float t = a.tiempo(edad);
-        if (a.movimiento == Movimiento.PASO) {
+        if (a.movimiento.tumbado()) VecinoRenderer.tumbar(pose, 1);
+        else if (a.movimiento == Movimiento.PASO) {
             pose.mulPose(Axis.YP.rotationDegrees(-a.angulo));
             pose.mulPose(Axis.XP.rotationDegrees(-15 * Mth.sin(Mth.clamp(t / 7, 0, 1) * Mth.PI)));
             pose.mulPose(Axis.YP.rotationDegrees(a.angulo));
