@@ -1,0 +1,21 @@
+---
+name: siguiente
+description: Hace la próxima pieza de la cola de ESTADO.md y dice al usuario cuándo abrir otro chat y con qué modelo. Usar cuando el usuario escriba «Siguiente», pida continuar con el mod o pregunte qué toca ahora.
+---
+
+# Siguiente pieza
+
+El usuario no elige skills ni piezas: lo lleva todo esta. Siempre manda el mismo mensaje.
+
+1. Leer `ESTADO.md` y tomar la primera pieza sin marcar. Si hay notas para ella, tenerlas en cuenta. Una sola pieza por chat.
+2. Si es demasiado grande para un chat, partirla en la cola y hacer solo la primera parte.
+3. Hacerla con la skill `pieza`, y comprobar cómo se ve con `revisar`. El plan es breve y sin destripes; se pide confirmación
+   solo si el mensaje del usuario no da ya permiso.
+4. Antes de publicar, actualizar `ESTADO.md`: marcar la pieza, dejar en «Notas para la siguiente» lo que ahorre volver a investigar (como mucho
+   10 líneas, borrando lo que ya no sirva) y pasar a «Por comprobar al final» lo que aquí no se pueda comprobar. Sin destripes.
+5. Publicar con la skill `publicar`. Si el usuario no ha dado permiso para `main`, pedirlo: los chats nuevos parten de ahí.
+6. Acabar siempre con este cierre, y nada más sobre los pasos siguientes:
+
+   > **Abre un chat nuevo**, elige **<modelo de la próxima pieza>** y pega: `<el mensaje de ESTADO.md>`
+
+Si el usuario pregunta algo suelto, contestar sin empezar una pieza. Si algo queda a medias, decirlo y dejar la pieza sin marcar, con lo que falta en las notas.

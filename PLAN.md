@@ -170,7 +170,7 @@ Valen para todos los círculos y dificultades, y cada hermano recibe el valor co
 - Por eso cada círculo es una fase propia, dividida en varias entregas.
 - **Estimación por círculo:** unas 20 peleas con 120 ligeros, 25 élites, 15 pesados, 2 jefes menores y el jefe: 163 enemigos
   y unas 1.430 almas con 40 remates. Si unas 400 van a bendiciones, el árbol se completa al final del círculo 6.
-- Precios y almas se ajustan al jugar el primer círculo de verdad.
+- Precios y almas se ajustan en el repaso del primer círculo, con recorridos automáticos.
 
 ## Fase 5: diseño y primer círculo
 
@@ -207,7 +207,7 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
      repetido; no debe hacer que dos círculos se parezcan.
    - Pruebas para cualquier círculo: se carga, se recorre de principio a fin, ninguna sala deja atrapado y cada punto de control funciona.
    - Se estrena con un círculo inventado, ajeno a la historia. Los niveles actuales y el prólogo no se tocan.
-2. **Primer círculo**, en varias entregas: escenario y recorrido; enemigos y peleas; escenas y conversaciones; jefe; ajustes tras jugarlo.
+2. **Primer círculo**, en varias entregas: escenario y recorrido; enemigos y peleas; escenas y conversaciones; jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
 
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 

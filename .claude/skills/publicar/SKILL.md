@@ -11,4 +11,4 @@ description: Pasos para publicar una versión nueva del mod. Usar cuando una pie
 4. README: la versión nueva, en su sección, y el nombre del `.jar` en la instalación. Lo que hubiera pasa a `CAMBIOS.md`. `PLAN.md`: marcar lo hecho.
 5. Repasar que ni el mensaje del commit, ni el README, ni el plan destripen nada. El `git diff --stat` basta para revisar el commit.
 6. Commit y subida a la rama de trabajo. A `main`, solo con permiso del usuario.
-7. Al usuario: qué notará, qué no se ha podido comprobar, dónde está el `.jar` y el mensaje para empezar el chat siguiente.
+7. Al usuario, en pocas líneas: qué se ha añadido, sin destripes, y el cierre de la skill `siguiente`. No juega hasta el final: no pedirle que instale ni pruebe.

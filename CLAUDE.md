@@ -2,6 +2,11 @@
 
 Mod cooperativo para dos jugadores en LAN: Minecraft 1.21.1, NeoForge, Java 21. Código, textos y commits en español.
 
+## Cómo se avanza
+
+Si el usuario escribe «Siguiente» o pide continuar, usar la skill `siguiente`: la cola está en `ESTADO.md`. Él no elige skills ni piezas.
+No jugará hasta que el mod esté terminado: no pedirle que pruebe versiones. Lo que no se pueda comprobar aquí se apunta en `ESTADO.md`.
+
 ## Reglas
 
 - **Sin destripes.** El usuario va a jugar. En el chat, los commits, el README, el plan y los nombres de rama no se cuenta nada de la
@@ -19,7 +24,7 @@ Mod cooperativo para dos jugadores en LAN: Minecraft 1.21.1, NeoForge, Java 21. 
 - Ver el juego: `python3 herramientas/ver.py <guion>` abre dos juegos conectados y junta sus fotos en `build/tomas/hoja.png` (cerca de 1 minuto).
   Mirar solo la hoja, no las fotos sueltas. Está todo explicado al principio del archivo.
 - No volcar registros enteros: están en `build/pruebas.log` y `build/tomas/registro.log`; se buscan con grep.
-- Una pieza por chat (escenario, enemigos, jefe, escenas o ajustes). Al acabarla, proponer un chat nuevo y dar el mensaje para empezarlo.
+- Una pieza por chat (escenario, enemigos, jefe, escenas o ajustes). Al acabarla, cerrar como dice la skill `siguiente`.
 
 ## Dónde está cada cosa (`src/main/java/com/nueveabismos/`)
 
@@ -36,4 +41,4 @@ Las texturas, los modelos y los textos salen de `herramientas/`; el README dice 
 ## Trampas conocidas
 
 - En las pruebas, el terreno lejano tarda en ponerse en marcha: esperar con `enMarcha` o dejar margen en `timeoutTicks`.
-- Aquí no hay tarjeta gráfica ni sonido: los fotogramas por segundo solo sirven para comparar entre sí, y el sonido lo comprueba el usuario.
+- Aquí no hay tarjeta gráfica ni sonido: los fotogramas por segundo solo sirven para comparar entre sí, y el sonido queda en `ESTADO.md` para comprobarlo al final.
