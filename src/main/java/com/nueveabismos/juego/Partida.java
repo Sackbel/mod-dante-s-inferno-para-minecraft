@@ -57,6 +57,10 @@ public final class Partida {
     private static final int JUGADORES = 2;
 
     private static Mapa nivel;
+    private static Encuentro encuentro = new Encuentro();
+    /** Dificultad de la partida que se está creando desde el menú, o null si se abre una que ya existía. */
+    public static Dificultad nueva;
+    private static boolean porGuardar, avisarGuardado;
 
     private Partida() {}
 
@@ -87,6 +91,10 @@ public final class Partida {
         // evita el aviso de "mundo experimental" cada vez que se continúa la partida
         if (s.getWorldData() instanceof PrimaryLevelData datos) datos.withConfirmedWarning(true);
         s.setDifficultyLocked(true);
+        if (nueva != null) Progreso.de(mundo).dificultad(nueva);
+        nueva = null;
+        encuentro = new Encuentro();
+        porGuardar = avisarGuardado = false;
         abrirNivel(mundo);
     }
 
@@ -100,7 +108,18 @@ public final class Partida {
     }
 
     @SubscribeEvent
-    static void alParar(ServerStoppedEvent evento) { nivel = null; }
+    static void alParar(ServerStoppedEvent evento) { usar(null); }
+
+    /** Nivel en marcha, o null si no lo hay. Las pruebas ponen aquí el suyo. */
+    public static void usar(Mapa mapa) {
+        nivel = mapa;
+        encuentro = new Encuentro();
+        porGuardar = false;
+    }
+
+    public static Dificultad dificultad() { return nivel == null ? Dificultad.DESCENSO : nivel.progreso.dificultad(); }
+    /** -1 si falta un hermano, ticks de la cuenta atrás tras su regreso, o 0 si se juega. */
+    public static int espera() { return encuentro.estado(); }
 
     /** Jugadores que ya han elegido hermano. */
     private static List<ServerPlayer> activos(MinecraftServer s) {
@@ -122,7 +141,51 @@ public final class Partida {
                 j.hurt(j.damageSources().fall(), 4);
             }
         }
-        nivel.tick();
+        List<ServerPlayer> dos = activos(s);
+        if (dos.size() >= JUGADORES && !nivel.progreso.juntos()) {
+            nivel.progreso.juntar();
+            guardar(false);
+        }
+        switch (encuentro.avanzar(nivel.progreso.juntos(), dos.size())) {
+            case JUGAR -> {
+                if (cuenta) difundirEspera(s);
+                cuenta = false;
+                nivel.tick();
+            }
+            case SEPARAR -> {
+                cuenta = false;
+                alPunto(s);
+                difundirEspera(s);
+                guardar(false);
+            }
+            case REUNIR -> {
+                cuenta = true;
+                alPunto(s);
+                difundirEspera(s);
+            }
+            default -> { if (s.getTickCount() % 20 == 0) difundirEspera(s); }
+        }
+        if (porGuardar) guardarAhora(s);
+    }
+
+    private static boolean cuenta;
+
+    private static void difundirEspera(MinecraftServer s) {
+        for (ServerPlayer j : s.getPlayerList().getPlayers()) informar(j);
+    }
+
+    private static void informar(ServerPlayer j) { Paquetes.enviar(j, new Paquetes.Reglas(dificultad().ordinal(), espera())); }
+
+    /** Se escribe al final del tick, cuando todo lo del punto de control ya ha cambiado. */
+    public static void guardar(boolean avisar) {
+        porGuardar = true;
+        avisarGuardado |= avisar;
+    }
+
+    private static void guardarAhora(MinecraftServer s) {
+        boolean bien = s.saveEverything(true, false, true);
+        if (bien && avisarGuardado) for (ServerPlayer j : s.getPlayerList().getPlayers()) Paquetes.enviar(j, new Paquetes.Guardado());
+        porGuardar = avisarGuardado = false;
     }
 
     @SubscribeEvent
@@ -139,6 +202,7 @@ public final class Partida {
         j.setHealth(j.getMaxHealth());
         colocar(j);
         equipar(j);
+        informar(j);
         if (Hermano.de(j) == Hermano.NINGUNO) pedirEleccion(j);
     }
 
@@ -160,6 +224,11 @@ public final class Partida {
 
     /** Los dos vuelven al último punto de control, curados. */
     public static void volverAlPunto(MinecraftServer s) {
+        alPunto(s);
+        if (nivel != null) for (ServerPlayer j : s.getPlayerList().getPlayers()) j.displayClientMessage(Component.translatable("juego.nueveabismos.volver"), true);
+    }
+
+    private static void alPunto(MinecraftServer s) {
         List<ServerPlayer> todos = List.copyOf(s.getPlayerList().getPlayers());
         for (ServerPlayer j : todos) {
             Combate.detener(j);
@@ -169,10 +238,7 @@ public final class Partida {
         }
         if (nivel == null) return;
         nivel.reiniciarZona();
-        for (ServerPlayer j : todos) {
-            colocar(j);
-            j.displayClientMessage(Component.translatable("juego.nueveabismos.volver"), true);
-        }
+        todos.forEach(Partida::colocar);
     }
 
     /** El progreso ya apunta al nivel siguiente: se construye y se lleva allí a los dos. */

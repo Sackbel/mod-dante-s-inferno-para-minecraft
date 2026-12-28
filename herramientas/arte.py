@@ -175,6 +175,38 @@ en.update({'block.nueveabismos.altar':'Altar of Souls',
 'mejora.nueveabismos.rescoldo':'Embers','mejora.nueveabismos.rescoldo.texto':'The explosive arrow leaves the ground burning.',
 'mejora.nueveabismos.hilera':'Skewer','mejora.nueveabismos.hilera.texto':'The charged arrow gains damage per enemy pierced.',
 'mejora.nueveabismos.tormenta':'Storm','mejora.nueveabismos.tormenta.texto':'The rain lasts longer and slows enemies.'})
+# --- 0.8.0: partidas y dificultad -------------------------------------------------------------
+es.update({'dificultad.nueveabismos.penitente':'Penitente','dificultad.nueveabismos.descenso':'Descenso','dificultad.nueveabismos.condena':'Condena','dificultad.nueveabismos.abismo':'Abismo',
+'dificultad.nueveabismos.penitente.texto':'Fácil. Los enemigos aguantan y hieren menos, y atacan de uno en uno a cada hermano.\n\n30 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.descenso.texto':'Normal. El combate tal como se pensó: hay que leer los anillos y ayudarse.\n\n20 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.condena.texto':'Difícil. Los enemigos aguantan un 30 % más, hieren un 40 % más y atacan de tres en tres.\n\n15 segundos para levantar al hermano caído.',
+'dificultad.nueveabismos.abismo.texto':'Muy difícil. Más vida, casi el doble de daño y apenas un respiro entre ataques.\n\n10 segundos para levantar al hermano caído.',
+'menu.nueveabismos.dificultad':'Elige la dificultad','menu.nueveabismos.dificultad.nota':'Vale para los dos hermanos y no se puede cambiar después.','menu.nueveabismos.dificultad.actual':'Dificultad: %s',
+'menu.nueveabismos.partidas':'Partidas','menu.nueveabismos.partida':'Partida %s','menu.nueveabismos.partida.lugar':'Nivel %s  ·  %s  ·  %s','menu.nueveabismos.partida.detalle':'%s  ·  %s',
+'menu.nueveabismos.sin_partidas':'No quedan partidas guardadas.','menu.nueveabismos.pagina':'%s de %s','menu.nueveabismos.siguiente':'Más antiguas','menu.nueveabismos.anterior':'Más recientes',
+'menu.nueveabismos.borrar':'Borrar','menu.nueveabismos.borrar.titulo':'¿Borrar la partida %s?','menu.nueveabismos.borrar.texto':'Se perderán el progreso, las almas y las mejoras de los dos hermanos. No se puede deshacer.',
+'menu.nueveabismos.borrar.si':'Borrar para siempre','menu.nueveabismos.borrar.no':'Conservarla','menu.nueveabismos.borrar.error':'No se pudo borrar la partida %s. ¿Está abierta?',
+'menu.nueveabismos.desconexion':'Se cortó el descenso','menu.nueveabismos.desconexion.texto':'La partida está guardada en el equipo de tu hermano. Si la ha cerrado, espera a que la abra otra vez.',
+'menu.nueveabismos.volver_entrar':'Volver a entrar','menu.nueveabismos.buscar':'Buscar partidas','menu.nueveabismos.inicio':'Menú de inicio',
+'hud.nueveabismos.esperando':'Esperando a tu hermano','hud.nueveabismos.esperando.texto':'El descenso sigue cuando vuelva','hud.nueveabismos.reunidos':'Juntos de nuevo: %s','hud.nueveabismos.guardado':'Punto de control guardado',
+'zona.nueveabismos.0.0':'La arena','zona.nueveabismos.0.1':'El abismo','zona.nueveabismos.0.2':'La puerta de los dos','zona.nueveabismos.0.3':'La pelea final','zona.nueveabismos.0.4':'La luz de salida',
+'zona.nueveabismos.1.0':'Las segundas armas','zona.nueveabismos.1.1':'El sendero oculto','zona.nueveabismos.1.2':'Los braseros','zona.nueveabismos.1.3':'La pelea final','zona.nueveabismos.1.4':'La luz de salida'})
+en=dict(es,**en)
+en.update({'dificultad.nueveabismos.penitente':'Penitent','dificultad.nueveabismos.descenso':'Descent','dificultad.nueveabismos.condena':'Condemned','dificultad.nueveabismos.abismo':'Abyss',
+'dificultad.nueveabismos.penitente.texto':'Easy. Enemies are weaker and attack each brother one at a time.\n\n30 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.descenso.texto':'Normal. Combat as intended: read the rings and help each other.\n\n20 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.condena.texto':'Hard. Enemies have 30% more health, deal 40% more damage and attack in threes.\n\n15 seconds to lift your fallen brother.',
+'dificultad.nueveabismos.abismo.texto':'Very hard. More health, almost double damage and barely a pause between attacks.\n\n10 seconds to lift your fallen brother.',
+'menu.nueveabismos.dificultad':'Choose the difficulty','menu.nueveabismos.dificultad.nota':'It applies to both brothers and cannot be changed later.','menu.nueveabismos.dificultad.actual':'Difficulty: %s',
+'menu.nueveabismos.partidas':'Saved games','menu.nueveabismos.partida':'Game %s','menu.nueveabismos.partida.lugar':'Level %s  ·  %s  ·  %s',
+'menu.nueveabismos.sin_partidas':'No saved games left.','menu.nueveabismos.pagina':'%s of %s','menu.nueveabismos.siguiente':'Older','menu.nueveabismos.anterior':'Newer',
+'menu.nueveabismos.borrar':'Delete','menu.nueveabismos.borrar.titulo':'Delete game %s?','menu.nueveabismos.borrar.texto':'Both brothers will lose their progress, souls and upgrades. This cannot be undone.',
+'menu.nueveabismos.borrar.si':'Delete forever','menu.nueveabismos.borrar.no':'Keep it','menu.nueveabismos.borrar.error':'Game %s could not be deleted. Is it open?',
+'menu.nueveabismos.desconexion':'The descent was cut short','menu.nueveabismos.desconexion.texto':"The game is saved on your brother's computer. If he closed it, wait for him to open it again.",
+'menu.nueveabismos.volver_entrar':'Rejoin','menu.nueveabismos.buscar':'Search for games','menu.nueveabismos.inicio':'Main menu',
+'hud.nueveabismos.esperando':'Waiting for your brother','hud.nueveabismos.esperando.texto':'The descent continues when he returns','hud.nueveabismos.reunidos':'Together again: %s','hud.nueveabismos.guardado':'Checkpoint saved',
+'zona.nueveabismos.0.0':'The arena','zona.nueveabismos.0.1':'The abyss','zona.nueveabismos.0.2':'The door for two','zona.nueveabismos.0.3':'The final fight','zona.nueveabismos.0.4':'The light',
+'zona.nueveabismos.1.0':'The second weapons','zona.nueveabismos.1.1':'The hidden path','zona.nueveabismos.1.2':'The braziers','zona.nueveabismos.1.3':'The final fight','zona.nueveabismos.1.4':'The light'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas

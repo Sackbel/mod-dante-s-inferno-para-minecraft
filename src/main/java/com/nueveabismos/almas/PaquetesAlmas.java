@@ -51,9 +51,9 @@ public final class PaquetesAlmas {
         r.playToServer(Compra.TIPO, Compra.CODEC, (p, c) -> {
             if (!(c.player() instanceof ServerPlayer j) || !Partida.enAltar(j)) return;
             Mejora m = Mejora.de(p.mejora());
-            if (m != null) {
-                m.comprar(j);
+            if (m != null && m.comprar(j)) {
                 Partida.equipar(j);
+                Partida.guardar(false);
             }
             Paquetes.enviar(j, new Altar(Mejora.compradas(j)));
         });

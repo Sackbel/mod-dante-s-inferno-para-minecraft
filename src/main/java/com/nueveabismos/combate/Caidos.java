@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Un hermano sin vida cae en vez de morir: el otro tiene un tiempo para levantarlo. */
 @EventBusSubscriber(modid = NueveAbismos.ID)
 public final class Caidos {
-    public static final int TIEMPO = 400, LEVANTAR = 60;
+    public static final int LEVANTAR = 60;
     /** Lo que tarda en volver al punto de control cuando nadie puede ayudarlo. */
     public static final int SIN_AYUDA = 50;
     public static final double ALCANCE = 2.6;
@@ -38,7 +38,7 @@ public final class Caidos {
     public static final Map<Integer, Paquetes.Caido> CLIENTE = new HashMap<>();
 
     private static final class Estado {
-        int quedan = TIEMPO, progreso;
+        int quedan = Partida.dificultad().rescate, progreso;
     }
 
     private Caidos() {}

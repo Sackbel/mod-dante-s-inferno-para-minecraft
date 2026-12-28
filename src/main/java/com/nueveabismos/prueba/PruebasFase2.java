@@ -12,6 +12,7 @@ import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.EnemigoAbismo.Accion;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
+import com.nueveabismos.juego.Dificultad;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Nivel;
@@ -186,8 +187,8 @@ public final class PruebasFase2 {
     public static void sinAyudaSeAcabaElTiempo(GameTestHelper prueba) {
         ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         prueba.runAfterDelay(LISTO, () -> el.hurt(el.damageSources().generic(), 100));
-        prueba.runAfterDelay(LISTO + Caidos.TIEMPO - 20, () -> prueba.assertTrue(Caidos.caido(el), "sigue esperando"));
-        prueba.runAfterDelay(LISTO + Caidos.TIEMPO + 5, () -> {
+        prueba.runAfterDelay(LISTO + Dificultad.DESCENSO.rescate - 20, () -> prueba.assertTrue(Caidos.caido(el), "sigue esperando"));
+        prueba.runAfterDelay(LISTO + Dificultad.DESCENSO.rescate + 5, () -> {
             prueba.assertFalse(Caidos.caido(el), "se agotó el tiempo");
             fin(prueba, el, otro);
         });

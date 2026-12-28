@@ -35,7 +35,7 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
-| 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, niveles y árbol de habilidades | **Sigue** (0.8.0 y 0.9.0) |
+| 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, niveles y árbol de habilidades | **Sigue**: 0.8.0 hecha, falta la 0.9.0 |
 | – | Guion completo de la historia | Pendiente, antes de la 5 |
 | 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
 | 6 | Círculos 2 a 5 | Pendiente |
@@ -110,14 +110,19 @@ Pedido por el usuario: árbol de habilidades, sistema de niveles, sistema de dif
 y forma de borrar partidas. Se hace en dos entregas, cada una en su propia conversación. Lo marcado como
 *propuesta* se detalla y se confirma al empezar la entrega.
 
-### 0.8.0: partidas y dificultad
+### 0.8.0: partidas y dificultad (hecha)
 
-- **Borrar partidas:** desde la lista de partidas del menú, con confirmación. Solo se ven y se borran las del mod.
-- **Elector de dificultad:** al crear una partida. La elige quien la crea y vale para los dos.
-- **Sistema de dificultad.** *Propuesta:* tres o cuatro niveles que cambian la vida, el daño y la agresividad de los
-  enemigos y el tiempo para levantar al hermano. La ventana de parry nunca baja de 0,15 s y el círculo rojo sigue
-  siendo solo para pesados, élites y jefes.
-- **Puntos de control y desconexiones** completos, que ya estaban en esta fase.
+- **Menú de inicio:** escena propia con los nueve círculos en profundidad y una señal de cada uno: balanzas y lápidas,
+  amantes en el huracán, fauces, oro, barca y manos, sepulcros en llamas, árboles que sangran, máscaras y hielo.
+  Todas las pantallas propias comparten la escena, la letra y los botones. Música y detalles de la historia: fase 8.
+- **Partidas:** lista con nivel, zona, dificultad y fecha, y borrado con confirmación. Solo las del mod.
+- **Dificultad:** Penitente, Descenso (la normal), Condena y Abismo. Se elige al crear la partida, vale para los dos y no
+  se cambia después. Cambia vida, daño, espera entre ataques, atacantes a la vez y tiempo de rescate; la tabla está en
+  el README. No toca el parry, los avisos, el círculo rojo ni las almas, y **ningún golpe mata de una vez a quien tiene
+  la vida completa**: los enemigos nuevos deben respetarlo también en Abismo.
+- **Puntos de control:** uno por zona, guardados en el momento de alcanzarlos y al comprar mejoras.
+- **Desconexiones:** el que queda espera en el punto de control con la zona reiniciada; al volver el otro, cuenta de
+  3 segundos. A solas solo se practica la arena, y solo hasta que los dos hermanos jueguen juntos por primera vez.
 
 ### 0.9.0: niveles y árbol de habilidades
 
@@ -131,7 +136,7 @@ y forma de borrar partidas. Se hace en dos entregas, cada una en su propia conve
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.
-- Si uno cae, el otro tiene unos 20 segundos para levantarlo. Si caen los dos, vuelven al punto de control.
+- Si uno cae, el otro tiene un tiempo para levantarlo (20 segundos en la dificultad normal). Si caen los dos, vuelven al punto de control.
 - Las puertas importantes necesitan a ambos.
 - Las almas son para los dos: cada uno recibe el valor completo.
 - Si uno se desconecta, el otro espera en el punto de control.

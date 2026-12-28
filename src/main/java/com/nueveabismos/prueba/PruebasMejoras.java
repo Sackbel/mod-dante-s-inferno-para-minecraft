@@ -30,6 +30,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -181,6 +182,9 @@ public final class PruebasMejoras {
     @GameTest(template = "vacio", batch = "mejora1", timeoutTicks = 200)
     public static void filoSigueTrasElCuartoGolpe(GameTestHelper prueba) {
         ServerPlayer j = con(prueba, Hermano.SEPULTURERO, 2.5, -3, Mejora.FILO);
+        // el jugador queda fuera de la plantilla: si cae en el chunk vecino, sin esto el filo no avanzaría
+        ChunkPos suyo = j.chunkPosition();
+        boolean cargado = prueba.getLevel().setChunkForced(suyo.x, suyo.z, true);
         abrir(prueba);
         Olvidado lejos = olvidado(prueba, 2.5, 3.5);
         lejos.setNoGravity(true);
@@ -188,6 +192,7 @@ public final class PruebasMejoras {
         for (int i = 0; i < 4; i++) prueba.runAfterDelay(1 + i * 10L, () -> hacer(j, Tipo.LIGERO));
         prueba.runAfterDelay(75, () -> {
             prueba.assertTrue(perdida(lejos) > 0, "corta a quien está fuera del alcance");
+            if (cargado) prueba.getLevel().setChunkForced(suyo.x, suyo.z, false);
             fin(prueba, j);
         });
     }

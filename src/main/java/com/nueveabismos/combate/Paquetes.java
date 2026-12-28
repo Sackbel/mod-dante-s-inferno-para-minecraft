@@ -25,6 +25,8 @@ public final class Paquetes {
     public static Consumer<Caido> alRecibirCaido = p -> {};
     public static Consumer<Gancho> alRecibirGancho = p -> {};
     public static Consumer<Elegir> alRecibirElegir = p -> {};
+    public static Consumer<Reglas> alRecibirReglas = p -> {};
+    public static Runnable alGuardar = () -> {};
 
     public enum Tipo {
         LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, ESPECIAL, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN,
@@ -114,6 +116,21 @@ public final class Paquetes {
         @Override public Type<Elegir> type() { return TIPO; }
     }
 
+    /** Servidor a clientes: dificultad, y espera como en {@code Partida.espera()}. */
+    public record Reglas(int dificultad, int espera) implements CustomPacketPayload {
+        public static final Type<Reglas> TIPO = new Type<>(NueveAbismos.id("reglas"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Reglas> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Reglas::dificultad, ByteBufCodecs.INT, Reglas::espera, Reglas::new);
+        @Override public Type<Reglas> type() { return TIPO; }
+    }
+
+    /** Servidor a clientes: el punto de control ya está escrito en el disco. */
+    public record Guardado() implements CustomPacketPayload {
+        public static final Type<Guardado> TIPO = new Type<>(NueveAbismos.id("guardado"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Guardado> CODEC = StreamCodec.unit(new Guardado());
+        @Override public Type<Guardado> type() { return TIPO; }
+    }
+
     /** Cliente a servidor: hermano elegido. */
     public record Eleccion(int hermano) implements CustomPacketPayload {
         public static final Type<Eleccion> TIPO = new Type<>(NueveAbismos.id("eleccion"));
@@ -123,7 +140,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("8");
+        var r = evento.registrar("9");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });
@@ -136,6 +153,8 @@ public final class Paquetes {
         r.playToClient(Espera.TIPO, Espera.CODEC, (p, c) -> alRecibirEspera.accept(p));
         r.playToClient(Caido.TIPO, Caido.CODEC, (p, c) -> alRecibirCaido.accept(p));
         r.playToClient(Gancho.TIPO, Gancho.CODEC, (p, c) -> alRecibirGancho.accept(p));
+        r.playToClient(Reglas.TIPO, Reglas.CODEC, (p, c) -> alRecibirReglas.accept(p));
+        r.playToClient(Guardado.TIPO, Guardado.CODEC, (p, c) -> alGuardar.run());
         r.playToClient(Elegir.TIPO, Elegir.CODEC, (p, c) -> alRecibirElegir.accept(p));
         r.playToClient(Estado.TIPO, Estado.CODEC, (p, c) -> alRecibirEstado.accept(p));
         r.playToClient(Furia.TIPO, Furia.CODEC, (p, c) -> alRecibirFuria.accept(p));

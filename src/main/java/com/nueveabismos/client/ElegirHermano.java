@@ -23,7 +23,7 @@ final class ElegirHermano extends Screen {
 
     @Override public boolean shouldCloseOnEsc() { return false; }
     @Override public boolean isPauseScreen() { return false; }
-    @Override public void renderBackground(GuiGraphics g, int x, int y, float parcial) { Fondo.pozo(g); }
+    @Override public void renderBackground(GuiGraphics g, int x, int y, float parcial) { Fondo.escena(g, 0.6F); }
 
     @Override
     public void tick() { if (minecraft.player != null && Arma.de(minecraft.player) != null) onClose(); }
@@ -51,7 +51,9 @@ final class ElegirHermano extends Screen {
     @Override
     public void render(GuiGraphics g, int rx, int ry, float parcial) {
         super.render(g, rx, ry, parcial);
-        Fondo.texto(g, title, (width - font.width(title) * 1.6F) / 2, arriba() - 26, 1.6F, Fondo.HUESO);
+        Component encabezado = Fondo.letra(title), dificultad = Component.translatable("menu.nueveabismos.dificultad.actual", Component.translatable(Interfaz.dificultad().clave()));
+        Fondo.texto(g, encabezado, (width - font.width(encabezado) * 1.6F) / 2, arriba() - 34, 1.6F, Fondo.HUESO);
+        g.drawCenteredString(font, dificultad, width / 2, arriba() - 13, Fondo.GRIS);
         int sobre = bajoElRaton(rx, ry);
         for (int i = 0; i < 2; i++) {
             Hermano h = OPCIONES[i];
@@ -64,7 +66,7 @@ final class ElegirHermano extends Screen {
             g.pose().scale(3.5F, 3.5F, 1);
             g.renderItem(h.arma.objeto().getDefaultInstance(), 0, 0);
             g.pose().popPose();
-            Component nombre = Component.translatable(h.clave());
+            Component nombre = Fondo.letra(Component.translatable(h.clave()));
             Fondo.texto(g, nombre, x + (w - font.width(nombre) * 1.4F) / 2, y + 68, 1.4F, color);
             int linea = y + 86;
             for (FormattedCharSequence t : font.split(Component.translatable(libre ? h.clave() + ".texto" : "menu.nueveabismos.ocupado"), w - 16)) {

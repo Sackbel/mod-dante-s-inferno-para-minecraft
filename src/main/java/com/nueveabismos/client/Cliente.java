@@ -53,6 +53,7 @@ public final class Cliente {
         modBus.addListener(Controles::registrarTeclas);
         Interfaz.registrar();
         NeoForge.EVENT_BUS.addListener(Menus::abrir);
+        NeoForge.EVENT_BUS.addListener(Menus::fondo);
         NeoForge.EVENT_BUS.addListener(Gancho::dibujar);
         AlmasHud.registrar();
         Controles.registrarEventos();

@@ -6,11 +6,27 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md).
 
-## Contenido de la versión 0.7.0 (fase 3)
+## Contenido de la versión 0.8.0 (fase 4, primera entrega)
 
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
   puesto: para jugarlos, usa un perfil sin él.
+- **Menú de inicio:** el pozo de los nueve círculos, con señales de cada uno, y los dos hermanos ante él.
+  **Continuar** abre la última partida y **Partidas** las muestra todas, con su nivel, zona, dificultad y fecha.
+- **Borrar partidas:** desde la lista y con confirmación. Es definitivo y solo afecta a las del mod.
+- **Dificultad:** se elige al crear la partida, vale para los dos y no cambia después. No altera el parry, los
+  avisos, el círculo rojo ni las almas. Las partidas de versiones anteriores quedan en Descenso.
+
+  | | Penitente | Descenso | Condena | Abismo |
+  |---|---|---|---|---|
+  | Vida de los enemigos | ×0,75 | ×1 | ×1,3 | ×1,6 |
+  | Daño de los enemigos | ×0,6 | ×1 | ×1,4 | ×1,75 |
+  | Espera entre ataques | ×1,4 | ×1 | ×0,75 | ×0,55 |
+  | Atacan a la vez a un hermano | 1 | 2 | 3 | 3 |
+  | Tiempo para levantar al hermano | 30 s | 20 s | 15 s | 10 s |
+- **Puntos de control:** la partida se guarda al llegar a cada uno y al comprar una mejora.
+- **Desconexiones:** si uno se va, la zona se reinicia y el otro lo espera en el punto de control, sin enemigos. Al
+  volver, siguen tras una cuenta de 3 segundos. Un corte brusco de la red puede tardar unos 30 segundos en notarse.
 - **Dos hermanos:** cada jugador elige uno al empezar y solo puede usar sus dos armas. La segunda se
   recoge al empezar el segundo nivel.
 - **Segadora (Sepulturero):** guadaña rápida. Combo de 4 golpes, pesados que derriban, barren o
@@ -27,7 +43,7 @@ El plan completo está en [PLAN.md](PLAN.md).
   - *Batear:* la Segadora lanza a un enemigo ligero por el aire y el Badajo lo estrella contra los demás.
   - *Estallido:* el Farol marca y la flecha explosiva del Arco hace un 60 % más de daño.
   - *Remate doble:* con un enemigo pesado aturdido, los dos pulsan `E` casi a la vez. Cura a ambos.
-- **Caídas:** quien se queda sin vida cae durante 20 segundos y el otro puede levantarlo. Si caen
+- **Caídas:** quien se queda sin vida cae durante un tiempo, según la dificultad, y el otro puede levantarlo. Si caen
   los dos o se acaba el tiempo, vuelven al último punto de control.
 - **Primer nivel:** arena, abismo (el Sepulturero se balancea en las raíces, el Campanero tiende un puente con la
   campana), puerta que necesita a los dos y pelea final. Cada zona es un punto de control.
@@ -102,17 +118,18 @@ Se pueden cambiar en Opciones > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.7.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.8.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
 
 1. Las dos PC deben estar en la misma red y tener el mismo `.jar`.
-2. Jugador 1: **Nueva partida** (o **Continuar**). La partida se abre sola en la red local; permite
+2. Jugador 1: **Nueva partida** y la dificultad (o **Continuar**). La partida se abre sola en la red local; permite
    el acceso si el firewall de Windows lo pregunta.
 3. Jugador 2: **Unirse al compañero** y espera a que aparezca la partida.
+4. Si se corta la conexión del jugador 2: **Volver a entrar**. Si se cerró la partida, el jugador 1 debe abrirla antes.
 
-La arena se puede jugar a solas para practicar. A partir del abismo hacen falta los dos.
+La arena se puede jugar a solas para practicar hasta que entre el segundo hermano. Desde entonces hacen falta los dos.
 
 ## Desarrollo
 
@@ -125,9 +142,13 @@ Requiere Java 21.
 ./gradlew runClient2          # segundo cliente (Jugador2)
 ```
 
-Las texturas, los modelos y los textos se generan con dos programas (necesitan Pillow y NumPy):
+Las texturas, los modelos y los textos se generan con tres programas (necesitan Pillow y NumPy):
 
 ```
 python3 herramientas/arte.py src/main/resources    # todo menos las armas
 python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
+python3 herramientas/menu.py src/main/resources    # menú de inicio; necesita las armas ya hechas
 ```
+
+La letra de los menús es Cinzel, de The Cinzel Project Authors, con licencia SIL Open Font License 1.1
+(`src/main/resources/assets/nueveabismos/font/licencia_cinzel.txt`).

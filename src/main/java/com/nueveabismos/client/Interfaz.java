@@ -5,6 +5,7 @@ import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.juego.Dificultad;
 import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Partida;
 import java.util.Arrays;
@@ -44,6 +45,11 @@ final class Interfaz {
     /** Ticks que faltan para repetir el especial de cada arma. */
     private static final int[] ESPERAS = new int[Arma.values().length];
     private static boolean publicada, junto;
+    /** Puerto fijo si está libre: así el hermano puede volver a entrar aunque se cierre y abra la partida. */
+    private static final int PUERTO = 24899, TICKS_GUARDADO = 50;
+    private static Dificultad dificultad = Dificultad.DESCENSO;
+    /** Como en {@code Partida.espera()}. */
+    private static int espera, guardado;
 
     private Interfaz() {}
 
@@ -54,6 +60,11 @@ final class Interfaz {
         bus.addListener(Interfaz::abrirPantalla);
         bus.addListener(Interfaz::tick);
         Paquetes.alRecibirEspera = p -> ESPERAS[Math.floorMod(p.arma(), ESPERAS.length)] = p.ticks();
+        Paquetes.alRecibirReglas = p -> {
+            dificultad = Dificultad.de(p.dificultad());
+            espera = p.espera();
+        };
+        Paquetes.alGuardar = () -> guardado = TICKS_GUARDADO;
         Paquetes.alRecibirCaido = Interfaz::caido;
         Paquetes.alRecibirElegir = p -> {
             Minecraft mc = Minecraft.getInstance();
@@ -61,6 +72,8 @@ final class Interfaz {
             else if (mc.screen == null) mc.setScreen(new ElegirHermano(p.ocupado()));
         };
     }
+
+    static Dificultad dificultad() { return dificultad; }
 
     static boolean enPartida() {
         Minecraft mc = Minecraft.getInstance();
@@ -71,6 +84,8 @@ final class Interfaz {
         Caidos.CLIENTE.clear();
         Arrays.fill(ESPERAS, 0);
         publicada = junto = false;
+        espera = guardado = 0;
+        dificultad = Dificultad.DESCENSO;
         vidaMostrada = 1;
     }
 
@@ -84,6 +99,8 @@ final class Interfaz {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         for (int i = 0; i < ESPERAS.length; i++) if (ESPERAS[i] > 0) ESPERAS[i]--;
+        if (espera > 0) espera--;
+        if (guardado > 0) guardado--;
         Caidos.CLIENTE.replaceAll((id, p) -> p.quedan() > 0 && p.progreso() == 0
                 ? new Paquetes.Caido(p.entidad(), p.quedan() - 1, 0) : p);
         if (mc.player != null && mc.player.tickCount % 4 == 0) junto = enPartida() && hayAltar(mc.player);
@@ -91,7 +108,7 @@ final class Interfaz {
         var servidor = mc.getSingleplayerServer();
         if (!publicada && servidor != null && mc.player != null && mc.player.tickCount > 20 && enPartida()) {
             publicada = true;
-            if (!servidor.isPublished()) servidor.publishServer(GameType.ADVENTURE, false, HttpUtil.getAvailablePort());
+            if (!servidor.isPublished()) servidor.publishServer(GameType.ADVENTURE, false, HttpUtil.isPortAvailable(PUERTO) ? PUERTO : HttpUtil.getAvailablePort());
         }
     }
 
@@ -141,6 +158,14 @@ final class Interfaz {
             g.fill(w / 2 - 2, h / 2 - 2, w / 2 + 2, h / 2 + 2, 0x90101418);
             g.fill(w / 2 - 1, h / 2 - 1, w / 2 + 1, h / 2 + 1, HUESO);
         }
+        if (guardado > 0) {
+            Component t = Component.translatable("hud.nueveabismos.guardado");
+            int a = Math.min(255, Math.min(guardado, TICKS_GUARDADO - guardado + 1) * 25), x = w - mc.font.width(t) - 12;
+            if (a > 8) {
+                g.drawString(mc.font, t, x, h - 18, a << 24 | 0x8FE3D0);
+                g.fill(x - 9, h - 16, x - 5, h - 12, a << 24 | 0x8FE3D0);
+            }
+        }
         Paquetes.Caido yo = Caidos.CLIENTE.get(j.getId());
         if (yo != null) {
             int velo = 0x9A3A0806;
@@ -149,6 +174,10 @@ final class Interfaz {
             centrado(g, mc, Component.translatable("hud.nueveabismos.caido", segundos(yo)), h / 2 - 30, ROJO_CLARO);
             if (yo.progreso() > 0) barra(g, w / 2 - 50, h / 2 - 14, 100, 6, yo.progreso(), VERDE);
             return;
+        }
+        if (espera != 0) {
+            centrado(g, mc, espera < 0 ? Component.translatable("hud.nueveabismos.esperando") : Component.translatable("hud.nueveabismos.reunidos", Mth.ceil(espera / 20F)), 26, espera < 0 ? ORO : VERDE);
+            if (espera < 0) centrado(g, mc, Component.translatable("hud.nueveabismos.esperando.texto"), 41, HUESO);
         }
         for (Player o : mc.level.players()) {
             Paquetes.Caido p = Caidos.CLIENTE.get(o.getId());

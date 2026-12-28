@@ -5,6 +5,7 @@ import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
+import com.nueveabismos.juego.Dificultad;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -55,7 +56,7 @@ public abstract class EnemigoAbismo extends Monster {
     /** Ticks en el suelo en los que aún se puede batear a quien ha lanzado el otro hermano. */
     private static final int MARGEN_BATEO = 8;
     private static final int TICKS_TAMBALEO = 14, TICKS_ATURDIDO = 90, TICKS_DERRIBADO = 28, TICKS_ENRAIZADO = 120,
-            ESPERA_AGUANTE = 60, ATACANTES_A_LA_VEZ = 2;
+            ESPERA_AGUANTE = 60;
     private static final float DANO_AGUANTE_PARRY = 16, DANO_CHOQUE = 6, DANO_BATEADO = 16, DANO_ARROLLAR = 10;
 
     /** Ticks desde que empezó la acción actual (en ambos lados). */
@@ -74,6 +75,7 @@ public abstract class EnemigoAbismo extends Monster {
     private int marca;
     private ServerPlayer marcadoPor;
     protected int esperaAtaque = 20;
+    private Dificultad dificultad = Dificultad.DESCENSO;
     /** Ticks que le quedan bajo el efecto de la campanada. */
     private int campana;
     private static final ResourceLocation FRENO = NueveAbismos.id("campanada");
@@ -81,6 +83,18 @@ public abstract class EnemigoAbismo extends Monster {
     public final AnimationState sacudida = new AnimationState();
 
     protected EnemigoAbismo(EntityType<? extends EnemigoAbismo> tipo, Level nivel) { super(tipo, nivel); }
+
+    /** Se llama una sola vez, al crearlo. */
+    public void ajustar(Dificultad d) {
+        dificultad = d;
+        var vida = getAttribute(Attributes.MAX_HEALTH);
+        var dano = getAttribute(Attributes.ATTACK_DAMAGE);
+        vida.setBaseValue(vida.getBaseValue() * d.vida);
+        dano.setBaseValue(dano.getBaseValue() * d.dano);
+        setHealth(getMaxHealth());
+    }
+
+    public Dificultad dificultad() { return dificultad; }
 
     protected abstract float aguanteMaximo();
     /** Tick en el que golpea el ataque; antes de él se muestra el aviso. */
@@ -143,7 +157,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     public void iniciar(Accion accion) {
         // Solo un ataque propio reinicia la espera: si no, golpearlo sin parar lo dejaría indefenso.
-        if (accion == Accion.NINGUNA) esperaAtaque = estaAtacando() ? 14 + random.nextInt(18) : Math.max(esperaAtaque, 6);
+        if (accion == Accion.NINGUNA) esperaAtaque = estaAtacando() ? Math.round((14 + random.nextInt(18)) * dificultad.espera) : Math.max(esperaAtaque, 6);
         tiempo = 0;
         entityData.set(ACCION, (byte) accion.ordinal());
         if (accion != Accion.NINGUNA) getNavigation().stop();
@@ -444,7 +458,7 @@ public abstract class EnemigoAbismo extends Monster {
             if (o == null || isImmobile()) return;
             getLookControl().setLookAt(o, 30, 30);
             double distancia = distanceTo(o) - getBbWidth() / 2 + 0.35;
-            boolean turno = esperaAtaque <= 0 && atacantesDe(o) < ATACANTES_A_LA_VEZ;
+            boolean turno = esperaAtaque <= 0 && atacantesDe(o) < dificultad.atacantes;
             if (!turno && distancia < 5.5 && hasLineOfSight(o)) {
                 rodear(o, distancia);
                 return;

@@ -122,6 +122,7 @@ public abstract class Mapa {
         progreso.avanzar(zona);
         for (ServerPlayer j : todos) if (!Caidos.caido(j)) j.setHealth(j.getMaxHealth());
         titulo(todos, nombre);
+        Partida.guardar(true);
     }
 
     protected boolean pisada(List<ServerPlayer> todos, BlockPos losa) {
@@ -170,6 +171,7 @@ public abstract class Mapa {
         for (int i = 0; i < cuantos; i++) {
             EnemigoAbismo e = tipo.create(mundo);
             if (e == null) continue;
+            e.ajustar(progreso.dificultad());
             Vec3 p = local(0.5 + (i - (cuantos - 1) / 2.0) * 4.5, 1, z + 0.5 + (i % 2) * 2);
             e.moveTo(p.x, p.y, p.z, 180, 0);
             e.setPersistenceRequired();
@@ -187,6 +189,7 @@ public abstract class Mapa {
         if (!juntos(todos) || todos.stream().anyMatch(j -> Caidos.caido(j) || j.distanceToSqr(s) > 9)) return;
         progreso.cambiarNivel(siguiente);
         Partida.siguienteNivel(todos);
+        Partida.guardar(true);
     }
 
     protected static void titulo(List<ServerPlayer> todos, String nombre) {
