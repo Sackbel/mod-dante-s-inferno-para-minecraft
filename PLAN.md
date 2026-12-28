@@ -178,7 +178,8 @@ Valen para todos los círculos y dificultades, y cada hermano recibe el valor co
 Va después del guion, que define cómo son los personajes, y antes de construir el primer círculo, para que todos los
 círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban antes de programar.
 
-- **Los dos hermanos:** aspecto propio para cada uno; ahora usan el personaje normal de Minecraft.
+- **Los dos hermanos:** aspecto propio para cada uno; ahora usan el personaje normal de Minecraft. **Bocetos aprobados** en
+  `bocetos/`. Daniel va sin capucha en las escenas y fuera de las peleas, y con ella puesta al pelear.
 - **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan.
 - **Efectos propios:** hechizos, golpes, sangre y almas, en lugar de las partículas de Minecraft. Deben ir fluidos con
   gráficos integrados.
