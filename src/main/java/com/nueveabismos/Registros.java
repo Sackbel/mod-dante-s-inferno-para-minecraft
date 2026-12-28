@@ -1,9 +1,12 @@
 package com.nueveabismos;
 
 import com.mojang.serialization.Codec;
+import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
+import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.juego.Brasero;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Losa;
 import net.minecraft.core.component.DataComponents;
@@ -55,6 +58,14 @@ public final class Registros {
             ENTIDADES.register("segadora_lanzada", () -> EntityType.Builder.<SegadoraLanzada>of(SegadoraLanzada::new, MobCategory.MISC)
                     .sized(0.6F, 0.6F).noSave().noSummon().clientTrackingRange(6).updateInterval(1).build("segadora_lanzada"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FarolPuesto>> FAROL_PUESTO =
+            ENTIDADES.register("farol_puesto", () -> EntityType.Builder.<FarolPuesto>of(FarolPuesto::new, MobCategory.MISC)
+                    .sized(0.6F, 0.9F).noSave().noSummon().clientTrackingRange(6).build("farol_puesto"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Proyectil>> PROYECTIL =
+            ENTIDADES.register("proyectil", () -> EntityType.Builder.<Proyectil>of(Proyectil::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F).noSave().noSummon().clientTrackingRange(6).updateInterval(1).build("proyectil"));
+
     // Piezas de los niveles: no tienen objeto, así que solo existen donde las pone el juego
     public static final DeferredBlock<Block> RAIZ = BLOQUES.registerBlock("raiz_colgante", Block::new,
             pieza(MapColor.WOOD).noCollission().noOcclusion().lightLevel(e -> 9));
@@ -66,6 +77,12 @@ public final class Registros {
     public static final DeferredBlock<Block> PUENTE = BLOQUES.registerBlock("puente", Block::new,
             pieza(MapColor.COLOR_CYAN).noOcclusion().lightLevel(e -> 11));
 
+    /** Un disparo de ceniza lo enciende. */
+    public static final DeferredBlock<Brasero> BRASERO = BLOQUES.registerBlock("brasero", Brasero::new,
+            pieza(MapColor.METAL).noOcclusion().lightLevel(e -> e.getValue(Brasero.ENCENDIDO) ? 15 : 2));
+    /** Cierra el paso hasta que lo quema una flecha. */
+    public static final DeferredBlock<Block> ZARZA = BLOQUES.registerBlock("zarza", Block::new, pieza(MapColor.PLANT).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));
@@ -73,6 +90,14 @@ public final class Registros {
     /** Guadaña de hueso y raíces: lenta, de gran alcance, y nunca se rompe. */
     public static final DeferredItem<SwordItem> SEGADORA =
             OBJETOS.register("segadora", () -> new SwordItem(Tiers.IRON, arma("segadora", 5, -2.8F)));
+
+    /** Farol de hierro con cadena corta y almas dentro. */
+    public static final DeferredItem<SwordItem> FAROL =
+            OBJETOS.register("farol", () -> new SwordItem(Tiers.IRON, arma("farol", 3, -2.6F)));
+
+    /** Arco grande de madera quemada que crea sus propias flechas. */
+    public static final DeferredItem<SwordItem> ARCO =
+            OBJETOS.register("arco", () -> new SwordItem(Tiers.IRON, arma("arco", 4, -2.6F)));
 
     public static final DeferredItem<DeferredSpawnEggItem> HUEVO_OLVIDADO =
             OBJETOS.register("huevo_olvidado",
@@ -87,6 +112,11 @@ public final class Registros {
             DATOS.register("hermano", () -> AttachmentType.builder(() -> Hermano.NINGUNO)
                     .serialize(Hermano.CODEC).copyOnDeath().build());
 
+    /** Si el jugador ya ha conseguido la segunda arma de su hermano. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SEGUNDA =
+            DATOS.register("segunda_arma", () -> AttachmentType.builder(() -> false)
+                    .serialize(Codec.BOOL).copyOnDeath().build());
+
     /** Almas de cada jugador. Se guardan con la partida y no se pierden al morir. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> ALMAS =
             DATOS.register("almas", () -> AttachmentType.builder(() -> 0)
@@ -99,6 +129,8 @@ public final class Registros {
                 .displayItems((parametros, salida) -> {
                     salida.accept(SEGADORA);
                     salida.accept(BADAJO);
+                    salida.accept(FAROL);
+                    salida.accept(ARCO);
                     salida.accept(HUEVO_OLVIDADO);
                     salida.accept(HUEVO_LAPIDARIO);
                 }).build());

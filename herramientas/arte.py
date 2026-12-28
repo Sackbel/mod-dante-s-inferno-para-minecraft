@@ -87,12 +87,12 @@ D['thirdperson_lefthand']=D['thirdperson_righthand'];D['firstperson_lefthand']=D
 json.dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/segadora','particle':'nueveabismos:item/segadora'},'elements':els,'display':D},open(A+'models/item/segadora.json','w'),indent=1)
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_lapidario.json','w'))
-es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.especial':'Especial: lanzar la Segadora, engancharse o campanada','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar / levantar al hermano','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
-en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','item.nueveabismos.huevo_lapidario':'Gravebearer Spawn Egg','entity.nueveabismos.lapidario':'Gravebearer','entity.nueveabismos.segadora_lanzada':'Reaper of Roots','hud.nueveabismos.furia':'[%s] Soul Fury','key.nueveabismos.especial':'Special: throw the Reaper, grapple or toll','key.nueveabismos.furia':'Soul Fury','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher / lift your sibling','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
+es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.especial':'Especial del arma','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar / levantar al hermano','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
+en=dict(es,**{'item.nueveabismos.segadora':'Reaper of Roots','item.nueveabismos.huevo_olvidado':'Forgotten Spawn Egg','entity.nueveabismos.olvidado':'Forgotten','item.nueveabismos.huevo_lapidario':'Gravebearer Spawn Egg','entity.nueveabismos.lapidario':'Gravebearer','entity.nueveabismos.segadora_lanzada':'Reaper of Roots','hud.nueveabismos.furia':'[%s] Soul Fury','key.nueveabismos.especial':'Weapon special','key.nueveabismos.furia':'Soul Fury','hud.nueveabismos.almas':'Souls: %s','hud.nueveabismos.rematar':'[%s] Finish','key.nueveabismos.fijar':'Lock on','key.nueveabismos.esquiva':'Dodge (in combat)','key.nueveabismos.rematar':'Finisher / lift your brother','key.nueveabismos.correr':'Sprint (armed)','key.nueveabismos.agachar':'Sneak (armed)','key.nueveabismos.camara':'Toggle camera'})
 es.update({'item.nueveabismos.badajo':'Badajo',
-'hermano.nueveabismos.sepulturero':'Sepulturero','hermano.nueveabismos.campanera':'Campanera',
-'hermano.nueveabismos.sepulturero.texto':'Segadora: guadaña rápida de gran alcance. Corta a varios enemigos, los clava a distancia y se balancea en las raíces.',
-'hermano.nueveabismos.campanera.texto':'Badajo: martillo lento y demoledor. Rompe guardias, batea enemigos y mueve puentes y puertas con las campanas.',
+'hermano.nueveabismos.sepulturero':'Sepulturero','hermano.nueveabismos.campanero':'Campanero',
+'hermano.nueveabismos.sepulturero.texto':'Segadora: guadaña rápida de gran alcance. Corta a varios enemigos, los clava a distancia y se balancea en las raíces. Después, el Farol de Ánimas.',
+'hermano.nueveabismos.campanero.texto':'Badajo: martillo lento y demoledor. Rompe guardias, batea enemigos y mueve puentes y puertas con las campanas. Después, el Arco de Ceniza.',
 'menu.nueveabismos.elige':'¿Quién desciende?','menu.nueveabismos.ocupado':'Ya lo ha elegido tu hermano.',
 'menu.nueveabismos.continuar':'Continuar','menu.nueveabismos.nueva':'Nueva partida','menu.nueveabismos.unirse':'Unirse al compañero',
 'menu.nueveabismos.opciones':'Opciones','menu.nueveabismos.salir':'Salir','menu.nueveabismos.partida':'Partida %s  ·  %s',
@@ -106,28 +106,49 @@ es.update({'item.nueveabismos.badajo':'Badajo',
 'nivel.nueveabismos.abismo':'El abismo','nivel.nueveabismos.abismo.sub':'Dos caminos, un solo paso',
 'nivel.nueveabismos.puerta':'La puerta de los dos','nivel.nueveabismos.puerta.sub':'No se abre para uno',
 'nivel.nueveabismos.final':'El Lapidario','nivel.nueveabismos.final.sub':'Carga con un nombre que no es suyo',
-'nivel.nueveabismos.superado':'Descenso superado','nivel.nueveabismos.superado.sub':'Vayan juntos a la luz para repetirlo',
+'nivel.nueveabismos.superado':'Descenso superado','nivel.nueveabismos.superado.sub':'Vayan juntos a la luz para seguir bajando',
 'pista.nueveabismos.espera':'Espera a tu hermano','pista.nueveabismos.solo':'Nadie desciende solo: falta tu hermano',
-'pista.nueveabismos.raiz':'Mira a la raíz y pulsa [%s] para cruzar balanceándote','pista.nueveabismos.losa':'Pisa la losa: abre la reja de tu hermana',
+'pista.nueveabismos.raiz':'Mira a la raíz y pulsa [%s] para cruzar balanceándote','pista.nueveabismos.losa':'Pisa la losa: abre la reja de tu hermano',
 'pista.nueveabismos.reja':'Tu hermano debe cruzar y abrirte la reja','pista.nueveabismos.campana':'Golpea la campana para tender el puente',
 'pista.nueveabismos.cruza':'¡Cruza antes de que se desvanezca!','pista.nueveabismos.losa_puerta':'Quédate en la losa mientras suena la campana',
 'pista.nueveabismos.campana_puerta':'Golpea la campana cuando tu hermano pise la losa','pista.nueveabismos.salida':'Vayan juntos a la luz'})
 en=dict(es,**en)
-en.update({'item.nueveabismos.badajo':'Bell Clapper','hermano.nueveabismos.sepulturero':'Gravedigger','hermano.nueveabismos.campanera':'Bell Ringer',
-'hermano.nueveabismos.sepulturero.texto':'Reaper: a fast, long scythe. Cuts through groups, pins enemies from afar and swings from roots.',
-'hermano.nueveabismos.campanera.texto':'Clapper: a slow, crushing hammer. Breaks guards, bats enemies away and moves bridges and doors with bells.',
-'menu.nueveabismos.elige':'Who descends?','menu.nueveabismos.ocupado':'Your sibling already chose this one.',
+en.update({'item.nueveabismos.badajo':'Bell Clapper','hermano.nueveabismos.sepulturero':'Gravedigger','hermano.nueveabismos.campanero':'Bell Ringer',
+'hermano.nueveabismos.sepulturero.texto':'Reaper: a fast, long scythe. Cuts through groups, pins enemies from afar and swings from roots. Later, the Lantern of Souls.',
+'hermano.nueveabismos.campanero.texto':'Clapper: a slow, crushing hammer. Breaks guards, bats enemies away and moves bridges and doors with bells. Later, the Ash Bow.',
+'menu.nueveabismos.elige':'Who descends?','menu.nueveabismos.ocupado':'Your brother already chose this one.',
 'menu.nueveabismos.continuar':'Continue','menu.nueveabismos.nueva':'New game','menu.nueveabismos.unirse':'Join your partner','menu.nueveabismos.opciones':'Options','menu.nueveabismos.salir':'Quit','menu.nueveabismos.partida':'Game %s  ·  %s',
 'menu.nueveabismos.direccion':'Address, if not listed','menu.nueveabismos.conectar':'Connect','menu.nueveabismos.buscando':'Searching the local network...','menu.nueveabismos.encontradas':'Games found:',
 'menu.nueveabismos.pausa':'Paused','menu.nueveabismos.seguir':'Resume','menu.nueveabismos.guardar':'Save and quit','menu.nueveabismos.desconectar':'Leave game',
-'juego.nueveabismos.completa':'This game already has both siblings.','juego.nueveabismos.volver':'Back to the last checkpoint',
-'hud.nueveabismos.caido':'You are down  ·  %s s','hud.nueveabismos.hermano_caido':'Your sibling is down!  %s s  ·  %s m away','hud.nueveabismos.levantar':'Hold [%s] to lift them','hud.nueveabismos.enganchar':'[%s] Grapple the root','hud.nueveabismos.soltar':'[%s] Leap off',
+'juego.nueveabismos.completa':'This game already has both brothers.','juego.nueveabismos.volver':'Back to the last checkpoint',
+'hud.nueveabismos.caido':'You are down  ·  %s s','hud.nueveabismos.hermano_caido':'Your brother is down!  %s s  ·  %s m away','hud.nueveabismos.levantar':'Hold [%s] to lift him','hud.nueveabismos.enganchar':'[%s] Grapple the root','hud.nueveabismos.soltar':'[%s] Leap off',
 'nivel.nueveabismos.umbral':'The Threshold','nivel.nueveabismos.umbral.sub':'Leave all doubt here','nivel.nueveabismos.abismo':'The Abyss','nivel.nueveabismos.abismo.sub':'Two paths, one step',
 'nivel.nueveabismos.puerta':'The Door of Two','nivel.nueveabismos.puerta.sub':'It opens for no one alone','nivel.nueveabismos.final':'The Gravebearer','nivel.nueveabismos.final.sub':'He carries a name that is not his',
-'nivel.nueveabismos.superado':'Descent complete','nivel.nueveabismos.superado.sub':'Walk into the light together to replay',
-'pista.nueveabismos.espera':'Wait for your sibling','pista.nueveabismos.solo':'No one descends alone: your sibling is missing','pista.nueveabismos.raiz':'Look at the root and press [%s] to swing across','pista.nueveabismos.losa':'Step on the slab: it opens your sister\'s gate',
+'nivel.nueveabismos.superado':'Descent complete','nivel.nueveabismos.superado.sub':'Walk into the light together to go deeper',
+'pista.nueveabismos.espera':'Wait for your brother','pista.nueveabismos.solo':'No one descends alone: your brother is missing','pista.nueveabismos.raiz':'Look at the root and press [%s] to swing across','pista.nueveabismos.losa':'Step on the slab: it opens your brother\'s gate',
 'pista.nueveabismos.reja':'Your brother must cross and open your gate','pista.nueveabismos.campana':'Strike the bell to raise the bridge','pista.nueveabismos.cruza':'Cross before it fades!','pista.nueveabismos.losa_puerta':'Stay on the slab while the bell rings',
 'pista.nueveabismos.campana_puerta':'Strike the bell while your brother is on the slab','pista.nueveabismos.salida':'Walk into the light together'})
+es.update({'item.nueveabismos.farol':'Farol de Ánimas','item.nueveabismos.arco':'Arco de Ceniza','entity.nueveabismos.farol_puesto':'Farol de Ánimas','entity.nueveabismos.proyectil':'Ánima',
+'hud.nueveabismos.batear':'¡Batéalo!','hud.nueveabismos.marca':'Marcado: hazlo estallar','hud.nueveabismos.doble':'[%s] Remate doble',
+'juego.nueveabismos.arma':'Has conseguido: %s',
+'nivel.nueveabismos.armas':'La sala de las armas','nivel.nueveabismos.armas.sub':'Lo que ardió aún sirve',
+'nivel.nueveabismos.sendero':'El sendero oculto','nivel.nueveabismos.sendero.sub':'Solo existe donde hay luz',
+'nivel.nueveabismos.braseros':'Los tres braseros','nivel.nueveabismos.braseros.sub':'Uno los busca, el otro los enciende',
+'nivel.nueveabismos.final2':'Dos lápidas','nivel.nueveabismos.final2.sub':'Remátenlos entre los dos',
+'nivel.nueveabismos.superado2':'Descenso superado','nivel.nueveabismos.superado2.sub':'Vayan juntos a la luz para volver al principio',
+'pista.nueveabismos.altar_farol':'Recoge el Farol de Ánimas del altar izquierdo','pista.nueveabismos.altar_arco':'Recoge el Arco de Ceniza del altar derecho',
+'pista.nueveabismos.cambiar':'Pulsa [%s] para usar: %s','pista.nueveabismos.alumbra':'Tu Farol revela el camino: que tu hermano no se quede sin luz',
+'pista.nueveabismos.zarzas':'Sigue la luz y quema las zarzas con una flecha','pista.nueveabismos.sigue_luz':'No te alejes de la luz del Farol',
+'pista.nueveabismos.enciende':'Dispara a los tres braseros antes de que se apaguen','pista.nueveabismos.busca':'Acércate a los pilares altos: tu Farol muestra los braseros'})
+en=dict(es,**en)
+en.update({'item.nueveabismos.farol':'Lantern of Souls','item.nueveabismos.arco':'Ash Bow','entity.nueveabismos.farol_puesto':'Lantern of Souls','entity.nueveabismos.proyectil':'Soul',
+'hud.nueveabismos.batear':'Bat him!','hud.nueveabismos.marca':'Marked: blow it up','hud.nueveabismos.doble':'[%s] Double finisher','juego.nueveabismos.arma':'You found: %s',
+'nivel.nueveabismos.armas':'The Hall of Arms','nivel.nueveabismos.armas.sub':'What burned still serves','nivel.nueveabismos.sendero':'The Hidden Path','nivel.nueveabismos.sendero.sub':'It only exists where there is light',
+'nivel.nueveabismos.braseros':'The Three Braziers','nivel.nueveabismos.braseros.sub':'One finds them, the other lights them','nivel.nueveabismos.final2':'Two Gravestones','nivel.nueveabismos.final2.sub':'Finish them together',
+'nivel.nueveabismos.superado2':'Descent complete','nivel.nueveabismos.superado2.sub':'Walk into the light together to start over',
+'pista.nueveabismos.altar_farol':'Take the Lantern of Souls from the left altar','pista.nueveabismos.altar_arco':'Take the Ash Bow from the right altar','pista.nueveabismos.cambiar':'Press [%s] to use: %s',
+'pista.nueveabismos.alumbra':'Your Lantern reveals the path: keep your brother in its light','pista.nueveabismos.zarzas':'Follow the light and burn the brambles with an arrow','pista.nueveabismos.sigue_luz':'Stay close to the Lantern',
+'pista.nueveabismos.enciende':'Shoot all three braziers before they go out','pista.nueveabismos.busca':'Get close to the tall pillars: your Lantern shows the braziers'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas
@@ -236,3 +257,84 @@ dump({'carvers':{},'downfall':0,'effects':{'ambient_sound':'minecraft:ambient.so
  'fog_color':0x141C22,'sky_color':0x0C1216,'water_color':0x2F5A5A,'water_fog_color':0x0A1414,'particle':{'options':{'type':'minecraft:ash'},'probability':.004}},
  'features':[],'has_precipitation':False,'spawn_costs':{},'spawners':{},'temperature':1},DT+'worldgen/biome/abismo.json')
 dump({'dimensions':{'minecraft:overworld':{'type':'nueveabismos:abismo','generator':{'type':'minecraft:flat','settings':{'biome':'nueveabismos:abismo','features':False,'lakes':False,'layers':[],'structure_overrides':[]}}}}},DT+'worldgen/world_preset/descenso.json')
+
+# --- 0.6.0: Farol, Arco, disparos, brasero y zarza ----------------------------------------
+# materiales en franjas de 8 px: hierro, bronce, ánimas y hierro claro
+s=Image.new('RGBA',(32,32))
+noise(s,0,0,8,32,(50,52,58),9); noise(s,8,0,8,32,(150,106,52),12); noise(s,16,0,8,32,(143,227,208),22); noise(s,24,0,8,32,(92,96,102),10)
+for y in range(2,32,6): s.putpixel((19,y),(230,255,250,255)); s.putpixel((21,y+2),(60,140,130,255))
+s.save(A+'textures/item/farol.png')
+els=[]
+el([6,7.5,7.4],[10,8.5,8.6],3); el([5.4,5.6,7.4],[6.4,8,8.6],3); el([9.6,5.6,7.4],[10.6,8,8.6],3); el([5.4,5,7.4],[10.6,5.8,8.6],3)  # asa
+el([7.6,2.6,7.2],[8.4,5,8.8],0); el([7.2,.8,7.6],[8.8,3,8.4],0)                       # cadena
+el([6.6,0,6.6],[9.4,1,9.4],1); el([5,-1.2,5],[11,0,11],0); el([4,-2,4],[12,-1.2,12],0)  # tejadillo
+el([5.2,-7,5.2],[10.8,-2,10.8],2)                                                       # almas
+for x in(4.2,10.8):
+    for z in(4.2,10.8): el([x,-7,z],[x+1,-2,z+1],0)
+el([4,-8,4],[12,-7,12],0); el([5,-4.8,3.9],[11,-4.2,12.1],1); el([3.9,-4.8,5],[12.1,-4.2,11],1)
+DF=dict(D,thirdperson_righthand={'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]},gui={'rotation':[20,30,0],'translation':[0,6.5,0],'scale':[.95,.95,.95]},
+ firstperson_righthand={'rotation':[0,20,0],'translation':[0,3,-2],'scale':[.6,.6,.6]},ground={'translation':[0,6,0],'scale':[.8,.8,.8]})
+DF['thirdperson_lefthand']=DF['thirdperson_righthand'];DF['firstperson_lefthand']=DF['firstperson_righthand']
+dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/farol','particle':'nueveabismos:item/farol'},'elements':els,'display':DF},A+'models/item/farol.json')
+# Arco: madera quemada, ceniza clara, brasa y cuerda
+s=Image.new('RGBA',(32,32))
+noise(s,0,0,8,32,(86,66,54),12); noise(s,8,0,8,32,(120,112,106),12); noise(s,16,0,8,32,(240,132,48),22); noise(s,24,0,8,32,(206,190,164),8)
+for _ in range(26): s.putpixel((random.randint(0,7),random.randint(0,31)),(196,88,34,255))
+s.save(A+'textures/item/arco.png')
+els=[]
+el([7,5,7],[9,11,9],1)                                                                   # empuñadura
+for d in(1,-1):
+    for x,y0,y1,w in((6.8,11,15,2.4),(7.7,15,19,2.1),(9.3,19,22.5,1.9),(11.3,22.5,25.5,1.6)):
+        a,b=(y0,y1) if d>0 else (16-y1,16-y0); el([x,a,8-w/2],[x+w,b,8+w/2],0)
+        m=(a+b)/2; el([x-.25,m-.8,8-w/4],[x+.15,m+.8,8+w/4],2)                              # grietas encendidas
+    a,b=(25.5,27) if d>0 else (-11,-9.5); el([12,a,7.4],[13.2,b,8.6],1)
+el([12.4,-10,7.85],[12.7,26,8.15],3)                                                      # cuerda
+DA=dict(D,thirdperson_righthand={'rotation':[0,-90,0],'translation':[0,0,1],'scale':[.9,.9,.9]},gui={'rotation':[0,0,-40],'translation':[-1,-1,0],'scale':[.46,.46,.46]})
+DA['thirdperson_lefthand']=DA['thirdperson_righthand']
+dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/arco','particle':'nueveabismos:item/arco'},'elements':els,'display':DA},A+'models/item/arco.json')
+# ánima: rostro sin rasgos con halo
+im=Image.new('RGBA',(16,16))
+for x in range(16):
+    for y in range(16):
+        d=((x-7.5)**2+((y-7)*(.85 if y>7 else 1))**2)**.5/7.5
+        if d<1: im.putpixel((x,y),(int(143+100*max(0,.6-d)),int(227+28*max(0,.6-d)),int(208+45*max(0,.6-d)),int(255*min(1,(1-d)*1.7))))
+for x,y in((5,6),(6,6),(9,6),(10,6),(5,7),(6,7),(9,7),(10,7),(7,10),(8,10),(7,11),(8,11)): im.putpixel((x,y),(24,66,62,255))
+im.save(A+'textures/entity/anima.png')
+im=Image.new('RGBA',(32,10))                                                              # flecha: la punta a la derecha
+for x in range(3,28):
+    for y in(4,5): im.putpixel((x,y),(70,54,46,255) if x<18 else (232,120+x,44,255))
+for k in range(5):
+    for y in range(k,10-k): im.putpixel((26+k,y),(255,206,110,255) if k<3 else (255,240,190,255))
+for x in range(0,8):
+    for y in(1,2,3,6,7,8):
+        if x>=abs(y-4.5)-1 and x<7: im.putpixel((x,y),(150,142,136,230))
+im.save(A+'textures/entity/flecha.png')
+def ceniza(encendido):
+    def f(im):
+        noise(im,0,0,16,16,(52,50,56),8)
+        for x in range(16):
+            for y in(0,1): im.putpixel((x,y),(150,106,52,255))
+        if encendido:
+            for _ in range(60): im.putpixel((random.randint(1,14),random.randint(3,14)),random.choice(((240,132,48,255),(255,196,96,255))))
+    return f
+textura('brasero',ceniza(False)); textura('brasero_encendido',ceniza(True))
+def carbon(c,v):
+    def f(im): noise(im,0,0,16,16,c,v)
+    return f
+textura('brasero_carbon',carbon((36,32,32),10)); textura('brasero_brasa',carbon((246,150,56),40))
+for n,l,c in(('brasero','brasero','brasero_carbon'),('brasero_encendido','brasero_encendido','brasero_brasa')):
+    bloque(n,{'ambientocclusion':False,'textures':{'t':f'nueveabismos:block/{l}','c':f'nueveabismos:block/{c}','particle':'nueveabismos:block/brasero'},
+     'elements':[cubo([4,0,4],[12,3,12],'t'),cubo([2,3,2],[14,7,14],'t'),cubo([0,7,0],[16,12,16],'t'),cubo([1,12,1],[15,13.5,15],'c')]},False)
+dump({'variants':{'encendido=false':{'model':'nueveabismos:block/brasero'},'encendido=true':{'model':'nueveabismos:block/brasero_encendido'}}},A+'blockstates/brasero.json')
+def zarza(im):
+    for k in range(7):
+        x,y=random.randint(0,15),random.choice((0,15)); dx,dy=random.choice((-1,1)),(1 if y==0 else -1)
+        for _ in range(16):
+            im.putpixel((x%16,y),(58,46,40,255)); im.putpixel(((x+1)%16,y),(38,30,28,255))
+            if random.random()<.28: im.putpixel(((x-dx)%16,y),(150,60,44,255))
+            if random.random()<.6: x+=dx
+            if random.random()<.15: dx=-dx
+            y+=dy
+            if not 0<=y<16: break
+textura('zarza',zarza)
+bloque('zarza',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/zarza'}})

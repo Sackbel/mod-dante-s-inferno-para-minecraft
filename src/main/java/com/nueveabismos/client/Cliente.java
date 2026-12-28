@@ -3,7 +3,7 @@ package com.nueveabismos.client;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.almas.MarcadorAlmas;
-import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.entidad.FueraDeLaMano;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -37,6 +37,8 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.OLVIDADO.get(), OlvidadoRenderer::new);
             e.registerEntityRenderer(Registros.LAPIDARIO.get(), LapidarioRenderer::new);
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
+            e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
+            e.registerEntityRenderer(Registros.PROYECTIL.get(), ProyectilRenderer::new);
         });
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(NueveAbismos.id("almas"), Cliente::dibujarAlmas));
@@ -50,6 +52,7 @@ public final class Cliente {
                 e.register(NueveAbismos.id("abismo"), new DimensionSpecialEffects.NetherEffects()));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             ItemBlockRenderTypes.setRenderLayer(Registros.RAIZ.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(Registros.ZARZA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.REJA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.PUENTE.get(), RenderType.translucent());
         }));
@@ -60,9 +63,9 @@ public final class Cliente {
         Controles.registrarEventos();
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Pre<?, ?> e) -> Camara.despejar(e));
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Post<?, ?> e) -> Indicadores.dibujar(e));
-        // en primera persona la mano también queda vacía mientras la Segadora vuela
+        // en primera persona la mano también queda vacía mientras el arma vuela o está en el suelo
         NeoForge.EVENT_BUS.addListener((RenderHandEvent e) -> {
-            if (e.getHand() == InteractionHand.MAIN_HAND && SegadoraLanzada.fueraDeLaMano(Minecraft.getInstance().player)) {
+            if (e.getHand() == InteractionHand.MAIN_HAND && FueraDeLaMano.es(Minecraft.getInstance().player)) {
                 e.setCanceled(true);
             }
         });

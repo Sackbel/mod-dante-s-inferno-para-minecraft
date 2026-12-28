@@ -72,7 +72,7 @@ public final class Camara {
 
     static void sacudir(Fuerza f) {
         sacudida = Math.max(sacudida, switch (f) {
-            case LEVE -> 0.6F; case BLOQUEADO -> 0.9F; case FUERTE, PARRY -> 1.8F; case REMATE -> 2.8F; });
+            case LEVE -> 0.6F; case BLOQUEADO -> 0.9F; case FUERTE, PARRY -> 1.8F; case REMATE -> 2.8F; case COMBINADO -> 3.6F; });
     }
 
     static void tick(LocalPlayer j) {

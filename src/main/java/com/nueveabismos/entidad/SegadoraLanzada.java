@@ -1,9 +1,7 @@
 package com.nueveabismos.entidad;
 
 import com.nueveabismos.combate.Combate;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -30,8 +28,6 @@ public class SegadoraLanzada extends Entity {
     private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(SegadoraLanzada.class, EntityDataSerializers.BYTE);
     private static final int VUELO_MAXIMO = 16;
     private static final double VELOCIDAD = 1.35;
-    /** Solo cliente: qué jugadores tienen el arma fuera de la mano. */
-    private static final Map<Integer, SegadoraLanzada> FUERA = new HashMap<>();
 
     /** Solo cliente: última posición recibida; se aplica en cada tick para que el vuelo se vea fluido. */
     private Vec3 recibida;
@@ -50,11 +46,6 @@ public class SegadoraLanzada extends Entity {
         Vec3 p = j.getEyePosition().add(direccion.scale(0.6)).add(0, -0.3, 0);
         moveTo(p.x, p.y, p.z, j.getYRot(), 0);
         setDeltaMovement(direccion.scale(VELOCIDAD));
-    }
-
-    public static boolean fueraDeLaMano(Player j) {
-        SegadoraLanzada s = FUERA.get(j.getId());
-        return s != null && !s.isRemoved() && s.level() == j.level();
     }
 
     public byte estado() { return entityData.get(ESTADO); }
@@ -82,7 +73,7 @@ public class SegadoraLanzada extends Entity {
         super.tick();
         if (level().isClientSide) {
             if (recibida != null) setPos(recibida);
-            FUERA.put(entityData.get(DUENO), this);
+            FueraDeLaMano.anotar(entityData.get(DUENO), this);
             return;
         }
         if (dueno == null || !dueno.isAlive() || dueno.isRemoved() || dueno.level() != level() || !Combate.armado(dueno)

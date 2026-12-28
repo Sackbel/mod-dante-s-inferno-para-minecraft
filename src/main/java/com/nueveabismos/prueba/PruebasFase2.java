@@ -13,6 +13,7 @@ import com.nueveabismos.entidad.EnemigoAbismo.Accion;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
 import com.nueveabismos.juego.Hermano;
+import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Nivel;
 import com.nueveabismos.juego.Partida;
 import com.nueveabismos.juego.Progreso;
@@ -36,7 +37,7 @@ public final class PruebasFase2 {
 
     private PruebasFase2() {}
 
-    private static ServerPlayer jugador(GameTestHelper prueba, Hermano h, double x, double z) {
+    static ServerPlayer jugador(GameTestHelper prueba, Hermano h, double x, double z) {
         ServerPlayer j = prueba.makeMockServerPlayerInLevel();
         // el jugador simulado comparte identidad con los demás: aquí hace falta que sean distintos
         j.setUUID(java.util.UUID.randomUUID());
@@ -48,13 +49,13 @@ public final class PruebasFase2 {
         return j;
     }
 
-    private static void hacer(ServerPlayer j, Tipo tipo) { Combate.recibir(j, new Paquetes.Accion(tipo, 0, j.getYRot())); }
+    static void hacer(ServerPlayer j, Tipo tipo) { Combate.recibir(j, new Paquetes.Accion(tipo, 0, j.getYRot())); }
 
-    private static void encarar(ServerPlayer j, EnemigoAbismo e) {
+    static void encarar(ServerPlayer j, EnemigoAbismo e) {
         j.setYRot((float) Math.toDegrees(Math.atan2(e.getZ() - j.getZ(), e.getX() - j.getX())) - 90);
     }
 
-    private static void fin(GameTestHelper prueba, ServerPlayer... jugadores) {
+    static void fin(GameTestHelper prueba, ServerPlayer... jugadores) {
         for (ServerPlayer j : jugadores) prueba.getLevel().getServer().getPlayerList().remove(j);
         prueba.succeed();
     }
@@ -63,27 +64,27 @@ public final class PruebasFase2 {
 
     @GameTest(template = "vacio", batch = "hermanos")
     public static void cadaHermanoTieneSuArmaYSoloEsa(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.NINGUNO, 1.5, 1.5), ella = jugador(prueba, Hermano.NINGUNO, 3.5, 1.5);
+        ServerPlayer el = jugador(prueba, Hermano.NINGUNO, 1.5, 1.5), otro = jugador(prueba, Hermano.NINGUNO, 3.5, 1.5);
         prueba.assertTrue(Partida.elegir(el, Hermano.SEPULTURERO), "el primero elige");
-        prueba.assertFalse(Partida.elegir(ella, Hermano.SEPULTURERO), "no se puede repetir hermano");
-        prueba.assertTrue(Partida.elegir(ella, Hermano.CAMPANERA), "queda la otra");
-        prueba.assertFalse(Partida.elegir(el, Hermano.CAMPANERA), "la elección no se cambia");
-        prueba.assertTrue(el.getMainHandItem().is(Registros.SEGADORA.get()), "él recibe la Segadora");
-        prueba.assertTrue(ella.getMainHandItem().is(Registros.BADAJO.get()), "ella recibe el Badajo");
-        prueba.assertTrue(Combate.armado(ella), "su arma responde");
-        ella.setItemInHand(InteractionHand.MAIN_HAND, Registros.SEGADORA.get().getDefaultInstance());
-        prueba.assertFalse(Combate.armado(ella), "la del otro no");
-        ella.getInventory().setItem(5, Items.DIRT.getDefaultInstance());
-        Partida.equipar(ella);
-        prueba.assertTrue(ella.getInventory().getItem(5).isEmpty() && Combate.armado(ella), "el inventario se reduce al arma");
-        fin(prueba, el, ella);
+        prueba.assertFalse(Partida.elegir(otro, Hermano.SEPULTURERO), "no se puede repetir hermano");
+        prueba.assertTrue(Partida.elegir(otro, Hermano.CAMPANERO), "queda el otro");
+        prueba.assertFalse(Partida.elegir(el, Hermano.CAMPANERO), "la elección no se cambia");
+        prueba.assertTrue(el.getMainHandItem().is(Registros.SEGADORA.get()), "el Sepulturero recibe la Segadora");
+        prueba.assertTrue(otro.getMainHandItem().is(Registros.BADAJO.get()), "el Campanero recibe el Badajo");
+        prueba.assertTrue(Combate.armado(otro), "su arma responde");
+        otro.setItemInHand(InteractionHand.MAIN_HAND, Registros.SEGADORA.get().getDefaultInstance());
+        prueba.assertFalse(Combate.armado(otro), "la del otro no");
+        otro.getInventory().setItem(5, Items.DIRT.getDefaultInstance());
+        Partida.equipar(otro);
+        prueba.assertTrue(otro.getInventory().getItem(5).isEmpty() && Combate.armado(otro), "el inventario se reduce al arma");
+        fin(prueba, el, otro);
     }
 
     // --- Badajo ----------------------------------------------------------------------------
 
     @GameTest(template = "vacio", batch = "badajo", timeoutTicks = 200)
     public static void comboDelBadajoTerminaEnBatazo(GameTestHelper prueba) {
-        ServerPlayer j = jugador(prueba, Hermano.CAMPANERA, 2.5, 1.5);
+        ServerPlayer j = jugador(prueba, Hermano.CAMPANERO, 2.5, 1.5);
         Olvidado o = prueba.spawnWithNoFreeWill(Registros.OLVIDADO.get(), new Vec3(2.5, 2, 3.5));
         encarar(j, o);
         hacer(j, Tipo.LIGERO);
@@ -102,7 +103,7 @@ public final class PruebasFase2 {
 
     @GameTest(template = "vacio", batch = "badajo", timeoutTicks = 200)
     public static void laOndaRompeLaGuardiaDelLapidario(GameTestHelper prueba) {
-        ServerPlayer j = jugador(prueba, Hermano.CAMPANERA, 2.5, 0.8);
+        ServerPlayer j = jugador(prueba, Hermano.CAMPANERO, 2.5, 0.8);
         Lapidario l = prueba.spawnWithNoFreeWill(Registros.LAPIDARIO.get(), new Vec3(2.5, 2, 4));
         encarar(j, l);
         l.setYRot(j.getYRot() + 180);
@@ -121,7 +122,7 @@ public final class PruebasFase2 {
 
     @GameTest(template = "vacio", batch = "badajo", timeoutTicks = 200)
     public static void laCampanadaFrenaYTieneEspera(GameTestHelper prueba) {
-        ServerPlayer j = jugador(prueba, Hermano.CAMPANERA, 2.5, 1.5);
+        ServerPlayer j = jugador(prueba, Hermano.CAMPANERO, 2.5, 1.5);
         Olvidado o = prueba.spawn(Registros.OLVIDADO.get(), new Vec3(2.5, 2, 4));
         o.setTarget(null);
         hacer(j, Tipo.ESPECIAL);
@@ -140,7 +141,7 @@ public final class PruebasFase2 {
 
     @GameTest(template = "vacio", batch = "caidas", timeoutTicks = 300)
     public static void unHermanoLevantaAlOtro(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), ella = jugador(prueba, Hermano.CAMPANERA, 3, 2.5);
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         prueba.runAfterDelay(LISTO, () -> {
             el.hurt(el.damageSources().generic(), 100);
             prueba.assertTrue(el.isAlive() && Caidos.caido(el), "cae en vez de morir");
@@ -149,46 +150,46 @@ public final class PruebasFase2 {
             el.invulnerableTime = 0;
             el.hurt(el.damageSources().generic(), 100);
             prueba.assertTrue(el.isAlive(), "ni recibe más daño");
-            hacer(ella, Tipo.LEVANTAR_INICIO);
-            prueba.assertValueEqual(Combate.movimiento(ella), Movimiento.LEVANTAR, "ella lo ayuda");
+            hacer(otro, Tipo.LEVANTAR_INICIO);
+            prueba.assertValueEqual(Combate.movimiento(otro), Movimiento.LEVANTAR, "su hermano lo ayuda");
         });
         prueba.runAfterDelay(LISTO + 30, () -> {
-            ella.invulnerableTime = 0;
-            ella.hurt(ella.damageSources().generic(), 1);
-            prueba.assertValueEqual(Combate.movimiento(ella), Movimiento.NINGUNO, "un golpe la interrumpe");
-            hacer(ella, Tipo.LEVANTAR_INICIO);
+            otro.invulnerableTime = 0;
+            otro.hurt(otro.damageSources().generic(), 1);
+            prueba.assertValueEqual(Combate.movimiento(otro), Movimiento.NINGUNO, "un golpe lo interrumpe");
+            hacer(otro, Tipo.LEVANTAR_INICIO);
         });
         prueba.runAfterDelay(LISTO + 60, () -> prueba.assertTrue(Caidos.caido(el), "hay que empezar de nuevo"));
         prueba.runAfterDelay(LISTO + 30 + Caidos.LEVANTAR + 3, () -> {
             prueba.assertFalse(Caidos.caido(el), "de pie");
             prueba.assertValueEqual(el.getHealth(), el.getMaxHealth() * 0.4F, "con parte de la vida");
-            fin(prueba, el, ella);
+            fin(prueba, el, otro);
         });
     }
 
     @GameTest(template = "vacio", batch = "caidas2", timeoutTicks = 300)
     public static void siCaenLosDosVuelvenAlPunto(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), ella = jugador(prueba, Hermano.CAMPANERA, 3, 2.5);
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         prueba.runAfterDelay(LISTO, () -> {
             el.hurt(el.damageSources().generic(), 100);
-            ella.hurt(ella.damageSources().generic(), 100);
-            prueba.assertTrue(Caidos.caido(el) && Caidos.caido(ella), "caen los dos");
+            otro.hurt(otro.damageSources().generic(), 100);
+            prueba.assertTrue(Caidos.caido(el) && Caidos.caido(otro), "caen los dos");
         });
         prueba.runAfterDelay(LISTO + Caidos.SIN_AYUDA + 5, () -> {
-            prueba.assertFalse(Caidos.caido(el) || Caidos.caido(ella), "vuelven en pie");
-            prueba.assertValueEqual(ella.getHealth(), ella.getMaxHealth(), "y curados");
-            fin(prueba, el, ella);
+            prueba.assertFalse(Caidos.caido(el) || Caidos.caido(otro), "vuelven en pie");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "y curados");
+            fin(prueba, el, otro);
         });
     }
 
     @GameTest(template = "vacio", batch = "caidas3", timeoutTicks = 600)
     public static void sinAyudaSeAcabaElTiempo(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), ella = jugador(prueba, Hermano.CAMPANERA, 3, 2.5);
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         prueba.runAfterDelay(LISTO, () -> el.hurt(el.damageSources().generic(), 100));
         prueba.runAfterDelay(LISTO + Caidos.TIEMPO - 20, () -> prueba.assertTrue(Caidos.caido(el), "sigue esperando"));
         prueba.runAfterDelay(LISTO + Caidos.TIEMPO + 5, () -> {
             prueba.assertFalse(Caidos.caido(el), "se agotó el tiempo");
-            fin(prueba, el, ella);
+            fin(prueba, el, otro);
         });
     }
 
@@ -227,17 +228,17 @@ public final class PruebasFase2 {
 
     @GameTest(template = "vacio", batch = "balanceo", timeoutTicks = 60)
     public static void soloLaSegadoraSeEngancha(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), ella = jugador(prueba, Hermano.CAMPANERA, 3, 2.5);
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         BlockPos raiz = prueba.absolutePos(new BlockPos(2, 4, 4)), nada = prueba.absolutePos(new BlockPos(2, 3, 2));
         prueba.getLevel().setBlockAndUpdate(raiz, Registros.RAIZ.get().defaultBlockState());
-        Combate.enganchar(ella, raiz);
+        Combate.enganchar(otro, raiz);
         Combate.enganchar(el, nada);
-        prueba.assertTrue(Combate.movimiento(ella) == Movimiento.NINGUNO && Combate.movimiento(el) == Movimiento.NINGUNO, "sin raíz o sin Segadora, no");
+        prueba.assertTrue(Combate.movimiento(otro) == Movimiento.NINGUNO && Combate.movimiento(el) == Movimiento.NINGUNO, "sin raíz o sin Segadora, no");
         Combate.enganchar(el, raiz);
         prueba.assertValueEqual(Combate.movimiento(el), Movimiento.BALANCEO, "enganchado");
         hacer(el, Tipo.SOLTAR);
         prueba.assertValueEqual(Combate.movimiento(el), Movimiento.NINGUNO, "suelto");
-        fin(prueba, el, ella);
+        fin(prueba, el, otro);
     }
 
     // --- Nivel -----------------------------------------------------------------------------
@@ -245,52 +246,52 @@ public final class PruebasFase2 {
     /** Recorre el nivel entero con los dos hermanos, moviéndolos a mano y derrotando cada oleada. */
     @GameTest(template = "vacio", batch = "nivel", timeoutTicks = 100)
     public static void elNivelSeRecorreDePrincipioAFin(GameTestHelper prueba) {
-        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), ella = jugador(prueba, Hermano.CAMPANERA, 3, 2.5);
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         BlockPos o = new BlockPos(prueba.absolutePos(BlockPos.ZERO).getX() + 2000, 100, prueba.absolutePos(BlockPos.ZERO).getZ());
-        List<ServerPlayer> dos = List.of(el, ella);
+        List<ServerPlayer> dos = List.of(el, otro);
         boolean[] solo = {false};
         Nivel n = new Nivel(prueba.getLevel(), o, new Progreso(), () -> solo[0] ? List.of(el) : dos);
         n.construir();
         prueba.assertFalse(n.abierto(Nivel.Paso.UMBRAL), "empieza cerrado");
         ir(el, o, 0, 5);
-        ir(ella, o, 1, 5);
+        ir(otro, o, 1, 5);
         n.tick();
         prueba.assertTrue(n.abierto(Nivel.Paso.UMBRAL), "con los hermanos elegidos se abre");
         ir(el, o, 0, 25);
         n.tick();
         prueba.assertFalse(n.peleando(), "espera a que entren los dos");
-        ir(ella, o, 1, 25);
+        ir(otro, o, 1, 25);
         n.tick();
         prueba.assertTrue(n.peleando() && !n.abierto(Nivel.Paso.UMBRAL), "la pelea cierra el paso");
         prueba.assertValueEqual(vencer(n), 7, "enemigos de la arena");
         prueba.assertValueEqual(n.zona(), Nivel.ABISMO, "arena superada");
         prueba.assertTrue(n.abierto(Nivel.Paso.ARENA), "y camino abierto");
 
-        ir(ella, o, 6, 48);
+        ir(otro, o, 6, 48);
         ir(el, o, -5.5, 81.5);
         solo[0] = true;
         n.tick();
         prueba.assertValueEqual(n.zona(), Nivel.ABISMO, "nadie avanza solo");
         solo[0] = false;
-        prueba.assertTrue(n.abierto(Nivel.Paso.CAMPANERA), "la losa abre la reja de ella");
-        n.tocar(Nivel.CAMPANA_PUENTE);
+        prueba.assertTrue(n.abierto(Nivel.Paso.CAMPANERO), "la losa abre la reja del Campanero");
+        n.campana(Nivel.CAMPANA_PUENTE);
         prueba.assertTrue(n.hayPuente() && !prueba.getLevel().getBlockState(o.offset(6, 0, 66)).isAir(), "la campana tiende el puente");
         for (int i = 0; i <= Nivel.TICKS_PUENTE; i++) n.tick();
         prueba.assertTrue(prueba.getLevel().getBlockState(o.offset(6, 0, 66)).isAir(), "que después se desvanece");
-        ir(ella, o, 6, 80);
+        ir(otro, o, 6, 80);
         n.tick();
         prueba.assertValueEqual(n.zona(), Nivel.PUERTA, "los dos al otro lado");
 
-        n.tocar(Nivel.CAMPANA_PUERTA);
+        n.campana(Nivel.CAMPANA_PUERTA);
         prueba.assertFalse(n.abierto(Nivel.Paso.DOBLE), "la campana sola no basta");
         ir(el, o, -7.5, 96.5);
         n.tick();
         prueba.assertFalse(n.abierto(Nivel.Paso.DOBLE), "la losa sola tampoco");
-        n.tocar(Nivel.CAMPANA_PUERTA);
+        n.campana(Nivel.CAMPANA_PUERTA);
         prueba.assertTrue(n.abierto(Nivel.Paso.DOBLE), "las dos a la vez, sí");
 
         ir(el, o, 0, 112);
-        ir(ella, o, 2, 112);
+        ir(otro, o, 2, 112);
         n.tick();
         for (int i = 0; i < 25; i++) n.tick();
         prueba.assertTrue(n.peleando() && n.enemigos().size() == 3, "empieza la pelea final");
@@ -299,14 +300,14 @@ public final class PruebasFase2 {
         n.tick();
         prueba.assertValueEqual(vencer(n), 8, "enemigos del final");
         prueba.assertValueEqual(n.zona(), Nivel.SUPERADO, "nivel superado");
-        fin(prueba, el, ella);
+        fin(prueba, el, otro);
     }
 
-    private static void ir(ServerPlayer j, BlockPos origen, double x, double z) {
+    static void ir(ServerPlayer j, BlockPos origen, double x, double z) {
         j.moveTo(origen.getX() + x, origen.getY() + 1, origen.getZ() + z, 0, 0);
     }
 
-    private static int vencer(Nivel n) {
+    static int vencer(Mapa n) {
         int total = 0;
         for (int i = 0; i < 400 && n.peleando(); i++) {
             total += n.enemigos().size();

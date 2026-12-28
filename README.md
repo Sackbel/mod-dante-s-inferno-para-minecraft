@@ -1,26 +1,39 @@
 # Nueve Abismos
 
 Mod cooperativo para dos jugadores de Minecraft Java 1.21.1 (NeoForge). Dos hermanos, un
-sepulturero y una campanera, descienden por los nueve círculos del infierno. Es una obra
+sepulturero y un campanero, descienden por los nueve círculos del infierno. Es una obra
 original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md).
 
-## Contenido de la versión 0.5.0 (fase 2)
+## Contenido de la versión 0.6.0 (fase 2)
 
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
   puesto: para jugarlos, usa un perfil sin él.
-- **Dos hermanos:** cada jugador elige uno al empezar y solo puede usar su arma.
+- **Dos hermanos:** cada jugador elige uno al empezar y solo puede usar sus dos armas. La segunda se
+  recoge al empezar el segundo nivel.
 - **Segadora (Sepulturero):** guadaña rápida. Combo de 4 golpes, pesados que derriban, barren o
   lanzan por el aire, giro cargado y lanzamiento.
-- **Badajo (Campanera):** martillo lento y demoledor. Combo de 3 golpes, onda que rompe guardias,
+- **Badajo (Campanero):** martillo lento y demoledor. Combo de 3 golpes, onda que rompe guardias,
   batazo que estrella a unos enemigos contra otros y salto cargado.
 - **Campanada:** frena durante 4 segundos a los enemigos cercanos. Se recarga en 12.
+- **Farol de Ánimas (Sepulturero):** lanza ánimas que persiguen y marcan a los enemigos durante 6
+  segundos. El pesado lanza una grande que atraviesa y el cargado crea un anillo a su alrededor.
+  Puesto en el suelo, cura a los dos hasta 5 corazones durante 8 segundos. Se recarga en 30.
+- **Arco de Ceniza (Campanero):** dos flechas rápidas y una doble. El pesado explota, el cargado
+  perfora toda la fila y la lluvia de ceniza cubre una zona durante 4 segundos. Se recarga en 20.
+- **Ataques combinados:** dan más Furia a los dos y un aviso en pantalla dice cuándo se pueden hacer.
+  - *Batear:* la Segadora lanza a un enemigo ligero por el aire y el Badajo lo estrella contra los demás.
+  - *Estallido:* el Farol marca y la flecha explosiva del Arco hace un 60 % más de daño.
+  - *Remate doble:* con un enemigo pesado aturdido, los dos pulsan `E` casi a la vez. Cura a ambos.
 - **Caídas:** quien se queda sin vida cae durante 20 segundos y el otro puede levantarlo. Si caen
   los dos o se acaba el tiempo, vuelven al último punto de control.
-- **Primer nivel:** arena, abismo (él se balancea en las raíces, ella tiende un puente con la
+- **Primer nivel:** arena, abismo (el Sepulturero se balancea en las raíces, el Campanero tiende un puente con la
   campana), puerta que necesita a los dos y pelea final. Cada zona es un punto de control.
+- **Segundo nivel:** sala de las armas, sendero que solo se ve con el Farol, zarzas y braseros para
+  el Arco, y pelea final contra dos Lapidarios. Se llega por la luz del final del primero.
+- Los dos niveles son **de prueba**: los sustituirán los círculos de la historia.
 - **Cámara** en tercera persona sobre el hombro.
 - **Olvidado:** un anillo se cierra sobre su luz antes de cada ataque. **Blanco:** se puede
   bloquear; cuando el anillo entra en la banda y se vuelve **dorado**, es el momento del parry.
@@ -40,6 +53,7 @@ El plan completo está en [PLAN.md](PLAN.md).
 
 | Acción | Tecla |
 |---|---|
+| Elegir arma | `1` / `2`, también en mitad de un combo |
 | Golpe ligero y combo | Clic izquierdo |
 | Ataque pesado | Mantener clic izquierdo (encadena tras el ligero) y soltar |
 | Ataque cargado | Mantener más tiempo, hasta el sonido, y soltar |
@@ -57,6 +71,8 @@ El plan completo está en [PLAN.md](PLAN.md).
 | Empujón | Clic izquierdo con la guardia alta; rompe la guardia del Lapidario |
 | Especial de la Segadora | `R`: lanzarla o recuperarla; mientras tanto se pelea con los puños |
 | Especial del Badajo | `R`: campanada |
+| Especial del Farol | `R`: dejarlo en el suelo; mientras tanto se pelea con los puños |
+| Especial del Arco | `R`: lluvia de ceniza |
 | Balancearse (Segadora) | `R` mirando a una raíz, teclas de movimiento para impulsarse y `Espacio` para soltarse |
 | Tocar una campana (Badajo) | Golpearla |
 | Furia de Ánimas | `Q` con la barra llena |
@@ -64,6 +80,9 @@ El plan completo está en [PLAN.md](PLAN.md).
 | Fijar o soltar enemigo | Clic con la rueda del ratón |
 | Cambiar de enemigo fijado | Girar la rueda |
 | Cambiar entre primera y tercera persona | `V` |
+
+El Farol y el Arco apuntan solos al enemigo fijado; si no hay ninguno, disparan hacia donde mira la
+cámara.
 
 Sin enemigo fijado, el personaje corre hacia donde pulses y la cámara gira aparte.
 
@@ -76,7 +95,7 @@ Se pueden cambiar en Opciones > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.5.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.6.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

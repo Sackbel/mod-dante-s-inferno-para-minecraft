@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "encendido=false": {
+   "model": "nueveabismos:block/brasero"
+  },
+  "encendido=true": {
+   "model": "nueveabismos:block/brasero_encendido"
+  }
+ }
+}

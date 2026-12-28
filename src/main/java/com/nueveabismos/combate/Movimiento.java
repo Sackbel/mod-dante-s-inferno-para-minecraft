@@ -43,6 +43,22 @@ public enum Movimiento {
     BATAZO(24, 9, 17, 1.9F, 3.6F, 160, 20, 0, 0.40F, Reaccion.BATEAR),
     BADAJO_CARGADO(31, 13, 25, 2.5F, 4.8F, 360, 32, 0, 0.30F, Reaccion.LANZAR),
     CAMPANADA(26, 10, 21, 0, 0, 0, 0, 0, 0),
+    // Farol y Arco: el daño y el aguante son los de cada ánima o flecha. A distancia no tienen alcance propio
+    FAROL1(12, 4, 7, 0.55F, 0, 0, 4, 0, 0),
+    FAROL2(12, 4, 7, 0.55F, 0, 0, 4, 0, 0),
+    FAROL3(18, 6, 12, 0.55F, 0, 0, 4, 0, 0),
+    FAROL_PESADO(26, 11, 19, 1.4F, 0, 0, 14, 0.2F, 0),
+    FAROL_CARGADO(26, 10, 19, 0.35F, 0, 0, 5, 0.1F, 0),
+    ARCO1(13, 4, 8, 0.75F, 0, 0, 5, 0, 0),
+    ARCO2(13, 4, 8, 0.75F, 0, 0, 5, 0, 0),
+    ARCO3(19, 7, 13, 0.75F, 0, 0, 5, 0, 0),
+    ARCO_PESADO(27, 12, 20, 1.8F, 0, 0, 18, 0.4F, 0),
+    ARCO_CARGADO(24, 5, 18, 2.4F, 0, 0, 22, 0.3F, 0),
+    LLUVIA(27, 11, 20, 0.35F, 0, 0, 3, 0, 0),
+    FAROL_DEJAR(18, 9, 14, 0, 0, 0, 0, 0, 0),
+    /** Golpes débiles para apartar a quien se acerca demasiado. */
+    FAROL_CERCA(14, 4, 9, 0.4F, 2.7F, 120, 8, 0.9F, 0.10F),
+    ARCO_CERCA(14, 4, 9, 0.4F, 2.7F, 120, 8, 0.9F, 0.10F),
     /** Duran hasta que se sueltan. */
     LEVANTAR(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0),
     BALANCEO(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0);
@@ -85,6 +101,9 @@ public enum Movimiento {
     public boolean esPuno() { return this == PUNO1 || this == PUNO2 || this == PUNO3 || this == PUNO_FUERTE; }
 
     public boolean esDeBadajo() { return ordinal() >= BADAJO1.ordinal() && ordinal() <= CAMPANADA.ordinal(); }
+
+    /** Se suelta con {@link Disparos}, en vez de golpear a quien esté delante. */
+    public boolean esDisparo() { return ordinal() >= FAROL1.ordinal() && ordinal() <= LLUVIA.ordinal(); }
 
     /** Golpes que apartan un escudo o una lápida. */
     public boolean rompeGuardia() { return this == EMPUJON || this == CARGADO || this == ONDA || this == BADAJO_CARGADO; }

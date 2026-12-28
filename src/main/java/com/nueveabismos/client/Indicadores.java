@@ -2,6 +2,7 @@ package com.nueveabismos.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -31,6 +32,12 @@ final class Indicadores {
         pose.translate(0, o.getBbHeight() + 0.45, 0);
         pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         pose.scale(0.025F, -0.025F, 0.025F);
+        String combinacion = combinacion(mc, enemigo);
+        if (enemigo != null && enemigo.marcado() && combinacion == null) {
+            // rombo de la marca, visible para los dos
+            cuad(pose, buffer, 0, -14, -6, -8, 0, -2, 6, -8, 0, 0xD0101418);
+            cuad(pose, buffer, 0, -12, -4, -8, 0, -4, 4, -8, 0.3F, VERDE_ALMA);
+        }
         boolean rematable = enemigo != null && enemigo.sePuedeRematar();
         if (enemigo != null && o.distanceToSqr(mc.player) < 24 * 24
                 && (fijado || o.getHealth() < o.getMaxHealth() || enemigo.aguante() < 1)) {
@@ -39,15 +46,27 @@ final class Indicadores {
             rect(pose, buffer, -20, 4, -20 + 40 * (rematable ? 1 : enemigo.aguante()), 6, 0.3F, rematable ? VERDE_ALMA : 0xFFD9C27A);
         }
         if (rematable && o == Controles.rematable(mc.player)) {
-            Component t = Component.translatable("hud.nueveabismos.rematar", Controles.REMATAR.getTranslatedKeyMessage());
-            float mitad = mc.font.width(t) / 2F;
-            rect(pose, buffer, -mitad - 3, -15, mitad + 3, -3, 0, 0xD0101418);
-            pose.translate(0, 0, 0.6F);
-            mc.font.drawInBatch(t, -mitad, -13, VERDE_ALMA, false, pose.last().pose(), buffer,
-                    Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
-        }
+            aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos.rematar", Controles.REMATAR.getTranslatedKeyMessage()), VERDE_ALMA);
+        } else if (combinacion != null) aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos." + combinacion, Controles.REMATAR.getTranslatedKeyMessage()), 0xFFFFC23D);
         pose.popPose();
+    }
 
+    /** Lo que el jugador puede rematar ahora mismo de lo que ha preparado su hermano, o null. */
+    private static String combinacion(Minecraft mc, EnemigoAbismo e) {
+        if (e == null || e.distanceToSqr(mc.player) > 24 * 24) return null;
+        Arma a = Arma.de(mc.player);
+        if (e.admiteOtroRemate() && e == Controles.rematable(mc.player)) return "doble";
+        if (a == Arma.BADAJO && e.accion() == EnemigoAbismo.Accion.LANZADO && e.distanceToSqr(mc.player) < 64
+                && AnimacionJugador.movimiento(mc.player).reaccion == com.nueveabismos.combate.Movimiento.Reaccion.NINGUNA) return "batear";
+        return a == Arma.ARCO && e.marcado() ? "marca" : null;
+    }
+
+    private static void aviso(PoseStack pose, MultiBufferSource buffer, Minecraft mc, Component t, int color) {
+        float mitad = mc.font.width(t) / 2F;
+        rect(pose, buffer, -mitad - 3, -15, mitad + 3, -3, 0, 0xD0101418);
+        pose.translate(0, 0, 0.6F);
+        mc.font.drawInBatch(t, -mitad, -13, color, false, pose.last().pose(), buffer,
+                Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
     }
 
     private static void rect(PoseStack p, MultiBufferSource b, float x0, float y0, float x1, float y1, float z, int c) {

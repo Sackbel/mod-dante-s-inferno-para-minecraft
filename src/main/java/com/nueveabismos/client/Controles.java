@@ -1,12 +1,14 @@
 package com.nueveabismos.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.FueraDeLaMano;
 import java.util.Comparator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -125,13 +128,13 @@ final class Controles {
             return;
         }
         if (mc.options.keyAttack.isActiveAndMatches(tecla)) {
-            orientar(j);
             ataquePulsado = 1;
-            enviar(j, Tipo.LIGERO, 0);
+            enviar(j, Tipo.LIGERO, encarar(j));
         }
         if (ESQUIVAR.isActiveAndMatches(tecla) && (ventanaVoltereta > 0 || enPelea(j))) esquivaPendiente = MEMORIA_ESQUIVA;
         // con el arma en la mano, esa tecla no debe tirarla al suelo
         if (mc.options.keyDrop.isActiveAndMatches(tecla)) while (mc.options.keyDrop.consumeClick()) { }
+        if (Interfaz.enPartida()) cambiarArma(mc, j, tecla);
         if (ESPECIAL.isActiveAndMatches(tecla)) especial(j);
         if (FURIA.isActiveAndMatches(tecla)) enviar(j, Tipo.FURIA, 0);
         if (REMATAR.isActiveAndMatches(tecla)) {
@@ -152,6 +155,36 @@ final class Controles {
         }
     }
 
+    /** Las teclas de la barra de objetos eligen arma; la decide el servidor, así que se descarta la pulsación normal. */
+    private static void cambiarArma(Minecraft mc, LocalPlayer j, InputConstants.Key tecla) {
+        for (int i = 0; i < mc.options.keyHotbarSlots.length; i++) {
+            KeyMapping k = mc.options.keyHotbarSlots[i];
+            if (!k.isActiveAndMatches(tecla)) continue;
+            while (k.consumeClick()) { }
+            if (i < 2 && i != j.getInventory().selected && Arma.de(j.getInventory().getItem(i)) != null) enviar(j, i == 0 ? Tipo.ARMA1 : Tipo.ARMA2, 0);
+        }
+    }
+
+    /** Prepara el cuerpo para el golpe y devuelve la inclinación del disparo, si el arma dispara. */
+    private static float encarar(LocalPlayer j) {
+        Arma a = Arma.de(j);
+        if (a != null && a.aDistancia() && !FueraDeLaMano.es(j)) return apuntar(j);
+        orientar(j);
+        return 0;
+    }
+
+    static boolean apuntando(LocalPlayer j) {
+        Arma a = Arma.de(j);
+        return a != null && a.aDistancia() && Fijado.objetivo() == null;
+    }
+
+    /** Punto del mundo que queda bajo el centro de la pantalla. */
+    private static Vec3 puntoMirado(LocalPlayer j) {
+        var camara = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vec3 dir = new Vec3(camara.getLookVector()), desde = camara.getPosition().add(dir.scale(camara.getPosition().distanceTo(j.getEyePosition())));
+        return j.level().clip(new ClipContext(desde, desde.add(dir.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j)).getLocation();
+    }
+
     /** Con la Segadora, una raíz a la vista tiene prioridad salvo que haya un enemigo fijado. */
     private static void especial(LocalPlayer j) {
         if (Gancho.cercana() != null && Fijado.objetivo() == null) PacketDistributor.sendToServer(new Paquetes.Enganche(Gancho.cercana()));
@@ -161,18 +194,18 @@ final class Controles {
     /** Encara al enemigo fijado, al más centrado en la vista o, si no hay, al frente. Devuelve la inclinación del tiro. */
     private static float apuntar(LocalPlayer j) {
         LivingEntity o = Fijado.objetivo() != null ? Fijado.objetivo() : Fijado.haciaRumbo(j, Camara.giro(j), 18, 18);
-        if (o == null) {
+        Vec3 d = (o != null ? new Vec3(o.getX(), o.getY(0.6), o.getZ()) : puntoMirado(j)).subtract(j.getEyePosition().add(0, -0.2, 0));
+        if (d.horizontalDistance() < 0.5) {
             j.setYRot(Camara.giro(j));
             return Camara.inclinacion(j);
         }
-        mirar(j, o);
-        double plano = Math.sqrt(Mth.square(o.getX() - j.getX()) + Mth.square(o.getZ() - j.getZ()));
-        return (float) (Mth.atan2(j.getEyeY() - 0.3 - o.getY(0.6), plano) * Mth.RAD_TO_DEG);
+        j.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90);
+        return (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
     }
 
     static LivingEntity rematable(LocalPlayer j) {
         return j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(Combate.ALCANCE_REMATE + 1),
-                        o -> o.sePuedeRematar() && Combate.alAlcance(j, o, Combate.ALCANCE_REMATE, 360) && j.hasLineOfSight(o))
+                        o -> (o.sePuedeRematar() || o.admiteOtroRemate() && AnimacionJugador.movimiento(j) != Movimiento.REMATE) && Combate.alAlcance(j, o, Combate.ALCANCE_REMATE, 360) && j.hasLineOfSight(o))
                 .stream().min(Comparator.comparingDouble(j::distanceToSqr)).orElse(null);
     }
 
@@ -252,8 +285,7 @@ final class Controles {
             return;
         }
         if (cargando) {
-            orientar(j);
-            enviar(j, Tipo.CARGA_FIN, 0);
+            enviar(j, Tipo.CARGA_FIN, encarar(j));
         }
         ataquePulsado = 0;
         cargando = false;
@@ -341,7 +373,7 @@ final class Controles {
             case NINGUNO, PASO, ESQUIVA -> 1;
             case BLOQUEO, CARGANDO -> 0.45F;
             case REMATE, LEVANTAR -> 0;
-            default -> 0.3F;
+            default -> m.esDisparo() ? 0.6F : 0.3F;
         };
         if (f == 1) return;
         i.forwardImpulse *= f;

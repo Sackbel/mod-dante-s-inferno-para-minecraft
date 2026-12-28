@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Primera pantalla de la partida: dos tarjetas, una por hermano. */
 final class ElegirHermano extends Screen {
-    private static final Hermano[] OPCIONES = {Hermano.SEPULTURERO, Hermano.CAMPANERA};
+    private static final Hermano[] OPCIONES = {Hermano.SEPULTURERO, Hermano.CAMPANERO};
     private int ocupado;
 
     ElegirHermano(int ocupado) {

@@ -6,6 +6,7 @@ import com.nueveabismos.almas.Almas;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.SegadoraLanzada;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -70,6 +72,10 @@ public final class Combate {
     public static final float RADIO_CAMPANADA = 7;
     private static final int TICKS_CAMPANADA = 80;
     public static final double ALCANCE_RAIZ = 13;
+    /** Ticks que tiene el otro hermano para sumarse a un remate ya empezado. */
+    public static final int VENTANA_REMATE_DOBLE = 16;
+    private static final float DANO_REMATE_DOBLE = 1.6F, FURIA_COMBINACION = 24, DANO_BATEAR = 1.3F;
+    private static final double PEGADO = 2.1;
 
     private static final Map<UUID, Estado> ESTADOS = new HashMap<>();
 
@@ -82,10 +88,13 @@ public final class Combate {
         boolean bloqueando;
         EnemigoAbismo rematado;
         SegadoraLanzada lanzada;
+        FarolPuesto farol;
+        /** Hermano que se ha sumado al remate en curso. */
+        ServerPlayer ayudante;
         /** Compañero al que está levantando y raíz de la que cuelga. */
         ServerPlayer levantado;
         BlockPos raiz;
-        int campanadaLista;
+        final int[] especialListo = new int[Arma.values().length];
         float furia, rapidez = 1;
         boolean enFuria;
         /** Último tick ya procesado: con la Furia el tiempo avanza a saltos y no debe perderse ningún golpe. */
@@ -101,14 +110,15 @@ public final class Combate {
         Arma a = Arma.de(j);
         if (a == null || j.level().isClientSide) return a != null;
         Hermano h = Hermano.de(j);
-        return h == Hermano.NINGUNO || h.arma == a;
+        return h.puedeUsar(a);
     }
 
     public static Movimiento movimiento(ServerPlayer j) { return estado(j).movimiento; }
 
+    /** La Segadora está lanzada o el Farol en el suelo: se pelea con los puños. */
     public static boolean sinArma(ServerPlayer j) {
         Estado e = estado(j);
-        return e.lanzada != null && !e.lanzada.isRemoved();
+        return e.lanzada != null && !e.lanzada.isRemoved() || e.farol != null && !e.farol.isRemoved();
     }
 
     public static float furia(ServerPlayer j) { return estado(j).furia; }
@@ -138,7 +148,8 @@ public final class Combate {
         if (!j.isAlive() || j.isSpectator() || Caidos.caido(j) || !armado(j)
                 || !Float.isFinite(accion.angulo()) || !Float.isFinite(accion.giro())) return;
         if (e.movimiento != Movimiento.REMATE) j.setYRot(Mth.wrapDegrees(accion.giro()));
-        if (accion.tipo() == Tipo.ESPECIAL) e.angulo = Mth.clamp(accion.angulo(), -80, 80);
+        boolean apunta = accion.tipo() == Tipo.LIGERO || accion.tipo() == Tipo.CARGA_FIN || accion.tipo() == Tipo.PESADO;
+        if (accion.tipo() == Tipo.ESPECIAL || apunta && Arma.de(j).aDistancia()) e.angulo = Mth.clamp(accion.angulo(), -80, 80);
         int t = e.t(ahora(j));
         switch (accion.tipo()) {
             case BLOQUEO_INICIO -> {
@@ -183,7 +194,8 @@ public final class Combate {
                 e.levantado = caido;
             }
             default -> {
-                if (libre(e, t)) ejecutar(j, e, accion.tipo());
+                boolean cambio = accion.tipo() == Tipo.ARMA1 || accion.tipo() == Tipo.ARMA2;
+                if (libre(e, t) || cambio && (e.movimiento == Movimiento.CARGANDO || cancelable(e, t))) ejecutar(j, e, accion.tipo());
                 else {
                     e.pendiente = accion.tipo();
                     // la carga sigue pedida mientras se mantenga el botón
@@ -220,6 +232,8 @@ public final class Combate {
                 else if (pausa) golpe = trasPausa;
                 else if (ahora(j) <= e.contraHasta) golpe = arma.contraataque;
                 else if (previo == Movimiento.ESQUIVA || previo == Movimiento.NINGUNO && j.isSprinting()) golpe = arma.corriendo;
+                Movimiento cerca = arma.cerca();
+                if (cerca != null && !sinArma(j) && previo != cerca && golpe != arma.contraataque && alguienPegado(j)) golpe = cerca;
                 e.contraHasta = 0;
                 iniciar(j, e, golpe, 0);
             }
@@ -232,17 +246,20 @@ public final class Combate {
                     acercar(j, victima);
                     e.invulnerableHasta = ahora(j) + Movimiento.REMATE.duracion;
                     iniciar(j, e, Movimiento.REMATE, 0);
-                }
+                } else sumarse(j, e);
             }
             case CARGA_INICIO -> {
                 e.previoCarga = previoReciente(j, e);
                 iniciar(j, e, Movimiento.CARGANDO, 0);
             }
             case ESPECIAL -> {
-                Movimiento especial = Arma.de(j).especial;
-                if (sinArma(j)) e.lanzada.regresar();
-                else if (especial != Movimiento.CAMPANADA || ahora(j) >= e.campanadaLista) iniciar(j, e, especial, 0);
+                Arma arma = Arma.de(j);
+                if (sinArma(j)) {
+                    if (arma == Arma.FAROL) recogerFarol(j);
+                    else e.lanzada.regresar();
+                } else if (ahora(j) >= e.especialListo[arma.ordinal()]) iniciar(j, e, arma.especial, 0);
             }
+            case ARMA1, ARMA2 -> cambiarArma(j, e, tipo == Tipo.ARMA2 ? 1 : 0);
             case FURIA -> {
                 if (e.enFuria || e.furia < FURIA_MAXIMA) return;
                 e.enFuria = true;
@@ -272,7 +289,7 @@ public final class Combate {
                 : ahora(j) - e.finUltimo <= MEMORIA_COMBO ? e.ultimo : Movimiento.NINGUNO;
     }
 
-    private static boolean golpeable(LivingEntity o) {
+    public static boolean golpeable(LivingEntity o) {
         return o.isAlive() && !(o instanceof Player) && !(o instanceof ArmorStand);
     }
 
@@ -294,6 +311,105 @@ public final class Combate {
         if (ahora(j) % 3 == 0) {
             j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX(), j.getY(0.5), j.getZ(), 2, 0.3, 0.5, 0.3, 0.01);
         }
+    }
+
+    /** Las dos armas van en los dos primeros huecos; la que esté fuera de la mano vuelve con el cambio. */
+    private static void cambiarArma(ServerPlayer j, Estado e, int hueco) {
+        var inv = j.getInventory();
+        Arma otra = Arma.de(inv.getItem(hueco));
+        if (inv.selected == hueco || otra == null || !Hermano.de(j).puedeUsar(otra)) return;
+        guardarFuera(e);
+        inv.selected = hueco;
+        j.connection.send(new ClientboundSetCarriedItemPacket(hueco));
+        iniciar(j, e, Movimiento.NINGUNO, 0);
+        sonar(j, SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8F, 0.8F);
+    }
+
+    private static void guardarFuera(Estado e) {
+        if (e.lanzada != null) e.lanzada.discard();
+        if (e.farol != null) e.farol.discard();
+        e.lanzada = null;
+        e.farol = null;
+    }
+
+    private static boolean alguienPegado(ServerPlayer j) {
+        return !j.level().getEntitiesOfClass(LivingEntity.class, j.getBoundingBox().inflate(PEGADO + 1),
+                o -> golpeable(o) && alAlcance(j, o, (float) PEGADO, 120) && j.hasLineOfSight(o)).isEmpty();
+    }
+
+    /** Se une al remate que el hermano acaba de empezar; su animación se acelera para golpear a la vez. */
+    private static void sumarse(ServerPlayer j, Estado e) {
+        for (ServerPlayer o : j.serverLevel().players()) {
+            Estado suyo = ESTADOS.get(o.getUUID());
+            if (o == j || suyo == null || suyo.movimiento != Movimiento.REMATE || suyo.rematado == null || suyo.ayudante != null) continue;
+            EnemigoAbismo v = suyo.rematado;
+            int van = suyo.t(ahora(o));
+            if (!v.isAlive() || !v.esPesado() || van > VENTANA_REMATE_DOBLE || !alAlcance(j, v, ALCANCE_REMATE, 160)) continue;
+            suyo.ayudante = j;
+            acercar(j, v);
+            e.invulnerableHasta = ahora(j) + Movimiento.REMATE.duracion;
+            iniciar(j, e, Movimiento.REMATE, 0, Math.min(5, Movimiento.REMATE.golpe / (float) Math.max(1, Movimiento.REMATE.golpe - van)));
+            return;
+        }
+    }
+
+    /** Premio común a las combinaciones: Furia para los dos y un destello propio. */
+    static void combinacion(ServerPlayer j, Player hermano, LivingEntity o) {
+        ganarFuria(j, FURIA_COMBINACION);
+        if (hermano instanceof ServerPlayer h && h != j && !h.isRemoved()) ganarFuria(h, FURIA_COMBINACION);
+        impacto(j, o, Fuerza.COMBINADO);
+        j.serverLevel().sendParticles(ParticleTypes.FLASH, o.getX(), o.getY(0.6), o.getZ(), 1, 0, 0, 0, 0);
+        j.serverLevel().sendParticles(ParticleTypes.END_ROD, o.getX(), o.getY(0.6), o.getZ(), 30, 0.2, 0.3, 0.2, 0.25);
+        sonar(j, SoundEvents.BELL_BLOCK, 1, 1.5F);
+        sonar(j, SoundEvents.TRIDENT_THUNDER.value(), 0.4F, 1.8F);
+    }
+
+    /** Impacto de un ánima, una flecha, el anillo o la lluvia de ceniza. */
+    public static void golpeADistancia(ServerPlayer j, LivingEntity o, Movimiento m, float parte) {
+        boolean furia = estado(j).enFuria;
+        EnemigoAbismo enemigo = o instanceof EnemigoAbismo x ? x : null;
+        float factor = enemigo != null ? enemigo.factorDano(m, j) : 1;
+        Vec3 antes = o.getDeltaMovement();
+        o.invulnerableTime = 0;
+        if (!o.hurt(j.damageSources().playerAttack(j), dano(j, m) * parte * factor)) return;
+        // el empujón es el de cada ataque, no el normal de Minecraft
+        o.setDeltaMovement(antes);
+        if (m.empuje > 0) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
+        if (enemigo != null && o.isAlive()) enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
+        ganarFuria(j, m.esFuerte() ? 5 : 1.5F);
+        if (furia) j.heal(CURA_FURIA / 2);
+        if (m != Movimiento.LLUVIA && m != Movimiento.FAROL_CARGADO) impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
+        j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(), 6, 0.2, 0.3, 0.2, 0.3);
+    }
+
+    private static float dano(ServerPlayer j, Movimiento m) {
+        // si cambia de arma con el disparo en el aire, cuenta la que lo hizo
+        Arma arma = m.ordinal() <= Movimiento.FAROL_CARGADO.ordinal() ? Arma.FAROL : Arma.ARCO;
+        float base = Arma.de(j) == arma ? (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) : 6;
+        return base * m.dano * (estado(j).enFuria ? DANO_FURIA : 1);
+    }
+
+    private static void dejarFarol(ServerPlayer j, Estado e) {
+        FarolPuesto f = Registros.FAROL_PUESTO.get().create(j.level());
+        if (f == null) return;
+        f.poner(j);
+        j.level().addFreshEntity(f);
+        e.farol = f;
+        gastarEspecial(j, e, Arma.FAROL);
+        sonar(j, SoundEvents.LANTERN_PLACE, 1, 0.7F);
+        sonar(j, SoundEvents.SOUL_ESCAPE.value(), 1, 0.8F);
+    }
+
+    public static void recogerFarol(ServerPlayer j) {
+        Estado e = estado(j);
+        if (e.farol != null) e.farol.discard();
+        e.farol = null;
+        if (libre(e, e.t(ahora(j)))) iniciar(j, e, Movimiento.ATRAPAR, 0);
+    }
+
+    private static void gastarEspecial(ServerPlayer j, Estado e, Arma arma) {
+        e.especialListo[arma.ordinal()] = ahora(j) + arma.espera();
+        Paquetes.enviar(j, new Paquetes.Espera(arma.ordinal(), arma.espera()));
     }
 
     /** Golpe de la Segadora en vuelo, a la ida o a la vuelta. */
@@ -323,8 +439,7 @@ public final class Combate {
 
     /** Campanada: frena a los enemigos cercanos y hace sonar las campanas del camino. */
     private static void tanerCampanada(ServerPlayer j, Estado e) {
-        e.campanadaLista = ahora(j) + ESPERA_CAMPANADA;
-        Paquetes.enviar(j, new Paquetes.Espera(ESPERA_CAMPANADA));
+        gastarEspecial(j, e, Arma.BADAJO);
         for (EnemigoAbismo o : j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(RADIO_CAMPANADA),
                 o -> o.isAlive() && o.distanceTo(j) <= RADIO_CAMPANADA)) {
             o.frenarConCampana(TICKS_CAMPANADA);
@@ -364,8 +479,8 @@ public final class Combate {
         if (e == null) return;
         e.pendiente = null;
         e.bloqueando = false;
-        if (e.lanzada != null) e.lanzada.discard();
-        e.lanzada = null;
+        guardarFuera(e);
+        Disparos.cesar(j);
         if (e.movimiento != Movimiento.NINGUNO) iniciar(j, e, Movimiento.NINGUNO, 0);
     }
 
@@ -380,10 +495,15 @@ public final class Combate {
     }
 
     private static void iniciar(ServerPlayer j, Estado e, Movimiento m, float angulo) {
+        iniciar(j, e, m, angulo, e.enFuria && m.esAtaque() && m != Movimiento.REMATE ? RAPIDEZ_FURIA : 1);
+    }
+
+    private static void iniciar(ServerPlayer j, Estado e, Movimiento m, float angulo, float rapidez) {
         if (e.movimiento == Movimiento.REMATE && e.rematado != null) {
             e.rematado.soltarRemate();
             e.rematado = null;
         }
+        e.ayudante = null;
         if (e.levantado != null) Caidos.dejarDeLevantar(e.levantado);
         e.levantado = null;
         if (e.raiz != null && m != Movimiento.BALANCEO) {
@@ -397,7 +517,7 @@ public final class Combate {
         e.movimiento = m;
         e.inicio = ahora(j);
         e.procesado = 0;
-        e.rapidez = e.enFuria && m.esAtaque() && m != Movimiento.REMATE ? RAPIDEZ_FURIA : 1;
+        e.rapidez = rapidez;
         Paquetes.difundir(j, new Paquetes.Estado(j.getId(), m, angulo, e.rapidez));
     }
 
@@ -433,7 +553,7 @@ public final class Combate {
                     || e.raiz.getCenter().distanceTo(j.position()) > ALCANCE_RAIZ + 6) iniciar(j, e, Movimiento.NINGUNO, 0);
             return;
         }
-        if (m.esAtaque() && antes < m.golpe - 2 && t >= m.golpe - 2) {
+        if (m.esAtaque() && !m.esDisparo() && antes < m.golpe - 2 && t >= m.golpe - 2) {
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
                     0.8F, m.esFuerte() ? 0.6F : Math.min(1.4F, 0.9F + 0.12F * m.ordinal()));
         }
@@ -441,7 +561,11 @@ public final class Combate {
             if (m == Movimiento.REMATE) consumarRemate(j, e);
             else if (m == Movimiento.LANZAR) soltarSegadora(j, e);
             else if (m == Movimiento.CAMPANADA) tanerCampanada(j, e);
-            else golpear(j, m);
+            else if (m == Movimiento.FAROL_DEJAR) dejarFarol(j, e);
+            else if (m.esDisparo()) {
+                if (m == Movimiento.LLUVIA) gastarEspecial(j, e, Arma.ARCO);
+                Disparos.hacer(j, m, e.angulo);
+            } else golpear(j, m);
         }
         if (m == Movimiento.CARGANDO) {
             if (antes < CARGA_MINIMA && t >= CARGA_MINIMA) sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.6F);
@@ -473,11 +597,13 @@ public final class Combate {
             if (!alAlcance(j, o, m.alcance, m.arco) || !j.hasLineOfSight(o)) continue;
             o.invulnerableTime = 0;
             EnemigoAbismo enemigo = o instanceof EnemigoAbismo x ? x : null;
+            boolean batear = m.esDeBadajo() && enemigo != null && enemigo.sePuedeBatear(j);
             float factor = enemigo != null ? enemigo.factorDano(m, j) : 1;
-            if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano * factor)) continue;
+            if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano * factor * (batear ? DANO_BATEAR : 1))) continue;
             if (m.empuje > 0) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
-            if (enemigo != null && o.isAlive()) {
-                enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
+            if (batear) combinacion(j, enemigo.batear(j), o);
+            else if (enemigo != null && o.isAlive()) {
+                enemigo.perderAguante(m, m.aguante * Math.max(0.5F, factor));
                 if (factor == 1) enemigo.reaccionar(m.reaccion, j);
             }
             ganarFuria(j, m.esFuerte() ? 6 : 3);
@@ -493,12 +619,18 @@ public final class Combate {
         EnemigoAbismo v = e.rematado;
         if (v == null || !v.isAlive()) return;
         v.invulnerableTime = 0;
-        v.hurt(j.damageSources().playerAttack(j), v.danoRemate());
+        ServerPlayer h = e.ayudante != null && !e.ayudante.isRemoved() && !Caidos.caido(e.ayudante) ? e.ayudante : null;
+        v.hurt(j.damageSources().playerAttack(j), v.danoRemate() * (h != null ? DANO_REMATE_DOBLE : 1));
         impacto(j, v, Fuerza.REMATE);
+        if (h != null) {
+            combinacion(j, h, v);
+            h.heal(6);
+            Almas.dar(h, ALMAS_REMATE);
+        }
         j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, v.getX(), v.getY(0.5), v.getZ(), 40, 0.3, 0.6, 0.3, 0.12);
         sonar(j, SoundEvents.TRIDENT_THUNDER.value(), 0.35F, 1.4F);
         sonar(j, SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5F);
-        j.heal(4);
+        j.heal(h != null ? 6 : 4);
         ganarFuria(j, 15);
         Almas.dar(j, ALMAS_REMATE);
     }
@@ -626,7 +758,7 @@ public final class Combate {
     static void alSalir(PlayerEvent.PlayerLoggedOutEvent evento) {
         Estado e = ESTADOS.remove(evento.getEntity().getUUID());
         if (e != null && e.rematado != null) e.rematado.soltarRemate();
-        if (e != null && e.lanzada != null) e.lanzada.discard();
+        if (e != null) guardarFuera(e);
         if (e != null && e.levantado != null) Caidos.dejarDeLevantar(e.levantado);
     }
 }

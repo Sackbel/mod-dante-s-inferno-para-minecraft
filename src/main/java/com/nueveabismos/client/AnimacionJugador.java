@@ -2,6 +2,7 @@ package com.nueveabismos.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import java.util.EnumMap;
@@ -173,6 +174,60 @@ public final class AnimacionJugador {
                 {0, -120, 0, 0, -60, 0, 0, 0, 4, 0}, {3, -178, 0, 6, -168, 10, 0, 0, 6, 0}, {4, -178, 0, 6, -168, 10, 0, 0, 6, 0}});
     }
 
+    // El Farol se tiende hacia el enemigo; el Arco se sostiene al frente y la otra mano tensa la cuerda
+    static {
+        CLAVES.put(Movimiento.FAROL1, new float[][] {
+                {0, -50, 0, 15, -20, 0, -5, 20, 0, 0}, {2, -30, 0, 34, -30, 0, -10, 40, -4, 0},
+                {4.2F, -98, 0, -6, -10, 0, -14, -34, 12, 0}, {8, -92, 0, -4, -10, 0, -10, -30, 10, 0}, {12, -50, 0, 6, -10, 0, 0, -8, 2, 0}});
+        CLAVES.put(Movimiento.FAROL2, new float[][] {
+                {0, -70, 0, -10, -20, 0, -5, -30, 2, 0}, {2, -60, -30, -16, -30, 0, -10, -48, -2, 0},
+                {4.2F, -98, 10, 14, -10, 0, -14, 28, 12, 0}, {8, -92, 8, 10, -10, 0, -10, 24, 10, 0}, {12, -50, 0, 6, -10, 0, 0, 6, 2, 0}});
+        CLAVES.put(Movimiento.FAROL3, new float[][] {
+                {0, -70, 0, 10, -60, 0, -10, 10, 0, 0}, {3.5F, -150, 0, 20, -120, 0, -20, 16, -16, 0},
+                {6.3F, -84, 0, 0, -84, 0, 0, 0, 24, 0}, {12, -80, 0, 0, -70, 0, 0, 0, 20, 0}, {18, -50, 0, 6, -10, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.FAROL_PESADO, new float[][] {
+                {0, -50, 0, 15, -40, 0, -5, 20, 6, 0}, {8, -20, 0, 40, -70, 30, 0, 66, 4, 0},
+                {11.3F, -104, 0, -4, -20, 0, -20, -40, 22, 0}, {19, -98, 0, -4, -20, 0, -16, -44, 20, 0}, {26, -50, 0, 6, -10, 0, 0, -6, 2, 0}});
+        CLAVES.put(Movimiento.FAROL_CARGADO, new float[][] {
+                {0, -60, 0, 20, -50, 0, -20, 10, 10, 0}, {7, -40, 0, 10, -40, 0, -10, 0, 30, 0},
+                {10.3F, -176, 0, 14, -150, 0, -30, 0, -16, 0}, {18, -172, 0, 12, -140, 0, -30, 0, -14, 0}, {26, -50, 0, 6, -10, 0, 0, 0, 2, 0}});
+        CLAVES.put(Movimiento.FAROL_DEJAR, new float[][] {
+                {0, -60, 0, 0, -20, 0, 0, 0, 14, 0}, {7, -52, -8, 0, -40, 0, 0, 0, 56, 0}, {10, -48, -8, 0, -40, 0, 0, 0, 60, 0}, {18, -20, 0, 0, -10, 0, 0, 0, 4, 0}});
+        CLAVES.put(Movimiento.FAROL_CERCA, new float[][] {
+                {0, -40, 0, 30, -30, 0, -5, 40, 2, 0}, {2, -50, 0, 50, -34, 0, -8, 64, 0, 0},
+                {4.4F, -76, 0, -6, -20, 0, -14, -50, 18, 0}, {8, -70, 0, -10, -16, 0, -10, -58, 14, 0}, {14, -50, 0, 6, -10, 0, 0, -6, 2, 0}});
+        CLAVES.put(Movimiento.ARCO1, new float[][] {
+                {0, -84, -10, 0, -84, 40, 0, -20, 2, 0}, {3.6F, -90, -40, 0, -88, 6, 0, -46, 2, 0},
+                {4.4F, -92, -42, 0, -84, -34, 0, -48, 0, 0}, {8, -88, -36, 0, -60, -20, 0, -40, 2, 0}, {13, -60, -10, 0, -40, 10, 0, -14, 2, 0}});
+        CLAVES.put(Movimiento.ARCO2, CLAVES.get(Movimiento.ARCO1));
+        CLAVES.put(Movimiento.ARCO3, new float[][] {
+                {0, -84, -20, 10, -84, 36, 0, -30, 0, 0}, {6.4F, -90, -44, 26, -88, 0, 0, -56, -6, 0},
+                {7.4F, -94, -46, 26, -80, -44, 0, -60, -8, 0}, {13, -86, -36, 14, -60, -20, 0, -44, 0, 0}, {19, -60, -10, 0, -40, 10, 0, -14, 2, 0}});
+        CLAVES.put(Movimiento.ARCO_PESADO, new float[][] {
+                {0, -70, -10, 0, -70, 36, 0, -20, 8, 0}, {10, -98, -44, 0, -96, -4, 0, -58, -12, 0},
+                {12.3F, -88, -48, 0, -70, -60, 0, -66, 6, 0}, {20, -84, -40, 0, -60, -30, 0, -54, 6, 0}, {27, -60, -10, 0, -40, 10, 0, -14, 2, 0}});
+        CLAVES.put(Movimiento.ARCO_CARGADO, new float[][] {
+                {0, -90, -44, 0, -90, -2, 0, -58, -4, 0}, {4, -90, -44, 0, -90, -6, 0, -60, -6, 0},
+                {5.4F, -84, -50, 0, -64, -70, 0, -72, 8, 0}, {16, -84, -42, 0, -56, -40, 0, -60, 6, 0}, {24, -60, -10, 0, -40, 10, 0, -14, 2, 0}});
+        CLAVES.put(Movimiento.LLUVIA, new float[][] {
+                {0, -80, -10, 0, -80, 36, 0, -20, 0, 0}, {9, -150, -40, 0, -146, -4, 0, -50, -24, 0},
+                {11.3F, -156, -44, 0, -120, -50, 0, -56, -28, 0}, {19, -140, -36, 0, -80, -20, 0, -44, -18, 0}, {27, -60, -10, 0, -40, 10, 0, -14, 2, 0}});
+        CLAVES.put(Movimiento.ARCO_CERCA, new float[][] {
+                {0, -60, 0, 30, -60, 20, 0, 40, 2, 90}, {2, -56, 0, 46, -60, 24, 0, 66, 0, 90},
+                {4.4F, -40, 0, 0, -50, 20, 0, -48, 18, 90}, {8, -36, 0, -8, -44, 16, 0, -58, 14, 90}, {14, -50, 0, 0, -30, 10, 0, -10, 2, 30}});
+    }
+
+    /** Mientras se carga, el Arco se tensa y el Farol se alza. */
+    private static final float[][] TENSAR = {
+            {0, -80, -10, 0, -80, 38, 0, -20, 2, 0}, {12, -90, -44, 0, -90, -2, 0, -58, -4, 0}, {60, -90, -44, 0, -90, -4, 0, -60, -5, 0}};
+    private static final float[][] ALZAR = {
+            {0, -60, 0, 10, -30, 0, -10, 10, 4, 0}, {12, -110, 0, 20, -70, 0, -20, 20, 14, 0}, {60, -114, 0, 20, -74, 0, -20, 22, 16, 0}};
+
+    private static float[][] claves(Player j, Movimiento m) {
+        Arma a = m == Movimiento.CARGANDO ? Arma.de(j) : null;
+        return a == Arma.ARCO ? TENSAR : a == Arma.FAROL ? ALZAR : CLAVES.get(m);
+    }
+
     private AnimacionJugador() {}
 
     static void iniciar(Player j, Movimiento m, float angulo, float rapidez) {
@@ -190,7 +245,7 @@ public final class AnimacionJugador {
         Anim a = ACTIVAS.get(j.getId());
         if (a == null || a.pausaDesde >= 0) return;
         a.pausaDesde = j.tickCount + parcial;
-        a.pausa = switch (fuerza) { case LEVE -> 1.6F; case BLOQUEADO -> 1; case FUERTE -> 3; case PARRY -> 3; case REMATE -> 4.5F; };
+        a.pausa = switch (fuerza) { case LEVE -> 1.6F; case BLOQUEADO -> 1; case FUERTE -> 3; case PARRY -> 3; case REMATE -> 4.5F; case COMBINADO -> 5; };
     }
 
     static Movimiento movimiento(Player j) {
@@ -215,7 +270,7 @@ public final class AnimacionJugador {
         float t = a.tiempo(edad);
         float[] pose = normal;
         if (a.movimiento != Movimiento.NINGUNO) {
-            pose = muestrear(CLAVES.get(a.movimiento), t);
+            pose = muestrear(claves(j, a.movimiento), t);
         } else if (a.origen == null || t >= MEZCLA * 3) {
             a.origen = null;
             System.arraycopy(normal, 0, a.ultima, 0, N);
@@ -304,6 +359,9 @@ public final class AnimacionJugador {
 
     public static void girarArma(Player j, PoseStack pose) {
         Anim a = ACTIVAS.get(j.getId());
-        if (a != null && a.ultima[8] != 0) pose.mulPose(Axis.YP.rotation(a.ultima[8]));
+        if (a != null && Arma.de(j) == Arma.FAROL) {
+            // cuelga de la mano: compensa la inclinación del brazo y del torso
+            pose.mulPose(Axis.XP.rotation(Mth.HALF_PI + a.ultima[0]));
+        } else if (a != null && a.ultima[8] != 0) pose.mulPose(Axis.YP.rotation(a.ultima[8]));
     }
 }

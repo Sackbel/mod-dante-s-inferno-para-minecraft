@@ -5,6 +5,8 @@ import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
@@ -42,9 +45,14 @@ public abstract class EnemigoAbismo extends Monster {
             SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Float> AGUANTE =
             SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> MARCADO =
+            SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.BOOLEAN);
+    public static final int TICKS_MARCA = 120;
+    /** Ticks en el suelo en los que aún se puede batear a quien ha lanzado el otro hermano. */
+    private static final int MARGEN_BATEO = 8;
     private static final int TICKS_TAMBALEO = 14, TICKS_ATURDIDO = 90, TICKS_DERRIBADO = 28, TICKS_ENRAIZADO = 120,
             ESPERA_AGUANTE = 60, ATACANTES_A_LA_VEZ = 2;
-    private static final float DANO_AGUANTE_PARRY = 16, DANO_CHOQUE = 6;
+    private static final float DANO_AGUANTE_PARRY = 16, DANO_CHOQUE = 6, DANO_BATEADO = 16;
 
     /** Ticks desde que empezó la acción actual (en ambos lados). */
     private int tiempo;
@@ -54,6 +62,12 @@ public abstract class EnemigoAbismo extends Monster {
     /** Mientras dura, chocar contra una pared u otro enemigo hace daño. */
     private int proyectado;
     private Player proyectadoPor;
+    /** Quién lo lanzó por el aire, y si después lo han bateado: entonces arrolla a todos los que toca. */
+    private Player lanzadoPor;
+    private boolean bateado;
+    private final Set<Integer> arrollados = new HashSet<>();
+    private int marca;
+    private ServerPlayer marcadoPor;
     protected int esperaAtaque = 20;
     /** Ticks que le quedan bajo el efecto de la campanada. */
     private int campana;
@@ -97,6 +111,7 @@ public abstract class EnemigoAbismo extends Monster {
         super.defineSynchedData(datos);
         datos.define(ACCION, (byte) 0);
         datos.define(AGUANTE, 1F);
+        datos.define(MARCADO, false);
     }
 
     @Override
@@ -116,6 +131,8 @@ public abstract class EnemigoAbismo extends Monster {
         return accion() == Accion.ATAQUE || accion() == Accion.ATAQUE_LARGO || accion() == Accion.ATAQUE_IMPARABLE;
     }
     public boolean atacaImparable() { return accion() == Accion.ATAQUE_IMPARABLE; }
+    /** Un pesado que ya está siendo rematado: el otro hermano aún puede sumarse. */
+    public boolean admiteOtroRemate() { return isAlive() && esPesado() && accion() == Accion.REMATADO && tiempo <= Combate.VENTANA_REMATE_DOBLE; }
     public boolean sePuedeRematar() { return isAlive() && accion() == Accion.ATURDIDO; }
     private boolean indefenso() { return accion() == Accion.ATURDIDO || accion() == Accion.REMATADO; }
 
@@ -135,7 +152,11 @@ public abstract class EnemigoAbismo extends Monster {
         super.aiStep();
         Accion a = accion();
         tiempo++;
+        if (level().isClientSide && marcado() && tickCount % 3 == 0) {
+            level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getRandomX(0.7), getRandomY(), getRandomZ(0.7), 0, 0.03, 0);
+        }
         if (level().isClientSide || !isAlive()) return;
+        if (marca > 0 && --marca == 0) gastarMarca();
         if (frenado > 0) frenado--;
         if (campana > 0 && --campana == 0) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FRENO);
         // aturdido por la campana espera más entre ataques, pero los que ya ha empezado conservan su ritmo
@@ -206,6 +227,12 @@ public abstract class EnemigoAbismo extends Monster {
         }
     }
 
+    /** Un golpe que lanza por el aire no aturde a la vez: si no, el enemigo se quedaría clavado en vez de volar. */
+    public void perderAguante(Movimiento golpe, float cantidad) {
+        boolean vuela = !esPesado() && (golpe.reaccion == Movimiento.Reaccion.LANZAR || golpe.reaccion == Movimiento.Reaccion.BATEAR);
+        perderAguante(vuela ? Math.min(cantidad, Math.max(0, aguante() - 0.1F) * aguanteMaximo()) : cantidad, golpe.esFuerte());
+    }
+
     /** Desplaza, derriba o lanza según el golpe. Solo afecta a los enemigos ligeros. */
     public void reaccionar(Movimiento.Reaccion r, Player j) {
         if (r == Movimiento.Reaccion.NINGUNA || esPesado() || indefenso() || !isAlive() || accion() == Accion.ENRAIZADO) return;
@@ -218,8 +245,9 @@ public abstract class EnemigoAbismo extends Monster {
             }
             case DERRIBO -> iniciar(Accion.DERRIBADO);
             case LANZAR -> {
-                proyectar(fuera.scale(0.75).add(0, 0.62, 0), 24, j);
+                proyectar(fuera.scale(0.55).add(0, 0.62, 0), 24, j);
                 iniciar(Accion.LANZADO);
+                lanzadoPor = j;
             }
             case BATEAR -> {
                 proyectar(fuera.scale(1.35).add(0, 0.34, 0), 20, j);
@@ -234,23 +262,59 @@ public abstract class EnemigoAbismo extends Monster {
         hasImpulse = true;
         proyectado = ticks;
         proyectadoPor = j;
+        lanzadoPor = null;
+        bateado = false;
+    }
+
+    /** En el aire por obra del otro hermano: un golpe del Badajo lo convierte en proyectil. */
+    public boolean sePuedeBatear(Player j) {
+        return isAlive() && lanzadoPor != null && lanzadoPor != j
+                && (accion() == Accion.LANZADO || accion() == Accion.DERRIBADO && tiempo <= MARGEN_BATEO);
+    }
+
+    /** Lo dispara hacia donde mira el jugador. Devuelve al hermano que lo había lanzado. */
+    public Player batear(Player j) {
+        Player autor = lanzadoPor;
+        Vec3 d = Vec3.directionFromRotation(0, j.getYRot());
+        proyectar(d.scale(1.9).add(0, 0.24, 0), 22, j);
+        bateado = true;
+        arrollados.clear();
+        iniciar(Accion.LANZADO);
+        return autor;
+    }
+
+    private void arrollar() {
+        for (EnemigoAbismo e : level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.4),
+                e -> e != this && e.isAlive() && !arrollados.contains(e.getId()))) {
+            arrollados.add(e.getId());
+            chocar(e, DANO_BATEADO);
+            if (e.isAlive() && !e.esPesado() && !e.indefenso()) e.iniciar(Accion.DERRIBADO);
+        }
+        if (!horizontalCollision) return;
+        proyectado = 0;
+        bateado = false;
+        chocar(this, DANO_BATEADO);
     }
 
     private void comprobarChoque() {
+        if (bateado) {
+            arrollar();
+            return;
+        }
         EnemigoAbismo otro = level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(0.25),
                 e -> e != this && e.isAlive()).stream().findFirst().orElse(null);
         if (otro == null && !horizontalCollision) return;
         proyectado = 0;
         playSound(SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5F);
-        chocar(this);
-        if (otro != null) chocar(otro);
+        chocar(this, DANO_CHOQUE);
+        if (otro != null) chocar(otro, DANO_CHOQUE);
         setDeltaMovement(getDeltaMovement().multiply(0.2, 1, 0.2));
     }
 
-    private void chocar(EnemigoAbismo e) {
+    private void chocar(EnemigoAbismo e, float dano) {
         e.invulnerableTime = 0;
-        e.hurt(proyectadoPor != null ? damageSources().playerAttack(proyectadoPor) : damageSources().generic(), DANO_CHOQUE);
-        if (e.isAlive()) e.perderAguante(8, true);
+        e.hurt(proyectadoPor != null ? damageSources().playerAttack(proyectadoPor) : damageSources().generic(), dano);
+        if (e.isAlive()) e.perderAguante(dano > DANO_CHOQUE ? 22 : 8, true);
     }
 
     /** La campanada del Badajo lo frena; a los pesados, la mitad. */
@@ -259,6 +323,25 @@ public abstract class EnemigoAbismo extends Monster {
         esperaAtaque = Math.max(esperaAtaque, 12);
         getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(
                 new AttributeModifier(FRENO, esPesado() ? -0.3 : -0.6, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    /** Marca de las ánimas del Farol: la flecha explosiva la remata. */
+    public void marcar(ServerPlayer j) {
+        if (!isAlive()) return;
+        marca = TICKS_MARCA;
+        marcadoPor = j;
+        entityData.set(MARCADO, true);
+    }
+
+    public boolean marcado() { return entityData.get(MARCADO); }
+
+    /** Quita la marca y devuelve quién la puso. */
+    public ServerPlayer gastarMarca() {
+        ServerPlayer j = marcadoPor;
+        marca = 0;
+        marcadoPor = null;
+        entityData.set(MARCADO, false);
+        return j;
     }
 
     public boolean frenadoPorCampana() { return campana > 0; }

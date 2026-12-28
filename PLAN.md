@@ -19,8 +19,13 @@ avanza zona por zona. Los mundos normales no se tocan.
 
 ## Historia
 
-Dos hermanos, un sepulturero y una campanera, descienden para recuperar las almas de su pueblo,
+Dos hermanos, ambos hombres, un sepulturero y un campanero, descienden para recuperar las almas de su pueblo,
 vendidas en un pacto que uno de los dos oculta.
+
+El guion completo se escribe **antes de la fase 5**: Claude propone y el usuario corrige. Los mapas se
+construyen a partir de él. La fase 8 queda para escenas, voces, textos y música.
+
+Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nueva partida** empezará en él.
 
 ## Fases
 
@@ -28,13 +33,14 @@ vendidas en un pacto que uno de los dos oculta.
 |---|---|---|
 | 0 | Base técnica | Hecha |
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
-| 2 | Dos hermanos, cuatro armas y cooperación básica | En curso: 0.5.0 hecha, **sigue la 0.6.0** |
-| 3 | Almas y mejora de habilidades | Pendiente |
+| 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
+| 3 | Almas y mejora de habilidades | **Sigue** |
 | 4 | Cooperativo completo: puntos de control, reparto de almas, desconexiones | Pendiente |
+| – | Guion completo de la historia | Pendiente, antes de la 5 |
 | 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
 | 6 | Círculos 2 a 5 | Pendiente |
 | 7 | Círculos 6 a 9 | Pendiente |
-| 8 | Historia y ambientación | Pendiente |
+| 8 | Escenas, voces, textos y música | Pendiente |
 | 9 | Pulido | Pendiente |
 
 ## Fase 2: hermanos y armas
@@ -45,7 +51,7 @@ a la idea anterior de seis armas: se descartan las Cadenas del Barquero y las Es
 | | Primera arma (desde el inicio) | Segunda arma |
 |---|---|---|
 | **Sepulturero:** ágil, controla y protege | Segadora | Farol de Ánimas (círculo 2) |
-| **Campanera:** fuerte, aturde y destruye | Badajo, martillo de campana | Arco de Ceniza (círculo 3) |
+| **Campanero:** fuerte, aturde y destruye | Badajo, martillo de campana | Arco de Ceniza (círculo 3) |
 
 ### En combate
 
@@ -60,9 +66,9 @@ Los controles son los mismos con todas las armas; solo `R` cambia. Las armas se 
 
 Farol y Arco hacen menos daño de cerca. Combinaciones:
 
-- **Segadora + Badajo:** uno lanza al enemigo por el aire y la otra lo batea contra los demás.
+- **Segadora + Badajo:** uno lanza al enemigo por el aire y el otro lo batea contra los demás.
 - **Farol + Arco:** las ánimas marcan a un enemigo y la flecha explota con más fuerza.
-- **Pesados y jefes:** ella abre la guardia, él ataca y el remate es entre los dos.
+- **Pesados y jefes:** el Campanero abre la guardia, el Sepulturero ataca y el remate es entre los dos.
 
 ### Fuera del combate
 
@@ -78,7 +84,7 @@ Los círculos 8 y 9 mezclan las ocho funciones.
 ### Entregas
 
 - **0.5.0 (hecha):** menú y juego lineal, elegir hermano, Badajo, levantar al compañero, balanceo, campanas y primer nivel para dos.
-- **0.6.0:** Farol, Arco, sus funciones, ataques combinados y otro nivel.
+- **0.6.0 (hecha):** Farol, Arco, sus funciones, ataques combinados y segundo nivel de prueba, donde se recogen las dos armas.
 
 Los desbloqueos y mejoras por historia llegan al construir cada círculo.
 

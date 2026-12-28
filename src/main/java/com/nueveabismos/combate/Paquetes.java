@@ -28,12 +28,12 @@ public final class Paquetes {
 
     public enum Tipo {
         LIGERO, PESADO, REMATAR, CARGA_INICIO, CARGA_FIN, ESQUIVAR, VOLTERETA, ESPECIAL, FURIA, BLOQUEO_INICIO, BLOQUEO_FIN,
-        LEVANTAR_INICIO, LEVANTAR_FIN, SOLTAR;
+        LEVANTAR_INICIO, LEVANTAR_FIN, SOLTAR, ARMA1, ARMA2;
         private static final Tipo[] TODOS = values();
     }
 
     public enum Fuerza {
-        LEVE, FUERTE, PARRY, BLOQUEADO, REMATE;
+        LEVE, FUERTE, PARRY, BLOQUEADO, REMATE, COMBINADO;
         private static final Fuerza[] TODAS = values();
     }
 
@@ -74,11 +74,11 @@ public final class Paquetes {
         @Override public Type<Impacto> type() { return TIPO; }
     }
 
-    /** Servidor a su jugador: ticks que faltan para repetir el ataque especial. */
-    public record Espera(int ticks) implements CustomPacketPayload {
+    /** Servidor a su jugador: ticks que faltan para repetir el especial de un arma. */
+    public record Espera(int arma, int ticks) implements CustomPacketPayload {
         public static final Type<Espera> TIPO = new Type<>(NueveAbismos.id("espera"));
         static final StreamCodec<RegistryFriendlyByteBuf, Espera> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Espera::ticks, Espera::new);
+                ByteBufCodecs.VAR_INT, Espera::arma, ByteBufCodecs.VAR_INT, Espera::ticks, Espera::new);
         @Override public Type<Espera> type() { return TIPO; }
     }
 
@@ -123,7 +123,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("6");
+        var r = evento.registrar("7");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });

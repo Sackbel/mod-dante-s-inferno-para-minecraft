@@ -2,6 +2,7 @@ package com.nueveabismos.juego;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Paquetes;
@@ -19,11 +20,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.storage.PrimaryLevelData;
@@ -47,9 +50,11 @@ public final class Partida {
     public static final ResourceKey<DimensionType> DIMENSION = ResourceKey.create(Registries.DIMENSION_TYPE, NueveAbismos.id("abismo"));
     public static final ResourceKey<WorldPreset> MUNDO = ResourceKey.create(Registries.WORLD_PRESET, NueveAbismos.id("descenso"));
     private static final BlockPos ORIGEN = new BlockPos(0, 64, 0);
+    /** Cada nivel se construye en su propio sitio: así no hay que borrar el anterior. */
+    private static final int SEPARACION = 1000;
     private static final int JUGADORES = 2;
 
-    private static Nivel nivel;
+    private static Mapa nivel;
 
     private Partida() {}
 
@@ -80,7 +85,14 @@ public final class Partida {
         // evita el aviso de "mundo experimental" cada vez que se continúa la partida
         if (s.getWorldData() instanceof PrimaryLevelData datos) datos.withConfirmedWarning(true);
         s.setDifficultyLocked(true);
-        nivel = new Nivel(mundo, ORIGEN, Progreso.de(mundo), () -> activos(s));
+        abrirNivel(mundo);
+    }
+
+    private static void abrirNivel(ServerLevel mundo) {
+        MinecraftServer s = mundo.getServer();
+        Progreso p = Progreso.de(mundo);
+        BlockPos origen = ORIGEN.east(SEPARACION * p.nivel());
+        nivel = p.nivel() == 0 ? new Nivel(mundo, origen, p, () -> activos(s)) : new NivelDos(mundo, origen, p, () -> activos(s));
         nivel.construir();
         mundo.setDefaultSpawnPos(BlockPos.containing(nivel.puntoDeControl(0)), 0);
     }
@@ -98,6 +110,7 @@ public final class Partida {
         if (nivel == null) return;
         MinecraftServer s = evento.getServer();
         for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
+            if (nivel.segundasArmas() && Hermano.de(j) != Hermano.NINGUNO) j.setData(Registros.SEGUNDA, true);
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
@@ -160,9 +173,13 @@ public final class Partida {
         }
     }
 
-    static void reunir(List<ServerPlayer> jugadores) {
+    /** El progreso ya apunta al nivel siguiente: se construye y se lleva allí a los dos. */
+    static void siguienteNivel(List<ServerPlayer> jugadores) {
+        if (nivel == null || jugadores.isEmpty()) return;
+        abrirNivel(jugadores.get(0).server.overworld());
         for (ServerPlayer j : jugadores) {
             Combate.detener(j);
+            j.setHealth(j.getMaxHealth());
             colocar(j);
         }
     }
@@ -186,16 +203,16 @@ public final class Partida {
         return true;
     }
 
-    /** El inventario no existe como tal: solo el arma propia, siempre en la mano. */
+    /** El inventario no existe como tal: solo las armas propias, en los dos primeros huecos, y una en la mano. */
     public static void equipar(ServerPlayer j) {
         Inventory inv = j.getInventory();
         Hermano h = Hermano.de(j);
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            boolean propia = i == 0 && h.arma != null;
-            if (propia && !inv.getItem(0).is(h.arma.objeto())) inv.setItem(0, h.arma.objeto().getDefaultInstance());
-            else if (!propia && !inv.getItem(i).isEmpty()) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+            Arma a = i == 0 ? h.arma : i == 1 && j.getData(Registros.SEGUNDA) ? h.segunda : null;
+            if (a != null && !inv.getItem(i).is(a.objeto())) inv.setItem(i, a.objeto().getDefaultInstance());
+            else if (a == null && !inv.getItem(i).isEmpty()) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
         }
-        if (inv.selected != 0) {
+        if (inv.selected > (h.segunda != null && j.getData(Registros.SEGUNDA) ? 1 : 0)) {
             inv.selected = 0;
             j.connection.send(new ClientboundSetCarriedItemPacket(0));
         }
@@ -209,10 +226,22 @@ public final class Partida {
         if (evento.getEntity() instanceof Player j && es(j.level())) evento.setCanceled(true);
     }
 
-    /** Cada zona crea sus enemigos: los que quedaron guardados de otra sesión sobran. */
+    /** Cada zona crea sus enemigos y objetos: los que quedaron guardados de otra sesión sobran. */
     @SubscribeEvent
     static void alAparecer(EntityJoinLevelEvent evento) {
-        if (evento.loadedFromDisk() && evento.getEntity() instanceof EnemigoAbismo && es(evento.getLevel())) evento.setCanceled(true);
+        if (evento.loadedFromDisk() && (evento.getEntity() instanceof EnemigoAbismo || evento.getEntity() instanceof ItemEntity) && es(evento.getLevel())) evento.setCanceled(true);
+    }
+
+    // --- Fuego ------------------------------------------------------------------------------
+
+    /** Bloques que prende una flecha de ceniza. */
+    public static boolean prende(BlockState s) {
+        return s.is(Registros.ZARZA.get()) || s.is(Registros.BRASERO.get());
+    }
+
+    public static void flechazo(ServerPlayer j, BlockPos p) {
+        j.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.05);
+        if (nivel != null) nivel.flechazo(p);
     }
 
     // --- Campanas --------------------------------------------------------------------------

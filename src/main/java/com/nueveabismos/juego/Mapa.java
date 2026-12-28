@@ -1,0 +1,282 @@
+package com.nueveabismos.juego;
+
+import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Caidos;
+import com.nueveabismos.entidad.EnemigoAbismo;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Base de los niveles: un camino recto hacia +Z sobre el vacío, dividido en zonas que son puntos de control.
+ * Las coordenadas son relativas al origen; se camina sobre y = 0.
+ */
+public abstract class Mapa {
+    /** Hueco que se cierra con una reja. */
+    public interface Hueco { int[] c(); }
+
+    protected final ServerLevel mundo;
+    protected final BlockPos origen;
+    protected final Progreso progreso;
+    protected final Supplier<List<ServerPlayer>> jugadores;
+    protected final RandomSource azar = RandomSource.create(9);
+    protected final List<EnemigoAbismo> enemigos = new ArrayList<>();
+    protected int reloj, oleada;
+    protected boolean pelea;
+    private int espera;
+
+    protected Mapa(ServerLevel mundo, BlockPos origen, Progreso progreso, Supplier<List<ServerPlayer>> jugadores) {
+        this.mundo = mundo;
+        this.origen = origen;
+        this.progreso = progreso;
+        this.jugadores = jugadores;
+    }
+
+    public abstract void construir();
+    /** Deja la zona actual como recién alcanzada. */
+    public abstract void reiniciarZona();
+    protected abstract void avanzarZona(List<ServerPlayer> todos);
+    /** Crea la oleada pedida, o devuelve false si ya no quedan. */
+    protected abstract boolean oleada(int numero);
+    protected abstract void peleaGanada(List<ServerPlayer> todos);
+    /** Indicación para ese jugador, o null. */
+    protected abstract Component pista(ServerPlayer j, List<ServerPlayer> todos);
+    protected abstract int inicio(int zona);
+    /** Si a estas alturas cada hermano ya debe tener su segunda arma. */
+    public boolean segundasArmas() { return false; }
+
+    /** Una campana suena o una flecha de ceniza se clava en esa posición, relativa al origen. */
+    public void campana(BlockPos p) {}
+    public void flecha(BlockPos p) {}
+
+    final void sonar(BlockPos absoluta) { campana(absoluta.subtract(origen)); }
+    final void flechazo(BlockPos absoluta) { flecha(absoluta.subtract(origen)); }
+
+    public final int zona() { return progreso.zona(); }
+    public final boolean peleando() { return pelea; }
+    public final List<EnemigoAbismo> enemigos() { return enemigos; }
+    public final boolean abierto(Hueco p) { return mundo.getBlockState(origen.offset(p.c()[0], p.c()[1], p.c()[2])).isAir(); }
+
+    public final Vec3 puntoDeControl(int lado) { return local(0.5 + lado * 1.5, 1, inicio(zona()) + 0.5); }
+
+    /** Cada hermano en su lado. */
+    final Vec3 puntoDeControl(ServerPlayer j) {
+        return puntoDeControl(switch (Hermano.de(j)) { case SEPULTURERO -> -1; case CAMPANERO -> 1; default -> 0; });
+    }
+
+    protected final Vec3 local(double x, double y, double z) { return new Vec3(origen.getX() + x, origen.getY() + y, origen.getZ() + z); }
+    protected final double z(ServerPlayer j) { return j.getZ() - origen.getZ(); }
+
+    // --- Avance ----------------------------------------------------------------------------
+
+    public final void tick() {
+        reloj++;
+        List<ServerPlayer> todos = jugadores.get();
+        if (todos.isEmpty()) return;
+        if (pelea) pelear(todos);
+        else avanzarZona(todos);
+        if (!pelea && reloj % 30 == 0) {
+            for (ServerPlayer j : todos) {
+                Component p = Caidos.caido(j) ? null : pista(j, todos);
+                if (p != null) j.displayClientMessage(p, true);
+            }
+        }
+    }
+
+    protected static Component texto(String pista) { return pista == null ? null : Component.translatable("pista.nueveabismos." + pista); }
+
+    /** A partir del abismo nadie avanza solo. */
+    protected static boolean juntos(List<ServerPlayer> todos) { return todos.size() >= 2; }
+
+    protected void avanzar(int zona, List<ServerPlayer> todos, String nombre) {
+        progreso.avanzar(zona);
+        for (ServerPlayer j : todos) if (!Caidos.caido(j)) j.setHealth(j.getMaxHealth());
+        titulo(todos, nombre);
+    }
+
+    protected boolean pisada(List<ServerPlayer> todos, BlockPos losa) {
+        AABB zona = new AABB(origen.offset(losa)).inflate(0.6, 0.3, 0.6);
+        boolean si = todos.stream().anyMatch(j -> !Caidos.caido(j) && zona.contains(j.position()));
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                BlockPos p = origen.offset(losa).offset(x, -1, z);
+                BlockState s = mundo.getBlockState(p);
+                if (!s.is(Registros.LOSA.get()) || s.getValue(Losa.PULSADA) == si) continue;
+                mundo.setBlock(p, s.setValue(Losa.PULSADA, si), Block.UPDATE_CLIENTS);
+                if (x == 0 && z == 0 && si) sonido(losa.getX(), 1, losa.getZ(), SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, 1, 0.5F);
+            }
+        }
+        return si;
+    }
+
+    // --- Peleas ----------------------------------------------------------------------------
+
+    protected final void empezarPelea(Hueco detras) {
+        pelea = true;
+        oleada = 0;
+        espera = 20;
+        cerrar(detras);
+    }
+
+    private void pelear(List<ServerPlayer> todos) {
+        enemigos.removeIf(e -> {
+            if (e.isAlive() && e.getY() < origen.getY() - 6) e.discard();
+            return !e.isAlive() || e.isRemoved();
+        });
+        if (!enemigos.isEmpty() || --espera > 0) return;
+        espera = 30;
+        if (oleada(++oleada)) return;
+        pelea = false;
+        peleaGanada(todos);
+    }
+
+    protected final void limpiarPelea() {
+        enemigos.forEach(EnemigoAbismo::discard);
+        enemigos.clear();
+        pelea = false;
+    }
+
+    protected void aparecer(EntityType<? extends EnemigoAbismo> tipo, int z, int cuantos) {
+        for (int i = 0; i < cuantos; i++) {
+            EnemigoAbismo e = tipo.create(mundo);
+            if (e == null) continue;
+            Vec3 p = local(0.5 + (i - (cuantos - 1) / 2.0) * 4.5, 1, z + 0.5 + (i % 2) * 2);
+            e.moveTo(p.x, p.y, p.z, 180, 0);
+            e.setPersistenceRequired();
+            mundo.addFreshEntity(e);
+            enemigos.add(e);
+            mundo.sendParticles(ParticleTypes.SOUL, p.x, p.y + 1, p.z, 25, 0.4, 0.8, 0.4, 0.05);
+        }
+        sonido(0, 1, z, SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
+    }
+
+    /** Luz del final: cuando los dos están en ella, se pasa al nivel siguiente. */
+    protected final void salida(List<ServerPlayer> todos, double z, int siguiente) {
+        Vec3 s = local(0.5, 1, z);
+        if (reloj % 4 == 0) mundo.sendParticles(ParticleTypes.END_ROD, s.x, s.y + 1.5, s.z, 4, 0.5, 1.2, 0.5, 0.01);
+        if (!juntos(todos) || todos.stream().anyMatch(j -> Caidos.caido(j) || j.distanceToSqr(s) > 9)) return;
+        progreso.cambiarNivel(siguiente);
+        Partida.siguienteNivel(todos);
+    }
+
+    protected static void titulo(List<ServerPlayer> todos, String nombre) {
+        String clave = "nivel.nueveabismos." + nombre;
+        for (ServerPlayer j : todos) {
+            j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
+            j.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(clave + ".sub")));
+            j.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(clave)));
+        }
+    }
+
+    // --- Construcción ----------------------------------------------------------------------
+
+    protected void sonido(double x, double y, double z, SoundEvent s, float volumen, float tono) {
+        Vec3 p = local(x, y, z);
+        mundo.playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono);
+    }
+
+    protected final void abrir(Hueco p) {
+        if (abierto(p)) return;
+        poner(p, true);
+        sonido((p.c()[0] + p.c()[3]) / 2.0, 2, p.c()[2], SoundEvents.IRON_DOOR_OPEN, 1.6F, 0.5F);
+    }
+
+    protected final void cerrar(Hueco p) {
+        poner(p, false);
+        sonido((p.c()[0] + p.c()[3]) / 2.0, 2, p.c()[2], SoundEvents.IRON_DOOR_CLOSE, 1.6F, 0.5F);
+    }
+
+    protected final void poner(Hueco p, boolean abierto) {
+        rellenar(p.c(), abierto ? Blocks.AIR.defaultBlockState() : Registros.REJA.get().defaultBlockState());
+    }
+
+    protected void rellenar(int[] c, BlockState s) { caja(c[0], c[1], c[2], c[3], c[4], c[5], s); }
+
+    protected void caja(int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) bloque(x, y, z, s);
+    }
+
+    protected void bloque(int x, int y, int z, BlockState s) {
+        mundo.setBlock(origen.offset(x, y, z), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    protected BlockState piedra() {
+        return (switch (azar.nextInt(9)) {
+            case 0, 1 -> Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS;
+            case 2 -> Blocks.BLACKSTONE;
+            default -> Blocks.POLISHED_BLACKSTONE_BRICKS;
+        }).defaultBlockState();
+    }
+
+    protected BlockState suelo() {
+        return (switch (azar.nextInt(10)) {
+            case 0, 1 -> Blocks.CRACKED_DEEPSLATE_TILES;
+            case 2 -> Blocks.COBBLED_DEEPSLATE;
+            case 3 -> Blocks.SOUL_SOIL;
+            default -> Blocks.DEEPSLATE_TILES;
+        }).defaultBlockState();
+    }
+
+    /** Suelo grueso y roto por debajo, muros laterales con pilares y faroles de almas. */
+    protected void sala(int z0, int z1, int ancho, int alto) {
+        for (int x = -ancho; x <= ancho; x++) {
+            for (int z = z0; z <= z1; z++) {
+                bloque(x, 0, z, suelo());
+                int fondo = 2 + azar.nextInt(3);
+                for (int y = 1; y <= fondo; y++) bloque(x, -y, z, piedra());
+            }
+        }
+        for (int z = z0; z <= z1; z++) {
+            boolean pilar = (z - z0) % 5 == 2;
+            int h = pilar ? alto : alto - 2 - azar.nextInt(2);
+            for (int lado = -1; lado <= 1; lado += 2) {
+                for (int y = 1; y <= h; y++) bloque(lado * ancho, y, z, piedra());
+                if (!pilar) continue;
+                for (int y = 1; y <= 4; y++) bloque(lado * (ancho - 1), y, z, Blocks.BASALT.defaultBlockState());
+                bloque(lado * (ancho - 1), 5, z, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+                bloque(lado * (ancho - 1), 6, z, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+            }
+        }
+        if (z0 == 0) for (int x = -ancho; x <= ancho; x++) for (int y = 1; y < alto; y++) bloque(x, y, 0, piedra());
+    }
+
+    protected void muro(int z, int ancho) {
+        for (int x = -ancho; x <= ancho; x++) {
+            int h = 7 + azar.nextInt(2);
+            for (int y = 1; y <= h; y++) bloque(x, y, z, piedra());
+        }
+        for (int lado : new int[] {-5, 5}) for (int s : new int[] {-1, 1}) {
+            bloque(lado, 1, z + s, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+            bloque(lado, 2, z + s, Blocks.SOUL_LANTERN.defaultBlockState());
+        }
+    }
+
+    protected void losa(BlockPos p) {
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) bloque(p.getX() + x, 0, p.getZ() + z, Registros.LOSA.get().defaultBlockState());
+    }
+
+    protected void tumba(int x, int z) {
+        bloque(x, 1, z, Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState());
+        bloque(x, 2, z, Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+        bloque(x, 0, z - 1, Blocks.SOUL_SOIL.defaultBlockState());
+    }
+}

@@ -2,10 +2,10 @@ package com.nueveabismos.client;
 
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
-import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.juego.Partida;
+import java.util.Arrays;
 import java.util.Set;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.HttpUtil;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -37,7 +38,8 @@ final class Interfaz {
             VanillaGuiLayers.EXPERIENCE_LEVEL, VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL,
             VanillaGuiLayers.AIR_LEVEL, VanillaGuiLayers.SELECTED_ITEM_NAME, VanillaGuiLayers.EFFECTS, VanillaGuiLayers.CROSSHAIR);
     private static float vidaMostrada = 1;
-    private static int espera;
+    /** Ticks que faltan para repetir el especial de cada arma. */
+    private static final int[] ESPERAS = new int[Arma.values().length];
     private static boolean publicada;
 
     private Interfaz() {}
@@ -48,7 +50,7 @@ final class Interfaz {
         bus.addListener((ToastAddEvent e) -> { if (enPartida()) e.setCanceled(true); });
         bus.addListener(Interfaz::abrirPantalla);
         bus.addListener(Interfaz::tick);
-        Paquetes.alRecibirEspera = p -> espera = p.ticks();
+        Paquetes.alRecibirEspera = p -> ESPERAS[Math.floorMod(p.arma(), ESPERAS.length)] = p.ticks();
         Paquetes.alRecibirCaido = Interfaz::caido;
         Paquetes.alRecibirElegir = p -> {
             Minecraft mc = Minecraft.getInstance();
@@ -64,7 +66,7 @@ final class Interfaz {
 
     static void limpiar() {
         Caidos.CLIENTE.clear();
-        espera = 0;
+        Arrays.fill(ESPERAS, 0);
         publicada = false;
         vidaMostrada = 1;
     }
@@ -78,7 +80,7 @@ final class Interfaz {
 
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
-        if (espera > 0) espera--;
+        for (int i = 0; i < ESPERAS.length; i++) if (ESPERAS[i] > 0) ESPERAS[i]--;
         Caidos.CLIENTE.replaceAll((id, p) -> p.quedan() > 0 && p.progreso() == 0
                 ? new Paquetes.Caido(p.entidad(), p.quedan() - 1, 0) : p);
         // la partida se abre sola en la red local, para que el hermano pueda entrar
@@ -104,10 +106,13 @@ final class Interfaz {
         Arma arma = Arma.de(j);
         if (arma != null) {
             vidaMostrada = Mth.lerp(Math.min(1, reloj.getRealtimeDeltaTicks() * 0.3F), vidaMostrada, j.getHealth() / j.getMaxHealth());
-            g.fill(7, h - 29, 29, h - 7, FONDO);
-            g.renderOutline(7, h - 29, 22, 22, espera > 0 ? 0xFF5A5448 : arma == Arma.BADAJO ? ORO : VERDE);
-            g.renderItem(j.getMainHandItem(), 10, h - 26);
-            if (espera > 0) g.fill(8, h - 8 - Math.round(20F * espera / Combate.ESPERA_CAMPANADA), 28, h - 8, 0xC0101418);
+            arma(g, j.getMainHandItem(), arma, h - 29, true);
+            int otro = j.getInventory().selected == 0 ? 1 : 0;
+            ItemStack guardada = j.getInventory().getItem(otro);
+            if (Arma.de(guardada) != null) {
+                arma(g, guardada, Arma.de(guardada), h - 55, false);
+                g.drawString(mc.font, mc.options.keyHotbarSlots[otro].getTranslatedKeyMessage(), 33, h - 48, 0xFFC9C2B2);
+            }
             barra(g, MARGEN, h - 28, ANCHO_VIDA, 8, vidaMostrada, vidaMostrada < 0.3F ? ROJO_CLARO : ROJO);
         }
         // bajo la fila de almas del compañero
@@ -116,6 +121,10 @@ final class Interfaz {
             if (o == j || Arma.de(o) == null) continue;
             barra(g, 8, y, 70, 4, o.getHealth() / o.getMaxHealth(), Caidos.caido(o) ? 0xFF6B6257 : ROJO);
             y += 8;
+        }
+        if (Controles.apuntando(j) && !Caidos.caido(j)) {
+            g.fill(w / 2 - 2, h / 2 - 2, w / 2 + 2, h / 2 + 2, 0x90101418);
+            g.fill(w / 2 - 1, h / 2 - 1, w / 2 + 1, h / 2 + 1, HUESO);
         }
         Paquetes.Caido yo = Caidos.CLIENTE.get(j.getId());
         if (yo != null) {
@@ -140,6 +149,20 @@ final class Interfaz {
             centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Controles.ESQUIVAR.getTranslatedKeyMessage()), h / 2 + 34, HUESO);
         } else if (Gancho.cercana() != null && Fijado.objetivo() == null) {
             centrado(g, mc, Component.translatable("hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
+        }
+    }
+
+    /** Recuadro de un arma con la espera de su especial. */
+    private static void arma(GuiGraphics g, ItemStack objeto, Arma a, int y, boolean enMano) {
+        int espera = ESPERAS[a.ordinal()];
+        g.fill(7, y, 29, y + 22, FONDO);
+        g.renderOutline(7, y, 22, 22, espera > 0 || !enMano ? 0xFF5A5448 : a == Arma.BADAJO || a == Arma.ARCO ? ORO : VERDE);
+        g.renderItem(objeto, 10, y + 3);
+        if (espera > 0 && a.espera() > 0) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(8, y + 21 - Math.round(20F * espera / a.espera()), 28, y + 21, 0xC0101418);
+            g.pose().popPose();
         }
     }
 
