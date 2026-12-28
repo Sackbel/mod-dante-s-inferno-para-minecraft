@@ -18,7 +18,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.20.0) | Círculo 1: los dos jefes menores (peleas 11 y 19) | Opus |
 | Sí (0.21.0) | Círculo 1: escenas y conversaciones | Opus |
 | Sí (0.22.0) | Círculo 1: jefe | Opus |
-| | Círculo 1: repaso (recorrido completo automático, dificultad, duración, fluidez) | Sonnet |
+| Omitida | Círculo 1: repaso (recorrido completo automático, dificultad, duración, fluidez). Omitida a petición del usuario (28-12-2026) | Sonnet |
 | | Añadir aquí las piezas del círculo 2, ajustadas a lo aprendido en el 1. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
@@ -38,6 +38,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a mano entre medias.
 
+- El repaso del primer círculo se omitió: no hay recorrido automático completo de una sola vez, ni revisión de la curva de dificultad, la duración o la fluidez. Verlo en el pulido final.
 - Fluidez en un PC con gráficos integrados. Aquí el prólogo va más lento que los niveles de prueba.
 - Sonido de todo el juego: aquí no se oye.
 - Dos PC de verdad en LAN.
