@@ -10,6 +10,7 @@ import com.nueveabismos.juego.Dificultad;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -18,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
@@ -39,8 +41,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** Base de los enemigos del mod: ataques anunciados, aguante, aturdimiento, remate y reacciones a los golpes. */
 public abstract class EnemigoAbismo extends Monster {
-    /** Solo ATAQUE_IMPARABLE se anuncia en rojo, y solo deben usarlo enemigos pesados, élites y jefes. */
-    public enum Accion { NINGUNA, ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE, TAMBALEO, ATURDIDO, REMATADO, DERRIBADO, LANZADO, ENRAIZADO }
+    /** Solo ATAQUE_IMPARABLE y CARGA se anuncian en rojo, y solo deben usarlos enemigos pesados, élites y jefes. */
+    public enum Accion {
+        NINGUNA, ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE, TAMBALEO, ATURDIDO, REMATADO, DERRIBADO, LANZADO, ENRAIZADO,
+        ATAQUE_DOBLE, CARGA, SURGIR
+    }
 
     private static final Accion[] ACCIONES = Accion.values();
     private static final EntityDataAccessor<Byte> ACCION =
@@ -53,6 +58,10 @@ public abstract class EnemigoAbismo extends Monster {
     private static final double SALTO_MARCA = 7;
     /** Ticks en el suelo en los que aún se puede batear a quien ha lanzado el otro hermano. */
     private static final int MARGEN_BATEO = 8;
+    /** Sale de la tierra sin poder recibir daño ni atacar. */
+    public static final int TICKS_SURGIR = 24;
+    /** Entre los golpes de dos enemigos al mismo hermano: siempre da tiempo a responder a los dos. */
+    public static final int SEPARACION = 10;
     private static final int TICKS_TAMBALEO = 14, TICKS_ATURDIDO = 90, TICKS_DERRIBADO = 28, TICKS_ENRAIZADO = 120,
             ESPERA_AGUANTE = 60;
     private static final float DANO_AGUANTE_PARRY = 16, DANO_CHOQUE = 6, DANO_BATEADO = 16, DANO_ARROLLAR = 10;
@@ -77,8 +86,12 @@ public abstract class EnemigoAbismo extends Monster {
     /** Ticks que le quedan bajo el efecto de la campanada. */
     private int campana;
     private static final ResourceLocation FRENO = NueveAbismos.id("campanada");
-    /** Solo cliente: sacudida visual de cada golpe recibido. */
-    public final AnimationState sacudida = new AnimationState();
+    // Solo cliente: animaciones en curso
+    public final AnimationState reposo = new AnimationState(), gesto = new AnimationState(), sacudida = new AnimationState(), muerte = new AnimationState();
+    /** Si murió derribado o por el aire: ya no tiene que caer. */
+    public boolean murioTumbado;
+    /** Hasta cuándo se queda clavado en su postura por la fuerza del último golpe. */
+    public float retenido;
 
     protected EnemigoAbismo(EntityType<? extends EnemigoAbismo> tipo, Level nivel) { super(tipo, nivel); }
 
@@ -102,8 +115,17 @@ public abstract class EnemigoAbismo extends Monster {
     /** Ataque que elige a esa distancia cuando le toca el turno, o null para seguir acercándose. */
     public abstract Accion elegirAtaque(double distancia);
     public abstract int almas();
-    /** El cliente la usa para arrancar la animación correspondiente. */
-    protected void alCambiarAccion(Accion accion) {}
+    /** Ticks en los que golpea ese ataque. */
+    protected int[] golpes(Accion ataque) { return new int[] {ticksAviso(ataque)}; }
+    /** Tick del próximo golpe del ataque en curso, o -1 si ya no queda ninguno. */
+    public int proximoGolpe() {
+        if (estaAtacando()) for (int g : golpes(accion())) if (g >= tiempo) return g;
+        return -1;
+    }
+    /** Lo que tarda en desaparecer tras morir. */
+    public int ticksMuerte() { return 32; }
+    /** A qué distancia deja de acercarse cuando le toca atacar. */
+    protected double seDetieneA() { return 2; }
 
     /** Los pesados no se derriban, ni se lanzan, ni se tambalean con golpes normales. */
     public boolean esPesado() { return false; }
@@ -136,7 +158,8 @@ public abstract class EnemigoAbismo extends Monster {
         super.onSyncedDataUpdated(clave);
         if (ACCION.equals(clave) && level().isClientSide) {
             tiempo = 0;
-            alCambiarAccion(accion());
+            // el remate continúa el aturdimiento
+            if (accion() != Accion.REMATADO || !gesto.isStarted()) gesto.start(tickCount);
         }
     }
 
@@ -145,13 +168,32 @@ public abstract class EnemigoAbismo extends Monster {
     /** De 0 (a punto de caer) a 1 (entero). */
     public float aguante() { return entityData.get(AGUANTE); }
     public boolean estaAtacando() {
-        return accion() == Accion.ATAQUE || accion() == Accion.ATAQUE_LARGO || accion() == Accion.ATAQUE_IMPARABLE;
+        return switch (accion()) { case ATAQUE, ATAQUE_LARGO, ATAQUE_DOBLE, ATAQUE_IMPARABLE, CARGA -> true; default -> false; };
     }
-    public boolean atacaImparable() { return accion() == Accion.ATAQUE_IMPARABLE; }
+    public boolean atacaImparable() { return accion() == Accion.ATAQUE_IMPARABLE || accion() == Accion.CARGA; }
+    public boolean surgiendo() { return accion() == Accion.SURGIR; }
     /** Un pesado que ya está siendo rematado: el otro hermano aún puede sumarse. */
     public boolean admiteOtroRemate() { return isAlive() && esPesado() && accion() == Accion.REMATADO && tiempo <= Combate.VENTANA_REMATE_DOBLE; }
     public boolean sePuedeRematar() { return isAlive() && accion() == Accion.ATURDIDO; }
-    private boolean indefenso() { return accion() == Accion.ATURDIDO || accion() == Accion.REMATADO; }
+    protected boolean indefenso() { return accion() == Accion.ATURDIDO || accion() == Accion.REMATADO; }
+
+    /** Entra en la pelea saliendo de la tierra. */
+    public void surgir() {
+        iniciar(Accion.SURGIR);
+        Efecto.sobre(this, Efecto.Clase.TIERRA, getBbWidth() / 0.7F);
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource fuente) {
+        return super.isInvulnerableTo(fuente) || surgiendo() && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) reposo.startIfStopped(tickCount);
+        else if ((tickCount + getId()) % 10 == 0) repartirse();
+    }
 
     public void iniciar(Accion accion) {
         // Solo un ataque propio reinicia la espera: si no, golpearlo sin parar lo dejaría indefenso.
@@ -180,11 +222,12 @@ public abstract class EnemigoAbismo extends Monster {
             comprobarChoque();
         }
         switch (a) {
-            case ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE -> {
-                if (tiempo <= ticksAviso(a) - 3 && getTarget() != null) mirar(getTarget(), 25);
+            case ATAQUE, ATAQUE_LARGO, ATAQUE_DOBLE, ATAQUE_IMPARABLE, CARGA -> {
+                if (tiempo <= proximoGolpe() - 3 && getTarget() != null) mirar(getTarget(), 25);
                 tickAtaque(a, tiempo);
                 if (accion() == a && tiempo >= ticksAtaque(a)) iniciar(Accion.NINGUNA);
             }
+            case SURGIR -> { if (tiempo >= TICKS_SURGIR) iniciar(Accion.NINGUNA); }
             case TAMBALEO -> { if (tiempo >= TICKS_TAMBALEO) iniciar(Accion.NINGUNA); }
             case DERRIBADO -> { if (tiempo >= TICKS_DERRIBADO) iniciar(Accion.NINGUNA); }
             case LANZADO -> { if (tiempo > 3 && onGround() || tiempo > 60) iniciar(Accion.DERRIBADO); }
@@ -211,6 +254,12 @@ public abstract class EnemigoAbismo extends Monster {
         yBodyRot = yHeadRot = getYRot();
     }
 
+    /** Empujón hacia delante durante un ataque. */
+    protected void avanzar(double fuerza) {
+        Vec3 frente = Vec3.directionFromRotation(0, getYRot()).scale(fuerza);
+        setDeltaMovement(frente.x, getDeltaMovement().y, frente.z);
+    }
+
     /** Golpea a los jugadores dentro del alcance y el arco. Devuelve si alcanzó a alguno. */
     protected boolean golpear(float alcance, float arco, float multiplicador) {
         boolean acierto = false;
@@ -221,12 +270,31 @@ public abstract class EnemigoAbismo extends Monster {
         return acierto;
     }
 
+    /** Si un hermano tiene a muchos más encima, alguno se va con el otro. */
+    private void repartirse() {
+        if (accion() != Accion.NINGUNA || !(getTarget() instanceof Player presa)) return;
+        List<? extends Player> otras = level().players().stream()
+                .filter(j -> j != presa && j.isAlive() && canAttack(j) && j.canBeSeenAsEnemy() && distanceTo(j) < Math.min(20, distanceTo(presa) + 13)).toList();
+        if (otras.isEmpty()) return;
+        int peso = esPesado() ? 2 : 1;
+        for (Player otra : otras) {
+            if (encima(presa) - encima(otra) <= peso || !hasLineOfSight(otra)) continue;
+            setTarget(otra);
+            return;
+        }
+    }
+
+    private int encima(Player j) {
+        return level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(24), e -> e.isAlive() && e.getTarget() == j)
+                .stream().mapToInt(e -> e.esPesado() ? 2 : 1).sum();
+    }
+
     // --- Reacciones ------------------------------------------------------------------------
 
     /** @param fuerte los golpes fuertes interrumpen, salvo a los pesados o durante un ataque imparable */
     public void perderAguante(float cantidad, boolean fuerte) {
         ultimoGolpe = tickCount;
-        if (indefenso()) return;
+        if (indefenso() || surgiendo()) return;
         float queda = aguante() - cantidad / aguanteMaximo();
         entityData.set(AGUANTE, Math.max(0, queda));
         if (queda <= 0.001F) {
@@ -249,7 +317,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Desplaza, derriba o lanza según el golpe. Solo afecta a los enemigos ligeros. */
     public void reaccionar(Movimiento.Reaccion r, Player j) {
-        if (r == Movimiento.Reaccion.NINGUNA || esPesado() || indefenso() || !isAlive() || accion() == Accion.ENRAIZADO) return;
+        if (r == Movimiento.Reaccion.NINGUNA || esPesado() || indefenso() || surgiendo() || !isAlive() || accion() == Accion.ENRAIZADO) return;
         Vec3 fuera = position().subtract(j.position()).multiply(1, 0, 1).normalize();
         switch (r) {
             case LATERAL -> {
@@ -376,7 +444,17 @@ public abstract class EnemigoAbismo extends Monster {
                         Efecto.en((ServerLevel) level(), Efecto.Clase.ANIMAS, e.getBoundingBox().getCenter(), 10);
                     });
         }
+        if (level().isClientSide && !muerte.isStarted()) {
+            murioTumbado = accion() == Accion.DERRIBADO || accion() == Accion.LANZADO;
+            muerte.start(tickCount);
+        }
         super.die(fuente);
+    }
+
+    /** Cae y se hunde en la tierra, en vez de volcarse y esfumarse. */
+    @Override
+    protected void tickDeath() {
+        if (++deathTime >= ticksMuerte() && !level().isClientSide && !isRemoved()) remove(RemovalReason.KILLED);
     }
 
     /** Quita la marca y devuelve quién la puso. */
@@ -396,7 +474,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** La Segadora clavada echa raíces y sujeta a los enemigos ligeros. */
     public void enraizar() {
-        if (esPesado() || indefenso() || !isAlive()) return;
+        if (esPesado() || indefenso() || surgiendo() || !isAlive()) return;
         proyectado = 0;
         setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
         iniciar(Accion.ENRAIZADO);
@@ -408,6 +486,9 @@ public abstract class EnemigoAbismo extends Monster {
     private void raices() {
         Efecto.sobre(this, Efecto.Clase.RAICES, 1);
     }
+
+    /** Un pesado a la carrera se lo lleva por delante. */
+    void arrollado() { if (!indefenso() && !surgiendo() && accion() != Accion.DERRIBADO && accion() != Accion.LANZADO) iniciar(Accion.DERRIBADO); }
 
     public void sufrirParry(Player j) {
         if (accion() == Accion.REMATADO) return;
@@ -428,10 +509,14 @@ public abstract class EnemigoAbismo extends Monster {
         }
     }
 
-    /** Rodea a la presa y ataca por turnos: solo dos enemigos a la vez contra el mismo jugador. */
+    /**
+     * Rodea a la presa y ataca por turnos: solo unos pocos a la vez contra el mismo jugador, y nunca con dos golpes juntos.
+     * Los dos más próximos esperan de cerca y los demás, en un corro más amplio.
+     */
     private class Acechar extends Goal {
-        private int recalcular, cambioLado;
+        private int recalcular, cambioLado, contar;
         private float lado = 0.5F;
+        private boolean delante = true;
 
         Acechar() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
 
@@ -451,34 +536,56 @@ public abstract class EnemigoAbismo extends Monster {
             if (o == null || isImmobile()) return;
             getLookControl().setLookAt(o, 30, 30);
             double distancia = distanceTo(o) - getBbWidth() / 2 + 0.35;
-            boolean turno = esperaAtaque <= 0 && atacantesDe(o) < dificultad.atacantes;
-            if (!turno && distancia < 5.5 && hasLineOfSight(o)) {
-                rodear(o, distancia);
+            if (--contar <= 0) {
+                contar = 10;
+                delante = companeros(o).stream().filter(e -> e.distanceToSqr(o) < distanceToSqr(o)).count() < 2;
+            }
+            boolean turno = esperaAtaque <= 0 && companeros(o).stream().filter(EnemigoAbismo::estaAtacando).count() < dificultad.atacantes;
+            double[] corro = corro(delante);
+            if (!turno && distancia < corro[1] + 1.9 && hasLineOfSight(o)) {
+                rodear(o, distancia, corro);
                 return;
             }
-            if (distancia < 2) getNavigation().stop();
+            if (distancia < seDetieneA()) getNavigation().stop();
             else if (--recalcular <= 0) {
                 recalcular = 6;
                 getNavigation().moveTo(o, distancia > 7 || turno ? 1.35 : 1);
             }
             if (!turno || !hasLineOfSight(o)) return;
             Accion a = elegirAtaque(distancia);
-            if (a != null) iniciar(a);
+            if (a != null && cabe(o, a)) iniciar(a);
         }
 
-        private void rodear(LivingEntity o, double distancia) {
+        private void rodear(LivingEntity o, double distancia, double[] corro) {
             getNavigation().stop();
             if (--cambioLado <= 0) {
                 cambioLado = 25 + random.nextInt(35);
                 lado = random.nextBoolean() ? 0.9F : -0.9F;
             }
             lookAt(o, 30, 30);
-            getMoveControl().strafe(distancia > 3.6 ? 0.8F : distancia < 2.7 ? -0.9F : 0, lado);
+            getMoveControl().strafe(distancia > corro[1] ? 0.8F : distancia < corro[0] ? -0.9F : 0, lado);
         }
 
-        private int atacantesDe(LivingEntity o) {
-            return level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(10),
-                    e -> e != EnemigoAbismo.this && e.estaAtacando() && e.getTarget() == o).size();
+        private List<EnemigoAbismo> companeros(LivingEntity o) {
+            return level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(12),
+                    e -> e != EnemigoAbismo.this && e.isAlive() && e.getTarget() == o);
+        }
+
+        /** Ninguno de sus golpes debe llegar pegado al de otro enemigo. */
+        private boolean cabe(LivingEntity o, Accion a) {
+            for (EnemigoAbismo e : companeros(o)) {
+                if (!e.estaAtacando()) continue;
+                for (int suyo : e.golpes(e.accion())) {
+                    if (suyo < e.tiempo) continue;
+                    for (int mio : golpes(a)) if (Math.abs(suyo - e.tiempo - mio) < SEPARACION) return false;
+                }
+            }
+            return true;
         }
     }
+
+    /** Distancias mínima y máxima a las que espera su turno. */
+    protected double[] corro(boolean delante) { return delante ? CORRO : CORRO_AMPLIO; }
+
+    private static final double[] CORRO = {2.7, 3.6}, CORRO_AMPLIO = {4.6, 5.8};
 }

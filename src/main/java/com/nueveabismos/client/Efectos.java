@@ -286,6 +286,12 @@ public final class Efectos {
                 nube(Mota.POLVO, 16, s.add(0, 0.2, 0), 1.3F, 0.1F, 0.08F, 0.04F, 1.7F);
                 nube(Mota.ESQUIRLA, 20, s.add(0, 0.1, 0), 1.2F, 0.05F, 0.10F, 0.24F, 1.25F);
             }
+            case TIERRA -> {
+                mancha(p, 130, Pincel.GRIETA, 1.1F * f, BLANCO, 0.9F, 5, false);
+                nube(Mota.POLVO, 7 * f, p.add(0, 0.15, 0), 0.4F * f, 0.05F, 0.05F, 0.05F, 1.4F);
+                nube(Mota.ESQUIRLA, 8 * f, p.add(0, 0.1, 0), 0.35F * f, 0.05F, 0.06F, 0.2F, 1.1F);
+                trazo(new Trazo.Aro(new Vec3(p.x, suelo(p), p.z), 18, Pincel.ONDA, 4, 0.2F, 1.5F * f, 0.7F, 0, VERDE, 0.7F, true));
+            }
             case RAICES -> {
                 nube(Mota.RAIZ, 7 * f, p.add(0, 0.2, 0), 0.35F, 0.15F, 0.05F, 0.10F, 1);
                 nube(Mota.LLAMA_ALMA, 2 * f, p.add(0, 0.3, 0), 0.35F, 0.2F, 0.01F, 0.02F, 0.8F);
@@ -847,6 +853,12 @@ public final class Efectos {
                 float a = AZAR.nextFloat() * Mth.TWO_PI, r = FarolPuesto.RADIO * (0.4F + 0.6F * Mth.sqrt(AZAR.nextFloat()));
                 mota(AZAR.nextInt(5) == 0 ? Mota.ANIMA : Mota.LLAMA_ALMA, e.getX() + Mth.cos(a) * r, e.getY() + 0.1, e.getZ() + Mth.sin(a) * r, 0, 0.03, 0, 0.9F);
             }
+        } else if (e instanceof EnemigoAbismo x && (x.surgiendo() || x.deathTime > x.ticksMuerte() / 2)) {
+            // la tierra se abre para dejarlos salir y para tragárselos
+            float r = x.getBbWidth() * 0.6F;
+            nube(Mota.POLVO, 0.5F, x.position().add(0, 0.1, 0), r, 0.05F, 0.03F, 0.03F, 1.1F);
+            if (x.surgiendo()) nube(Mota.ESQUIRLA, 0.6F, x.position().add(0, 0.05, 0), r, 0.02F, 0.05F, 0.14F, 0.9F);
+            else nube(Mota.LLAMA_ALMA, 0.8F, x.position().add(0, 0.25, 0), r, 0.1F, 0.01F, 0.05F, 1);
         } else if (e instanceof EnemigoAbismo x && x.marcado() && x.isAlive() && x.tickCount % 3 == 0) {
             mota(Mota.LLAMA_ALMA, x.getRandomX(0.6), x.getY(0.2 + AZAR.nextFloat() * 0.7), x.getRandomZ(0.6), 0, 0.03, 0, 1);
         }

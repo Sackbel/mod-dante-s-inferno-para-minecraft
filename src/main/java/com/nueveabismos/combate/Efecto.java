@@ -22,7 +22,7 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
     public enum Clase {
         // De un instante
         SANGRE, CHOQUE, ANIMAS, ESTALLIDO, LUZ, CURA, FUEGO, INCENDIO, ANIMA_ROTA, FLECHA_ROTA, EXPLOSION, EXPLOSION_MARCADA,
-        CAMPANADA, TANIDO, PISOTON, RAICES, PLEGARIA, HALO_ROTO, LAMENTO,
+        CAMPANADA, TANIDO, PISOTON, TIERRA, RAICES, PLEGARIA, HALO_ROTO, LAMENTO,
         /** {@code ticks}: arco del golpe, en grados. */
         MAZAZO,
         // Acompañan a quien los lleva

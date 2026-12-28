@@ -42,9 +42,14 @@ public abstract class Mapa {
     protected final Supplier<List<ServerPlayer>> jugadores;
     protected final RandomSource azar = RandomSource.create(9);
     protected final List<EnemigoAbismo> enemigos = new ArrayList<>();
+    /** Enemigos vivos a la vez, para que siempre vaya fluido y se entienda la pelea. Los demás esperan bajo tierra. */
+    public static final int TOPE_VIVOS = 8, TOPE_PESADOS = 2;
+    private static final int ENTRE_ENEMIGOS = 5, RESPIRO = 20, RESPIRO_LARGO = 55;
+    private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, double x, double z) {}
+    private final List<Pendiente> bajoTierra = new ArrayList<>();
     protected int reloj, oleada;
     protected boolean pelea;
-    private int espera;
+    private int espera, salida, ultimaOleada;
     public static final double ALCANCE_ALTAR = 3;
     private static final double AVISO_ALTAR = 14;
     private final List<BlockPos> altares = new ArrayList<>();
@@ -62,6 +67,8 @@ public abstract class Mapa {
     protected abstract void avanzarZona(List<ServerPlayer> todos);
     /** Crea la oleada pedida, o devuelve false si ya no quedan. */
     protected abstract boolean oleada(int numero);
+    /** Las duras no se encadenan: se espera a que caigan todos y hay un respiro antes. */
+    protected boolean oleadaDura(int numero) { return false; }
     protected abstract void peleaGanada(List<ServerPlayer> todos);
     /** Indicación para ese jugador, o null. */
     protected abstract Component pista(ServerPlayer j, List<ServerPlayer> todos);
@@ -146,7 +153,9 @@ public abstract class Mapa {
     protected final void empezarPelea(Hueco detras) {
         pelea = true;
         oleada = 0;
-        espera = 20;
+        espera = RESPIRO;
+        ultimaOleada = 0;
+        bajoTierra.clear();
         cerrar(detras);
         Bendicion.alEmpezarPelea(jugadores.get());
     }
@@ -156,9 +165,24 @@ public abstract class Mapa {
             if (e.isAlive() && e.getY() < origen.getY() - 6) e.discard();
             return !e.isAlive() || e.isRemoved();
         });
-        if (!enemigos.isEmpty() || --espera > 0) return;
-        espera = 30;
-        if (oleada(++oleada)) return;
+        if (salida > 0) salida--;
+        else sacarAlguno();
+        if (!bajoTierra.isEmpty()) return;
+        // la siguiente entra cuando quedan uno o dos, sin esperar al último
+        boolean dura = oleadaDura(oleada + 1);
+        if (enemigos.size() > (dura || oleada == 0 ? 0 : ultimaOleada > 3 ? 2 : ultimaOleada > 1 ? 1 : 0)) {
+            espera = dura ? RESPIRO_LARGO : RESPIRO;
+            return;
+        }
+        if (--espera > 0) return;
+        espera = RESPIRO;
+        if (oleada(oleada + 1)) {
+            oleada++;
+            ultimaOleada = bajoTierra.size();
+            if (dura) for (ServerPlayer j : todos) mundo.playSound(null, j.blockPosition(), SoundEvents.WARDEN_NEARBY_CLOSER, SoundSource.HOSTILE, 1.2F, 0.7F);
+            return;
+        }
+        if (!enemigos.isEmpty()) return;
         pelea = false;
         Bendicion.alGanarPelea(todos);
         peleaGanada(todos);
@@ -167,23 +191,34 @@ public abstract class Mapa {
     protected final void limpiarPelea() {
         enemigos.forEach(EnemigoAbismo::discard);
         enemigos.clear();
+        bajoTierra.clear();
         pelea = false;
         for (ServerPlayer j : jugadores.get()) Arbol.informar(j, false);
     }
 
+    /** Pide enemigos para esta oleada, en fila a esa altura del camino. Salen de la tierra uno tras otro según haya sitio. */
     protected void aparecer(EntityType<? extends EnemigoAbismo> tipo, int z, int cuantos) {
-        for (int i = 0; i < cuantos; i++) {
-            EnemigoAbismo e = tipo.create(mundo);
-            if (e == null) continue;
+        for (int i = 0; i < cuantos; i++) bajoTierra.add(new Pendiente(tipo, 0.5 + (i - (cuantos - 1) / 2.0) * 4.5, z + 0.5 + (i % 2) * 2));
+        sonido(0, 1, z, SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
+    }
+
+    private void sacarAlguno() {
+        if (bajoTierra.isEmpty() || enemigos.size() >= TOPE_VIVOS) return;
+        boolean otroPesado = enemigos.stream().filter(EnemigoAbismo::esPesado).count() < TOPE_PESADOS;
+        for (Pendiente q : bajoTierra) {
+            EnemigoAbismo e = q.tipo.create(mundo);
+            if (e == null || e.esPesado() && !otroPesado) continue;
+            bajoTierra.remove(q);
             e.ajustar(progreso.dificultad());
-            Vec3 p = local(0.5 + (i - (cuantos - 1) / 2.0) * 4.5, 1, z + 0.5 + (i % 2) * 2);
+            Vec3 p = local(q.x, 1, q.z);
             e.moveTo(p.x, p.y, p.z, 180, 0);
             e.setPersistenceRequired();
             mundo.addFreshEntity(e);
             enemigos.add(e);
-            Efecto.sobre(e, Efecto.Clase.ESTALLIDO, 34);
+            e.surgir();
+            salida = ENTRE_ENEMIGOS;
+            return;
         }
-        sonido(0, 1, z, SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
     }
 
     /** Luz del final: cuando los dos están en ella, se pasa al nivel siguiente. */

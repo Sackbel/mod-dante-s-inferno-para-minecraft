@@ -182,6 +182,8 @@ public final class NivelDos extends Mapa {
 
     // --- Peleas ----------------------------------------------------------------------------
 
+    @Override protected boolean oleadaDura(int numero) { return zona() != ARMAS && numero == 2; }
+
     @Override
     protected boolean oleada(int numero) {
         if (numero > 2) return false;

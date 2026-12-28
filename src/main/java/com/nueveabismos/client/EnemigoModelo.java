@@ -63,9 +63,17 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
         }
     }
 
-    /** Vaivén de la ropa de cada enemigo: sigue al cuerpo con retraso. */
-    private static final class Vaiven {
-        float atras, atrasRapidez, lado, ladoRapidez, torsoX, torsoY, antes = Float.NaN;
+    /** Huesos cuyo paso de una animación a otra se suaviza. */
+    private static final Set<String> ARTICULACIONES = Set.of("root", "cadera", "torso", "cabeza", "brazoD", "brazoI", "codoD", "codoI",
+            "manoD", "manoI", "musloD", "musloI", "piernaD", "piernaI", "pieD", "pieI", "lapida");
+    private static final int DATOS_HUESO = 6;
+
+    /** Lo que se recuerda de cada enemigo entre fotogramas: su última postura y el vaivén de la ropa, que sigue al cuerpo con retraso. */
+    private static final class Memoria {
+        float[] antes, desde;
+        int clave;
+        float cambio, retenido, largo;
+        float atras, atrasRapidez, lado, ladoRapidez, torsoX, torsoY, reloj = Float.NaN;
     }
 
     final ResourceLocation textura;
@@ -73,7 +81,12 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
     private final Map<String, ModelPart> huesos = new HashMap<>();
     private final Map<ModelPart, ModelPart> padres = new HashMap<>();
     private final List<ModelPart> todos = new ArrayList<>();
-    private final Map<T, Vaiven> vaivenes = new WeakHashMap<>();
+    private final Map<T, Memoria> memorias = new WeakHashMap<>();
+    private final List<ModelPart> articulaciones = new ArrayList<>();
+    /** Lo pone el renderer: está tan lejos que sobra el detalle. */
+    boolean lejos;
+    /** Bloques que se hunde al morir. */
+    protected float hondo = 0.9F;
     /** Cuánto se levanta la ropa hacia atrás y hacia un lado en este fotograma, en radianes. */
     protected float atras, lado;
 
@@ -105,6 +118,7 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
                 piezas.add(p);
                 todos.add(p);
                 huesos.put(clave, p);
+                if (ARTICULACIONES.contains(clave)) articulaciones.add(p);
                 padres.put(p, arriba);
                 (padre < 0 ? hijosRaiz : hijos.get(padre)).put(clave, p);
             }
@@ -177,18 +191,71 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
         mueve.y += SUELO - fondo;
     }
 
+    // --- Postura -----------------------------------------------------------------------------
+
+    /** Cada enemigo respira y anda a su aire: si no, parecerían copias. */
+    protected static float desfase(EnemigoAbismo e) { return e.getId() * 23 % 80; }
+
+    /** Pasa de la postura que tenía a la de la animación nueva, y lo deja clavado un instante si acaba de recibir un golpe. */
+    protected void fundir(T e, float edad, int clave, float largo) {
+        Memoria v = memorias.computeIfAbsent(e, k -> new Memoria());
+        if (v.antes == null) {
+            v.antes = new float[articulaciones.size() * DATOS_HUESO];
+            v.clave = clave;
+            v.retenido = e.retenido;
+        } else {
+            if (v.retenido != e.retenido) {
+                v.desde = v.antes.clone();
+                v.cambio = v.retenido = e.retenido;
+                v.largo = 2;
+            }
+            if (v.clave != clave) {
+                if (edad >= v.retenido || v.desde == null) v.desde = v.antes.clone();
+                v.clave = clave;
+                v.cambio = Math.max(edad, v.retenido);
+                v.largo = largo;
+            }
+            if (v.desde != null) {
+                float t = (edad - v.cambio) / v.largo;
+                if (t >= 1) v.desde = null;
+                else {
+                    t = Math.max(0, t);
+                    t = t * t * (3 - 2 * t);
+                    for (int i = 0, k = 0; i < articulaciones.size(); i++, k += DATOS_HUESO) {
+                        ModelPart p = articulaciones.get(i);
+                        p.x = Mth.lerp(t, v.desde[k], p.x);
+                        p.y = Mth.lerp(t, v.desde[k + 1], p.y);
+                        p.z = Mth.lerp(t, v.desde[k + 2], p.z);
+                        p.xRot = Mth.lerp(t, v.desde[k + 3], p.xRot);
+                        p.yRot = Mth.lerp(t, v.desde[k + 4], p.yRot);
+                        p.zRot = Mth.lerp(t, v.desde[k + 5], p.zRot);
+                    }
+                }
+            }
+        }
+        for (int i = 0, k = 0; i < articulaciones.size(); i++, k += DATOS_HUESO) {
+            ModelPart p = articulaciones.get(i);
+            v.antes[k] = p.x;
+            v.antes[k + 1] = p.y;
+            v.antes[k + 2] = p.z;
+            v.antes[k + 3] = p.xRot;
+            v.antes[k + 4] = p.yRot;
+            v.antes[k + 5] = p.zRot;
+        }
+    }
+
     // --- Ropa --------------------------------------------------------------------------------
 
     protected void moverRopa(T e, float edad, float fuerzaPaso) {
-        Vaiven v = vaivenes.computeIfAbsent(e, k -> new Vaiven());
+        Memoria v = memorias.computeIfAbsent(e, k -> new Memoria());
         ModelPart torso = hueso("torso");
-        float dt = edad - v.antes;
+        float dt = edad - v.reloj;
         if (!(dt >= 0 && dt < 10)) {
             v.torsoX = torso.xRot;
             v.torsoY = torso.yRot;
             dt = 0;
         }
-        v.antes = edad;
+        v.reloj = edad;
         float giroX = torso.xRot - v.torsoX, giroY = torso.yRot - v.torsoY;
         v.torsoX = torso.xRot;
         v.torsoY = torso.yRot;

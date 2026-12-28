@@ -119,7 +119,7 @@ public final class PruebasPartidas {
             ir(el, o, 0, 25);
             ir(otro, o, 1, 25);
         });
-        prueba.runAfterDelay(35, () -> {
+        prueba.runAfterDelay(60, () -> {
             prueba.assertTrue(n.peleando() && !n.enemigos().isEmpty(), "hay pelea");
             for (EnemigoAbismo e : n.enemigos()) {
                 prueba.assertValueEqual(e.dificultad(), Dificultad.ABISMO, "cada enemigo la recibe");

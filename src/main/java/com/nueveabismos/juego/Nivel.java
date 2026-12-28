@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
  * Primer nivel: umbral, arena, abismo, puerta de los dos y pelea final, en línea recta hacia +Z sobre el vacío.
  * Las coordenadas son relativas al origen; se camina sobre y = 0.
  */
-public final class Nivel extends Mapa {
+public class Nivel extends Mapa {
     public static final int ARENA = 0, ABISMO = 1, PUERTA = 2, FINAL = 3, SUPERADO = 4;
     public static final int TICKS_PUENTE = 300;
     private static final int[] INICIO = {3, 48, 79, 105, 105};
@@ -88,6 +88,8 @@ public final class Nivel extends Mapa {
     }
 
     // --- Peleas ----------------------------------------------------------------------------
+
+    @Override protected boolean oleadaDura(int numero) { return zona() == FINAL && numero == 2; }
 
     @Override
     protected boolean oleada(int numero) {

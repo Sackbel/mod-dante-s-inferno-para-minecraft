@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class Cliente {
     public Cliente(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
-            e.registerEntityRenderer(Registros.OLVIDADO.get(), c -> new EnemigoRenderer<>(c, new OlvidadoModelo(c.getResourceManager()), 0.4F));
+            e.registerEntityRenderer(Registros.OLVIDADO.get(), c -> new EnemigoRenderer<>(c, new OlvidadoModelo<>(c.getResourceManager()), 0.4F));
             e.registerEntityRenderer(Registros.LAPIDARIO.get(), c -> new EnemigoRenderer<>(c, new LapidarioModelo(c.getResourceManager()), 0.8F));
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);

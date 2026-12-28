@@ -6,7 +6,15 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
 
-## Contenido de la versión 0.12.0 (fase 5, tercera parte del diseño)
+## Contenido de la versión 0.13.0 (fase 5, ritmo de las peleas)
+
+- **Peleas con más ritmo:** los enemigos se reparten entre los dos hermanos, esperan su turno en corro y sus golpes nunca llegan
+  pegados: siempre hay al menos medio segundo entre los de dos enemigos distintos. La oleada siguiente entra cuando quedan uno o dos;
+  antes de la más dura hay un respiro. Nunca hay más de 8 enemigos vivos a la vez, ni más de 2 pesados.
+- **Ataques nuevos:** el Olvidado encadena un **zarpazo doble**, con dos anillos seguidos; un parry al primero corta el segundo. El
+  Lapidario **carga** con la lápida por delante: es roja, no puede girar y, si choca contra un muro, se queda aturdido.
+- **Animaciones nuevas:** salen de la tierra, caen y se hunden en ella con su propia muerte, acusan los golpes fuertes y
+  pasan de un gesto a otro sin saltos.
 
 - **David y Daniel:** cada jugador ve a los dos hermanos con su propio aspecto en lugar del personaje de Minecraft, también
   al elegirlos. El tamaño para los golpes no cambia.
@@ -153,7 +161,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.12.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.13.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

@@ -321,7 +321,7 @@ final class Controles {
         if (m != Movimiento.NINGUNO && m != Movimiento.BLOQUEO) return;
         LivingEntity o = j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(7),
                 e -> e.isAlive() && e.estaAtacando()).stream()
-                .min(Comparator.comparingDouble(e -> e.ticksAviso(e.accion()) - e.tiempoAccion() < 0 ? 1000 : j.distanceToSqr(e))).orElse(null);
+                .min(Comparator.comparingDouble(e -> e.proximoGolpe() < 0 ? 1000 : j.distanceToSqr(e))).orElse(null);
         if (o == null) o = Fijado.haciaRumbo(j, Camara.giro(j), 6, 65);
         if (o != null) mirar(j, o);
         else j.setYRot(Camara.giro(j));
@@ -424,6 +424,7 @@ final class Controles {
         if (mc.level == null || !(mc.level.getEntity(p.jugador()) instanceof Player j)) return;
         if (mc.level.getEntity(p.otro()) instanceof EnemigoAbismo e && p.fuerza() != Paquetes.Fuerza.BLOQUEADO) {
             e.sacudida.start(e.tickCount);
+            e.retenido = e.tickCount + mc.getTimer().getGameTimeDeltaPartialTick(true) + switch (p.fuerza()) { case FUERTE -> 2.6F; case PARRY -> 3; case REMATE, COMBINADO -> 4; default -> 1.2F; };
         }
         Efectos.impacto(p);
         AnimacionJugador.pausar(j, p.fuerza(), mc.getTimer().getGameTimeDeltaPartialTick(true));

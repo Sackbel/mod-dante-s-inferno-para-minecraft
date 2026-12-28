@@ -1,5 +1,6 @@
 package com.nueveabismos.client;
 
+import com.nueveabismos.entidad.EnemigoAbismo.Accion;
 import com.nueveabismos.entidad.Lapidario;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.geom.ModelPart;
@@ -88,6 +89,48 @@ final class LapidarioModelo extends EnemigoModelo<Lapidario> {
             .addAnimation("cadera", mover(paso(0, 0, 0, 0), paso(1.35F, 0, 0, 0), paso(1.5F, 0, -1.4F, 0), paso(2.1F, 0, -1.4F, 0), paso(2.8F, 0, 0, 0)))
             .build();
 
+    // Se agacha tras la lápida y arranca en 1.2 s (tick 24), igual que en Lapidario.ARRANQUE. Las piernas las mueve la carrera
+    private static final AnimationDefinition CARGA = AnimationDefinition.Builder.withLength(2.6F)
+            .addAnimation("torso", rotar(giro(0, 6, 0, 0), giro(0.4F, -12, 16, 0), giro(1.05F, -16, 20, 0), giro(1.22F, 30, 0, 0), giro(1.6F, 34, 4, 0), giro(2, 32, -4, 0), giro(2.6F, 34, 2, 0)))
+            .addAnimation("cabeza", rotar(giro(0, -4, 0, 0), giro(1.05F, 14, -14, 0), giro(1.22F, -26, 0, 0), giro(2.6F, -28, 0, 0)))
+            .addAnimation("brazoD", rotar(giro(0, -26, -56, 0), giro(0.4F, -20, -40, 0), giro(1.05F, -16, -36, 0), giro(1.22F, -62, -50, 0), giro(2.6F, -60, -50, 0)))
+            .addAnimation("codoD", rotar(giro(0, -24, 0, 0), giro(1.05F, -40, 0, 0), giro(1.22F, -14, 0, 0), giro(2.6F, -14, 0, 0)))
+            .addAnimation("lapida", rotar(giro(0, -4, 7, 0), giro(0.4F, 8, -9, 0), giro(1.05F, 12, -13, 0), giro(1.22F, -8, 7, 0), giro(1.6F, -10, 5, 3), giro(2, -8, 9, -3), giro(2.6F, -10, 7, 0)))
+            .addAnimation("brazoI", rotar(giro(0, -26, 28, 0), giro(0.5F, 14, 0, -16), giro(1.05F, 20, 0, -20), giro(1.22F, -64, 34, 0), giro(2.6F, -62, 34, 0)))
+            .addAnimation("codoI", rotar(giro(0, -55, 0, 0), giro(1.05F, -60, 0, 0), giro(1.22F, -34, 0, 0), giro(2.6F, -34, 0, 0)))
+            .addAnimation("musloD", rotar(giro(0, 0, 0, 0), giro(0.4F, 14, 0, 0), giro(1.05F, 18, 0, 0), giro(1.22F, -8, 0, 0), giro(2.6F, -8, 0, 0)))
+            .addAnimation("piernaD", rotar(giro(0, 0, 0, 0), giro(1.05F, 14, 0, 0), giro(1.22F, 12, 0, 0), giro(2.6F, 12, 0, 0)))
+            .addAnimation("musloI", rotar(giro(0, 0, 0, 0), giro(1.05F, -26, 0, 0), giro(1.22F, -10, 0, 0), giro(2.6F, -10, 0, 0)))
+            .addAnimation("piernaI", rotar(giro(0, 0, 0, 0), giro(1.05F, 40, 0, 0), giro(1.22F, 14, 0, 0), giro(2.6F, 14, 0, 0)))
+            .build();
+
+    /** Empuja la lápida hacia arriba y sale detrás de ella. */
+    private static final AnimationDefinition SURGIR = AnimationDefinition.Builder.withLength(1.2F)
+            .addAnimation("torso", rotar(giro(0, 8, 0, 0), giro(0.5F, 30, -8, 0), giro(0.9F, 16, 6, 0), giro(1.2F, 0, 0, 0)))
+            .addAnimation("cabeza", rotar(giro(0, 20, 0, 0), giro(0.6F, 14, 0, 6), giro(0.95F, -18, 0, -4), giro(1.2F, 0, 0, 0)))
+            .addAnimation("brazoD", rotar(giro(0, -140, -10, 0), giro(0.35F, -130, -10, 0), giro(0.8F, -40, -30, 0), giro(1.2F, 0, 0, 0)))
+            .addAnimation("lapida", rotar(giro(0, -40, 7, 0), giro(0.35F, -34, 7, 0), giro(0.8F, -18, 7, 0), giro(1.2F, 0, 0, 0)))
+            .addAnimation("brazoI", rotar(giro(0, -150, 10, 0), giro(0.35F, -120, 0, -20), giro(0.8F, -20, 0, -30), giro(1.2F, 0, 0, 0)))
+            .addAnimation("musloD", rotar(giro(0, 0, 0, 0), giro(0.5F, -44, 0, 0), giro(0.8F, -28, 0, 0), giro(1.2F, 0, 0, 0)))
+            .addAnimation("piernaD", rotar(giro(0, 0, 0, 0), giro(0.5F, 60, 0, 0), giro(0.8F, 36, 0, 0), giro(1.2F, 0, 0, 0)))
+            .build();
+
+    /** Cae de rodillas, se abraza a la lápida y la tierra se los traga a los dos. */
+    private static final AnimationDefinition MUERTE = AnimationDefinition.Builder.withLength(2.3F)
+            .addAnimation("torso", rotar(giro(0, -16, 14, 4), giro(0.25F, -24, 18, 6), giro(0.6F, 26, -4, 0), giro(0.8F, 20, 0, 0), giro(1.3F, 40, 0, 0), giro(2.3F, 48, 0, 0)))
+            .addAnimation("cabeza", rotar(giro(0, -20, 0, 10), giro(0.3F, -30, 10, 12), giro(0.65F, 16, 0, 0), giro(1.3F, 26, 0, -8), giro(2.3F, 34, 0, -10)))
+            .addAnimation("brazoD", rotar(giro(0, -20, 0, 20), giro(0.3F, -30, 10, 34), giro(0.65F, -40, 0, 0), giro(2.3F, -46, 0, 0)))
+            .addAnimation("lapida", rotar(giro(0, -8, 20, 10), giro(0.3F, 6, 24, 14), giro(0.65F, -36, 0, 2), giro(1.3F, -46, 0, 5), giro(2.3F, -54, 0, 6)))
+            .addAnimation("brazoI", rotar(giro(0, -30, 0, -40), giro(0.3F, -50, 0, -54), giro(0.65F, -10, 0, -6), giro(1.3F, -44, 20, 0), giro(2.3F, -48, 26, 0)))
+            .addAnimation("codoI", rotar(giro(0, -20, 0, 0), giro(0.65F, -10, 0, 0), giro(1.3F, -46, 0, 0), giro(2.3F, -50, 0, 0)))
+            .addAnimation("musloD", rotar(giro(0, 0, 0, 0), giro(0.3F, 8, 0, 0), giro(0.6F, -58, 0, 0), giro(2.3F, -60, 0, 0)))
+            .addAnimation("piernaD", rotar(giro(0, 0, 0, 0), giro(0.6F, 92, 0, 0), giro(2.3F, 96, 0, 0)))
+            .addAnimation("pieD", rotar(giro(0, 0, 0, 0), giro(0.6F, -30, 0, 0), giro(2.3F, -32, 0, 0)))
+            .addAnimation("musloI", rotar(giro(0, 0, 0, 0), giro(0.3F, -12, 0, 0), giro(0.6F, -46, 0, 0), giro(2.3F, -48, 0, 0)))
+            .addAnimation("piernaI", rotar(giro(0, 0, 0, 0), giro(0.6F, 84, 0, 0), giro(2.3F, 88, 0, 0)))
+            .addAnimation("pieI", rotar(giro(0, 0, 0, 0), giro(0.6F, -36, 0, 0), giro(2.3F, -38, 0, 0)))
+            .build();
+
     private static final AnimationDefinition TAMBALEO = AnimationDefinition.Builder.withLength(0.7F)
             .addAnimation("torso", rotar(giro(0, 6, 0, 0), giro(0.12F, -26, 22, 6), giro(0.7F, 0, 0, 0)))
             .addAnimation("brazoD", rotar(giro(0, -26, -56, 0), giro(0.14F, -30, 10, 40), giro(0.7F, 0, 0, 0)))
@@ -129,6 +172,7 @@ final class LapidarioModelo extends EnemigoModelo<Lapidario> {
 
     LapidarioModelo(ResourceManager recursos) {
         super("lapidario", recursos);
+        hondo = 3.4F;
         postura("torso", 9, 0, 0);
         postura("brazoD", -17, 0, 1);
         postura("codoD", -32, 0, 0);
@@ -158,22 +202,36 @@ final class LapidarioModelo extends EnemigoModelo<Lapidario> {
         empezar();
         cabeza.yRot += giroCabeza * Mth.DEG_TO_RAD;
         cabeza.xRot += inclinacion * Mth.DEG_TO_RAD;
-        animateWalk(CAMINAR, paso, fuerzaPaso, 1.5F, 2.5F);
-        animate(e.reposo, REPOSO, edad);
-        animate(e.guardia, GUARDIA, edad);
-        animate(e.barrido, BARRIDO, edad);
-        animate(e.aplastamiento, APLASTAMIENTO, edad);
+        float desfase = desfase(e);
+        animateWalk(CAMINAR, paso + desfase, fuerzaPaso, 1.5F, 2.5F);
+        animate(e.reposo, REPOSO, edad + desfase);
+        boolean muerto = e.muerte.isStarted();
+        Accion a = e.accion() == Accion.REMATADO ? Accion.ATURDIDO : e.accion();
+        AnimationDefinition gesto = muerto ? MUERTE : switch (a) {
+            case ATAQUE -> BARRIDO;
+            case ATAQUE_IMPARABLE -> APLASTAMIENTO;
+            case CARGA -> CARGA;
+            case TAMBALEO -> TAMBALEO;
+            case ATURDIDO -> ATURDIDO;
+            case SURGIR -> SURGIR;
+            default -> null;
+        };
+        if (gesto != null) animate(muerto ? e.muerte : e.gesto, gesto, edad);
+        else animate(e.guardia, GUARDIA, edad);
         animate(e.sacudida, SACUDIDA, edad);
-        animate(e.tambaleo, TAMBALEO, edad);
-        animate(e.aturdido, ATURDIDO, edad);
-        moverRopa(e, edad, fuerzaPaso);
+        fundir(e, edad, muerto ? -1 : gesto == null && e.guardia.isStarted() ? 100 : a.ordinal(), a == Accion.TAMBALEO ? 2 : 5);
+        if (!lejos) moverRopa(e, edad, fuerzaPaso);
         terminar(edad);
+        // las velas y los ojos se apagan
+        if (muerto) for (ModelPart l : llamas) l.xScale = l.yScale = l.zScale = Math.max(0.01F, 1 - e.muerte.getAccumulatedTime() / 700F);
     }
 
     void terminar(float edad) {
         apoyar(cadera, pies, SUELAS);
-        moverFaldones(edad);
         colocarLapida();
+        for (ModelPart t : tramos) t.visible = !lejos;
+        if (lejos) return;
+        moverFaldones(edad);
         Quaternionf vertical = new Quaternionf().rotationXYZ(atras * 0.5F + Mth.sin(edad * 0.09F) * 0.04F, 0, lado + Mth.sin(edad * 0.07F) * 0.03F);
         orientar(cadenaI, vertical);
         // las llamas siempre apuntan hacia arriba y tiemblan cada una a su ritmo

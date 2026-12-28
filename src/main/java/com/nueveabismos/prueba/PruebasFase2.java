@@ -294,7 +294,7 @@ public final class PruebasFase2 {
         ir(el, o, 0, 112);
         ir(otro, o, 2, 112);
         n.tick();
-        for (int i = 0; i < 25; i++) n.tick();
+        for (int i = 0; i < 45; i++) n.tick();
         prueba.assertTrue(n.peleando() && n.enemigos().size() == 3, "empieza la pelea final");
         n.reiniciarZona();
         prueba.assertTrue(!n.peleando() && n.enemigos().isEmpty() && n.zona() == Nivel.FINAL && n.abierto(Nivel.Paso.DOBLE), "al perder se repite solo esta zona");

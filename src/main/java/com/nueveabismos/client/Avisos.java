@@ -40,7 +40,7 @@ final class Avisos {
         LivingEntity fijado = Fijado.objetivo();
         for (EnemigoAbismo e : mc.level.getEntitiesOfClass(EnemigoAbismo.class, mc.player.getBoundingBox().inflate(16),
                 e -> e.isAlive() && e.estaAtacando())) {
-            float falta = e.ticksAviso(e.accion()) - e.tiempoAccion() - parcial;
+            float falta = e.proximoGolpe() - e.tiempoAccion() - parcial;
             if (falta <= 0) continue;
             float[] p = proyectar(g, e, parcial);
             if (p == null || p[0] < 0 || p[1] < 0 || p[0] > g.guiWidth() || p[1] > g.guiHeight()) {
