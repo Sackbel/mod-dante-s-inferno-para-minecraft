@@ -3,28 +3,33 @@ package com.nueveabismos.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.nueveabismos.combate.Arma;
+import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.entidad.FueraDeLaMano;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-/** Poses del jugador por fotogramas clave, mezcladas con la animación normal del juego. */
+/** Poses de brazos y torso por fotogramas clave. {@link Esqueleto} las lleva al cuerpo entero. */
 public final class AnimacionJugador {
     private static final float MEZCLA = 1.5F;
     private static final int N = 9;
     private static final Map<Integer, Anim> ACTIVAS = new HashMap<>();
     private static final EnumMap<Movimiento, float[][]> CLAVES = new EnumMap<>(Movimiento.class);
 
-    private static final class Anim {
+    static final class Anim {
         Movimiento movimiento = Movimiento.NINGUNO;
         float rapidez = 1, inicio, angulo, pausaDesde = -1, pausa;
         /** Pose mostrada en el último fotograma y pose de la que parte la mezcla. */
         final float[] ultima = new float[N];
         float[] origen;
+        final Esqueleto esqueleto = new Esqueleto();
+        final Esqueleto.Datos datos = new Esqueleto.Datos();
+        int revisado = -1;
 
         float tiempo(float edad) {
             if (pausaDesde >= 0) {
@@ -233,9 +238,8 @@ public final class AnimacionJugador {
     private static final float[][] ALZAR = {
             {0, -60, 0, 10, -30, 0, -10, 10, 4, 0}, {12, -110, 0, 20, -70, 0, -20, 20, 14, 0}, {60, -114, 0, 20, -74, 0, -20, 22, 16, 0}};
 
-    private static float[][] claves(Player j, Movimiento m) {
-        Arma a = m == Movimiento.CARGANDO ? Arma.de(j) : null;
-        return a == Arma.ARCO ? TENSAR : a == Arma.FAROL ? ALZAR : CLAVES.get(m);
+    private static float[][] claves(Arma a, Movimiento m) {
+        return m != Movimiento.CARGANDO ? CLAVES.get(m) : a == Arma.ARCO ? TENSAR : a == Arma.FAROL ? ALZAR : CLAVES.get(m);
     }
 
     private AnimacionJugador() {}
@@ -268,78 +272,64 @@ public final class AnimacionJugador {
         return a == null ? 0 : a.tiempo(j.tickCount);
     }
 
-    static void limpiar() { ACTIVAS.clear(); }
+    static void limpiar() {
+        ACTIVAS.clear();
+        HermanoRenderer.limpiar();
+    }
 
-    public static void aplicar(Player j, PlayerModel<?> m, float edad) {
+    static void aplicar(AbstractClientPlayer j, HermanoModelo m, float paso, float fuerza, float edad, float giro, float inclinacion) {
         Anim a = ACTIVAS.computeIfAbsent(j.getId(), i -> new Anim());
-        float[] normal = {m.rightArm.xRot, m.rightArm.yRot, m.rightArm.zRot, m.leftArm.xRot, m.leftArm.yRot,
-                m.leftArm.zRot, m.body.yRot, m.body.xRot, 0};
-        // el juego no restaura esta coordenada por su cuenta
-        m.rightLeg.x = -1.9F;
-        m.leftLeg.x = 1.9F;
-        float t = a.tiempo(edad);
-        float[] pose = normal;
-        if (a.movimiento != Movimiento.NINGUNO) {
-            pose = muestrear(claves(j, a.movimiento), t);
-        } else if (a.origen == null || t >= MEZCLA * 3) {
-            a.origen = null;
-            System.arraycopy(normal, 0, a.ultima, 0, N);
-            return;
+        Esqueleto.Datos d = a.datos;
+        d.hermano = m.hermano;
+        d.arma = FueraDeLaMano.es(j) || Caidos.caido(j) ? null : Arma.de(j);
+        d.movimiento = a.movimiento;
+        d.t = a.tiempo(edad);
+        d.edad = edad;
+        d.paso = paso;
+        d.fuerza = fuerza;
+        d.mirarLado = Mth.clamp(giro, -80, 80);
+        d.mirarAbajo = inclinacion;
+        d.suelo = j.onGround() || j.getAbilities().flying;
+        d.corre = j.isSprinting();
+        d.agachado = j.isCrouching();
+        d.caido = Caidos.caido(j);
+        double x = j.getX() - j.xo, z = j.getZ() - j.zo, largo = Math.sqrt(x * x + z * z);
+        d.subida = (float) (j.getY() - j.yo);
+        if (largo > 0.02) {
+            float g = j.yBodyRot * Mth.DEG_TO_RAD, s = Mth.sin(g), c = Mth.cos(g);
+            d.haciaX = (float) ((x * c + z * s) / largo);
+            d.haciaZ = (float) ((z * c - x * s) / largo);
         }
-        float mezcla = a.origen == null ? 1 : suave(t / (a.movimiento == Movimiento.NINGUNO ? MEZCLA * 3 : MEZCLA));
-        for (int i = 0; i < N; i++) {
-            a.ultima[i] = a.origen == null ? pose[i] : Mth.lerp(mezcla, a.origen[i], pose[i]);
+        if (a.revisado != j.tickCount / 5) {
+            a.revisado = j.tickCount / 5;
+            d.pelea = Controles.enPelea(j);
         }
-        float[] p = a.ultima;
-        float giro = p[6];
-        m.rightArm.setRotation(p[0], p[1] + giro, p[2]);
-        m.leftArm.setRotation(p[3], p[4] + giro, p[5]);
-        m.body.yRot = giro;
-        m.body.xRot = p[7];
-        m.rightArm.z = Mth.sin(giro) * 5;
-        m.rightArm.x = -Mth.cos(giro) * 5;
-        m.leftArm.z = -Mth.sin(giro) * 5;
-        m.leftArm.x = Mth.cos(giro) * 5;
-        // las piernas siguen a la cadera, que se desplaza cuando el torso se inclina y gira a la vez
-        float hundir = 12 * Mth.sin(p[7]);
-        float cx = hundir * Mth.sin(giro), cz = hundir * Mth.cos(giro);
-        m.rightLeg.x = -1.9F + cx;
-        m.leftLeg.x = 1.9F + cx;
-        m.rightLeg.z = m.leftLeg.z = cz;
-        m.rightLeg.y = m.leftLeg.y = 12 * Mth.cos(p[7]) + 0.7F;
-        if (a.movimiento == Movimiento.ESQUIVA) {
-            m.rightLeg.xRot = -1.1F;
-            m.leftLeg.xRot = -0.8F;
-        } else if (a.movimiento == Movimiento.BALANCEO) {
-            float vaiven = Mth.sin(edad * 0.18F) * 0.2F;
-            m.rightLeg.xRot = 0.25F + vaiven;
-            m.leftLeg.xRot = -0.15F + vaiven;
-        } else if (a.movimiento == Movimiento.LEVANTAR) {
-            m.rightLeg.xRot = 0.5F;
-            m.leftLeg.xRot = -0.9F;
-        } else if (a.movimiento.esAtaque() && j.walkAnimation.speed() < 0.3F) {
-            m.rightLeg.xRot = 0.35F;
-            m.leftLeg.xRot = -0.35F;
+        posar(a.esqueleto, d, a);
+        a.esqueleto.resolver(d, m);
+    }
+
+    /** Pose del momento, con la mezcla desde la anterior. */
+    static void posar(Esqueleto e, Esqueleto.Datos d, Anim a) {
+        float[][] c = d.movimiento == Movimiento.NINGUNO ? null : claves(d.arma, d.movimiento);
+        if (c == null) e.reposo(d);
+        else {
+            System.arraycopy(muestrear(c, d.t), 0, d.pose, 0, N);
+            // el fotograma del golpe es el tercero en casi todos
+            e.ataque(d, c[Math.min(2, c.length - 1)][7]);
         }
-        m.jacket.copyFrom(m.body);
-        m.rightSleeve.copyFrom(m.rightArm);
-        m.leftSleeve.copyFrom(m.leftArm);
-        m.rightPants.copyFrom(m.rightLeg);
-        m.leftPants.copyFrom(m.leftLeg);
+        float mezcla = a.origen == null ? 1 : Esqueleto.suave(d.t / (c == null ? MEZCLA * 3 : MEZCLA));
+        if (mezcla >= 1) a.origen = null;
+        else for (int i = 0; i < N; i++) d.pose[i] = Mth.lerp(mezcla, a.origen[i], d.pose[i]);
+        System.arraycopy(d.pose, 0, a.ultima, 0, N);
     }
 
     private static float[] muestrear(float[][] c, float t) {
         int i = 1;
         while (i < c.length - 1 && t > c[i][0]) i++;
-        float f = suave((t - c[i - 1][0]) / (c[i][0] - c[i - 1][0]));
+        float f = Esqueleto.suave((t - c[i - 1][0]) / (c[i][0] - c[i - 1][0]));
         float[] r = new float[N];
         for (int k = 0; k < N; k++) r[k] = Mth.lerp(f, c[i - 1][k + 1], c[i][k + 1]) * Mth.DEG_TO_RAD;
         return r;
-    }
-
-    private static float suave(float f) {
-        f = Mth.clamp(f, 0, 1);
-        return f * f * (3 - 2 * f);
     }
 
     /** Voltereta de la esquiva y giro completo del ataque cargado. */
@@ -352,7 +342,7 @@ public final class AnimacionJugador {
             pose.mulPose(Axis.XP.rotationDegrees(-15 * Mth.sin(Mth.clamp(t / 7, 0, 1) * Mth.PI)));
             pose.mulPose(Axis.YP.rotationDegrees(a.angulo));
         } else if (a.movimiento == Movimiento.ESQUIVA) {
-            float f = suave(t / 9);
+            float f = Esqueleto.suave(t / 9);
             float centro = 0.75F;
             pose.translate(0, centro - 0.35F * Mth.sin(f * Mth.PI), 0);
             pose.mulPose(Axis.YP.rotationDegrees(-a.angulo));
@@ -363,17 +353,14 @@ public final class AnimacionJugador {
             // salta antes de aplastar
             pose.translate(0, 1.1F * Mth.sin(Mth.clamp((t - 3) / 10, 0, 1) * Mth.PI), 0);
         } else if (a.movimiento == Movimiento.CARGADO) {
-            pose.mulPose(Axis.YP.rotationDegrees(360 * suave((t - 3) / 11)));
+            pose.mulPose(Axis.YP.rotationDegrees(360 * Esqueleto.suave((t - 3) / 11)));
         } else if (a.movimiento == Movimiento.CARGADO2) {
-            pose.mulPose(Axis.YP.rotationDegrees(360 * suave(t / 11)));
+            pose.mulPose(Axis.YP.rotationDegrees(360 * Esqueleto.suave(t / 11)));
         }
     }
 
     public static void girarArma(Player j, PoseStack pose) {
         Anim a = ACTIVAS.get(j.getId());
-        if (a != null && Arma.de(j) == Arma.FAROL) {
-            // cuelga de la mano: compensa la inclinación del brazo y del torso
-            pose.mulPose(Axis.XP.rotation(Mth.HALF_PI + a.ultima[0]));
-        } else if (a != null && a.ultima[8] != 0) pose.mulPose(Axis.YP.rotation(a.ultima[8]));
+        if (a != null) a.esqueleto.girarArma(Arma.de(j), pose);
     }
 }

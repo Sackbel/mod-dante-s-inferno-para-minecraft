@@ -57,7 +57,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `GUION.md` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | Pendiente |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.10.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -178,8 +178,7 @@ Valen para todos los círculos y dificultades, y cada hermano recibe el valor co
 Va después del guion, que define cómo son los personajes, y antes de construir el primer círculo, para que todos los
 círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban antes de programar.
 
-- **Los dos hermanos:** aspecto propio para cada uno; ahora usan el personaje normal de Minecraft. **Bocetos aprobados** en
-  `bocetos/`. Daniel va sin capucha en las escenas y fuera de las peleas, y con ella puesta al pelear.
+- **Los dos hermanos (hecho en la 0.10.0):** aspecto y animaciones propios, según los bocetos aprobados de `bocetos/`. Daniel va sin capucha en las escenas y fuera de las peleas, y con ella puesta al pelear.
 - **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan.
 - **Efectos propios:** hechizos, golpes, sangre y almas, en lugar de las partículas de Minecraft. Deben ir fluidos con
   gráficos integrados.

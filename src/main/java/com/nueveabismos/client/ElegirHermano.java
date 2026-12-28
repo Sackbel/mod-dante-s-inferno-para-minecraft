@@ -1,8 +1,10 @@
 package com.nueveabismos.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.juego.Hermano;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -12,6 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Primera pantalla de la partida: dos tarjetas, una por hermano. */
 final class ElegirHermano extends Screen {
     private static final Hermano[] OPCIONES = {Hermano.SEPULTURERO, Hermano.CAMPANERO};
+    private final AnimacionJugador.Anim[] poses = {new AnimacionJugador.Anim(), new AnimacionJugador.Anim()};
     private int ocupado;
 
     ElegirHermano(int ocupado) {
@@ -29,8 +32,8 @@ final class ElegirHermano extends Screen {
     public void tick() { if (minecraft.player != null && Arma.de(minecraft.player) != null) onClose(); }
 
     private int ancho() { return Math.min(170, width / 2 - 20); }
-    private int arriba() { return Math.max(40, height / 2 - 88); }
-    private int alto() { return Math.min(190, height - arriba() - 12); }
+    private int arriba() { return Math.max(40, height / 2 - 100); }
+    private int alto() { return Math.min(200, height - arriba() - 12); }
     private int izquierda(int i) { return i == 0 ? width / 2 - ancho() - 8 : width / 2 + 8; }
 
     private int bajoElRaton(double x, double y) {
@@ -61,18 +64,27 @@ final class ElegirHermano extends Screen {
             int x = izquierda(i), y = arriba(), w = ancho(), color = !libre ? Fondo.APAGADO : i == 0 ? Fondo.VERDE : Fondo.ORO;
             g.fillGradient(x, y, x + w, y + alto(), marcado ? 0xE8281E18 : 0xD814161A, 0xE80C0D10);
             g.renderOutline(x, y, w, alto(), marcado ? color : 0xFF3A3630);
-            g.pose().pushPose();
-            g.pose().translate(x + w / 2F - 28, y + 8, 0);
-            g.pose().scale(3.5F, 3.5F, 1);
-            g.renderItem(h.arma.objeto().getDefaultInstance(), 0, 0);
-            g.pose().popPose();
+            hermano(g, h, poses[i], x + w / 2F, y + 100, marcado, libre);
             Component nombre = Fondo.letra(Component.translatable(h.clave()));
-            Fondo.texto(g, nombre, x + (w - font.width(nombre) * 1.4F) / 2, y + 68, 1.4F, color);
-            int linea = y + 86;
+            Fondo.texto(g, nombre, x + (w - font.width(nombre) * 1.4F) / 2, y + 106, 1.4F, color);
+            int linea = y + 122;
             for (FormattedCharSequence t : font.split(Component.translatable(libre ? h.clave() + ".texto" : "menu.nueveabismos.ocupado"), w - 16)) {
                 g.drawString(font, t, x + 8, linea, libre ? 0xFFC9C2B2 : Fondo.APAGADO);
-                linea += 10;
+                linea += 9;
             }
         }
+    }
+
+    /** Se pone en guardia al pasarle el ratón por encima. */
+    private static void hermano(GuiGraphics g, Hermano h, AnimacionJugador.Anim a, float x, float y, boolean marcado, boolean libre) {
+        a.datos.hermano = h;
+        a.datos.arma = h.arma;
+        a.datos.edad = Util.getMillis() % 7_200_000 / 50F;
+        a.datos.pelea = marcado;
+        AnimacionJugador.posar(a.esqueleto, a.datos, a);
+        float luz = libre ? 1 : 0.35F;
+        RenderSystem.setShaderColor(luz, luz, luz, 1);
+        HermanoRenderer.enPantalla(g, a.esqueleto, a.datos, h.arma.objeto().getDefaultInstance(), x, y, 40, 25);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 }

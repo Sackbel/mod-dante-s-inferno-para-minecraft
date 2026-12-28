@@ -34,6 +34,8 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
             e.registerEntityRenderer(Registros.PROYECTIL.get(), ProyectilRenderer::new);
         });
+        modBus.addListener(HermanoRenderer::crear);
+        NeoForge.EVENT_BUS.addListener(HermanoRenderer::sustituir);
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(NueveAbismos.id("almas"), AlmasHud::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) ->

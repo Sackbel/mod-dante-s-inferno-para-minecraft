@@ -119,9 +119,9 @@ final class Controles {
     }
 
     /** Hay pelea si se ha fijado a alguien o un enemigo cercano ya va a por algún jugador. */
-    static boolean enPelea(LocalPlayer j) {
+    static boolean enPelea(Player j) {
         if (j.getAbilities().flying || j.isInWater() || j.isInLava()) return false;
-        return Fijado.objetivo() != null || !j.level().getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(RADIO_PELEA),
+        return j instanceof LocalPlayer && Fijado.objetivo() != null || !j.level().getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(RADIO_PELEA),
                 o -> o instanceof Enemy && o.isAlive() && (o.isAggressive() || o instanceof EnemigoAbismo e && e.sePuedeRematar())).isEmpty();
     }
 
