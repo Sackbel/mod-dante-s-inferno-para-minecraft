@@ -19,13 +19,33 @@ avanza zona por zona. Los mundos normales no se tocan.
 
 ## Historia
 
-Dos hermanos, ambos hombres, un sepulturero y un campanero, descienden para recuperar las almas de su pueblo,
-vendidas en un pacto que uno de los dos oculta.
+**El usuario va a jugar y no quiere conocer la trama.** Todos los secretos, jefes, decisiones y finales están solo en
+[GUION.md](GUION.md), que él no abre. Este archivo, el README, los mensajes de los commits y las respuestas del chat no
+deben destripar nada. Si hay que aprobar un boceto, se enseña sin explicar qué papel tiene en la historia, y se avisa antes si
+muestra un jefe o un personaje sorpresa.
 
-El guion completo se escribe **antes de la fase 5**: Claude propone y el usuario corrige. Los mapas se
-construyen a partir de él. La fase 14 queda para escenas, voces, textos y música.
+Sinopsis aprobada:
 
-Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nueva partida** empezará en él.
+> **Castilla, año 1212.** El Papa ha llamado a la cruzada y los hombres de Hondovalle han marchado a la guerra. Pocos
+> volverán. En el pueblo quedan los viejos, las viudas, los niños y dos hermanos que viven de la muerte: David toca la
+> campana por los difuntos y Daniel les cava la fosa. Se burlan de ella porque la conocen bien.
+>
+> Una noche, la campana suena sola. Por la mañana no queda un alma en Hondovalle, y no es una forma de hablar: los cuerpos
+> siguen ahí, de pie, respirando y vacíos. En el cementerio, una fosa que Daniel no cavó baja más hondo que ninguna.
+>
+> Alguien vendió al pueblo entero, y el pacto tiene plazo. Con una guadaña, un badajo de hierro y más insolencia que fe, los
+> hermanos bajan a reclamar lo suyo. Pero el infierno conoce a cada uno por su nombre, no les cuenta a los dos lo mismo y
+> siempre cobra. En cada círculo tendrán que decidir a quién salvar, a quién creer y cuánto están dispuestos a callarle al otro.
+
+- **David de la Campana**, 25 años: el Campanero. **Daniel de la Fosa**, 18 años: el Sepulturero.
+- **Tono:** oscuro, con humor negro. Diálogos con un toque antiguo, fáciles de entender.
+- **Decisiones:** muchas, con consecuencias permanentes y varios finales. Cambian la historia, no los mapas. Pueden poner en
+  desacuerdo a los hermanos, pero nunca pelean entre ellos y los dos juegan hasta el final.
+- **Cada jugador puede ver cosas distintas** en su pantalla.
+- **Escenas de botones:** con los jefes, al bajarles la vida, los dos pulsan `E` para empezar y ven la misma escena. Unos botones
+  son a la vez y otros individuales. Si fallan, reciben daño, el jefe recupera un poco de vida y hay que quitársela para repetir.
+- **Prólogo jugable** en el pueblo, con animaciones en los momentos clave. **Nueva partida** empezará en él. Los dos niveles
+  actuales son de prueba y desaparecen entonces.
 
 ## Fases
 
@@ -36,10 +56,10 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
-| – | Guion completo de la historia | Pendiente, antes de la 5 |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega) y primer círculo, en varias entregas | Pendiente |
+| – | Guion completo de la historia | Hecho, en `GUION.md` |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | Pendiente |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
-| 14 | Escenas, voces, textos y música | Pendiente |
+| 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
 
 ## Fase 2: hermanos y armas
@@ -111,7 +131,7 @@ Pedido por el usuario: árbol de habilidades, magia, dificultad y forma de borra
 
 - **Menú de inicio:** escena propia con los nueve círculos en profundidad y una señal de cada uno: balanzas y lápidas,
   amantes en el huracán, fauces, oro, barca y manos, sepulcros en llamas, árboles que sangran, máscaras y hielo.
-  Todas las pantallas propias comparten la escena, la letra y los botones. Música y detalles de la historia: fase 14.
+  Todas las pantallas propias comparten la escena, la letra y los botones. Música: fase 14.
 - **Partidas:** lista con nivel, zona, dificultad y fecha, y borrado con confirmación. Solo las del mod.
 - **Dificultad:** Penitente, Descenso (la normal), Condena y Abismo. Se elige al crear la partida, vale para los dos y no
   se cambia después. Cambia vida, daño, espera entre ataques, atacantes a la vez y tiempo de rescate; la tabla está en
@@ -166,7 +186,8 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
 
 ### Entregas siguientes
 
-Construir el primer círculo con ese aspecto. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
+Construir el sistema de escenas, botones y decisiones, el prólogo y el primer círculo con ese aspecto.
+Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 
 ## Reglas cooperativas
 
@@ -186,17 +207,7 @@ Construir el primer círculo con ese aspecto. Los enemigos y el jefe de cada cí
 
 ## Círculos
 
-| Círculo | Enemigos | Jefe |
-|---|---|---|
-| 1. Limbo | Olvidados | Juez de las mil balanzas |
-| 2. Lujuria | Amantes de viento | Reina del Huracán |
-| 3. Gula | Bocas reptantes | Bestia de tres gargantas |
-| 4. Avaricia | Acuñados | Coloso de Monedas |
-| 5. Ira | Ahogados furiosos | Barquero Hundido |
-| 6. Herejía | Predicadores sin rostro | Papa de Ceniza |
-| 7. Violencia | Centauros y árboles vivos | Minotauro de Hierro |
-| 8. Fraude | Impostores | Serpiente de Máscaras |
-| 9. Traición | Caballeros de hielo | El Primer Caído |
+Limbo, Lujuria, Gula, Avaricia, Ira, Herejía, Violencia, Fraude y Traición. Sus enemigos, jefes y recorridos están en `GUION.md`.
 
 El Lapidario es el primer enemigo pesado. Los modelos actuales son borradores jugables:
 
