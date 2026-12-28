@@ -484,7 +484,9 @@ zona juzgado
   punto juzgado 0 -26 0
   cerrar juzgado_entra
   titulo primero.juzgado
-  # PELEA 20: juzgado (jefe). Las losas de los platos ya están
+  pelea juzgado
+    java juez
+    oleada juez@0,12
   pisar plato_a plato_b
     pista primero.platos
   cita primero.firma juzgado 0 4

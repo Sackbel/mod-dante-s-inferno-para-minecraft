@@ -38,7 +38,11 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** A un hermano se le va el nombre hacia quien se lo arranca ({@code fuerza}: su entidad), y después hacia la lápida donde está escrito. */
         ARRANCAR(true), SIN_NOMBRE(true),
         /** Unos ojos que no se apartan de un hermano ({@code fuerza}: su entidad; {@code giro}: 1 mientras no puede hacer daño a quien lo mira). */
-        MIRADA(true);
+        MIRADA(true),
+        /** Quien carga con el peso de una balanza; la sentencia que le va a caer ({@code fuerza}: hasta dónde lo puede cubrir su hermano). */
+        PESO(true), SENTENCIA(true),
+        /** Un plato en el suelo, esperando a un hermano ({@code giro}: cuánto llevan los dos a la par, de 0 a 1). Se repite. */
+        PLATO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

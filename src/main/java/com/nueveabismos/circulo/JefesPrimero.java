@@ -44,10 +44,11 @@ final class JefesPrimero {
     static void apuntar() {
         Ganchos.accion("partera", Nombres::new);
         Ganchos.accion("alguacil", Miradas::new);
+        Ganchos.accion("juez", JuezPrimero::new);
     }
 
     /** Lo común: buscar al jefe, pasarlo de fase y citar a los dos cuando no puede más. */
-    private abstract static class Pelea<J extends Jefe> implements Ganchos.Accion {
+    abstract static class Pelea<J extends Jefe> implements Ganchos.Accion {
         private final Class<J> clase;
         protected J jefe;
         protected int reloj;
@@ -56,25 +57,35 @@ final class JefesPrimero {
         Pelea(Class<J> clase) { this.clase = clase; }
 
         protected boolean vale(J j) { return true; }
+        /** Partes de la vida a las que pasa de una fase a otra, y aquella a la que se rinde. */
+        protected float[] cambios() { return new float[] {CAMBIA}; }
+        protected float seRinde() { return SE_RINDE; }
+        /** Lo primero, cuando ya ha salido del todo. */
+        protected void presentar(Circulo c, List<ServerPlayer> todos) {}
         protected abstract void pelear(Circulo c, List<ServerPlayer> todos);
         protected abstract void rendido(Circulo c, List<ServerPlayer> todos);
         protected abstract Escena escena(Circulo c, J jefe);
 
         @Override
         public boolean tick(Circulo c, List<ServerPlayer> todos) {
+            float[] cambios = cambios();
             if (jefe != null && !jefe.isAlive()) return false;
             if (jefe == null) {
                 for (EnemigoAbismo e : c.enemigos()) if (clase.isInstance(e) && vale(clase.cast(e))) jefe = clase.cast(e);
                 if (jefe == null) return false;
-                jefe.limitar(jefe.getMaxHealth() * CAMBIA);
+                jefe.limitar(jefe.getMaxHealth() * cambios[0]);
             }
             if (jefe.surgiendo()) return false;
-            reloj++;
-            if (jefe.fase() == 1 && jefe.libre() && jefe.getHealth() <= jefe.getMaxHealth() * CAMBIA + 0.01F) jefe.cambiarDeFase();
-            if (jefe.fase() > 1 && !citada && jefe.accion() != Accion.CAMBIAR) {
+            if (reloj++ == 0) presentar(c, todos);
+            int f = jefe.fase();
+            if (f <= cambios.length && jefe.libre() && jefe.getHealth() <= jefe.getMaxHealth() * cambios[f - 1] + 0.01F) {
+                if (f < cambios.length) jefe.limitar(jefe.getMaxHealth() * cambios[f]);
+                jefe.cambiarDeFase();
+            }
+            if (jefe.fase() > cambios.length && !citada && jefe.accion() != Accion.CAMBIAR) {
                 citada = true;
                 J j = jefe;
-                c.cita(Cita.jefe(j, SE_RINDE, () -> escena(c, j), () -> {
+                c.cita(Cita.jefe(j, seRinde(), () -> escena(c, j), () -> {
                     List<ServerPlayer> dos = c.hermanos();
                     if (!dos.isEmpty()) j.vencer(dos.get(0));
                 }));
@@ -85,8 +96,8 @@ final class JefesPrimero {
         }
     }
 
-    private static void pista(ServerPlayer j, String clave) { if (!Caidos.caido(j)) Reglas.decir(j, "regla." + clave); }
-    private static ServerPlayer otro(List<ServerPlayer> todos, UUID quien) { return todos.stream().filter(j -> !j.getUUID().equals(quien)).findFirst().orElse(null); }
+    static void pista(ServerPlayer j, String clave) { if (!Caidos.caido(j)) Reglas.decir(j, "regla." + clave); }
+    static ServerPlayer otro(List<ServerPlayer> todos, UUID quien) { return todos.stream().filter(j -> !j.getUUID().equals(quien)).findFirst().orElse(null); }
 
     // --- La Partera -------------------------------------------------------------------------------------
 
@@ -353,7 +364,7 @@ final class JefesPrimero {
     // --- Las escenas -----------------------------------------------------------------------------------
 
     /** Sitios y planos de una escena junto a un jefe: x a su izquierda, z hacia el centro de la sala, que es por donde se le ve. */
-    private static final class Foro {
+    static final class Foro {
         private final Circulo c;
         private final Jefe jefe;
         private final Vec3 o, frente, lado;
@@ -367,7 +378,7 @@ final class JefesPrimero {
             lado = new Vec3(frente.z, 0, -frente.x);
         }
 
-        private Vec3 p(double x, double y, double z) { return o.add(lado.scale(x)).add(frente.scale(z)).add(0, y, 0); }
+        Vec3 p(double x, double y, double z) { return o.add(lado.scale(x)).add(frente.scale(z)).add(0, y, 0); }
         Plano fijo(double... d) { return Plano.fijo(p(d[0], d[1], d[2]), p(d[3], d[4], d[5])); }
         Plano entre(double... d) { return Plano.entre(p(d[0], d[1], d[2]), p(d[3], d[4], d[5]), p(d[6], d[7], d[8]), p(d[9], d[10], d[11])); }
 

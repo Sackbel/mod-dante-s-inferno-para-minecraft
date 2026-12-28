@@ -204,6 +204,11 @@ public final class EscenaPrueba {
             solas = true;
             return 1;
         }));
+        // «inmunes»: nadie recibe daño, para ver una pelea entera sin jugarla
+        e.getDispatcher().register(Commands.literal("inmunes").executes(x -> {
+            for (ServerPlayer j : x.getSource().getServer().getPlayerList().getPlayers()) j.setInvulnerable(true);
+            return 1;
+        }));
         e.getDispatcher().register(Commands.literal("bajar").executes(x -> {
             for (EnemigoAbismo m : x.getSource().getLevel().getEntitiesOfClass(EnemigoAbismo.class, x.getSource().getPlayerOrException().getBoundingBox().inflate(30))) m.setHealth(1);
             return 1;

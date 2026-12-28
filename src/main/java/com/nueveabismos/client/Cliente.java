@@ -31,6 +31,7 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.ESCRIBANO.get(), c -> new EnemigoRenderer<>(c, new EscribanoModelo(c.getResourceManager()), 0.45F));
             e.registerEntityRenderer(Registros.PARTERA.get(), c -> new EnemigoRenderer<>(c, new ParteraModelo(c.getResourceManager()), 0.9F));
             e.registerEntityRenderer(Registros.ALGUACIL.get(), c -> new EnemigoRenderer<>(c, new AlguacilModelo(c.getResourceManager()), 0.6F));
+            e.registerEntityRenderer(Registros.JUEZ.get(), c -> new EnemigoRenderer<>(c, new JuezModelo(c.getResourceManager()), 2.6F));
             e.registerEntityRenderer(Registros.VECINO.get(), VecinoRenderer::new);
             e.registerEntityRenderer(Registros.FERETRO.get(), c -> new DisplayRenderer.BlockDisplayRenderer(c) {});
             e.registerEntityRenderer(Registros.PIEDRA.get(), PiedraRenderer::new);

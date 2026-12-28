@@ -5,6 +5,7 @@ import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Alguacil;
 import com.nueveabismos.entidad.Cantero;
 import com.nueveabismos.entidad.Escribano;
+import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Partera;
 import com.nueveabismos.entidad.Piedra;
@@ -84,6 +85,10 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Alguacil>> ALGUACIL =
             ENTIDADES.register("alguacil", () -> EntityType.Builder.of(Alguacil::new, MobCategory.MONSTER)
                     .sized(1, 3).eyeHeight(2.7F).clientTrackingRange(8).build("alguacil"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Juez>> JUEZ =
+            ENTIDADES.register("juez", () -> EntityType.Builder.of(Juez::new, MobCategory.MONSTER)
+                    .sized(4, 6).eyeHeight(5.2F).clientTrackingRange(10).build("juez"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Vecino>> VECINO =
             ENTIDADES.register("vecino", () -> EntityType.Builder.of(Vecino::new, MobCategory.MISC)
@@ -236,7 +241,7 @@ public final class Registros {
     /** Los que pueden salir en una pelea. */
     public static boolean esEnemigo(EntityType<?> t) {
         return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get()
-                || t == PARTERA.get() || t == ALGUACIL.get();
+                || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -272,6 +277,7 @@ public final class Registros {
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(PARTERA.get(), Partera.crearAtributos().build());
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());
+            e.put(JUEZ.get(), Juez.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });
     }

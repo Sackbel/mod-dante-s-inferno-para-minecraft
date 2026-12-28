@@ -1,5 +1,9 @@
 package com.nueveabismos.prueba;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.nueveabismos.entidad.Juez;
+import com.nueveabismos.combate.Combate;
 import static com.nueveabismos.prueba.PruebasFase2.fin;
 import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
@@ -42,7 +46,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(NueveAbismos.ID)
 @PrefixGameTestTemplate(false)
 public final class PruebasCirculos {
-    private static final int LISTO = 65, ZONA_NIDO = 9, ZONA_ALGUACIL = 18;
+    private static final int LISTO = 65, ZONA_NIDO = 9, ZONA_ALGUACIL = 18, ZONA_JUZGADO = 19;
 
     private PruebasCirculos() {}
 
@@ -230,12 +234,14 @@ public final class PruebasCirculos {
 
     /** Lleva a los dos hasta una pelea del primer círculo, con los enemigos ya fuera. */
     private static Circulo enPelea(GameTestHelper prueba, int zona, String sala, ServerPlayer el, ServerPlayer otro) {
-        Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, zona)), List.of(el, otro));
+        Progreso p = Progreso.leer(datos(Circulos.BASE + 1, zona));
+        p.anotar(java.util.Map.of(), 0, "primero.juez");
+        Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado").contains(sala) ? 0 : 1), "y hay con quién");
         return c;
     }
 
@@ -569,6 +575,163 @@ public final class PruebasCirculos {
         });
     }
 
+    @GameTest(template = "vacio", timeoutTicks = 400, batch = "circulo14")
+    public static void laGuardiaSoloSeAbreEntreLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, ZONA_JUZGADO, "juzgado", el, otro);
+            Juez z = (Juez) c.enemigos().get(0);
+            levantar(c);
+            Vec3 o = z.position();
+            Runnable lejos = () -> {
+                enPie(el, otro);
+                en(el, o.add(13, 0, -3));
+                en(otro, o.add(-13, 0, -3));
+            };
+            lejos.run();
+            c.tick();
+            prueba.assertTrue(z.cubierto(el) && z.cubierto(otro), "empieza en guardia");
+            float cerrado = herir(z, el, 50), aguante = z.aguante();
+            z.perderAguante(50, true);
+            prueba.assertTrue(cerrado > 0 && cerrado < 50 * 0.2F && z.aguante() == aguante, "así apenas se le hiere: " + cerrado);
+            // fase 1: los dos platos
+            List<Vec3> platos = platos(c, lejos);
+            prueba.assertTrue(platos.get(0).distanceTo(platos.get(1)) > 6, "lejos uno del otro");
+            for (int i = 0; i < 80; i++) {
+                lejos.run();
+                en(el, platos.get(0));
+                avanzarSinPegar(c, z);
+            }
+            prueba.assertTrue(z.cubierto(el), "uno solo no basta");
+            for (int i = 0; i < 80 && z.cubierto(el); i++) {
+                en(el, platos.get(0));
+                en(otro, platos.get(1));
+                avanzarSinPegar(c, z);
+            }
+            prueba.assertTrue(z.abierto() && platosPuestos(c) == 0, "los dos a la vez se la abren, y los platos se van");
+            prueba.assertTrue(herir(z, el, 50) > 45, "y ahora sí se le hiere");
+            // si uno se va no hay quien suba al otro plato
+            for (int i = 0; i < 400 && z.abierto(); i++) avanzarSinPegar(c, z);
+            prueba.assertTrue(z.cubierto(el), "al rato se vuelve a cubrir");
+            // segunda fase: el peso
+            z.setHealth(1);
+            prueba.assertTrue(z.getHealth() > z.getMaxHealth() * 0.7F, "no se salta ninguna fase");
+            for (int f = 2; f <= 3; f++) {
+                // aunque lo pille con el mazo en alto
+                if (f == 3) sentencia(prueba, c, z, lejos, el, otro);
+                z.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                z.setHealth(1);
+                c.tick();
+                prueba.assertValueEqual(z.fase(), f, "cambia de fase");
+                prueba.assertTrue(z.condenado() == null && platosPuestos(c) == 0 && !cargado(el) && !cargado(otro), "y no arrastra lo de antes");
+                for (int i = 0; i < 60 && z.accion() == EnemigoAbismo.Accion.CAMBIAR; i++) {
+                    lejos.run();
+                    avanzar(c, 1);
+                }
+                if (f == 2) {
+                    ServerPlayer uno = sentencia(prueba, c, z, lejos, el, otro);
+                    float vida = uno.getHealth();
+                    for (int i = 0; i < Juez.TICKS_SENTENCIA + 5 && cargado(uno); i++) avanzar(c, 1);
+                    prueba.assertTrue(!cargado(uno) && uno.getHealth() < vida && z.cubierto(uno), "sin su hermano le cae el mazo");
+                    ServerPlayer dos = sentencia(prueba, c, z, lejos, el, otro), h = dos == el ? otro : el;
+                    prueba.assertTrue(uno != dos, "se turnan");
+                    vida = dos.getHealth();
+                    for (int i = 0; i < Juez.TICKS_SENTENCIA + 5 && cargado(dos); i++) {
+                        en(h, dos.position().add(1.5, 0, 0));
+                        if (Combate.movimiento(h) != Movimiento.BLOQUEO) Combate.recibir(h, new com.nueveabismos.combate.Paquetes.Accion(com.nueveabismos.combate.Paquetes.Tipo.BLOQUEO_INICIO, 0, 0));
+                        avanzar(c, 1);
+                    }
+                    Combate.detener(h);
+                    prueba.assertTrue(!cargado(dos) && dos.getHealth() == vida && z.abierto(), "si lo cubre, no le pasa nada y se le abre la guardia");
+                }
+            }
+            // la tercera junta las dos cosas
+            List<Vec3> dos = platos(c, lejos);
+            prueba.assertTrue(cargado(el) != cargado(otro), "platos con uno cargado");
+            for (int i = 0; i < 80 && z.cubierto(el); i++) {
+                enPie(el, otro);
+                en(el, dos.get(0));
+                en(otro, dos.get(1));
+                avanzarSinPegar(c, z);
+            }
+            prueba.assertTrue(z.abierto() && !cargado(el) && !cargado(otro), "y también se abre");
+            platos(c, lejos);
+            // desaparece de golpe, como al desconectarse: no puede quedar el peso
+            z.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(z.accion() == EnemigoAbismo.Accion.RENDIDO && z.isAlive(), "se rinde, pero no cae sin su escena");
+            prueba.assertTrue(platosPuestos(c) == 0 && !cargado(el) && !cargado(otro), "sin dejar nada puesto");
+            z.rehacerse(z.getMaxHealth() * 0.08F);
+            platos(c, lejos);
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && !c.peleando() && platosPuestos(c) == 0 && !cargado(el) && !cargado(otro), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 400, batch = "circulo15")
+    public static void aUnoSoloNoLePideLoDeDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            List<ServerPlayer> todos = new java.util.ArrayList<>(List.of(el, otro));
+            Progreso p = Progreso.leer(datos(Circulos.BASE + 1, ZONA_JUZGADO));
+            p.anotar(java.util.Map.of(), 0, "primero.juez");
+            Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", p, todos);
+            Automata a = new Automata(c, List.of(el, otro));
+            for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals("juzgado")); i++) a.tick();
+            for (int i = 0; i < 40; i++) c.tick();
+            Juez z = (Juez) c.enemigos().get(0);
+            levantar(c);
+            Vec3 o = z.position();
+            platos(c, () -> {
+                enPie(el, otro);
+                en(el, o.add(13, 0, -3));
+                en(otro, o.add(-13, 0, -3));
+            });
+            todos.remove(otro);
+            for (int i = 0; i < 3; i++) c.tick();
+            prueba.assertTrue(platosPuestos(c) == 0 && z.abierto(), "si el otro se va, la guardia queda abierta");
+            todos.add(otro);
+            c.reiniciarZona();
+        });
+    }
+
+    /** El juez, quieto: aquí solo cuentan sus reglas. */
+    private static void avanzarSinPegar(Circulo c, Juez z) {
+        if (z.accion() != EnemigoAbismo.Accion.TAMBALEO && z.accion() != EnemigoAbismo.Accion.CONJURAR) z.iniciar(EnemigoAbismo.Accion.NINGUNA);
+        avanzar(c, 1);
+    }
+
+    private static boolean cargado(ServerPlayer j) { return j.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(NueveAbismos.id("peso")); }
+
+    /** Los centros de los platos que hay en el suelo de la sala del juicio. */
+    private static List<Vec3> enElSuelo(Circulo c) {
+        List<Vec3> r = new java.util.ArrayList<>();
+        Vec3 o = c.en("juzgado", 0, 0, 0);
+        for (BlockPos b : BlockPos.betweenClosed(BlockPos.containing(o).offset(-20, -1, -20), BlockPos.containing(o).offset(20, 3, 20)))
+            if (c.mundo().getBlockState(b).is(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB)) r.add(Vec3.atBottomCenterOf(b).add(0, 0.5, 0));
+        return r;
+    }
+
+    private static int platosPuestos(Circulo c) { return enElSuelo(c).size(); }
+
+    private static List<Vec3> platos(Circulo c, Runnable lejos) {
+        Juez z = (Juez) c.enemigos().get(0);
+        for (int i = 0; i < 1500; i++) {
+            lejos.run();
+            avanzarSinPegar(c, z);
+            if (i % 5 == 0 && platosPuestos(c) == 2) return enElSuelo(c);
+        }
+        throw new net.minecraft.gametest.framework.GameTestAssertException("no caen los platos");
+    }
+
+    /** Hasta que le alza el mazo a uno. */
+    private static ServerPlayer sentencia(GameTestHelper prueba, Circulo c, Juez z, Runnable lejos, ServerPlayer el, ServerPlayer otro) {
+        for (int i = 0; i < 1500 && (z.condenado() == null || !cargado(z.condenado())); i++) {
+            lejos.run();
+            avanzarSinPegar(c, z);
+        }
+        prueba.assertTrue(z.condenado() != null && cargado(z.condenado()) && cargado(el) != cargado(otro), "carga a uno y le alza el mazo");
+        return z.condenado();
+    }
+
     // --- Ayudas ----------------------------------------------------------------------------------------
 
     private static CompoundTag datos(int nivel, int zona) {
@@ -630,6 +793,10 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo12") public static void tras12(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo13") public static void antes13(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo13") public static void tras13(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo14") public static void antes14(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo14") public static void tras14(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo15") public static void antes15(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo15") public static void tras15(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo4") public static void antes4(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo4") public static void tras4(ServerLevel n) { limpiar(n); }
 }

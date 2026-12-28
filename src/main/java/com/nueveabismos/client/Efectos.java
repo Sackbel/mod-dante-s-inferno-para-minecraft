@@ -417,6 +417,17 @@ public final class Efectos {
                 yield quien == null || igual != null || !(mundo.getEntity((int) f) instanceof Player a) ? null : new Mirada(quien, a, e.ticks(), e.giro() > 0);
             }
             case SIN_NOMBRE -> quien == null ? null : new Arranque(quien, null, p, e.ticks());
+            case PESO -> quien == null ? null : new Peso(quien, e.ticks());
+            case SENTENCIA -> quien == null ? null : new Sentencia(quien, e.ticks(), f);
+            case PLATO -> {
+                for (Trazo t : TRAZOS) {
+                    if (!(t instanceof Plato v) || t.x != p.x || t.z != p.z) continue;
+                    t.vida = t.edad + e.ticks();
+                    v.lleno = e.giro();
+                    yield null;
+                }
+                yield new Plato(p, e.ticks(), f, e.giro());
+            }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -704,6 +715,68 @@ public final class Efectos {
             p.aro(Pincel.ONDA, (float) d.x, (float) d.y + 0.05F, (float) d.z, 0.55F, 0, 1.05F, 0, t * 0.05F, Mth.TWO_PI, 3, color, a * 0.85F, true);
             // sobre él, el mismo color: a quién no debe esperar
             p.aro(Pincel.RUNAS, (float) c.x, (float) c.y + alto + 0.35F, (float) c.z, 0.55F, -0.13F, 0.55F, 0.13F, t * 0.05F, Mth.TWO_PI, 2, color, a * 0.95F, true);
+        }
+    }
+
+    /** Un lastre que cuelga sobre él, y la cadena que se lo ata al cuello. */
+    private static final class Peso extends Trazo.Pegado {
+        Peso(Entity quien, int vida) { super(quien, vida); }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad % 5 == 0) nube(Mota.POLVO, 1, quien.position().add(0, 0.1, 0), 0.4F, 0.05F, 0.02F, 0, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t), baja = 0.06F * Mth.sin(t * 0.12F);
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z;
+            p.aro(Pincel.ONDA, x, y + 0.04F, z, 0.7F, 0, 1.0F, 0, 0, Mth.TWO_PI, 4, BRONCE, a * 0.8F, true);
+            for (int i = 0; i < 3; i++) p.aro(Pincel.RUNAS, x, y + 2.35F + i * 0.26F + baja, z, 0.62F - i * 0.16F, -0.1F, 0.62F - i * 0.16F, 0.1F, t * (i % 2 == 0 ? 0.03F : -0.03F), Mth.TWO_PI, 2, BRONCE, a * 0.9F, true);
+        }
+    }
+
+    /** El mazo va a caer sobre él: el aro grande no se mueve y es donde lo cubre su hermano; el que se cierra dice cuándo. */
+    private static final class Sentencia extends Trazo.Pegado {
+        private final float radio;
+        private final int largo;
+
+        Sentencia(Entity quien, int vida, float radio) {
+            super(quien, vida);
+            this.radio = radio;
+            largo = vida;
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t), k = Mth.clamp(t / largo, 0, 1), cierra = radio * (1 - k);
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z;
+            p.aro(Pincel.ONDA, x, y + 0.05F, z, radio - 0.35F, 0, radio, 0, t * 0.03F, Mth.TWO_PI, 6, ORO, a, true);
+            p.aro(Pincel.ONDA, x, y + 0.06F, z, cierra, 0, cierra + 0.3F, 0, 0, Mth.TWO_PI, 4, SANGRE, a * 0.95F, true);
+            p.aro(Pincel.RAYOS, x, y + 0.03F, z, 0.4F, 0, 0.3F, 5F, -t * 0.03F, Mth.TWO_PI, 2, SANGRE, a * (0.2F + 0.4F * k), true);
+        }
+    }
+
+    /** Se ve desde toda la sala. Se va llenando mientras los dos platos están a la par. */
+    private static final class Plato extends Trazo {
+        private final float radio;
+        float lleno;
+
+        Plato(Vec3 c, int vida, float radio, float lleno) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+            this.lleno = lleno;
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t) * p.visible(px, py, pz, radio);
+            p.aro(Pincel.ONDA, px, py + 0.06F, pz, radio - 0.35F, 0, radio, 0, -t * 0.03F, Mth.TWO_PI, 6, ORO, a, true);
+            p.aro(Pincel.RAYOS, px, py + 0.05F, pz, radio * 0.9F, 0, radio * 0.6F, 6, t * 0.015F, Mth.TWO_PI, 3, ORO, a * 0.4F, true);
+            if (lleno > 0) p.aro(Pincel.RUNAS, px, py + 0.8F, pz, radio, -0.3F, radio, 0.3F, t * 0.04F, Mth.TWO_PI * lleno, 3, VERDE, a, true);
         }
     }
 

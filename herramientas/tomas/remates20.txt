@@ -1,0 +1,52 @@
+# Nivel 11: la última pelea, con sus fases y su final. Nadie muere, para verla entera.
+1: /nivel 11
+espera 150
+mira 0 -14
+1: /inmunes
+1: /pelea juzgado
+espera 625
+pulsa key.back 24
+espera 100
+foto t1
+espera 45
+foto t2
+1: /bajar
+espera 34
+foto t3
+espera 100
+foto t4
+espera 110
+foto t5
+espera 30
+foto t6
+1: /bajar
+espera 60
+foto t7
+espera 85
+foto t8
+1: /solas
+1: /bajar
+espera 60
+foto t9
+espera 50
+foto u1
+espera 45
+foto u2
+espera 45
+foto u3
+espera 45
+foto u4
+espera 45
+foto u5
+espera 45
+foto u6
+espera 45
+foto u7
+espera 45
+foto u8
+espera 45
+foto u9
+espera 45
+foto v1
+espera 45
+foto v2

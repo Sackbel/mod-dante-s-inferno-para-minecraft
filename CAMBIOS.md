@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.21.0
+
+- **Seis escenas nuevas en el primer círculo,** de la llegada al cierre. Los dos las ven a la vez, aunque no siempre lo mismo.
+- **Decisiones que cuentan:** unas se toman entre los dos y otras cada uno en secreto. Se guardan, y alguna cambia lo que viene después.
+- **Conversaciones por el camino:** cerca de veinte, que saltan al pasar. Si las corta una pelea, se retoman al acabar.
+
 ## 0.20.0
 
 - **Los dos combates especiales del primer círculo**, cada uno con sus propias reglas. A mitad de la pelea cambian, y ninguno se gana si cada hermano va por su lado.

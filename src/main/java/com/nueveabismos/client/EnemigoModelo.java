@@ -87,6 +87,8 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
     boolean lejos;
     /** Bloques que se hunde al morir. */
     protected float hondo = 0.9F;
+    /** Los gigantes se dibujan a la mitad. */
+    protected float escala = 1;
     /** Cuánto se levanta la ropa hacia atrás y hacia un lado en este fotograma, en radianes. */
     protected float atras, lado;
 

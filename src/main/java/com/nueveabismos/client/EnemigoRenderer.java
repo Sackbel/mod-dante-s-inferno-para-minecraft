@@ -49,6 +49,7 @@ final class EnemigoRenderer<T extends EnemigoAbismo, M extends EnemigoModelo<T>>
         pose.translate(0, hundido, 0);
         // cada ligero tiene su propia estatura
         float k = e.esPesado() ? ESCALA : ESCALA * (0.96F + (e.getId() * 37 % 9) * 0.01F);
+        k *= model.escala;
         pose.scale(k, k, k);
     }
 
