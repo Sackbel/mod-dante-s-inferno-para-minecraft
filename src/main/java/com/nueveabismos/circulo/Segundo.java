@@ -40,20 +40,20 @@ final class Segundo {
 
     // --- Ayudas ----------------------------------------------------------------------------------
 
-    private static int azar(int x, int z, int cual, int tope) { return Tema.azar(x, 0, z, cual, tope); }
-    private static BlockState b(Block b) { return b.defaultBlockState(); }
-    private static BlockState vela(int cuantas) { return b(Blocks.CANDLE).setValue(BlockStateProperties.CANDLES, cuantas).setValue(BlockStateProperties.LIT, true); }
-    private static BlockState colgado() { return b(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true); }
+    static int azar(int x, int z, int cual, int tope) { return Tema.azar(x, 0, z, cual, tope); }
+    static BlockState b(Block b) { return b.defaultBlockState(); }
+    static BlockState vela(int cuantas) { return b(Blocks.CANDLE).setValue(BlockStateProperties.CANDLES, cuantas).setValue(BlockStateProperties.LIT, true); }
+    static BlockState colgado() { return b(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true); }
 
     /** Solo donde no haya nada, para no tapar un paso. */
-    private static void hueco(Obra o, int x, int y, int z, BlockState s) { if (o.hay(x, y, z).isAir()) o.bloque(x, y, z, s); }
+    static void hueco(Obra o, int x, int y, int z, BlockState s) { if (o.hay(x, y, z).isAir()) o.bloque(x, y, z, s); }
 
-    private static void caja(Obra o, int x0, int y0, int z0, int x1, int y1, int z1, BlockState... s) {
+    static void caja(Obra o, int x0, int y0, int z0, int x1, int y1, int z1, BlockState... s) {
         for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) o.bloque(x, y, z, s[Tema.azar(x, y, z, 42, s.length)]);
     }
 
     /** Cada casilla de dentro que toca un muro, con el lado del muro. */
-    private static void arrimados(Obra o, Sala s, BiConsumer<BlockPos, Direction> que) {
+    static void arrimados(Obra o, Sala s, BiConsumer<BlockPos, Direction> que) {
         for (int x = s.x - s.ancho; x <= s.x + s.ancho; x++) for (int z = s.z - s.largo; z <= s.z + s.largo; z++) {
             if (s.borde(x, z) > 0) continue;
             for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -65,7 +65,7 @@ final class Segundo {
     }
 
     /** Lejos de todas las salas y de los caminos, para que nada de lo de fuera se meta donde se anda. */
-    private static boolean fuera(Obra o, int x, int z, int margen) {
+    static boolean fuera(Obra o, int x, int z, int margen) {
         for (Sala t : o.salas.values()) if (t.borde(x, z) < margen) return false;
         for (Union u : o.uniones) if (u.tipo != Union.Tipo.CAIDA && u.cerca(x, z)[0] < u.mitad() + margen) return false;
         return true;

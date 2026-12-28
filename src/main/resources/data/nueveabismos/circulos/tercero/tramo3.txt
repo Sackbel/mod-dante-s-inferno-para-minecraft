@@ -1,0 +1,78 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. La mesa: empieza siendo como cualquiera y acaba sin serlo.
+sala comedor
+  en 10 4 360
+  forma rectangular 17 28
+  tema comedor
+  muro 13
+  techo
+  pilares 8
+  adorno toldos
+  adorno mesa
+  adorno perchas
+  adorno retratos
+
+sala panera
+  en 48 4 382
+  forma ochavada 12 12
+  tema panera
+  muro 9
+  techo
+  altar -7 -4
+  pon horno 6 7
+  adorno panera
+  esparce sacos 4 1
+
+sala platos
+  en 10 4 450
+  forma rectangular 20 34
+  tema mantel
+  muro 0
+  hondo 2
+  losa sal -8 28
+  losa pimienta 8 28
+  adorno gigantes
+  adorno mantel
+  adorno vajilla
+
+sala fuente
+  en 10 4 526
+  forma redonda 22 22
+  tema loza
+  muro 4
+  pilares 0
+  hondo 3
+  altar -14 -6
+  adorno gigantes
+  adorno plato
+
+sala sobremesa
+  en 10 3 584
+  forma irregular 18 16
+  tema lengua
+  muro 4
+  roto 1
+  hondo 4
+  adorno valle
+  adorno charcos
+  adorno dientes
+  esparce tibia 3 2
+
+union seberia comedor pasillo
+  por 42 323
+  por 10 323
+  puerta seberia_sale sebo principio
+union comedor panera pasillo
+  puerta comedor_sale principio
+union panera platos pasillo
+  por 48 406
+  por 10 406
+  puerta panera_sale principio
+union platos fuente sendero
+  tema acero
+  ancho 5
+  puerta platos_sale principio
+union fuente sobremesa sendero
+  ancho 7
+  baranda
+  puerta fuente_sale principio

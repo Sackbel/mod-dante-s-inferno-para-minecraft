@@ -1,0 +1,54 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+sala arbol
+  en 42 3 188
+  forma redonda 24 24
+  tema ceniza
+  muro 7
+  roto 4
+  hondo 4
+  altar 14 8
+  adorno valle
+  adorno arbol
+  esparce tocon 6 2
+  esparce flechas 6 1
+
+sala orilla
+  en 42 3 236
+  forma ochavada 14 11
+  tema ceniza
+  muro 6
+  roto 4
+  pilares 7
+  brasero ascua -9 5 5
+  esparce tocon 2 1
+  esparce flechas 2 1
+
+sala seberia
+  en 42 3 296
+  forma rectangular 17 18
+  tema seberia
+  muro 13
+  techo
+  pilares 7
+  brasero fogon 0 12 7
+  pon caldera -9 -3
+  pon caldera 9 -3
+  pon caldera -9 8
+  pon caldera 9 8
+  adorno chorretones
+  adorno lamparones
+  esparce velon 5 1
+  esparce moldes 3 1
+
+union secaderos arbol pasillo
+  por 14 178
+  puerta secaderos_sale principio
+union arbol orilla sendero
+  baranda
+  ancho 7
+  puerta zarzal zarza principio
+union orilla seberia raices
+  por 33 262
+union orilla seberia puente costillar
+  por 51 262
+  ancho 4

@@ -1,0 +1,116 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Primera mitad del círculo. «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
+# «ESCENA» marca las citas del guion. Al añadir la segunda mitad, «salida» se cambia por «llegar» a la sala siguiente.
+
+# ---- 1. La lluvia ----
+zona lluvia farol
+  punto ribera 0 -11 0
+  titulo tercero.lluvia
+  llegar vado 0 -20 5
+    pista tercero.valle
+  punto vado 0 -21 0
+  java cienaga vado 0 20
+    pista tercero.vado
+  abrir vado_sale
+  # PELEA vado (en la otra orilla) o corral
+  llegar corral
+  punto corral 0 -11 0
+  # PELEA corral
+  tarea accion corral 2 11 tercero.corral 4
+    pista tercero.corral
+  abrir corral_sale
+  llegar secaderos
+
+# ---- 2. Los secaderos y el árbol ----
+zona arbol farol
+  punto secaderos 0 -11 0
+  titulo tercero.arbol
+  java arquero arbol 0 -8 0
+  # PELEA secaderos
+  abrir secaderos_sale
+  llegar arbol
+  punto arbol -12 -12 -45
+  # PELEA arbol
+  # ESCENA el arco: de momento se le quita con una tarea
+  separados
+    sepulturero
+      tarea accion arbol 2 -8 tercero.raices 4
+        pista tercero.raices
+    campanero
+      tarea accion arbol -2 -8 tercero.arco 4
+        pista tercero.arco
+  java arquero arbol 0 -8 3
+
+# ---- 3. La ceniza: con el arco ya en la mano ----
+zona ceniza segundas
+  punto arbol -8 2 0
+  titulo tercero.ceniza
+  java arquero arbol 0 -8 3
+  prender zarzal
+    pista campanero tercero.zarzal
+    pista sepulturero tercero.zarzal.otro
+  llegar orilla
+  punto orilla 0 -5 0
+  separados
+    sepulturero
+      llegar seberia
+        pista raiz
+    campanero
+      prender ascua
+        pista tercero.ascua
+      abrir costillar
+      llegar seberia
+        pista cruza
+  punto seberia 0 -14 0
+  # PELEA seberia
+  separados
+    sepulturero
+      tarea accion seberia -4 4 tercero.fuelle 6
+        pista tercero.fuelle
+    campanero
+      prender fogon
+        pista tercero.fogon
+  abrir seberia_sale
+  llegar comedor
+
+# ---- 4. La mesa ----
+zona mesa segundas
+  punto comedor 0 -25 0
+  ambiente comilona
+  titulo tercero.mesa
+  # PELEA comedor
+  llegar comedor 10 16 5
+    pista tercero.mesa
+  tarea accion comedor 13 21 tercero.despensa 4
+    pista tercero.despensa
+  abrir comedor_sale
+  llegar panera
+  punto panera -3 0 0
+  # ESCENA el pan
+  abrir panera_sale
+  llegar platos 0 -29 5
+
+# ---- 5. El mantel ----
+zona mantel segundas
+  punto platos 0 -30 0
+  ambiente comilona
+  titulo tercero.mantel
+  # PELEA platos (con «java cuchilla» o sin ella)
+  java cuchilla platos 0 29
+    pista tercero.cuchilla
+  punto platos 0 28 0
+  pisar sal pimienta
+    pista tercero.saleros
+  abrir platos_sale
+  llegar fuente
+  punto fuente 0 -15 0
+  # PELEA fuente: jefe menor
+  abrir fuente_sale
+  llegar sobremesa
+
+# ---- 6. La sobremesa ----
+zona sobremesa segundas
+  punto sobremesa 0 -10 0
+  titulo tercero.sobremesa
+  escuchar
+  salida sobremesa 0 9

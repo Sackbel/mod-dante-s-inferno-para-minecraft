@@ -1,0 +1,67 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. El valle bajo la lluvia. El terreno de alrededor lo levanta el adorno «valle».
+sala ribera
+  en 0 0 0
+  forma irregular 17 18
+  tema cieno
+  muro 6
+  roto 3
+  hondo 4
+  altar 9 -6
+  pon carro -8 5 1
+  adorno valle
+  adorno charcos
+  pon valla_rota 9 4 1
+  pon valla_rota -9 -8
+  pon tibia 3 -4 1
+
+sala vado
+  en 8 0 56
+  forma irregular 21 25
+  tema cieno
+  muro 6
+  roto 3
+  hondo 4
+  adorno valle
+  adorno vado
+
+sala corral
+  en -28 1 110
+  forma irregular 19 17
+  tema corral
+  muro 7
+  roto 2
+  hondo 4
+  adorno valle
+  adorno charcos
+  adorno perchas
+  pon pesebre -9 -4 1
+  pon pesebre 9 5 1
+  pon carro -9 7 1
+  pon valla_rota 8 -7
+  esparce tajo 2 1
+
+# 2. Los secaderos, el árbol y lo que hay detrás.
+sala secaderos
+  en 4 2 152
+  forma rectangular 12 16
+  tema secadero
+  muro 11
+  techo
+  adorno colgaderos
+  esparce barriles 4 1
+  esparce tajo 2 1
+
+union ribera vado sendero
+  ancho 7
+  baranda
+  puerta ribera_sale abierta
+union vado corral sendero
+  ancho 7
+  baranda
+  puerta vado_sale principio
+union corral secaderos sendero
+  por -20 136
+  ancho 5
+  baranda
+  puerta corral_sale principio

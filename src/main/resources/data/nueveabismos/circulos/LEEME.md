@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -77,6 +77,10 @@ Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (h
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
 `java figura quien sala x z giro` (alguien que ya está ahí al llegar; la escena siguiente lo aprovecha), `java bailan sala x z` y, en una pelea, `java avisa tick frase...`
 (lo que grita la compañía desde el Farol: la primera en ese tick, y luego una por minuto).
+
+Del tercer círculo: `java cienaga sala x z` (cruzar los dos sin quedarse en el `na:cienaga`: al que se hunde lo saca su hermano; en una pelea, sin datos),
+`java cuchilla sala x z` (cruzar una sala mientras una hoja la corta de lado a lado) y `java arquero sala x z variante`. `na:lodo` frena al andar. Las puertas también
+pueden ser de `sebo`. La segunda arma de David llega con `segundas`. El adorno `valle` levanta el terreno de alrededor de una sala al raso.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

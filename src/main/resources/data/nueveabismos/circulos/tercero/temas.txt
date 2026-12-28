@@ -1,0 +1,121 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema cieno
+  suelo packed_mud*5 coarse_dirt*3 brown_terracotta*2 na:lodo*2
+  hondo packed_mud*3 brown_terracotta mud
+  muro packed_mud*4 mud*2 brown_terracotta*2 coarse_dirt
+  pilar bone_block
+  remate mud_brick_slab
+  techo dark_oak_planks
+  luz ochre_froglight
+  escalon mud_brick_slab
+  baranda mud_brick_wall
+
+tema corral
+  suelo coarse_dirt*4 packed_mud*3 na:lodo*2 rooted_dirt
+  hondo packed_mud*3 brown_terracotta
+  muro stripped_dark_oak_wood*3 dark_oak_planks*3 packed_mud*2
+  pilar dark_oak_log
+  remate dark_oak_fence
+  techo dark_oak_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema secadero
+  suelo dark_oak_planks*4 spruce_planks*2 mud_bricks
+  hondo mud_bricks packed_mud
+  muro dark_oak_planks*4 stripped_dark_oak_wood*2 spruce_planks
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo dark_oak_planks*3 spruce_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema ceniza
+  suelo gray_concrete_powder*4 light_gray_concrete_powder*2 basalt coarse_dirt
+  hondo blackstone*2 basalt tuff
+  muro blackstone*4 basalt*3 tuff*2 magma_block
+  pilar polished_basalt
+  remate blackstone_slab
+  techo blackstone
+  luz shroomlight
+  escalon blackstone_slab
+  baranda blackstone_wall
+
+tema seberia
+  suelo mud_bricks*4 bricks*2 na:sebo
+  hondo mud_bricks packed_mud
+  muro bricks*4 mud_bricks*3 na:sebo
+  pilar na:sebo
+  remate mud_brick_slab
+  techo dark_oak_planks*3 bricks
+  luz candle[candles=4,lit=true]
+  escalon mud_brick_slab
+  baranda mud_brick_wall
+
+tema comedor
+  suelo dark_oak_planks*3 stripped_dark_oak_wood*2 mangrove_planks
+  hondo dark_oak_planks mud_bricks
+  muro red_terracotta*4 brown_terracotta*2 terracotta*2
+  pilar stripped_mangrove_log
+  remate mangrove_slab
+  techo mangrove_planks*3 dark_oak_planks
+  luz candle[candles=4,lit=true]
+  escalon mangrove_slab
+  baranda mangrove_fence
+
+tema panera
+  suelo polished_granite*3 smooth_sandstone*3 cut_sandstone
+  hondo granite sandstone
+  muro smooth_sandstone*4 cut_sandstone*2 bricks
+  pilar stripped_oak_log
+  remate smooth_sandstone_slab
+  techo oak_planks*2 spruce_planks
+  luz lantern
+  escalon smooth_sandstone_slab
+  baranda sandstone_wall
+
+tema mantel
+  suelo white_wool*6 white_concrete_powder*3 light_gray_wool
+  hondo stripped_dark_oak_wood*3 dark_oak_planks
+  muro white_wool
+  pilar bone_block
+  remate smooth_quartz_slab
+  techo dark_oak_planks
+  luz shroomlight
+  escalon smooth_quartz_slab
+  baranda iron_bars
+
+tema loza
+  suelo smooth_quartz*5 white_concrete*2 calcite
+  hondo white_concrete*2 calcite
+  muro smooth_quartz*4 white_concrete*2 calcite
+  pilar quartz_pillar
+  remate smooth_quartz_slab
+  techo calcite
+  luz candle[candles=4,lit=true]
+  escalon smooth_quartz_slab
+  baranda diorite_wall
+
+tema acero
+  suelo iron_block*6 light_gray_concrete
+  hondo light_gray_concrete iron_block
+  muro iron_block
+  pilar iron_block
+  remate smooth_stone_slab
+  techo iron_block
+  luz lantern
+  escalon smooth_stone_slab
+  baranda iron_bars
+
+tema lengua
+  suelo na:lengua*7 pink_terracotta na:carne na:lodo
+  hondo na:carne*2 pink_terracotta
+  muro na:carne*3 pink_terracotta*2 packed_mud*2
+  pilar bone_block
+  remate mud_brick_slab
+  techo na:carne
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda mud_brick_wall

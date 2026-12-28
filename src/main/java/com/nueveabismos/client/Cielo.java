@@ -49,6 +49,10 @@ final class Cielo extends DimensionSpecialEffects {
             Ambiente.ARCHIVO, new Luz(0x6A5C4E, 0x5C4E42, 1.35F, 0x1E1712, 16, 84, 0x0A0806, 0x130F0B, 0x1E1712, 0, 0, 0, 0),
             Ambiente.HURACAN, new Luz(0xA8939C, 0x46303A, 1.15F, 0x4A3440, 22, 112, 0x120A18, 0x3A2438, 0x9A5668, 0, 9, 180, 0),
             Ambiente.PALACIO, new Luz(0xA8939C, 0x5C4048, 1.3F, 0x2C1A22, 20, 100, 0x120A18, 0x3A2438, 0x9A5668, 0, 9, 180, 0)));
+    static {
+        LUCES.put(Ambiente.GRASA, new Luz(0xB49C6C, 0x443826, 1.15F, 0x6A5836, 16, 104, 0x2A2214, 0x54452A, 0xA08048, 0, 12, 0, 0));
+        LUCES.put(Ambiente.COMILONA, new Luz(0xA88C62, 0x7C6450, 1.4F, 0x33201A, 22, 108, 0x140A08, 0x331A14, 0xB4683A, 0, 6, 0, 0));
+    }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
     private static final int PASO = 60;
     private static Luz desde, mezclada;
@@ -79,6 +83,7 @@ final class Cielo extends DimensionSpecialEffects {
             desde = mezclada = null;
         });
         bus.addListener((ClientTickEvent.Post e) -> {
+            if (actual == Ambiente.GRASA && activo() && !Minecraft.getInstance().isPaused()) gotas();
             if (desde == null) return;
             if (++pasando >= PASO) desde = mezclada = null;
             else mezclada = entre(desde, LUCES.get(actual), pasando / (float) PASO);
@@ -167,6 +172,7 @@ final class Cielo extends DimensionSpecialEffects {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         if (actual == Ambiente.HURACAN || actual == Ambiente.PALACIO) tormenta(m, ticks + parcial);
+        if (actual == Ambiente.GRASA || actual == Ambiente.COMILONA) nubarrones(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);
@@ -217,6 +223,35 @@ final class Cielo extends DimensionSpecialEffects {
             mancha(b, m, direccion(alto + Mth.sin(t * 0.03F + i) * 2, giro % 360), 0.25F + azar.nextFloat() * 0.5F, 0x50000000 | 0xD8A8B0);
         }
         if (luz > 0) for (int i = 4; i > 0; i--) mancha(b, m, direccion(18, donde), i * i * 1.6F, (int) (luz * 34) << 24 | 0xD0C4FF);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Goterones de grasa alrededor de quien mira, solo donde no hay techo. */
+    private static void gotas() {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 p = mc.gameRenderer.getMainCamera().getPosition();
+        int cuantas = switch (mc.options.particles().get()) { case ALL -> 9; case DECREASED -> 4; case MINIMAL -> 1; };
+        var azar = mc.level.random;
+        for (int i = 0; i < cuantas; i++) {
+            double x = p.x + (azar.nextDouble() - 0.5) * 30, z = p.z + (azar.nextDouble() - 0.5) * 30, y = p.y + 5 + azar.nextDouble() * 7;
+            if (mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) > y) continue;
+            var g = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.FALLING_WATER, x, y, z, 0, 0, 0);
+            if (g == null) continue;
+            float k = 0.8F + azar.nextFloat() * 0.2F;
+            g.setColor(0.86F * k, 0.68F * k, 0.3F * k);
+            g.scale(1.2F + azar.nextFloat() * 0.9F);
+        }
+    }
+
+    /** Panzas de nube, bajas y pesadas, que pasan despacio por encima. */
+    private static void nubarrones(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(17);
+        for (int i = 0; i < 60; i++) {
+            float alto = 14 + azar.nextFloat() * 66, giro = azar.nextFloat() * 360 + t * 0.02F * (0.5F + azar.nextFloat()), talla = 7 + azar.nextFloat() * 13;
+            int color = azar.nextBoolean() ? 0x7A6034 : 0x5E3A2C;
+            for (int k = 3; k > 0; k--) mancha(b, m, direccion(Math.min(84, alto + Mth.sin(t * 0.01F + i) * 1.5F), giro % 360), talla * k / 3, 9 << 24 | color);
+        }
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 

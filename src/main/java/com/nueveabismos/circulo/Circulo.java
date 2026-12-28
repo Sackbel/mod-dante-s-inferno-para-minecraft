@@ -284,6 +284,7 @@ public final class Circulo extends Mapa {
             case ZARZA -> abierta ? SoundEvents.FIRECHARGE_USE : SoundEvents.VINE_PLACE;
             case ROCA -> SoundEvents.DEEPSLATE_BREAK;
             case ATAUDES, CAJONES -> SoundEvents.BARREL_OPEN;
+            case SEBO -> SoundEvents.HONEY_BLOCK_BREAK;
             case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);

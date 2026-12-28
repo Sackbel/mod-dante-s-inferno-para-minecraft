@@ -7,7 +7,9 @@ public enum Ambiente {
     /** Al raso y sin cielo, gris por todas partes; y bajo techo, a la luz de las velas. */
     LIMBO, OSARIO, ARCHIVO,
     /** En el huracán: al raso, y dentro de su palacio. */
-    HURACAN, PALACIO;
+    HURACAN, PALACIO,
+    /** Bajo la lluvia de grasa, y a la mesa. */
+    GRASA, COMILONA;
 
     private static final Ambiente[] TODOS = values();
 

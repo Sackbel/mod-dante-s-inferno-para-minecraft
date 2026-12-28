@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.combate.Arma;
+import com.nueveabismos.circulo.Cienaga;
+import com.nueveabismos.circulo.Cuchilla;
 import com.nueveabismos.circulo.Velado;
 import com.nueveabismos.circulo.Vendaval;
 import net.minecraft.world.level.block.Blocks;
@@ -1306,4 +1308,64 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo30") public static void tras30(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo31") public static void antes31(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo31") public static void tras31(ServerLevel n) { limpiar(n); }
+
+    // --- El tercer círculo -----------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "circulo40", timeoutTicks = 400)
+    public static void elArcoLlegaDespuesQueElFarol(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo antes = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 1)), List.of(el, otro));
+            prueba.assertTrue(antes.segundaDe(Hermano.SEPULTURERO) && !antes.segundaDe(Hermano.CAMPANERO), "hasta el árbol, solo el Farol");
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 2)), List.of(el, otro));
+            prueba.assertTrue(c.segundaDe(Hermano.SEPULTURERO) && c.segundaDe(Hermano.CAMPANERO), "y después, los dos");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo41", timeoutTicks = 400)
+    public static void delBarroHondoLoSacaSuHermano(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 0)), List.of(el, otro));
+            c.levantarCerca("vado");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Cienaga b = new Cienaga();
+            b.empezar(c, List.of("vado", "0", "20"));
+            en(el, c.en("vado", 3, -1, -1));
+            en(otro, c.en("vado", 0, 0, -20));
+            prueba.assertTrue(prueba.getLevel().getBlockState(el.blockPosition()).is(Registros.CIENAGA.get()), "ahí hay barro hondo");
+            for (int i = 0; i < Cienaga.AGUANTA - 1; i++) b.tick(c, todos);
+            prueba.assertFalse(b.preso(Hermano.SEPULTURERO), "un rato se aguanta");
+            b.tick(c, todos);
+            prueba.assertTrue(b.preso(Hermano.SEPULTURERO) && !b.preso(Hermano.CAMPANERO), "y luego se hunde solo él");
+            for (int i = 0; i < 3; i++) c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+            prueba.assertFalse(b.preso(Hermano.SEPULTURERO), "su hermano lo saca");
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "y no queda nada por hacer");
+            // los dos a la vez: cada uno sale a pulso
+            en(otro, c.en("vado", 3, -1, -2));
+            for (int i = 0; i < 400 && !(b.preso(Hermano.SEPULTURERO) && b.preso(Hermano.CAMPANERO)); i++) b.tick(c, todos);
+            prueba.assertTrue(b.preso(Hermano.SEPULTURERO) && b.preso(Hermano.CAMPANERO), "clavados los dos");
+            for (int i = 0; i < 12; i++) c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            prueba.assertTrue(!b.preso(Hermano.SEPULTURERO) && b.preso(Hermano.CAMPANERO) && c.faena(Hermano.CAMPANERO) != null, "uno sale y el otro sigue teniendo su salida");
+            b.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO) == null && !otro.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "al acabar no queda nada puesto");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo42", timeoutTicks = 400)
+    public static void laCuchillaSoloHiereEnLaRaya(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 4)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Cuchilla k = new Cuchilla();
+            k.empezar(c, List.of("platos", "0", "29"));
+            en(el, c.en("platos", 0, 0, 0));
+            en(otro, c.en("platos", 0, 0, 4));
+            float a = el.getHealth(), b = otro.getHealth();
+            for (int i = 0; i < Cuchilla.CADA + Cuchilla.AVISO; i++) prueba.assertFalse(k.tick(c, todos), "sin llegar no acaba");
+            prueba.assertTrue(el.getHealth() < a, "cae por donde iba uno");
+            prueba.assertValueEqual(otro.getHealth(), b, "y al de al lado no lo toca");
+            for (ServerPlayer j : todos) en(j, k.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(k.tick(c, todos), "al otro lado, pasado");
+            k.acabar(c);
+        });
+    }
 }

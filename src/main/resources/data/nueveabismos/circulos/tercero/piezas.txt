@@ -1,0 +1,99 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+pieza carro
+  letra p dark_oak_planks
+  letra l dark_oak_log[axis=x]
+  letra f dark_oak_fence
+  letra k na:carne
+  letra h bone_block
+  capa .l.|...|.l.
+  capa ppp|ppp|ppp
+  capa fkf|fhf|fkf
+  capa ...|.k.|...
+
+pieza tibia
+  letra h bone_block[axis=z]
+  letra o bone_block
+  letra w diorite_wall
+  capa oo|.h|.h|oo
+  capa .o|..|..|w.
+
+pieza pesebre
+  letra t dark_oak_trapdoor[half=bottom,open=true,facing=north]
+  letra c na:carne
+  letra p dark_oak_planks
+  capa ppppp|pcccp|ppppp
+
+pieza valla_rota
+  letra f dark_oak_fence
+  letra s dark_oak_slab
+  capa ffsf
+  capa f..f
+
+pieza tajo
+  letra l dark_oak_log
+  letra v redstone_wire
+  capa vlv|.v.
+
+pieza barriles
+  letra b barrel
+  letra s na:sebo
+  capa bb|sb
+  capa b.|..
+
+pieza tocon
+  letra l polished_basalt
+  letra m magma_block
+  letra f fire
+  capa .l|lm
+  capa .l|..
+
+pieza flechas
+  letra v lightning_rod
+  letra w blackstone_wall
+  capa v.w|.v.|..v
+
+pieza caldera
+  letra c blackstone
+  letra i polished_blackstone
+  letra s na:sebo
+  letra m magma_block
+  capa .mmm.|mcccm|mcccm|mcccm|.mmm.
+  capa .iii.|isssi|isssi|isssi|.iii.
+  capa .iii.|i...i|i...i|i...i|.iii.
+
+pieza velon
+  letra s na:sebo
+  letra c candle[candles=4,lit=true]
+  capa ss|ss
+  capa s.|ss
+  capa s.|.c
+  capa c.|..
+
+pieza moldes
+  letra p dark_oak_planks
+  letra c candle[candles=3,lit=false]
+  letra d candle[candles=4,lit=true]
+  capa ppp
+  capa cdc
+
+pieza sacos
+  letra h hay_block
+  letra p packed_mud
+  capa hh|.h
+  capa h.|..
+
+pieza horno
+  letra b bricks
+  letra f campfire
+  letra s mud_brick_slab
+  capa bbb|b.b
+  capa bbb|bfb
+  capa bbb|bbb
+  capa sbs|...
+
+pieza servicio
+  letra b na:banquete[facing=north,tipo=0]
+  letra d na:banquete[facing=north,tipo=3]
+  letra p dark_oak_planks
+  capa pp
+  capa bd

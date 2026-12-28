@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,tipo=0": {
+   "model": "nueveabismos:block/comensal_0"
+  },
+  "facing=north,tipo=1": {
+   "model": "nueveabismos:block/comensal_1"
+  },
+  "facing=north,tipo=2": {
+   "model": "nueveabismos:block/comensal_2"
+  },
+  "facing=north,tipo=3": {
+   "model": "nueveabismos:block/comensal_3"
+  },
+  "facing=east,tipo=0": {
+   "model": "nueveabismos:block/comensal_0",
+   "y": 90
+  },
+  "facing=east,tipo=1": {
+   "model": "nueveabismos:block/comensal_1",
+   "y": 90
+  },
+  "facing=east,tipo=2": {
+   "model": "nueveabismos:block/comensal_2",
+   "y": 90
+  },
+  "facing=east,tipo=3": {
+   "model": "nueveabismos:block/comensal_3",
+   "y": 90
+  },
+  "facing=south,tipo=0": {
+   "model": "nueveabismos:block/comensal_0",
+   "y": 180
+  },
+  "facing=south,tipo=1": {
+   "model": "nueveabismos:block/comensal_1",
+   "y": 180
+  },
+  "facing=south,tipo=2": {
+   "model": "nueveabismos:block/comensal_2",
+   "y": 180
+  },
+  "facing=south,tipo=3": {
+   "model": "nueveabismos:block/comensal_3",
+   "y": 180
+  },
+  "facing=west,tipo=0": {
+   "model": "nueveabismos:block/comensal_0",
+   "y": 270
+  },
+  "facing=west,tipo=1": {
+   "model": "nueveabismos:block/comensal_1",
+   "y": 270
+  },
+  "facing=west,tipo=2": {
+   "model": "nueveabismos:block/comensal_2",
+   "y": 270
+  },
+  "facing=west,tipo=3": {
+   "model": "nueveabismos:block/comensal_3",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,41 @@
+# Nivel 13, primera mitad: detalles. Tras cada foto se espera, o el segundo juego se queda atrás.
+1: /nivel 13
+espera 200
+1: mira 0 -6
+2: mira 40 -6
+foto c1
+espera 20
+1: /sala vado 0 -19 0
+2: /sala vado 4 -1 60
+espera 160
+foto c2
+espera 20
+1: /sala arbol 1 -12 20
+2: /sala orilla 0 -8 0
+espera 160
+foto c3
+espera 20
+1: /zona 3
+espera 80
+1: /sala comedor -5 -18 -30
+2: /sala comedor 5 4 40
+espera 100
+foto c4
+espera 20
+1: /zona 4
+espera 90
+1: /sala platos 0 -31 0
+2: /sala platos 0 -27 0
+espera 30
+foto c5
+espera 6
+foto c6
+espera 20
+1: /zona 5
+espera 100
+1: /sala sobremesa 0 -13 0
+2: /sala sobremesa 2 0 0
+espera 100
+mira 0 -14
+espera 10
+foto c7

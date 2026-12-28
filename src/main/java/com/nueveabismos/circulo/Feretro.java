@@ -69,7 +69,7 @@ final class Feretro implements Ganchos.Accion {
         c.mundo().addFreshEntity(caja);
     }
 
-    private static net.minecraft.nbt.ListTag lista(float... v) {
+    static net.minecraft.nbt.ListTag lista(float... v) {
         var l = new net.minecraft.nbt.ListTag();
         for (float x : v) l.add(net.minecraft.nbt.FloatTag.valueOf(x));
         return l;

@@ -216,9 +216,10 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
     static BlockPos suelo(Obra o, Sala s, Nodo n, int i) {
         int x = s.x + n.numero(i, "x"), z = s.z + n.numero(i + 1, "z");
         if (!s.dentro(x, z)) throw n.fallo("ese sitio queda fuera de «" + s.id + "»");
-        for (int y = s.y + Math.max(4, s.muro) - 2; y > s.bajo(); y--) {
+        // de abajo arriba, y con sitio para la cabeza: del techo pueden colgar vigas y telas
+        for (int y = s.bajo() + 1; y <= s.y + Math.max(4, s.muro) - 2; y++) {
             double a = Lienzo.alto(o.lienzo.en(x, y, z));
-            if (a > 0 && a <= 1) return new BlockPos(x, y + 1, z);
+            if (a > 0 && a <= 1 && Lienzo.alto(o.lienzo.en(x, y + 1, z)) == 0 && Lienzo.alto(o.lienzo.en(x, y + 2, z)) == 0) return new BlockPos(x, y + 1, z);
         }
         throw n.fallo("ahí no hay suelo");
     }

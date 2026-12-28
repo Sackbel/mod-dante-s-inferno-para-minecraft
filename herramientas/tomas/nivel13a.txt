@@ -1,0 +1,27 @@
+# Nivel 13, primera mitad: del valle al árbol y la sebería.
+1: /nivel 13
+espera 200
+mira 0 -6
+foto a1
+1: /sala vado 0 -20 0
+2: /sala corral 0 -12 0
+espera 100
+foto a2
+1: /zona 1
+espera 80
+1: /sala secaderos 0 -14 0
+2: /sala arbol -10 -18 -30
+espera 100
+2: mira -30 -14
+espera 20
+foto a3
+1: /sala arbol 0 -13 0
+2: /sala orilla 0 -8 0
+espera 80
+foto a4
+1: /zona 2
+espera 80
+1: /sala seberia 0 -16 0
+2: /sala seberia 10 14 160
+espera 80
+foto a5

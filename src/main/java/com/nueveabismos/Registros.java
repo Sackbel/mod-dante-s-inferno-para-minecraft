@@ -44,6 +44,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -199,6 +200,21 @@ public final class Registros {
     public static final DeferredBlock<Estampa> BANQUETE = BLOQUES.registerBlock("banquete", p -> new Estampa(p, 8),
             pieza(MapColor.GOLD).noCollission().noOcclusion());
     public static final DeferredBlock<Block> CARNE = BLOQUES.registerBlock("carne", Block::new, pieza(MapColor.CRIMSON_HYPHAE).lightLevel(e -> 3));
+
+    /** Atrezo del tercer círculo. En el lodo se anda más despacio; en la ciénaga, que cubre hasta la cintura, mucho más. */
+    public static final DeferredBlock<Block> LODO = BLOQUES.registerBlock("lodo", Block::new, pieza(MapColor.TERRACOTTA_BROWN).speedFactor(0.6F).sound(SoundType.MUD));
+    public static final DeferredBlock<Block> CIENAGA = BLOQUES.registerBlock("cienaga", Block::new,
+            pieza(MapColor.TERRACOTTA_BROWN).noCollission().noOcclusion().speedFactor(0.1F).sound(SoundType.MUD));
+    public static final DeferredBlock<Block> SEBO = BLOQUES.registerBlock("sebo", Block::new, pieza(MapColor.SAND).lightLevel(e -> 2).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<Block> LENGUA = BLOQUES.registerBlock("lengua", Block::new, pieza(MapColor.COLOR_PINK).sound(SoundType.SLIME_BLOCK));
+    /** Sentados a la mesa: uno harto, otro en los huesos, otro dormido en el plato y una silla vacía. */
+    public static final DeferredBlock<Estampa> COMENSAL = BLOQUES.registerBlock("comensal", p -> new Estampa(p, 24), pieza(MapColor.WOOD).noOcclusion());
+    /** Lo que cuelga de los ganchos. */
+    public static final DeferredBlock<Estampa> VIANDA = BLOQUES.registerBlock("vianda", p -> new Estampa(p, 16),
+            pieza(MapColor.COLOR_RED).noCollission().noOcclusion());
+    /** Con el arco tensado, con las manos vacías, de rodillas y hecho un montón. */
+    public static final DeferredBlock<Estampa> ARQUERO = BLOQUES.registerBlock("arquero", p -> new Estampa(p, 24, 24, 18, 6),
+            pieza(MapColor.COLOR_BLACK).noOcclusion());
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

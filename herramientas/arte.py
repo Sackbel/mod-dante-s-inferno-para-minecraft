@@ -896,3 +896,93 @@ variantes('banquete',{'l':'loza','k':'carne','m':'marco','v':'vino','w':'cera','
   [c([2,0,2],[14,1,14],'m'),c([3,1,3],[13,5,13],'p'),c([4.5,5,4.5],[11.5,9,11.5],'p'),c([6,9,6],[10,12,10],'p'),c([7.4,12,7.4],[8.6,14,8.6],'k')],
   [c([5,0,5],[11,1,11],'m'),c([7.3,1,7.3],[8.7,9,8.7],'m'),c([2,8,7.4],[14,9,8.6],'m')]+[e for x in(2,7.3,12.6) for e in [c([x,9,7.4],[x+1.4,13,8.8],'w'),brilla(c([x+.3,13,7.7],[x+1.1,15,8.5],'f'),14)]],
   copa(3,4)+[girado(c([7,0,8],[12,2,10],'m'),'y',45,(9,1,9))]+plato(8,1)+vela(12,12,4)])
+
+# --- 0.28.0: atrezo del tercer círculo -----------------------------------------------------------
+def barro(im):
+    noise(im,0,0,16,16,(82,60,38),8)
+    for _ in range(9):
+        x,y=random.randint(0,12),random.randint(0,15)
+        for d in range(random.randint(2,4)): px(im,x+d,y,(126,100,58))
+    for _ in range(5): px(im,random.randint(0,15),random.randint(0,15),(188,156,86))
+textura('lodo',barro)
+bloque('lodo',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/lodo'}})
+def grasa(im):
+    noise(im,0,0,16,16,(62,46,30),5)
+    for cx,cy,r in((4,4,2.6),(11,9,3.4),(5,13,1.8)):
+        for x in range(16):
+            for y in range(16):
+                d=((x-cx)**2+(y-cy)**2)**.5
+                if abs(d-r)<.6: px(im,x,y,(150,120,58))
+                elif d<r: px(im,x,y,(92,70,38))
+textura('cienaga',grasa)
+bloque('cienaga',{'textures':{'all':'nueveabismos:block/cienaga','particle':'nueveabismos:block/cienaga'},'elements':[{'from':[0,0,0],'to':[16,14,16],'faces':{k:dict({'uv':[0,0,16,16],'texture':'#all'},**({} if k=='up' else {'cullface':k})) for k in('north','south','east','west','up','down')}}]})
+def sebo(im):
+    noise(im,0,0,16,16,(218,200,150),6)
+    for x in(2,6,9,13):
+        h=random.randint(4,12)
+        for y in range(h): px(im,x,y,(240,228,186)); px(im,x+1,y,(190,168,116))
+        px(im,x,h,(250,242,208))
+textura('sebo',sebo)
+bloque('sebo',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/sebo'}})
+def lengua(im):
+    noise(im,0,0,16,16,(170,84,88),7)
+    for i,(x,y) in enumerate((x+(y//4%2)*2,y) for y in range(1,16,4) for x in range(1,15,4)):
+        px(im,x%16,y,(214,128,126)); px(im,(x+1)%16,y,(196,108,108)); px(im,x%16,(y+1)%16,(128,54,62)); px(im,(x+1)%16,(y+1)%16,(116,46,56))
+textura('lengua',lengua)
+bloque('lengua',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/lengua'}})
+def pellejo(im):
+    noise(im,0,0,16,16,(188,142,112),9)
+    for _ in range(7): px(im,random.randint(0,15),random.randint(0,15),(150,92,80))
+textura('pellejo',pellejo)
+def jeta(im):
+    pellejo(im)
+    for x in(4,5,10,11): px(im,x,5,(40,22,20))
+    for x in range(4,12): px(im,x,10,(92,24,26)); px(im,x,11,(60,12,16))
+    for x in(5,8,10): px(im,x,10,(222,212,180))
+    for x,y in((3,11),(4,12),(11,12),(12,13)): px(im,x,y,(210,176,84))
+textura('jeta',jeta)
+def manchada(im):
+    noise(im,0,0,16,16,(214,206,188),6)
+    for _ in range(4):
+        x,y=random.randint(1,13),random.randint(1,13)
+        for a,b in((0,0),(1,0),(0,1),(1,1)): px(im,x+a,y+b,random.choice(((140,30,30),(150,104,48))))
+textura('servilleta',manchada)
+textura('hueso',lambda im:noise(im,0,0,16,16,(212,202,172),11))
+textura('silla',lambda im:noise(im,0,0,16,16,(66,42,30),9))
+silla=lambda:[c([1,0,1],[3,9,3],'s'),c([13,0,1],[15,9,3],'s'),c([1,0,13],[3,9,15],'s'),c([13,0,13],[15,9,15],'s'),c([1,9,1],[15,10.5,15],'s'),
+    c([1,10.5,13],[3,30,15],'s'),c([13,10.5,13],[15,30,15],'s'),c([3,24,13.4],[13,29,14.6],'s'),c([3,16,13.4],[13,19,14.6],'s')]
+harto=[c([0,10.5,1],[16,20,13],'p'),c([1.5,20,3],[14.5,25,12.5],'p'),c([4,25,4],[12,32,11.6],'p','j'),c([3.4,24,3.2],[12.6,26.6,12],'p'),c([4,16,.4],[12,25,1.4],'n'),
+    c([-2,14,1],[1,23,6],'p'),c([15,14,1],[18,23,6],'p'),c([2,3,-1],[6.5,11,4],'p'),c([9.5,3,-1],[14,11,4],'p')]
+flaco=[c([5,10.5,6],[11,12.5,11],'h'),c([7.2,12.5,8.6],[8.8,24,10.2],'h')]+[c([4.6,y,5.6],[11.4,y+1.1,10.4],'h') for y in(15,17.4,19.8,22)]+[
+    c([4.8,24.4,5],[11.2,30.6,11],'h'),c([5.4,23.4,5],[10.6,24.4,9],'h'),brilla(c([5.8,27,4.8],[7.2,28.4,5.1],'k'),6),brilla(c([8.8,27,4.8],[10.2,28.4,5.1],'k'),6),
+    c([4,12.6,-3],[5.4,14,7],'h'),c([10.6,12.6,-3],[12,14,7],'h'),c([5,3,3],[6.6,11,4.6],'h'),c([9.4,3,3],[11,11,4.6],'h'),c([5,17,4.6],[11,23,5.4],'n')]
+dormido=[c([2,10.5,4],[14,19,13],'p'),girado(c([3,17,-1],[13,24,9],'p'),'x',-22.5,(8,18,8)),c([4.2,17,-7],[11.8,23,.6],'p'),c([-1,15.4,-6],[2.4,18,6],'p'),c([13.6,15.4,-6],[17,18,6],'p'),c([3,3,1],[6.5,11,5],'p'),c([9.5,3,1],[13,11,5],'p')]
+variantes('comensal',{'s':'silla','p':'pellejo','j':'jeta','n':'servilleta','h':'hueso','k':'llama'},[silla()+harto,silla()+flaco,silla()+dormido,silla()])
+textura('gancho',lambda im:noise(im,0,0,16,16,(70,68,72),12))
+def tocino(im):
+    noise(im,0,0,16,16,(150,54,50),8)
+    for y in(2,3,7,11,12):
+        for x in range(16): px(im,x,y,(224,196,176))
+textura('tocino',tocino)
+textura('cuero',lambda im:noise(im,0,0,16,16,(52,36,26),7))
+gancho=lambda:[c([7.4,10,7.4],[8.6,16,8.6],'g'),c([7.4,9,7.4],[8.6,10,11],'g'),c([7.4,10,10],[8.6,12,11],'g')]
+variantes('vianda',{'t':'tocino','g':'gancho','p':'pellejo','k':'carne','h':'hueso','c':'cuero'},[
+ gancho()+[c([7,5,7],[9,10,9],'h'),c([4.6,-4,4.6],[11.4,5,11.4],'p'),c([3.6,-10,3.6],[12.4,-3,12.4],'p'),c([4.4,-11,4.4],[11.6,-10,11.6],'k')],
+ gancho()+[c([1,-14,6.6],[15,10,8],'t')]+[c([1.6,y,8],[14.4,y+1.4,9.2],'h') for y in range(-12,9,4)],
+ gancho()+[e for i,x in enumerate((3,6.6,10.2)) for e in [c([x,4-6*k-(i%2)*3,6.6],[x+2.8,9-6*k-(i%2)*3,9.4],'k') for k in range(3)]],
+ gancho()+[c([6.2,2,6.2],[9.8,10,9.8],'k'),c([5.6,-6,5.6],[10.4,3,10.4],'p'),c([5.2,-13,5.2],[10.8,-5.6,10.8],'c'),c([5.2,-15,1.6],[10.8,-12,10.8],'c')]])
+def tizne(im):
+    noise(im,0,0,16,16,(34,30,30),7)
+    for _ in range(3):
+        x=random.randint(1,14)
+        for y in range(random.randint(0,6),random.randint(8,16)):
+            px(im,x,y,(214,92,30)); x=max(0,min(15,x+random.choice((-1,0,1))))
+textura('tizne',tizne)
+def tirador(arco):
+    e=[c([4,0,2],[7,11,6]),c([9,0,10],[12,11,14]),c([4.4,11,5],[11.6,22,11]),c([5,22,5],[11,28.6,11]),brilla(c([6.2,25,4.8],[7.4,26.2,5.2],'b'),13),brilla(c([8.8,25,4.8],[10,26.2,5.2],'b'),13),
+       c([4.4,18.6,-6],[7,21.2,6]),c([10.4,18.6,2],[13,21.2,14]),girado(c([9,18.6,1],[11.6,21.2,9]),'y',22.5,(10,20,9))]
+    if arco: e+=[c([5,8,-8],[6.4,31,-6.8],'a'),girado(c([5,28,-8],[6.4,32,-6.8],'a'),'x',22.5,(5.7,29,-7)),c([5.5,9,-6.4],[5.9,30,-6],'h'),c([5.4,19.4,-13],[6.2,20.2,2],'a'),brilla(c([4.9,18.9,-15],[6.7,20.7,-12.6],'b'),15)]
+    return e
+rodillas=[c([4,0,3],[7,3,13]),c([9,0,3],[12,3,13]),c([4.4,3,7],[11.6,13,12]),girado(c([5,12.6,4],[11,18.6,10]),'x',-22.5,(8,13,8)),c([2.6,3,3],[4.8,12,9]),c([11.2,3,3],[13.4,12,9])]
+monton=[c([1,0,2],[15,2,14]),c([4,2,4],[12,4,11]),c([5,3,5],[10,6,10])]
+variantes('arquero',{'t':'tizne','a':'cuero','h':'hueso','b':'llama'},[tirador(1),tirador(0),rodillas,monton])

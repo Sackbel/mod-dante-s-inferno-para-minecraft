@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.27.0
+
+- **El jefe del segundo círculo,** con aspecto, animaciones y ataques propios.
+- **Tres fases, y cada una se juega de otra manera.** En ninguna basta con pegar: los dos hermanos tienen que ponerse de acuerdo.
+- **Entrada y final con escena de botones.** Si se falla, se vuelve a la pelea y se sigue por donde se iba. Al final hay algo que decidir entre los dos.
+- **El cierre del círculo,** que recuerda lo que se ha decidido por el camino.
+- El segundo círculo ya se puede jugar entero, de principio a fin.
+
 ## 0.26.0
 
 - **Cinco escenas nuevas en el segundo círculo,** repartidas por el recorrido. Los dos las viven a la vez, aunque no siempre lo mismo.

@@ -1,0 +1,19 @@
+# Nivel 13: el aviso de la trampa del mantel, en varios momentos.
+1: /nivel 13
+espera 120
+1: /zona 4
+espera 130
+1: /sala platos 0 -31 0
+2: /sala platos -3 -20 20
+espera 40
+foto d1
+espera 11
+foto d2
+espera 11
+foto d3
+espera 11
+foto d4
+espera 11
+foto d5
+espera 11
+foto d6
