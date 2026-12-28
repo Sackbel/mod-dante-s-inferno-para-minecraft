@@ -275,7 +275,9 @@ public final class NivelDos extends Mapa {
             for (int y = 1; y < p.getY(); y++) bloque(p.getX(), y, p.getZ(), Blocks.BASALT.defaultBlockState());
             bloque(p.getX(), p.getY() - 1, p.getZ(), Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
         }
-        // altar de salida
+        altar(6, 5);
+        altar(7, 116);
+        // luz de salida
         caja(-1, 0, 142, 2, 0, 145, Blocks.CRYING_OBSIDIAN.defaultBlockState());
         for (int[] t : new int[][] {{-9, 25}, {9, 25}, {-9, 36}, {9, 36}, {-8, 49}, {8, 49}, {5, 90}, {-5, 100}, {5, 108}, {-11, 122}, {11, 122}, {-11, 138}, {11, 138}}) tumba(t[0], t[1]);
         reiniciarZona();

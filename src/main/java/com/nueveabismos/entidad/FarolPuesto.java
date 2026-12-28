@@ -1,5 +1,7 @@
 package com.nueveabismos.entidad;
 
+import com.nueveabismos.almas.Mejora;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import java.util.HashMap;
@@ -23,6 +25,7 @@ public class FarolPuesto extends Entity {
     /** Media vida de corazón cada tantos ticks: diez en total por jugador. */
     private static final int CADA = DURACION / 10;
     private static final EntityDataAccessor<Integer> DUENO = SynchedEntityData.defineId(FarolPuesto.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FORMA = SynchedEntityData.defineId(FarolPuesto.class, EntityDataSerializers.INT);
     private final Map<Integer, Integer> curado = new HashMap<>();
     private ServerPlayer dueno;
 
@@ -30,11 +33,12 @@ public class FarolPuesto extends Entity {
 
     public void poner(ServerPlayer j) {
         dueno = j;
+        entityData.set(FORMA, Mejora.forma(j, Arma.FAROL));
         entityData.set(DUENO, j.getId());
         moveTo(j.getX(), j.getY(), j.getZ(), j.getYRot(), 0);
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder datos) { datos.define(DUENO, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder datos) { datos.define(DUENO, -1).define(FORMA, 1); }
 
     @Override
     public void tick() {
@@ -65,6 +69,15 @@ public class FarolPuesto extends Entity {
     }
 
     private boolean ilumina(ServerPlayer j) { return Math.abs(j.getY() - getY()) < 3 && j.distanceToSqr(getX(), j.getY(), getZ()) <= RADIO * RADIO; }
+
+    /** Mejora: su luz protege a los dos. */
+    public static boolean ampara(ServerPlayer j) {
+        return !j.level().getEntitiesOfClass(FarolPuesto.class, j.getBoundingBox().inflate(RADIO + 1),
+                f -> f.dueno != null && f.ilumina(j) && Mejora.AMPARO.la(f.dueno)).isEmpty();
+    }
+
+    /** Forma que tenía el arma al dejar la mano. */
+    public int forma() { return entityData.get(FORMA); }
 
     @Override
     public void remove(RemovalReason motivo) {

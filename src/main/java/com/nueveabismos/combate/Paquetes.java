@@ -123,7 +123,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("7");
+        var r = evento.registrar("8");
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
         });

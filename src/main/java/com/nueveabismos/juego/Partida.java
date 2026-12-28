@@ -2,6 +2,7 @@ package com.nueveabismos.juego;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
@@ -23,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -210,13 +212,17 @@ public final class Partida {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             Arma a = i == 0 ? h.arma : i == 1 && j.getData(Registros.SEGUNDA) ? h.segunda : null;
             if (a != null && !inv.getItem(i).is(a.objeto())) inv.setItem(i, a.objeto().getDefaultInstance());
-            else if (a == null && !inv.getItem(i).isEmpty()) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+            else if (a == null && !inv.getItem(i).isEmpty()) inv.setItem(i, ItemStack.EMPTY);
+            if (a != null) Mejora.vestir(inv.getItem(i), Mejora.forma(j, a));
         }
         if (inv.selected > (h.segunda != null && j.getData(Registros.SEGUNDA) ? 1 : 0)) {
             inv.selected = 0;
             j.connection.send(new ClientboundSetCarriedItemPacket(0));
         }
     }
+
+    /** Puede gastar almas: está junto a un altar, en pie y sin pelea. */
+    public static boolean enAltar(ServerPlayer j) { return nivel != null && !Caidos.caido(j) && nivel.enAltar(j); }
 
     @SubscribeEvent
     static void alTirar(ItemTossEvent evento) { if (es(evento.getPlayer().level())) evento.setCanceled(true); }

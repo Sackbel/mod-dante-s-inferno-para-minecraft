@@ -6,7 +6,7 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md).
 
-## Contenido de la versión 0.6.0 (fase 2)
+## Contenido de la versión 0.7.0 (fase 3)
 
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
@@ -47,7 +47,13 @@ El plan completo está en [PLAN.md](PLAN.md).
 - **Flechas:** avisan de los ataques que vienen de fuera de la pantalla.
 - **Aguante:** cada golpe vacía la barra amarilla. Al agotarse, el enemigo queda aturdido y
   se puede rematar. El remate cura 2 corazones y da 5 almas extra.
-- **Almas:** 10 por Olvidado y 40 por Lapidario para quien los derrota. Se conservan al morir y al guardar.
+- **Almas:** 10 por Olvidado y 40 por Lapidario **para cada hermano**, lo derrote quien lo derrote. Se
+  conservan al morir y al guardar, también las de la 0.6.0.
+- **Altares de ánimas:** ahí se gastan las almas, fuera de las peleas. Hay uno al empezar cada nivel y otro
+  antes de la pelea final. Cada arma tiene cuatro mejoras, que cuestan 60, 90, 140 y 200 almas, en el orden
+  que quieras. No se pueden deshacer.
+- **Formas:** con dos mejoras el arma cambia de aspecto y con cuatro vuelve a cambiar. Cada forma da un 10 %
+  más de daño.
 
 ## Controles
 
@@ -64,6 +70,7 @@ El plan completo está en [PLAN.md](PLAN.md).
 | Saltar | `Espacio`, si no la hay |
 | Ataque en carrera | Clic izquierdo corriendo o al salir de la voltereta |
 | Rematar a un enemigo aturdido | `E` cerca de él |
+| Usar un altar de ánimas | `E` a su lado, sin pelea |
 | Levantar al hermano caído | Mantener `E` a su lado 3 segundos; un golpe lo interrumpe |
 | Pesados del combo (Segadora) | Mantener clic tras el 2.º golpe (barrido) o el 3.º (ascendente, lanza por el aire) |
 | Batazo (Badajo) | Mantener clic tras el 2.º golpe |
@@ -95,7 +102,7 @@ Se pueden cambiar en Opciones > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.6.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.7.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -118,5 +125,9 @@ Requiere Java 21.
 ./gradlew runClient2          # segundo cliente (Jugador2)
 ```
 
-Las texturas y los modelos de objeto se generan con `herramientas/arte.py` (necesita Pillow):
-`python3 herramientas/arte.py src/main/resources`
+Las texturas, los modelos y los textos se generan con dos programas (necesitan Pillow y NumPy):
+
+```
+python3 herramientas/arte.py src/main/resources    # todo menos las armas
+python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
+```

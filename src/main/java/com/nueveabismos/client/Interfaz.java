@@ -1,9 +1,11 @@
 package com.nueveabismos.client;
 
+import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
+import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Partida;
 import java.util.Arrays;
 import java.util.Set;
@@ -15,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -40,7 +43,7 @@ final class Interfaz {
     private static float vidaMostrada = 1;
     /** Ticks que faltan para repetir el especial de cada arma. */
     private static final int[] ESPERAS = new int[Arma.values().length];
-    private static boolean publicada;
+    private static boolean publicada, junto;
 
     private Interfaz() {}
 
@@ -67,7 +70,7 @@ final class Interfaz {
     static void limpiar() {
         Caidos.CLIENTE.clear();
         Arrays.fill(ESPERAS, 0);
-        publicada = false;
+        publicada = junto = false;
         vidaMostrada = 1;
     }
 
@@ -83,12 +86,24 @@ final class Interfaz {
         for (int i = 0; i < ESPERAS.length; i++) if (ESPERAS[i] > 0) ESPERAS[i]--;
         Caidos.CLIENTE.replaceAll((id, p) -> p.quedan() > 0 && p.progreso() == 0
                 ? new Paquetes.Caido(p.entidad(), p.quedan() - 1, 0) : p);
+        if (mc.player != null && mc.player.tickCount % 4 == 0) junto = enPartida() && hayAltar(mc.player);
         // la partida se abre sola en la red local, para que el hermano pueda entrar
         var servidor = mc.getSingleplayerServer();
         if (!publicada && servidor != null && mc.player != null && mc.player.tickCount > 20 && enPartida()) {
             publicada = true;
             if (!servidor.isPublished()) servidor.publishServer(GameType.ADVENTURE, false, HttpUtil.getAvailablePort());
         }
+    }
+
+    /** Junto a un altar y sin pelea: la tecla de rematar lo abre. */
+    static boolean juntoAlAltar() { return junto; }
+
+    private static boolean hayAltar(LocalPlayer j) {
+        if (Caidos.caido(j) || Controles.enPelea(j)) return false;
+        for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-3, -1, -3), j.blockPosition().offset(3, 1, 3))) {
+            if (j.level().getBlockState(p).is(Registros.ALTAR.get()) && j.distanceToSqr(p.getX() + 0.5, p.getY(), p.getZ() + 0.5) <= Mapa.ALCANCE_ALTAR * Mapa.ALCANCE_ALTAR) return true;
+        }
+        return false;
     }
 
     private static void caido(Paquetes.Caido p) {
@@ -145,7 +160,9 @@ final class Interfaz {
             if (!cerca) Avisos.flecha(g, mc, o, ROJO_CLARO);
             return;
         }
-        if (AnimacionJugador.movimiento(j) == Movimiento.BALANCEO) {
+        if (junto && mc.screen == null) {
+            centrado(g, mc, Component.translatable("hud.nueveabismos.altar", Controles.REMATAR.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
+        } else if (AnimacionJugador.movimiento(j) == Movimiento.BALANCEO) {
             centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Controles.ESQUIVAR.getTranslatedKeyMessage()), h / 2 + 34, HUESO);
         } else if (Gancho.cercana() != null && Fijado.objetivo() == null) {
             centrado(g, mc, Component.translatable("hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);

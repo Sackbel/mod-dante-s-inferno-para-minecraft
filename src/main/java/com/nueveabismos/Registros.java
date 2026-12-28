@@ -6,6 +6,7 @@ import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
+import com.nueveabismos.juego.Altar;
 import com.nueveabismos.juego.Brasero;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Losa;
@@ -80,6 +81,9 @@ public final class Registros {
     /** Un disparo de ceniza lo enciende. */
     public static final DeferredBlock<Brasero> BRASERO = BLOQUES.registerBlock("brasero", Brasero::new,
             pieza(MapColor.METAL).noOcclusion().lightLevel(e -> e.getValue(Brasero.ENCENDIDO) ? 15 : 2));
+    /** Donde se compran las mejoras. */
+    public static final DeferredBlock<Altar> ALTAR = BLOQUES.registerBlock("altar", Altar::new,
+            pieza(MapColor.COLOR_CYAN).noOcclusion().lightLevel(e -> 13));
     /** Cierra el paso hasta que lo quema una flecha. */
     public static final DeferredBlock<Block> ZARZA = BLOQUES.registerBlock("zarza", Block::new, pieza(MapColor.PLANT).noOcclusion());
 
@@ -120,6 +124,11 @@ public final class Registros {
     /** Almas de cada jugador. Se guardan con la partida y no se pierden al morir. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> ALMAS =
             DATOS.register("almas", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT).copyOnDeath().build());
+
+    /** Mejoras compradas, una por bit según {@link com.nueveabismos.almas.Mejora}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MEJORAS =
+            DATOS.register("mejoras", () -> AttachmentType.builder(() -> 0)
                     .serialize(Codec.INT).copyOnDeath().build());
 
     static {

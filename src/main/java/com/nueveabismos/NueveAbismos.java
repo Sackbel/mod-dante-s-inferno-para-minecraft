@@ -1,6 +1,6 @@
 package com.nueveabismos;
 
-import com.nueveabismos.almas.Almas;
+import com.nueveabismos.almas.PaquetesAlmas;
 import com.nueveabismos.combate.Paquetes;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -12,7 +12,7 @@ public final class NueveAbismos {
 
     public NueveAbismos(IEventBus modBus) {
         Registros.registrar(modBus);
-        modBus.addListener(Almas::registrarPaquetes);
+        modBus.addListener(PaquetesAlmas::registrar);
         modBus.addListener(Paquetes::registrar);
     }
 

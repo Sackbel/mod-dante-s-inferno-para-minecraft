@@ -61,7 +61,12 @@ public enum Movimiento {
     ARCO_CERCA(14, 4, 9, 0.4F, 2.7F, 120, 8, 0.9F, 0.10F),
     /** Duran hasta que se sueltan. */
     LEVANTAR(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0),
-    BALANCEO(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0);
+    BALANCEO(Integer.MAX_VALUE, -1, Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0),
+    // Mejoras: la segunda vuelta es un movimiento; los demás solo son el golpe que añaden a otro
+    CARGADO2(22, 6, 16, 1.6F, 4.2F, 360, 16, 0, 0, Reaccion.LANZAR),
+    FILO(0, 0, 0, 0.9F, 0, 0, 6, 0.2F, 0),
+    ONDA_ECO(0, 0, 0, 1.0F, 8.5F, 40, 15, 0.3F, 0, Reaccion.DERRIBO),
+    RESCOLDO(0, 0, 0, 0.25F, 0, 0, 2, 0, 0);
 
     public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 
@@ -100,13 +105,13 @@ public enum Movimiento {
 
     public boolean esPuno() { return this == PUNO1 || this == PUNO2 || this == PUNO3 || this == PUNO_FUERTE; }
 
-    public boolean esDeBadajo() { return ordinal() >= BADAJO1.ordinal() && ordinal() <= CAMPANADA.ordinal(); }
+    public boolean esDeBadajo() { return ordinal() >= BADAJO1.ordinal() && ordinal() <= CAMPANADA.ordinal() || this == ONDA_ECO; }
 
     /** Se suelta con {@link Disparos}, en vez de golpear a quien esté delante. */
     public boolean esDisparo() { return ordinal() >= FAROL1.ordinal() && ordinal() <= LLUVIA.ordinal(); }
 
     /** Golpes que apartan un escudo o una lápida. */
-    public boolean rompeGuardia() { return this == EMPUJON || this == CARGADO || this == ONDA || this == BADAJO_CARGADO; }
+    public boolean rompeGuardia() { return this == EMPUJON || this == CARGADO || this == CARGADO2 || this == ONDA_ECO || this == ONDA || this == BADAJO_CARGADO; }
 
     Movimiento siguientePuno() {
         return switch (this) {

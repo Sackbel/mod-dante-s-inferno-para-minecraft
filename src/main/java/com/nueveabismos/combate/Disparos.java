@@ -2,13 +2,16 @@ package com.nueveabismos.combate;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.Proyectil.Clase;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -33,11 +36,16 @@ public final class Disparos {
     /** Una marca hace estallar la flecha con más daño y en más espacio. */
     public static final float EXTRA_MARCA = 1.6F, RADIO = 2.4F, RADIO_MARCA = 3.8F;
     public static final int TICKS_ANILLO = 100, TICKS_LLUVIA = 80;
+    /** Con sus mejoras. */
+    public static final int TICKS_ANILLO_LARGO = 160, TICKS_TORMENTA = 120, TICKS_RESCOLDO = 60;
+    private static final float RADIO_RESCOLDO = 2.2F;
     public static final float RADIO_ANILLO = 2.7F, RADIO_LLUVIA = 3.4F;
     private static final double ALCANCE_LLUVIA = 18;
 
     private static final Map<UUID, Integer> ANILLOS = new HashMap<>();
     private static final Map<UUID, Lluvia> LLUVIAS = new HashMap<>();
+
+    private static final Map<UUID, List<Lluvia>> RESCOLDOS = new HashMap<>();
 
     private record Lluvia(ServerLevel mundo, Vec3 centro, int fin) {}
 
@@ -48,27 +56,39 @@ public final class Disparos {
             case FAROL1, FAROL2 -> soltar(j, m, Clase.ANIMA, inclinacion, m == Movimiento.FAROL1 ? 12 : -12);
             case FAROL3 -> {
                 soltar(j, m, Clase.ANIMA, inclinacion, 24);
+                if (Mejora.ENJAMBRE.la(j)) soltar(j, m, Clase.ANIMA, inclinacion, 0);
                 soltar(j, m, Clase.ANIMA, inclinacion, -24);
             }
             case FAROL_PESADO -> soltar(j, m, Clase.ANIMA_GRANDE, inclinacion, 0);
-            case FAROL_CARGADO -> ANILLOS.put(j.getUUID(), j.server.getTickCount() + TICKS_ANILLO);
+            case FAROL_CARGADO -> ANILLOS.put(j.getUUID(), j.server.getTickCount() + (Mejora.VORAZ.la(j) ? TICKS_ANILLO_LARGO : TICKS_ANILLO));
             case ARCO1, ARCO2 -> soltar(j, m, Clase.FLECHA, inclinacion, 0);
             case ARCO3 -> {
-                soltar(j, m, Clase.FLECHA, inclinacion, 2.2F);
-                soltar(j, m, Clase.FLECHA, inclinacion, -2.2F);
+                boolean tres = Mejora.ANDANADA.la(j);
+                if (tres) soltar(j, m, Clase.FLECHA, inclinacion, 0);
+                soltar(j, m, Clase.FLECHA, inclinacion, tres ? 3.5F : 2.2F);
+                soltar(j, m, Clase.FLECHA, inclinacion, tres ? -3.5F : -2.2F);
             }
             case ARCO_PESADO -> soltar(j, m, Clase.EXPLOSIVA, inclinacion, 0);
             case ARCO_CARGADO -> soltar(j, m, Clase.PERFORANTE, inclinacion, 0);
-            case LLUVIA -> LLUVIAS.put(j.getUUID(), new Lluvia(j.serverLevel(), destino(j, inclinacion), j.server.getTickCount() + TICKS_LLUVIA));
+            case LLUVIA -> LLUVIAS.put(j.getUUID(), new Lluvia(j.serverLevel(), destino(j, inclinacion), j.server.getTickCount() + (Mejora.TORMENTA.la(j) ? TICKS_TORMENTA : TICKS_LLUVIA)));
             default -> {}
         }
         if (m.ordinal() <= Movimiento.FAROL_CARGADO.ordinal()) sonar(j, j.position(), m.esFuerte() ? SoundEvents.SOUL_ESCAPE.value() : SoundEvents.VEX_CHARGE, 0.8F, m.esFuerte() ? 0.6F : 1.3F);
         else sonar(j, j.position(), SoundEvents.ARROW_SHOOT, 1, m.esFuerte() ? 0.6F : 1.1F);
     }
 
-    private static void soltar(ServerPlayer j, Movimiento m, Clase clase, float inclinacion, float desvio) {
+    /** Mejora de la Segadora: el último golpe del combo sigue adelante sin ella. No repite a quien ya ha cortado. */
+    static void filo(ServerPlayer j, Set<Integer> golpeados) {
+        soltar(j, Movimiento.FILO, Clase.FILO, 0, 0, golpeados);
+        sonar(j, j.position(), SoundEvents.SOUL_ESCAPE.value(), 0.9F, 1.5F);
+    }
+
+    private static void soltar(ServerPlayer j, Movimiento m, Clase clase, float inclinacion, float desvio) { soltar(j, m, clase, inclinacion, desvio, Set.of()); }
+
+    private static void soltar(ServerPlayer j, Movimiento m, Clase clase, float inclinacion, float desvio, Set<Integer> ignorados) {
         Proyectil p = Registros.PROYECTIL.get().create(j.level());
         if (p == null) return;
+        p.ignorar(ignorados);
         p.lanzar(j, m, clase, Vec3.directionFromRotation(inclinacion, j.getYRot() + desvio));
         j.level().addFreshEntity(p);
     }
@@ -105,7 +125,32 @@ public final class Disparos {
         mundo.sendParticles(ParticleTypes.EXPLOSION, centro.x, centro.y, centro.z, marcado != null ? 5 : 1, radio * 0.3, 0.3, radio * 0.3, 0);
         mundo.sendParticles(ParticleTypes.FLAME, centro.x, centro.y, centro.z, marcado != null ? 60 : 26, 0.3, 0.3, 0.3, marcado != null ? 0.22 : 0.13);
         if (marcado != null) mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, centro.x, centro.y, centro.z, 50, 0.3, 0.3, 0.3, 0.2);
+        if (Mejora.RESCOLDO.la(j)) prender(j, centro);
         sonar(j, centro, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, marcado != null ? 0.8F : 1.3F);
+    }
+
+    private static void prender(ServerPlayer j, Vec3 centro) {
+        var suelo = j.level().clip(new ClipContext(centro.add(0, 0.2, 0), centro.add(0, -5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j));
+        if (suelo.getType() == HitResult.Type.MISS) return;
+        RESCOLDOS.computeIfAbsent(j.getUUID(), id -> new ArrayList<>()).add(new Lluvia(j.serverLevel(), suelo.getLocation(), j.server.getTickCount() + TICKS_RESCOLDO));
+    }
+
+    private static void arder(ServerPlayer j, Lluvia l, int quedan) {
+        Vec3 c = l.centro;
+        for (int i = 0; i < 3; i++) {
+            float a = j.getRandom().nextFloat() * Mth.TWO_PI, r = RADIO_RESCOLDO * Mth.sqrt(j.getRandom().nextFloat());
+            l.mundo.sendParticles(ParticleTypes.FLAME, c.x + Mth.cos(a) * r, c.y + 0.1, c.z + Mth.sin(a) * r, 0, 0, 1, 0, 0.05);
+        }
+        if (quedan % 10 == 0) quemar(j, l, RADIO_RESCOLDO, Movimiento.RESCOLDO);
+    }
+
+    private static void quemar(ServerPlayer j, Lluvia l, float radio, Movimiento m) {
+        Vec3 c = l.centro;
+        for (LivingEntity o : l.mundo.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(radio, 3, radio), Combate::golpeable)) {
+            if (o.distanceToSqr(c.x, o.getY(), c.z) > radio * radio) continue;
+            Combate.golpeADistancia(j, o, m, 1);
+            if (m == Movimiento.LLUVIA && Mejora.TORMENTA.la(j) && o instanceof EnemigoAbismo e) e.frenar(20);
+        }
     }
 
     public static boolean conAnillo(ServerPlayer j) { return ANILLOS.containsKey(j.getUUID()); }
@@ -114,17 +159,24 @@ public final class Disparos {
     static void cesar(ServerPlayer j) {
         ANILLOS.remove(j.getUUID());
         LLUVIAS.remove(j.getUUID());
+        RESCOLDOS.remove(j.getUUID());
     }
 
     @SubscribeEvent
     static void alAvanzar(ServerTickEvent.Post evento) {
-        if (ANILLOS.isEmpty() && LLUVIAS.isEmpty()) return;
+        if (ANILLOS.isEmpty() && LLUVIAS.isEmpty() && RESCOLDOS.isEmpty()) return;
         int ahora = evento.getServer().getTickCount();
         for (ServerPlayer j : evento.getServer().getPlayerList().getPlayers()) {
             Integer fin = ANILLOS.get(j.getUUID());
             if (fin != null) {
                 if (ahora >= fin || !j.isAlive()) ANILLOS.remove(j.getUUID());
                 else girar(j, ahora);
+            }
+            List<Lluvia> fuegos = RESCOLDOS.get(j.getUUID());
+            if (fuegos != null) {
+                fuegos.removeIf(f -> ahora >= f.fin || f.mundo != j.level());
+                if (fuegos.isEmpty()) RESCOLDOS.remove(j.getUUID());
+                for (Lluvia f : fuegos) arder(j, f, f.fin - ahora);
             }
             Lluvia l = LLUVIAS.get(j.getUUID());
             if (l != null) {
@@ -140,11 +192,14 @@ public final class Disparos {
             j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, j.getX() + Mth.cos(a) * 1.9, j.getY() + 1 + 0.25 * Mth.sin(a * 2), j.getZ() + Mth.sin(a) * 1.9, 1, 0.03, 0.03, 0.03, 0);
         }
         if (ahora % 10 != 0) return;
+        boolean hiere = false;
         for (LivingEntity o : j.level().getEntitiesOfClass(LivingEntity.class, j.getBoundingBox().inflate(RADIO_ANILLO, 0.5, RADIO_ANILLO), Combate::golpeable)) {
             if (o.distanceTo(j) - o.getBbWidth() / 2 > RADIO_ANILLO) continue;
             Combate.golpeADistancia(j, o, Movimiento.FAROL_CARGADO, 1);
             if (o instanceof EnemigoAbismo e) e.marcar(j);
+            hiere = true;
         }
+        if (hiere && Mejora.VORAZ.la(j)) j.heal(0.5F);
     }
 
     private static void llover(ServerPlayer j, Lluvia l, int quedan) {
@@ -160,9 +215,7 @@ public final class Disparos {
             l.mundo.sendParticles(ParticleTypes.FLAME, c.x + Mth.cos(a) * RADIO_LLUVIA, c.y + 0.15, c.z + Mth.sin(a) * RADIO_LLUVIA, 1, 0, 0, 0, 0);
         }
         sonar(j, c, SoundEvents.FIRE_AMBIENT, 1.4F, 0.8F);
-        for (LivingEntity o : l.mundo.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(RADIO_LLUVIA, 3, RADIO_LLUVIA), Combate::golpeable)) {
-            if (o.distanceToSqr(c.x, o.getY(), c.z) <= RADIO_LLUVIA * RADIO_LLUVIA) Combate.golpeADistancia(j, o, Movimiento.LLUVIA, 1);
-        }
+        quemar(j, l, RADIO_LLUVIA, Movimiento.LLUVIA);
     }
 
     private static void sonar(ServerPlayer j, Vec3 p, net.minecraft.sounds.SoundEvent s, float volumen, float tono) {
@@ -176,5 +229,6 @@ public final class Disparos {
     static void alParar(ServerStoppedEvent evento) {
         ANILLOS.clear();
         LLUVIAS.clear();
+        RESCOLDOS.clear();
     }
 }

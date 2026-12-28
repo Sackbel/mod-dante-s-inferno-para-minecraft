@@ -1,3 +1,4 @@
+# Texturas, modelos y textos: python3 herramientas/arte.py src/main/resources  (las cuatro armas salen de armas.py)
 import sys,json,random,gzip,struct
 from PIL import Image
 R=sys.argv[1]; A=R+'/assets/nueveabismos/'; random.seed(9)
@@ -58,33 +59,6 @@ for k in range(9): t.putpixel((58+k//2+random.randint(0,1),36+k),(48,46,44,255))
 for _ in range(60):                                      # musgo
     x,y=random.randint(52,85),random.randint(40,46); t.putpixel((x,y),(70,86,52,255)) if t.getpixel((x,y))[3] else None
 t.save(A+'textures/entity/lapidario.png'); g.save(A+'textures/entity/lapidario_brillo.png')
-# Segadora: cuatro materiales en franjas de 8 px
-s=Image.new('RGBA',(32,32))
-noise(s,0,0,8,32,(74,52,38),12); noise(s,8,0,8,32,(214,203,176),10); noise(s,16,0,8,32,(143,227,208),14); noise(s,24,0,8,32,(48,66,46),12)
-for y in range(0,32,5): 
-    for x in range(8): s.putpixel((x,min(31,y+x//3)),(48,33,25,255))
-s.save(A+'textures/item/segadora.png')
-els=[]
-def el(a,b,m,rot=None):
-    u=m*4+.25; f={k:{'uv':[u,1,u+3.5,15],'texture':'#t'} for k in('north','south','east','west','up','down')}
-    e={'from':a,'to':b,'faces':f}
-    if rot:e['rotation']={'angle':rot[0],'axis':'z','origin':rot[1]}
-    els.append(e)
-el([7.25,-10,7.25],[8.75,4,8.75],0,(-0.0,[8,4,8])); el([7.5,4,7.25],[9,16,8.75],0); el([7.1,16,7.2],[8.7,26,8.8],0)
-for y in(-7,1,9,18): el([6.9,y,6.9],[9.2,y+1,9.1],3)          # raíces enrolladas
-el([6.5,-12,6.5],[9.5,-9.5,9.5],1)                              # remate de hueso
-el([6,24,6.6],[10,28,9.4],1)                                    # nudillo
-el([10,25,7.4],[13,26.5,8.6],1,(22.5,[10,25,8]))                # espolón
-# hoja: costillas escalonadas que se curvan hacia abajo
-seg=[(1,6.5,24.2,28.2,0),(-4,1.3,23.2,27.2,0),(-8.5,-3.7,21,25.2,0),(-12,-8.2,17.8,22,0),(-14.5,-11.6,13.8,18.4,0)]
-for x0,x1,y0,y1,_ in seg:
-    el([x0,y0+1,7.4],[x1,y1,8.6],1); el([x0+.2,y0,7.75],[x1-.2,y0+1,8.25],2)
-D={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,6,1],'scale':[1,1,1]},
- 'firstperson_righthand':{'rotation':[0,-50,12],'translation':[1,1,-3],'scale':[.5,.5,.5]},
- 'gui':{'rotation':[0,0,-35],'translation':[1.5,-1.5,0],'scale':[.46,.46,.46]},
- 'ground':{'translation':[0,3,0],'scale':[.5,.5,.5]},'fixed':{'rotation':[0,180,-35],'scale':[.5,.5,.5]}}
-D['thirdperson_lefthand']=D['thirdperson_righthand'];D['firstperson_lefthand']=D['firstperson_righthand']
-json.dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/segadora','particle':'nueveabismos:item/segadora'},'elements':els,'display':D},open(A+'models/item/segadora.json','w'),indent=1)
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_lapidario.json','w'))
 es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.especial':'Especial del arma','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar / levantar al hermano','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
@@ -149,6 +123,58 @@ en.update({'item.nueveabismos.farol':'Lantern of Souls','item.nueveabismos.arco'
 'pista.nueveabismos.altar_farol':'Take the Lantern of Souls from the left altar','pista.nueveabismos.altar_arco':'Take the Ash Bow from the right altar','pista.nueveabismos.cambiar':'Press [%s] to use: %s',
 'pista.nueveabismos.alumbra':'Your Lantern reveals the path: keep your brother in its light','pista.nueveabismos.zarzas':'Follow the light and burn the brambles with an arrow','pista.nueveabismos.sigue_luz':'Stay close to the Lantern',
 'pista.nueveabismos.enciende':'Shoot all three braziers before they go out','pista.nueveabismos.busca':'Get close to the tall pillars: your Lantern shows the braziers'})
+# --- 0.7.0: altar y mejoras
+es.update({'block.nueveabismos.altar':'Altar de ánimas',
+'menu.nueveabismos.altar':'Altar de ánimas',
+'menu.nueveabismos.altar.pie':'Clic para mejorar  ·  no se puede deshacer',
+'menu.nueveabismos.forma':'Forma %s  ·  daño +%s %%',
+'menu.nueveabismos.comprada':'Adquirida',
+'hud.nueveabismos.altar':'[%s] Altar de ánimas',
+'pista.nueveabismos.altar':'Tienes almas para una mejora: acércate al altar',
+'juego.nueveabismos.forma':'%s cambia de forma',
+'key.nueveabismos.rematar':'Rematar / levantar / altar',
+'mejora.nueveabismos.filo':'Filo de ánimas','mejora.nueveabismos.filo.texto':'El último golpe del combo lanza un filo que corta a distancia.',
+'mejora.nueveabismos.giro':'Doble siega','mejora.nueveabismos.giro.texto':'El giro cargado da dos vueltas.',
+'mejora.nueveabismos.raices':'Raíces hondas','mejora.nueveabismos.raices.texto':'Al clavarse, sujeta también a los enemigos cercanos.',
+'mejora.nueveabismos.cosecha':'Cosecha','mejora.nueveabismos.cosecha.texto':'Derrotar enemigos con ella te cura y te da Furia.',
+'mejora.nueveabismos.replica':'Réplica','mejora.nueveabismos.replica.texto':'La onda de choque se repite y llega más lejos.',
+'mejora.nueveabismos.arrollar':'Ariete','mejora.nueveabismos.arrollar.texto':'El enemigo que bateas derriba a los que golpea.',
+'mejora.nueveabismos.eco':'Gran campanada','mejora.nueveabismos.eco.texto':'La campanada llega más lejos y aturde un momento a los ligeros.',
+'mejora.nueveabismos.hierro':'Temple de hierro','mejora.nueveabismos.hierro.texto':'Recibes menos daño durante los golpes pesados.',
+'mejora.nueveabismos.enjambre':'Enjambre','mejora.nueveabismos.enjambre.texto':'El final del combo lanza tres ánimas en vez de dos.',
+'mejora.nueveabismos.contagio':'Marca errante','mejora.nueveabismos.contagio.texto':'La marca dura más y salta a otro enemigo si el marcado muere.',
+'mejora.nueveabismos.voraz':'Anillo voraz','mejora.nueveabismos.voraz.texto':'El anillo dura más y te cura cuando hiere.',
+'mejora.nueveabismos.amparo':'Amparo','mejora.nueveabismos.amparo.texto':'La luz del Farol en el suelo reduce el daño que reciben los dos.',
+'mejora.nueveabismos.andanada':'Andanada','mejora.nueveabismos.andanada.texto':'El final del combo dispara tres flechas en vez de dos.',
+'mejora.nueveabismos.rescoldo':'Rescoldo','mejora.nueveabismos.rescoldo.texto':'La flecha explosiva deja el suelo ardiendo.',
+'mejora.nueveabismos.hilera':'Hilera','mejora.nueveabismos.hilera.texto':'La flecha cargada hace más daño por cada enemigo que atraviesa.',
+'mejora.nueveabismos.tormenta':'Tormenta','mejora.nueveabismos.tormenta.texto':'La lluvia dura más y frena a los enemigos.'})
+en=dict(es,**en)
+en.update({'block.nueveabismos.altar':'Altar of Souls',
+'menu.nueveabismos.altar':'Altar of Souls',
+'menu.nueveabismos.altar.pie':'Click to upgrade  ·  cannot be undone',
+'menu.nueveabismos.forma':'Form %s  ·  damage +%s%%',
+'menu.nueveabismos.comprada':'Owned',
+'hud.nueveabismos.altar':'[%s] Altar of Souls',
+'pista.nueveabismos.altar':'You have enough souls for an upgrade: go to the altar',
+'juego.nueveabismos.forma':'%s takes a new form',
+'key.nueveabismos.rematar':'Finisher / lift / altar',
+'mejora.nueveabismos.filo':'Soul Blade','mejora.nueveabismos.filo.texto':'The last hit of the combo throws a cutting blade.',
+'mejora.nueveabismos.giro':'Double Reap','mejora.nueveabismos.giro.texto':'The charged spin goes around twice.',
+'mejora.nueveabismos.raices':'Deep Roots','mejora.nueveabismos.raices.texto':'When it sticks, it also holds nearby enemies.',
+'mejora.nueveabismos.cosecha':'Harvest','mejora.nueveabismos.cosecha.texto':'Killing with it heals you and grants Fury.',
+'mejora.nueveabismos.replica':'Aftershock','mejora.nueveabismos.replica.texto':'The shockwave repeats and reaches further.',
+'mejora.nueveabismos.arrollar':'Battering Ram','mejora.nueveabismos.arrollar.texto':'The enemy you bat knocks down those it hits.',
+'mejora.nueveabismos.eco':'Great Toll','mejora.nueveabismos.eco.texto':'The toll reaches further and briefly stuns light enemies.',
+'mejora.nueveabismos.hierro':'Iron Temper','mejora.nueveabismos.hierro.texto':'You take less damage during heavy hits.',
+'mejora.nueveabismos.enjambre':'Swarm','mejora.nueveabismos.enjambre.texto':'The combo finisher throws three souls instead of two.',
+'mejora.nueveabismos.contagio':'Wandering Mark','mejora.nueveabismos.contagio.texto':'The mark lasts longer and jumps if its target dies.',
+'mejora.nueveabismos.voraz':'Hungry Ring','mejora.nueveabismos.voraz.texto':'The ring lasts longer and heals you when it hurts.',
+'mejora.nueveabismos.amparo':'Shelter','mejora.nueveabismos.amparo.texto':'The placed Lantern reduces the damage you both take.',
+'mejora.nueveabismos.andanada':'Volley','mejora.nueveabismos.andanada.texto':'The combo finisher shoots three arrows instead of two.',
+'mejora.nueveabismos.rescoldo':'Embers','mejora.nueveabismos.rescoldo.texto':'The explosive arrow leaves the ground burning.',
+'mejora.nueveabismos.hilera':'Skewer','mejora.nueveabismos.hilera.texto':'The charged arrow gains damage per enemy pierced.',
+'mejora.nueveabismos.tormenta':'Storm','mejora.nueveabismos.tormenta.texto':'The rain lasts longer and slows enemies.'})
 langs={'en_us':en}; langs.update({k:es for k in('es_es','es_mx','es_ar','es_cl','es_ec','es_uy','es_ve')})
 for k,v in langs.items(): json.dump(v,open(A+f'lang/{k}.json','w'),ensure_ascii=False,indent=2)
 # plantilla 5x5x5 con suelo de piedra para las pruebas
@@ -164,26 +190,6 @@ gzip.open(R+'/data/nueveabismos/structure/vacio.nbt','wb').write(nbt)
 import os
 for d in('textures/block','models/block','blockstates'): os.makedirs(A+d,exist_ok=True)
 def dump(o,ruta): json.dump(o,open(ruta,'w'),indent=1)
-# Badajo: hierro viejo, bronce, cuero y la fisura encendida
-s=Image.new('RGBA',(32,32))
-noise(s,0,0,8,32,(62,60,64),12); noise(s,8,0,8,32,(150,106,52),14); noise(s,16,0,8,32,(78,48,34),10); noise(s,24,0,8,32,(238,168,72),16)
-for y in range(0,32,3):
-    for x in range(16,24): s.putpixel((x,min(31,y+(x-16)//4)),(48,28,20,255))
-for y in(2,3,16,17,29,30):
-    for x in range(8,16): s.putpixel((x,y),(196,146,78,255) if y%2 else (104,70,34,255))
-for _ in range(46):
-    x,y=random.randint(0,7),random.randint(0,31); s.putpixel((x,y),(104,62,42,255))      # óxido
-s.save(A+'textures/item/badajo.png')
-els=[]
-el([7.2,-10,7.2],[8.8,18,8.8],0)                                   # vástago
-el([6.8,-7,6.8],[9.2,3,9.2],2); el([6.6,8,6.6],[9.4,9.5,9.4],1)    # cuero y abrazadera
-el([6.4,-12.5,6.4],[9.6,-10,9.6],1); el([7.4,-14.5,6],[8.6,-12.5,10],0)  # argolla rota
-el([6,17,6],[10,19,10],1)
-for y0,y1,r in((19,21,3.4),(21,24,4.8),(24,28,5.8),(28,30,4.8),(30,31.5,3)): el([8-r,y0,8-r],[8+r,y1,8+r],0)
-el([1.9,25.2,1.9],[14.1,26.8,14.1],1)                              # faja de bronce
-el([7.4,20,2.6],[8.6,29,3.4],3); el([7.4,20,12.6],[8.6,29,13.4],3); el([1.6,25.7,7.2],[14.4,26.3,8.8],3)  # fisura
-DB=dict(D,gui={'rotation':[25,20,-42],'translation':[-1.4,-1.8,0],'scale':[.42,.42,.42]})
-dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/badajo','particle':'nueveabismos:item/badajo'},'elements':els,'display':DB},A+'models/item/badajo.json')
 def textura(nombre,f):
     im=Image.new('RGBA',(16,16)); f(im); im.save(A+f'textures/block/{nombre}.png')
 def cubo(a,b,tex,uv=None,lados=('north','south','east','west','up','down')):
@@ -258,40 +264,7 @@ dump({'carvers':{},'downfall':0,'effects':{'ambient_sound':'minecraft:ambient.so
  'features':[],'has_precipitation':False,'spawn_costs':{},'spawners':{},'temperature':1},DT+'worldgen/biome/abismo.json')
 dump({'dimensions':{'minecraft:overworld':{'type':'nueveabismos:abismo','generator':{'type':'minecraft:flat','settings':{'biome':'nueveabismos:abismo','features':False,'lakes':False,'layers':[],'structure_overrides':[]}}}}},DT+'worldgen/world_preset/descenso.json')
 
-# --- 0.6.0: Farol, Arco, disparos, brasero y zarza ----------------------------------------
-# materiales en franjas de 8 px: hierro, bronce, ánimas y hierro claro
-s=Image.new('RGBA',(32,32))
-noise(s,0,0,8,32,(50,52,58),9); noise(s,8,0,8,32,(150,106,52),12); noise(s,16,0,8,32,(143,227,208),22); noise(s,24,0,8,32,(92,96,102),10)
-for y in range(2,32,6): s.putpixel((19,y),(230,255,250,255)); s.putpixel((21,y+2),(60,140,130,255))
-s.save(A+'textures/item/farol.png')
-els=[]
-el([6,7.5,7.4],[10,8.5,8.6],3); el([5.4,5.6,7.4],[6.4,8,8.6],3); el([9.6,5.6,7.4],[10.6,8,8.6],3); el([5.4,5,7.4],[10.6,5.8,8.6],3)  # asa
-el([7.6,2.6,7.2],[8.4,5,8.8],0); el([7.2,.8,7.6],[8.8,3,8.4],0)                       # cadena
-el([6.6,0,6.6],[9.4,1,9.4],1); el([5,-1.2,5],[11,0,11],0); el([4,-2,4],[12,-1.2,12],0)  # tejadillo
-el([5.2,-7,5.2],[10.8,-2,10.8],2)                                                       # almas
-for x in(4.2,10.8):
-    for z in(4.2,10.8): el([x,-7,z],[x+1,-2,z+1],0)
-el([4,-8,4],[12,-7,12],0); el([5,-4.8,3.9],[11,-4.2,12.1],1); el([3.9,-4.8,5],[12.1,-4.2,11],1)
-DF=dict(D,thirdperson_righthand={'rotation':[0,0,0],'translation':[0,0,0],'scale':[1,1,1]},gui={'rotation':[20,30,0],'translation':[0,6.5,0],'scale':[.95,.95,.95]},
- firstperson_righthand={'rotation':[0,20,0],'translation':[0,3,-2],'scale':[.6,.6,.6]},ground={'translation':[0,6,0],'scale':[.8,.8,.8]})
-DF['thirdperson_lefthand']=DF['thirdperson_righthand'];DF['firstperson_lefthand']=DF['firstperson_righthand']
-dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/farol','particle':'nueveabismos:item/farol'},'elements':els,'display':DF},A+'models/item/farol.json')
-# Arco: madera quemada, ceniza clara, brasa y cuerda
-s=Image.new('RGBA',(32,32))
-noise(s,0,0,8,32,(86,66,54),12); noise(s,8,0,8,32,(120,112,106),12); noise(s,16,0,8,32,(240,132,48),22); noise(s,24,0,8,32,(206,190,164),8)
-for _ in range(26): s.putpixel((random.randint(0,7),random.randint(0,31)),(196,88,34,255))
-s.save(A+'textures/item/arco.png')
-els=[]
-el([7,5,7],[9,11,9],1)                                                                   # empuñadura
-for d in(1,-1):
-    for x,y0,y1,w in((6.8,11,15,2.4),(7.7,15,19,2.1),(9.3,19,22.5,1.9),(11.3,22.5,25.5,1.6)):
-        a,b=(y0,y1) if d>0 else (16-y1,16-y0); el([x,a,8-w/2],[x+w,b,8+w/2],0)
-        m=(a+b)/2; el([x-.25,m-.8,8-w/4],[x+.15,m+.8,8+w/4],2)                              # grietas encendidas
-    a,b=(25.5,27) if d>0 else (-11,-9.5); el([12,a,7.4],[13.2,b,8.6],1)
-el([12.4,-10,7.85],[12.7,26,8.15],3)                                                      # cuerda
-DA=dict(D,thirdperson_righthand={'rotation':[0,-90,0],'translation':[0,0,1],'scale':[.9,.9,.9]},gui={'rotation':[0,0,-40],'translation':[-1,-1,0],'scale':[.46,.46,.46]})
-DA['thirdperson_lefthand']=DA['thirdperson_righthand']
-dump({'texture_size':[32,32],'textures':{'t':'nueveabismos:item/arco','particle':'nueveabismos:item/arco'},'elements':els,'display':DA},A+'models/item/arco.json')
+# --- 0.6.0: disparos, brasero y zarza ----------------------------------------
 # ánima: rostro sin rasgos con halo
 im=Image.new('RGBA',(16,16))
 for x in range(16):
@@ -338,3 +311,33 @@ def zarza(im):
             if not 0<=y<16: break
 textura('zarza',zarza)
 bloque('zarza',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/zarza'}})
+
+# --- 0.7.0: altar de ánimas y filo de la Segadora -------------------------------------------
+def altar(im):
+    noise(im,0,0,16,16,(58,56,64),8)
+    for x in range(16):
+        for y in(0,8,15): im.putpixel((x,y),(38,36,42,255) if y else (112,108,112,255))
+    for x,y in((4,2),(4,3),(5,4),(5,5),(4,6),(11,9),(11,10),(10,11),(10,12),(11,13),(12,14)): im.putpixel((x,y),(120,206,190,255))
+textura('altar',altar)
+def altar_bronce(im): noise(im,0,0,16,16,(150,106,52),14)
+textura('altar_bronce',altar_bronce)
+def altar_animas(im):
+    noise(im,0,0,16,16,(143,227,208),20)
+    for _ in range(26): im.putpixel((random.randint(0,15),random.randint(0,15)),(232,255,250,255))
+textura('altar_animas',altar_animas)
+def luz(e): e['shade']=False; e['neoforge_data']={'block_light':15,'sky_light':15}; return e
+def giro(e,a): e['rotation']={'origin':[8,8,8],'axis':'y','angle':a}; return e
+bloque('altar',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/altar','b':'nueveabismos:block/altar_bronce','a':'nueveabismos:block/altar_animas','particle':'nueveabismos:block/altar'},
+ 'elements':[cubo([1,0,1],[15,2,15],'t'),cubo([3,2,3],[13,4,13],'t'),cubo([5,4,5],[11,10,11],'t'),giro(cubo([5.4,4,5.4],[10.6,10,10.6],'t'),45),
+  cubo([4.5,6.4,4.5],[11.5,7.4,11.5],'b'),cubo([3,10,3],[13,12,13],'t'),cubo([1,12,1],[15,14,15],'t'),
+  cubo([1,14,1],[15,16,3],'t'),cubo([1,14,13],[15,16,15],'t'),cubo([1,14,3],[3,16,13],'t'),cubo([13,14,3],[15,16,13],'t'),
+  luz(cubo([3,14,3],[13,15,13],'a'))]
+  +[cubo([x,12,z],[x+2.4,18.5,z+2.4],'b') for x in(.4,13.2) for z in(.4,13.2)]
+  +[luz(cubo([x+.6,18.5,z+.6],[x+1.8,20,z+1.8],'a')) for x in(.4,13.2) for z in(.4,13.2)]})
+im=Image.new('RGBA',(32,20))                                                              # filo: media luna, el corte arriba
+for x in range(32):
+    for y in range(20):
+        a=((x-15.5)/15.8)**2+((y-19.5)/19)**2; b=((x-15.5)/14.2)**2+((y-23.5)/16.5)**2
+        if a<1 and b>1:
+            k=min(1,(1-a)*5); im.putpixel((x,y),(int(232-90*k),int(255-28*k),int(250-42*k),int(255-120*k)))
+im.save(A+'textures/entity/filo.png')

@@ -1,6 +1,7 @@
 package com.nueveabismos.juego;
 
 import com.nueveabismos.Registros;
+import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.ArrayList;
@@ -43,6 +44,9 @@ public abstract class Mapa {
     protected int reloj, oleada;
     protected boolean pelea;
     private int espera;
+    public static final double ALCANCE_ALTAR = 3;
+    private static final double AVISO_ALTAR = 14;
+    private final List<BlockPos> altares = new ArrayList<>();
 
     protected Mapa(ServerLevel mundo, BlockPos origen, Progreso progreso, Supplier<List<ServerPlayer>> jugadores) {
         this.mundo = mundo;
@@ -97,9 +101,16 @@ public abstract class Mapa {
         if (!pelea && reloj % 30 == 0) {
             for (ServerPlayer j : todos) {
                 Component p = Caidos.caido(j) ? null : pista(j, todos);
+                if (p == null && !Caidos.caido(j) && Mejora.alcanza(j) && !enAltar(j) && altarCercano(j, AVISO_ALTAR)) p = texto("altar");
                 if (p != null) j.displayClientMessage(p, true);
             }
         }
+    }
+
+    public final boolean enAltar(ServerPlayer j) { return !pelea && altarCercano(j, ALCANCE_ALTAR); }
+
+    private boolean altarCercano(ServerPlayer j, double alcance) {
+        return altares.stream().anyMatch(a -> j.distanceToSqr(local(a.getX() + 0.5, a.getY(), a.getZ() + 0.5)) <= alcance * alcance);
     }
 
     protected static Component texto(String pista) { return pista == null ? null : Component.translatable("pista.nueveabismos." + pista); }
@@ -272,6 +283,14 @@ public abstract class Mapa {
 
     protected void losa(BlockPos p) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) bloque(p.getX() + x, 0, p.getZ() + z, Registros.LOSA.get().defaultBlockState());
+    }
+
+    /** Altar de ánimas sobre una base de piedra tallada, con dos faroles. */
+    protected void altar(int x, int z) {
+        caja(x - 1, 0, z - 1, x + 1, 0, z + 1, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+        bloque(x, 0, z, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+        bloque(x, 1, z, Registros.ALTAR.get().defaultBlockState());
+        altares.add(new BlockPos(x, 1, z));
     }
 
     protected void tumba(int x, int z) {

@@ -130,7 +130,9 @@ class Modelo:
         # el relleno repite un tono del arma para que los mipmaps no saquen bordes negros
         vacio = im[...,3] == 0; im[vacio] = (*(int(c) for c in im[~vacio][:,:3].mean(0)),255)
         Image.fromarray(im).save(A+f'textures/item/{nombre}.png'); r = f'nueveabismos:item/{nombre}'
-        json.dump({'texture_size':[tam,tam],'textures':{'t':r,'particle':r},'elements':els,'display':vistas},open(A+f'models/item/{nombre}.json','w'))
+        modelo = {'texture_size':[tam,tam],'textures':{'t':r,'particle':r},'elements':els,'display':vistas}
+        if nombre in ARMAS: modelo['overrides'] = [{'predicate':{'custom_model_data':n},'model':f'nueveabismos:item/{nombre}_{n}'} for n in (2,3)]  # la forma viaja en el objeto
+        json.dump(modelo,open(A+f'models/item/{nombre}.json','w'))
         print(f'{nombre}: {len(els)} piezas, textura {tam}')
     @staticmethod
     def repartir(caras, tam):

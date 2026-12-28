@@ -1,5 +1,6 @@
 package com.nueveabismos.entidad;
 
+import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Disparos;
 import com.nueveabismos.combate.Movimiento;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 /** Ánimas del Farol y flechas del Arco. El vuelo y los impactos se deciden en el servidor. */
 public class Proyectil extends Entity {
     public enum Clase {
-        ANIMA(0.75, 45, 0.45F), ANIMA_GRANDE(0.42, 50, 1.0F), FLECHA(2.1, 22, 0.4F), EXPLOSIVA(1.8, 26, 0.4F), PERFORANTE(2.6, 18, 0.6F);
+        ANIMA(0.75, 45, 0.45F), ANIMA_GRANDE(0.42, 50, 1.0F), FLECHA(2.1, 22, 0.4F), EXPLOSIVA(1.8, 26, 0.4F), PERFORANTE(2.6, 18, 0.6F), FILO(0.95, 8, 0.9F);
 
         final double velocidad;
         final int vida;
@@ -41,18 +42,21 @@ public class Proyectil extends Entity {
         }
 
         public boolean esAnima() { return this == ANIMA || this == ANIMA_GRANDE; }
-        boolean atraviesa() { return this == ANIMA_GRANDE || this == PERFORANTE; }
+        boolean atraviesa() { return this == ANIMA_GRANDE || this == PERFORANTE || this == FILO; }
+        boolean quema() { return !esAnima() && this != FILO; }
     }
 
     private static final Clase[] CLASES = Clase.values();
     private static final EntityDataAccessor<Byte> CLASE = SynchedEntityData.defineId(Proyectil.class, EntityDataSerializers.BYTE);
     private static final double BUSCAR = 16;
+    private static final float EXTRA_HILERA = 0.25F;
 
     /** Solo cliente: última posición recibida. */
     private Vec3 recibida;
     private ServerPlayer dueno;
     private Movimiento golpe;
     private EnemigoAbismo presa;
+    private int atravesados;
     private final Set<Integer> golpeados = new HashSet<>();
 
     public Proyectil(EntityType<? extends Proyectil> tipo, Level nivel) {
@@ -70,6 +74,9 @@ public class Proyectil extends Entity {
         yRotO = getYRot();
         xRotO = getXRot();
     }
+
+    /** Enemigos a los que no debe tocar. */
+    public void ignorar(Set<Integer> quienes) { golpeados.addAll(quienes); }
 
     public Clase clase() { return CLASES[Math.floorMod(entityData.get(CLASE), CLASES.length)]; }
 
@@ -93,7 +100,7 @@ public class Proyectil extends Entity {
         if (level().isClientSide) {
             Vec3 antes = position();
             if (recibida != null) setPos(recibida);
-            ParticleOptions rastro = clase().esAnima() ? ParticleTypes.SOUL_FIRE_FLAME : clase() == Clase.FLECHA ? ParticleTypes.WHITE_ASH : ParticleTypes.SMALL_FLAME;
+            ParticleOptions rastro = !clase().quema() ? ParticleTypes.SOUL_FIRE_FLAME : clase() == Clase.FLECHA ? ParticleTypes.WHITE_ASH : ParticleTypes.SMALL_FLAME;
             int n = clase() == Clase.ANIMA_GRANDE ? 4 : 2;
             double s = clase() == Clase.ANIMA_GRANDE ? 0.35 : 0.05;
             for (int i = 0; i < n; i++) {
@@ -134,7 +141,8 @@ public class Proyectil extends Entity {
         for (LivingEntity o : alcanzados(desde, hasta)) {
             golpeados.add(o.getId());
             if (clase() == Clase.EXPLOSIVA) Disparos.explotar(dueno, golpe, o.getBoundingBox().getCenter(), o);
-            else Combate.golpeADistancia(dueno, o, golpe, 1);
+            else Combate.golpeADistancia(dueno, o, golpe, atravesados());
+            if (clase() == Clase.PERFORANTE) atravesados++;
             if (clase().esAnima() && o instanceof EnemigoAbismo e) e.marcar(dueno);
             if (!clase().atraviesa()) {
                 setPos(o.getX(), o.getY(0.6), o.getZ());
@@ -142,13 +150,16 @@ public class Proyectil extends Entity {
                 return;
             }
         }
-        if (!clase().esAnima() && encender(desde, hasta)) choca = true;
+        if (clase().quema() && encender(desde, hasta)) choca = true;
         setPos(hasta);
         if (!choca) return;
         if (clase() == Clase.EXPLOSIVA) Disparos.explotar(dueno, golpe, hasta, null);
-        else ((net.minecraft.server.level.ServerLevel) level()).sendParticles(clase().esAnima() ? ParticleTypes.SOUL : ParticleTypes.SMOKE, hasta.x, hasta.y, hasta.z, 6, 0.1, 0.1, 0.1, 0.02);
+        else ((net.minecraft.server.level.ServerLevel) level()).sendParticles(!clase().quema() ? ParticleTypes.SOUL : ParticleTypes.SMOKE, hasta.x, hasta.y, hasta.z, 6, 0.1, 0.1, 0.1, 0.02);
         discard();
     }
+
+    /** Mejora del Arco: cada enemigo atravesado da más daño contra el siguiente. */
+    private float atravesados() { return clase() == Clase.PERFORANTE && Mejora.HILERA.la(dueno) ? 1 + EXTRA_HILERA * Math.min(4, atravesados) : 1; }
 
     /** El fuego de las flechas prende braseros y zarzas aunque solo pase rozándolos. */
     private boolean encender(Vec3 desde, Vec3 hasta) {

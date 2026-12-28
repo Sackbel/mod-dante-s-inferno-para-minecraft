@@ -174,7 +174,9 @@ public final class Nivel extends Mapa {
             }
             bloque(r.getX(), r.getY(), r.getZ(), Registros.RAIZ.get().defaultBlockState());
         }
-        // altar de salida
+        altar(4, 5);
+        altar(7, 105);
+        // luz de salida
         caja(-1, 0, 129, 2, 0, 132, Blocks.CRYING_OBSIDIAN.defaultBlockState());
         for (int[] t : new int[][] {{-5, 9}, {5, 9}, {-9, 27}, {9, 27}, {-9, 37}, {9, 37}, {-9, 90}, {9, 90}, {-11, 112}, {11, 112}, {-11, 124}, {11, 124}}) tumba(t[0], t[1]);
         reiniciarZona();

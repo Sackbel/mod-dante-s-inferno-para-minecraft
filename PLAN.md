@@ -34,8 +34,8 @@ Los dos niveles actuales son de prueba. Cuando exista el primer círculo, **Nuev
 | 0 | Base técnica | Hecha |
 | 1 | Cámara y combate con la Segadora | Hecha (0.4.1) |
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
-| 3 | Almas y mejora de habilidades | **Sigue** |
-| 4 | Cooperativo completo: puntos de control, reparto de almas, desconexiones | Pendiente |
+| 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
+| 4 | Cooperativo completo: puntos de control y desconexiones | **Sigue** |
 | – | Guion completo de la historia | Pendiente, antes de la 5 |
 | 5 | Primer círculo completo y diseño final de sus enemigos | Pendiente |
 | 6 | Círculos 2 a 5 | Pendiente |
@@ -88,12 +88,28 @@ Los círculos 8 y 9 mezclan las ocho funciones.
 
 Los desbloqueos y mejoras por historia llegan al construir cada círculo.
 
+## Fase 3: almas y mejoras
+
+- Cada enemigo da su valor completo a los dos hermanos, lo derrote quien lo derrote; el remate también.
+- Se gastan en los **altares de ánimas** con `E`, fuera de las peleas: uno al empezar cada nivel y otro antes de la pelea final.
+- Cada hermano mejora solo sus armas, en el orden que quiera. En cada arma cuestan 60, 90, 140 y 200 almas. No se pueden deshacer.
+- Con dos mejoras el arma pasa a su segunda forma y con cuatro a la tercera. Cada forma da un 10 % más de daño y la ven los dos.
+
+| Arma | Mejoras |
+|---|---|
+| Segadora | Filo que vuela tras el 4.º golpe · giro cargado de dos vueltas · raíces que sujetan también a los cercanos · derrotar cura y da Furia |
+| Badajo | La onda se repite y llega más lejos · el enemigo bateado derriba a los que golpea · campanada de 10 bloques que aturde un momento a los ligeros · menos daño recibido durante los golpes pesados |
+| Farol | Tres ánimas al final del combo · la marca dura más y salta si el marcado muere · el anillo dura más y cura · su luz en el suelo reduce el daño que reciben los dos |
+| Arco | Tres flechas al final del combo · la explosión deja el suelo ardiendo · la flecha cargada gana daño por enemigo atravesado · la lluvia dura más y frena |
+
+Los modelos de las armas ya son los definitivos: tres formas por arma.
+
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.
 - Si uno cae, el otro tiene unos 20 segundos para levantarlo. Si caen los dos, vuelven al punto de control.
 - Las puertas importantes necesitan a ambos.
-- Las almas se reparten por igual.
+- Las almas son para los dos: cada uno recibe el valor completo.
 - Si uno se desconecta, el otro espera en el punto de control.
 - Cuando se separan, los dos tienen siempre algo que hacer.
 

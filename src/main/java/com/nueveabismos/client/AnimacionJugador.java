@@ -112,6 +112,9 @@ public final class AnimacionJugador {
         CLAVES.put(Movimiento.CARGADO, new float[][] {
                 {0, -48, 0, 42, -55, 30, 0, 70, 14, 90}, {4, -16, 0, 25, -50, 20, 0, 20, 12, 90},
                 {14, -14, 0, 10, -50, 15, 0, -30, 12, 90}, {24, -22, 0, 0, -15, 0, 0, 0, 2, 45}});
+        CLAVES.put(Movimiento.CARGADO2, new float[][] {
+                {0, -14, 0, 10, -50, 15, 0, -30, 12, 90}, {5, -14, 0, 20, -50, 18, 0, 10, 14, 90},
+                {12, -14, 0, 6, -48, 15, 0, -40, 12, 90}, {22, -22, 0, 0, -15, 0, 0, 0, 2, 45}});
         CLAVES.put(Movimiento.PASO, new float[][] {
                 {0, -30, 0, 15, -30, 10, -10, 0, 10, 0}, {2, -42, 0, 25, -40, 15, -25, 0, 20, 30}, {7, -22, 0, 5, -10, 0, -5, 0, 4, 0}});
         CLAVES.put(Movimiento.ESQUIVA, new float[][] {
@@ -354,6 +357,8 @@ public final class AnimacionJugador {
             pose.translate(0, 1.1F * Mth.sin(Mth.clamp((t - 3) / 10, 0, 1) * Mth.PI), 0);
         } else if (a.movimiento == Movimiento.CARGADO) {
             pose.mulPose(Axis.YP.rotationDegrees(360 * suave((t - 3) / 11)));
+        } else if (a.movimiento == Movimiento.CARGADO2) {
+            pose.mulPose(Axis.YP.rotationDegrees(360 * suave(t / 11)));
         }
     }
 

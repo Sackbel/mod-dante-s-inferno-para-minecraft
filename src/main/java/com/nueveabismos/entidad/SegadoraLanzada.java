@@ -1,7 +1,11 @@
 package com.nueveabismos.entidad;
 
+import com.nueveabismos.almas.Mejora;
+import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Combate;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,14 +29,17 @@ import net.minecraft.world.phys.Vec3;
 public class SegadoraLanzada extends Entity {
     public static final byte VUELO = 0, CLAVADA = 1, REGRESO = 2;
     private static final EntityDataAccessor<Integer> DUENO = SynchedEntityData.defineId(SegadoraLanzada.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FORMA = SynchedEntityData.defineId(SegadoraLanzada.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(SegadoraLanzada.class, EntityDataSerializers.BYTE);
     private static final int VUELO_MAXIMO = 16;
-    private static final double VELOCIDAD = 1.35;
+    private static final double VELOCIDAD = 1.35, ALCANCE_RAICES = 3;
 
     /** Solo cliente: última posición recibida; se aplica en cada tick para que el vuelo se vea fluido. */
     private Vec3 recibida;
     private ServerPlayer dueno;
     private LivingEntity victima;
+    /** Mejora: los demás enemigos que alcanzan sus raíces. */
+    private final List<EnemigoAbismo> sujetos = new ArrayList<>();
     private final Set<Integer> golpeados = new HashSet<>();
 
     public SegadoraLanzada(EntityType<? extends SegadoraLanzada> tipo, Level nivel) {
@@ -42,6 +49,7 @@ public class SegadoraLanzada extends Entity {
 
     public void lanzar(ServerPlayer j, Vec3 direccion) {
         dueno = j;
+        entityData.set(FORMA, Mejora.forma(j, Arma.SEGADORA));
         entityData.set(DUENO, j.getId());
         Vec3 p = j.getEyePosition().add(direccion.scale(0.6)).add(0, -0.3, 0);
         moveTo(p.x, p.y, p.z, j.getYRot(), 0);
@@ -52,16 +60,26 @@ public class SegadoraLanzada extends Entity {
 
     public void regresar() {
         if (estado() == REGRESO) return;
-        if (victima instanceof EnemigoAbismo e) e.soltarRaices();
+        soltar();
         victima = null;
         golpeados.clear();
         entityData.set(ESTADO, REGRESO);
         playSound(SoundEvents.TRIDENT_RETURN, 1, 0.7F);
     }
 
+    private void soltar() {
+        if (victima instanceof EnemigoAbismo e) e.soltarRaices();
+        sujetos.forEach(EnemigoAbismo::soltarRaices);
+        sujetos.clear();
+    }
+
+    /** Forma que tenía el arma al dejar la mano. */
+    public int forma() { return entityData.get(FORMA); }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         datos.define(DUENO, -1);
+        datos.define(FORMA, 1);
         datos.define(ESTADO, VUELO);
     }
 
@@ -102,6 +120,10 @@ public class SegadoraLanzada extends Entity {
             Combate.golpeLanzado(dueno, o, 1.2F);
             victima = o;
             if (o instanceof EnemigoAbismo e) e.enraizar();
+            if (Mejora.RAICES.la(dueno)) {
+                sujetos.addAll(level().getEntitiesOfClass(EnemigoAbismo.class, o.getBoundingBox().inflate(ALCANCE_RAICES), e -> e != o && e.isAlive() && !e.esPesado()));
+                sujetos.forEach(EnemigoAbismo::enraizar);
+            }
             clavar();
         } else {
             setPos(hasta);
@@ -147,7 +169,7 @@ public class SegadoraLanzada extends Entity {
 
     @Override
     public void remove(RemovalReason motivo) {
-        if (!level().isClientSide && victima instanceof EnemigoAbismo e) e.soltarRaices();
+        if (!level().isClientSide) soltar();
         super.remove(motivo);
     }
 

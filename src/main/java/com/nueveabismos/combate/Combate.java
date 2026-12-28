@@ -3,6 +3,7 @@ package com.nueveabismos.combate;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.almas.Almas;
+import com.nueveabismos.almas.Mejora;
 import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
@@ -12,9 +13,11 @@ import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -70,7 +73,11 @@ public final class Combate {
 
     public static final int ESPERA_CAMPANADA = 240;
     public static final float RADIO_CAMPANADA = 7;
-    private static final int TICKS_CAMPANADA = 80;
+    /** Con la mejora del Badajo. */
+    public static final float RADIO_ECO = 10;
+    private static final int TICKS_CAMPANADA = 80, TICK_SEGUNDA_VUELTA = 14, TICK_REPLICA = 18;
+    /** Parte del daño que llega con las mejoras de defensa. */
+    private static final float DANO_HIERRO = 0.6F, DANO_AMPARO = 0.7F;
     public static final double ALCANCE_RAIZ = 13;
     /** Ticks que tiene el otro hermano para sumarse a un remate ya empezado. */
     public static final int VENTANA_REMATE_DOBLE = 16;
@@ -378,15 +385,24 @@ public final class Combate {
         if (enemigo != null && o.isAlive()) enemigo.perderAguante(m.aguante * Math.max(0.5F, factor), m.esFuerte());
         ganarFuria(j, m.esFuerte() ? 5 : 1.5F);
         if (furia) j.heal(CURA_FURIA / 2);
-        if (m != Movimiento.LLUVIA && m != Movimiento.FAROL_CARGADO) impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
+        if (m == Movimiento.FILO) cosechar(j, o);
+        if (m != Movimiento.LLUVIA && m != Movimiento.FAROL_CARGADO && m != Movimiento.RESCOLDO) impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
         j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(), 6, 0.2, 0.3, 0.2, 0.3);
     }
 
     private static float dano(ServerPlayer j, Movimiento m) {
         // si cambia de arma con el disparo en el aire, cuenta la que lo hizo
-        Arma arma = m.ordinal() <= Movimiento.FAROL_CARGADO.ordinal() ? Arma.FAROL : Arma.ARCO;
+        Arma arma = m == Movimiento.FILO ? Arma.SEGADORA : m.ordinal() <= Movimiento.FAROL_CARGADO.ordinal() ? Arma.FAROL : Arma.ARCO;
         float base = Arma.de(j) == arma ? (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) : 6;
-        return base * m.dano * (estado(j).enFuria ? DANO_FURIA : 1);
+        return base * m.dano * Mejora.fuerza(j, arma) * (estado(j).enFuria ? DANO_FURIA : 1);
+    }
+
+    /** Mejora de la Segadora: cada enemigo que derrota la alimenta. */
+    private static void cosechar(ServerPlayer j, LivingEntity o) {
+        if (o.isAlive() || !Mejora.COSECHA.la(j)) return;
+        j.heal(2);
+        ganarFuria(j, 18);
+        j.serverLevel().sendParticles(ParticleTypes.HEART, j.getX(), j.getY(1.1), j.getZ(), 1, 0.2, 0.1, 0.2, 0);
     }
 
     private static void dejarFarol(ServerPlayer j, Estado e) {
@@ -415,10 +431,11 @@ public final class Combate {
     /** Golpe de la Segadora en vuelo, a la ida o a la vuelta. */
     public static void golpeLanzado(ServerPlayer j, LivingEntity o, float multiplicador) {
         o.invulnerableTime = 0;
-        if (!o.hurt(j.damageSources().playerAttack(j), (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplicador)) return;
+        if (!o.hurt(j.damageSources().playerAttack(j), (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * Mejora.fuerza(j, Arma.SEGADORA) * multiplicador)) return;
         if (o instanceof EnemigoAbismo e && o.isAlive()) e.perderAguante(6, false);
         impacto(j, o, Fuerza.LEVE);
         ganarFuria(j, 3);
+        cosechar(j, o);
     }
 
     public static void atrapar(ServerPlayer j) {
@@ -440,12 +457,15 @@ public final class Combate {
     /** Campanada: frena a los enemigos cercanos y hace sonar las campanas del camino. */
     private static void tanerCampanada(ServerPlayer j, Estado e) {
         gastarEspecial(j, e, Arma.BADAJO);
-        for (EnemigoAbismo o : j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(RADIO_CAMPANADA),
-                o -> o.isAlive() && o.distanceTo(j) <= RADIO_CAMPANADA)) {
+        boolean eco = Mejora.ECO.la(j);
+        float radio = eco ? RADIO_ECO : RADIO_CAMPANADA;
+        for (EnemigoAbismo o : j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(radio),
+                o -> o.isAlive() && o.distanceTo(j) <= radio)) {
             o.frenarConCampana(TICKS_CAMPANADA);
+            if (eco) o.aturdirUnMomento();
             j.serverLevel().sendParticles(ParticleTypes.NOTE, o.getX(), o.getY(1.1), o.getZ(), 3, 0.3, 0.1, 0.3, 0);
         }
-        for (float r = 1.5F; r <= RADIO_CAMPANADA; r += 1.8F) {
+        for (float r = 1.5F; r <= radio; r += 1.8F) {
             for (int i = 0; i < 20; i++) {
                 float a = Mth.TWO_PI * i / 20;
                 j.serverLevel().sendParticles(BRONCE, j.getX() + Mth.cos(a) * r, j.getY() + 0.25, j.getZ() + Mth.sin(a) * r, 1, 0, 0, 0, 0);
@@ -453,7 +473,7 @@ public final class Combate {
         }
         sonar(j, SoundEvents.BELL_BLOCK, 1.6F, 0.5F);
         sonar(j, SoundEvents.BELL_RESONATE, 1.2F, 0.7F);
-        Partida.golpearCampanas(j, RADIO_CAMPANADA, 360);
+        Partida.golpearCampanas(j, radio, 360);
         impacto(j, j, Fuerza.FUERTE);
     }
 
@@ -567,6 +587,11 @@ public final class Combate {
                 Disparos.hacer(j, m, e.angulo);
             } else golpear(j, m);
         }
+        if (m == Movimiento.ONDA && antes < TICK_REPLICA && t >= TICK_REPLICA && Mejora.REPLICA.la(j)) golpear(j, Movimiento.ONDA_ECO);
+        if (m == Movimiento.CARGADO && t >= TICK_SEGUNDA_VUELTA && Mejora.GIRO.la(j)) {
+            iniciar(j, e, Movimiento.CARGADO2, 0);
+            return;
+        }
         if (m == Movimiento.CARGANDO) {
             if (antes < CARGA_MINIMA && t >= CARGA_MINIMA) sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.6F);
             if (t >= m.duracion) iniciar(j, e, sinArma(j) ? Movimiento.PUNO_FUERTE : Arma.de(j).cargado, 0);
@@ -587,10 +612,14 @@ public final class Combate {
     private static void golpear(ServerPlayer j, Movimiento m) {
         if (m.esDeBadajo()) {
             mazazo(j, m);
-            Partida.golpearCampanas(j, 3.6F, 200);
+            if (m != Movimiento.ONDA_ECO) Partida.golpearCampanas(j, 3.6F, 200);
         } else if (!m.esPuno() && m != Movimiento.EMPUJON) estela(j, m);
         boolean furia = estado(j).enFuria;
-        float base = (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * (furia ? DANO_FURIA : 1);
+        Arma arma = m.esPuno() || m == Movimiento.EMPUJON ? null : Arma.de(j);
+        float base = (float) j.getAttributeValue(Attributes.ATTACK_DAMAGE) * (furia ? DANO_FURIA : 1) * Mejora.fuerza(j, arma);
+        // si va a dar otra vuelta, la primera no los manda lejos
+        Movimiento.Reaccion reaccion = m == Movimiento.CARGADO && Mejora.GIRO.la(j) ? Movimiento.Reaccion.NINGUNA : m.reaccion;
+        Set<Integer> golpeados = new HashSet<>();
         for (LivingEntity o : j.level().getEntitiesOfClass(LivingEntity.class,
                 j.getBoundingBox().inflate(m.alcance + 1, 1.5, m.alcance + 1),
                 Combate::golpeable)) {
@@ -600,19 +629,22 @@ public final class Combate {
             boolean batear = m.esDeBadajo() && enemigo != null && enemigo.sePuedeBatear(j);
             float factor = enemigo != null ? enemigo.factorDano(m, j) : 1;
             if (!o.hurt(j.damageSources().playerAttack(j), base * m.dano * factor * (batear ? DANO_BATEAR : 1))) continue;
+            golpeados.add(o.getId());
             if (m.empuje > 0) o.knockback(m.empuje, j.getX() - o.getX(), j.getZ() - o.getZ());
             if (batear) combinacion(j, enemigo.batear(j), o);
             else if (enemigo != null && o.isAlive()) {
                 enemigo.perderAguante(m, m.aguante * Math.max(0.5F, factor));
-                if (factor == 1) enemigo.reaccionar(m.reaccion, j);
+                if (factor == 1) enemigo.reaccionar(reaccion, j);
             }
             ganarFuria(j, m.esFuerte() ? 6 : 3);
             if (furia) j.heal(CURA_FURIA);
+            if (arma == Arma.SEGADORA) cosechar(j, o);
             impacto(j, o, m.esFuerte() ? Fuerza.FUERTE : Fuerza.LEVE);
             j.serverLevel().sendParticles(ParticleTypes.CRIT, o.getX(), o.getY(0.6), o.getZ(),
                     m.esFuerte() ? 18 : 9, 0.2, 0.3, 0.2, 0.45);
             sonar(j, m.esFuerte() ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.8F);
         }
+        if (m == Movimiento.LIGERO4 && Mejora.FILO.la(j)) Disparos.filo(j, golpeados);
     }
 
     private static void consumarRemate(ServerPlayer j, Estado e) {
@@ -625,14 +657,14 @@ public final class Combate {
         if (h != null) {
             combinacion(j, h, v);
             h.heal(6);
-            Almas.dar(h, ALMAS_REMATE);
         }
         j.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, v.getX(), v.getY(0.5), v.getZ(), 40, 0.3, 0.6, 0.3, 0.12);
         sonar(j, SoundEvents.TRIDENT_THUNDER.value(), 0.35F, 1.4F);
         sonar(j, SoundEvents.PLAYER_ATTACK_CRIT, 1, 0.5F);
         j.heal(h != null ? 6 : 4);
         ganarFuria(j, 15);
-        Almas.dar(j, ALMAS_REMATE);
+        Almas.repartir(j, v, ALMAS_REMATE);
+        if (Arma.de(j) == Arma.SEGADORA && !sinArma(j)) cosechar(j, v);
     }
 
     private static EnemigoAbismo rematable(ServerPlayer j) {
@@ -671,7 +703,7 @@ public final class Combate {
 
     /** Los golpes al suelo levantan losas; los laterales dejan un arco de bronce. */
     private static void mazazo(ServerPlayer j, Movimiento m) {
-        boolean suelo = m == Movimiento.BADAJO3 || m == Movimiento.ONDA || m == Movimiento.BADAJO_CARGADO || m == Movimiento.BADAJO_CORRIENDO;
+        boolean suelo = m == Movimiento.BADAJO3 || m == Movimiento.ONDA || m == Movimiento.ONDA_ECO || m == Movimiento.BADAJO_CARGADO || m == Movimiento.BADAJO_CORRIENDO;
         if (!suelo) {
             for (int i = 0; i <= 12; i++) {
                 float a = (j.getYRot() + (i / 12F - 0.5F) * m.arco) * Mth.DEG_TO_RAD;
@@ -708,8 +740,10 @@ public final class Combate {
         DamageSource fuente = evento.getSource();
         if (!(evento.getEntity() instanceof ServerPlayer j) || fuente.getEntity() == null
                 || fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (FarolPuesto.ampara(j)) evento.setAmount(evento.getAmount() * DANO_AMPARO);
         Estado e = ESTADOS.get(j.getUUID());
         if (e == null) return;
+        if (e.movimiento.esDeBadajo() && e.movimiento.esFuerte() && Mejora.HIERRO.la(j)) evento.setAmount(evento.getAmount() * DANO_HIERRO);
         if (ahora(j) < e.invulnerableHasta) {
             evento.setCanceled(true);
             return;

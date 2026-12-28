@@ -15,9 +15,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Las ánimas miran siempre a la cámara; las flechas son dos planos cruzados que apuntan hacia donde vuelan. */
+/** Las ánimas miran siempre a la cámara; el filo de la Segadora vuela tumbado y las flechas son dos planos cruzados que apuntan hacia donde vuelan. */
 public class ProyectilRenderer extends EntityRenderer<Proyectil> {
-    private static final ResourceLocation ANIMA = NueveAbismos.id("textures/entity/anima.png"), FLECHA = NueveAbismos.id("textures/entity/flecha.png");
+    private static final ResourceLocation ANIMA = NueveAbismos.id("textures/entity/anima.png"), FLECHA = NueveAbismos.id("textures/entity/flecha.png"),
+            FILO = NueveAbismos.id("textures/entity/filo.png");
 
     public ProyectilRenderer(EntityRendererProvider.Context contexto) { super(contexto); }
 
@@ -27,7 +28,13 @@ public class ProyectilRenderer extends EntityRenderer<Proyectil> {
         VertexConsumer v = buffer.getBuffer(RenderType.entityTranslucentEmissive(getTextureLocation(e)));
         pose.pushPose();
         pose.translate(0, e.getBbHeight() / 2, 0);
-        if (c.esAnima()) {
+        if (c == Clase.FILO) {
+            // tumbada y algo ladeada, con el corte por delante
+            pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(parcial, e.yRotO, e.getYRot())));
+            pose.mulPose(Axis.ZP.rotationDegrees(18));
+            pose.mulPose(Axis.XP.rotationDegrees(-90));
+            cara(v, pose, -1.25F, 0.8F);
+        } else if (c.esAnima()) {
             pose.mulPose(entityRenderDispatcher.cameraOrientation());
             float r = (c == Clase.ANIMA_GRANDE ? 0.75F : 0.32F) * (1 + 0.12F * Mth.sin((e.tickCount + parcial) * 0.9F));
             cara(v, pose, -r, r);
@@ -59,5 +66,5 @@ public class ProyectilRenderer extends EntityRenderer<Proyectil> {
         v.addVertex(pose.last(), x, y, 0).setColor(-1).setUv(u, w).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, 1, 0);
     }
 
-    @Override public ResourceLocation getTextureLocation(Proyectil e) { return e.clase().esAnima() ? ANIMA : FLECHA; }
+    @Override public ResourceLocation getTextureLocation(Proyectil e) { return e.clase().esAnima() ? ANIMA : e.clase() == Clase.FILO ? FILO : FLECHA; }
 }

@@ -1,6 +1,7 @@
 package com.nueveabismos.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nueveabismos.almas.PaquetesAlmas;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
@@ -108,7 +109,7 @@ final class Controles {
     }
 
     /** Hay pelea si se ha fijado a alguien o un enemigo cercano ya va a por algún jugador. */
-    private static boolean enPelea(LocalPlayer j) {
+    static boolean enPelea(LocalPlayer j) {
         if (j.getAbilities().flying || j.isInWater() || j.isInLava()) return false;
         return Fijado.objetivo() != null || !j.level().getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(RADIO_PELEA),
                 o -> o instanceof Enemy && o.isAlive() && (o.isAggressive() || o instanceof EnemigoAbismo e && e.sePuedeRematar())).isEmpty();
@@ -146,9 +147,11 @@ final class Controles {
                 return;
             }
             LivingEntity victima = rematable(j);
-            if (victima == null && !enPelea(j)) return;
+            boolean altar = victima == null && Interfaz.juntoAlAltar();
+            if (victima == null && !altar && !enPelea(j)) return;
             // la misma tecla abre el inventario: en plena pelea se descarta esa pulsación
             if (mc.options.keyInventory.isActiveAndMatches(tecla)) while (mc.options.keyInventory.consumeClick()) { }
+            if (altar) PacketDistributor.sendToServer(new PaquetesAlmas.Compra(-1));
             if (victima == null) return;
             mirar(j, victima);
             enviar(j, Tipo.REMATAR, 0);
