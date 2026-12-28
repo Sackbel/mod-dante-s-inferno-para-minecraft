@@ -57,7 +57,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `GUION.md` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.13.0) |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.14.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -184,7 +184,8 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
   con gráficos integrados se dibujan de una sola vez, con un tope de piezas que baja si el equipo va justo.
 - **Peleas: ritmo y animaciones (hecho en la 0.13.0):** reparto entre los hermanos, turnos sin golpes pegados, oleadas encadenadas con un
   tope de 8 enemigos vivos y 2 pesados, zarpazo doble, carga, entrada desde la tierra y muertes propias. Valen para todos los círculos.
-- **Peleas: tres enemigos nuevos del primer círculo (0.14.0):** Rastrero, Cantero y Escribano.
+- **Peleas: tres enemigos nuevos del primer círculo (hecho en la 0.14.0):** Rastrero (agarra y el hermano libera), Cantero (pedradas que
+  se devuelven con un parry) y Escribano (élite que refuerza a otro si no se le interrumpe). Nadie ataca en rojo a un jugador agarrado.
 
 ### Entregas siguientes
 

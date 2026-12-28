@@ -10,6 +10,7 @@ import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
 import com.nueveabismos.juego.Brasero;
@@ -306,6 +307,17 @@ public final class Efectos {
                 trazo(new Trazo.Aro(medio, 11, Pincel.RUNAS, 2, 0.75F, 2.8F, 0.2F, 0.35F, ORO, 1, true));
             }
             case LAMENTO -> lamento(p, e.giro(), f);
+            case PIEDRA_ROTA -> {
+                estallar(Mota.ESQUIRLA, 14, p, 0.16F, 0.10F, 1.1F);
+                nube(Mota.POLVO, 5, p, 0.2F, 0.2F, 0.05F, 0.02F, 1.2F);
+                estallar(Mota.LLAMA_ALMA, 5, p, 0.09F, 0.02F, 0.9F);
+                trazo(new Trazo.Fogonazo(p, 4, 0.5F, 0xD8E8E0));
+            }
+            case NOMBRE_ROTO -> {
+                estallar(Mota.LLAMA_ALMA, 22, medio, 0.2F, 0.03F, 1.2F);
+                trazo(new Trazo.Fogonazo(medio, 6, 1.1F, VERDE));
+                trazo(new Trazo.Aro(medio, 10, Pincel.RUNAS, 2, 0.6F, 2.2F, 0.2F, 0.3F, VERDE, 1, true));
+            }
             default -> {}
         }
     }
@@ -379,6 +391,8 @@ public final class Efectos {
             case HALO -> quien == null ? null : new Halo(quien, e.ticks());
             case ANILLO -> quien == null ? null : new Anillo(quien, e.ticks(), f);
             case FURIA -> quien == null ? null : new Furia(quien, e.ticks());
+            case ESCRITURA -> quien == null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Escritura(quien, a, e.ticks());
+            case NOMBRE -> quien == null ? null : new Nombre(quien, e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case RESCOLDO -> new Rescoldo(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -490,6 +504,73 @@ public final class Efectos {
             float a = presencia(t) * (vida - t < 40 ? 0.65F + 0.35F * Mth.sin(t * 0.7F) : 1);
             p.aro(Pincel.RUNAS, x, y, z, 0.80F, -0.11F, 0.80F, 0.11F, t * 0.09F, Mth.TWO_PI, 2, ORO, a * 0.95F, true);
             p.aro(Pincel.ONDA, x, y, z, 0.55F, 0, 0.84F, 0, -t * 0.05F, Mth.TWO_PI, 2, ORO, a * 0.4F, true);
+        }
+    }
+
+    /** Las letras rodean poco a poco a quien va a reforzar, unidas por un hilo a la pluma: se ve a quién, y cuánto falta. */
+    private static final class Escritura extends Trazo.Pegado {
+        private final LivingEntity aliado;
+        private final int largo;
+
+        Escritura(Entity quien, LivingEntity aliado, int vida) {
+            super(quien, vida);
+            this.aliado = aliado;
+            largo = vida;
+        }
+
+        private Vec3 pluma() {
+            float a = quien.getYRot() * Mth.DEG_TO_RAD;
+            return new Vec3(-Mth.sin(a) * 0.9 - Mth.cos(a) * 0.35 + Mth.sin(edad * 0.9F) * 0.12, quien.getBbHeight() * 0.72 + Mth.cos(edad * 0.6F) * 0.12, Mth.cos(a) * 0.9 - Mth.sin(a) * 0.35);
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (!aliado.isAlive()) cesar();
+            else nube(Mota.LLAMA_ALMA, 1.2F, quien.position().add(pluma()), 0.05F, 0.05F, 0.015F, 0.01F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t), hecho = Math.min(1, t / largo);
+            Vec3 c = cuerpo(aliado, p, t), d = cuerpo(quien, p, t).add(pluma());
+            float r = aliado.getBbWidth() * 0.75F + 0.35F, y = (float) c.y + aliado.getBbHeight() * 0.55F;
+            p.aro(Pincel.RUNAS, (float) c.x, y, (float) c.z, r, -0.16F, r, 0.16F, t * 0.05F, Mth.TWO_PI * hecho, 2, VERDE, a, true);
+            // la palabra a medio escribir, delante de la pluma
+            p.aro(Pincel.RUNAS, (float) d.x, (float) d.y, (float) d.z, 0.34F, -0.10F, 0.34F, 0.10F, -t * 0.12F, Mth.TWO_PI * hecho, 1, VERDE, a * 0.9F, true);
+            Vec3 fin = new Vec3(c.x, y, c.z);
+            for (int i = 0; i < 12; i++) {
+                float f = i / 11F;
+                Vec3 q = d.lerp(fin, f);
+                PUNTOS[i * 3] = (float) q.x;
+                PUNTOS[i * 3 + 1] = (float) q.y + Mth.sin(f * Mth.PI) * 0.5F + Mth.sin(f * 14 - t * 0.5F) * 0.05F;
+                PUNTOS[i * 3 + 2] = (float) q.z;
+            }
+            cinta(p, PUNTOS, 12, 0.05F + 0.05F * hecho, VERDE, a * (0.35F + 0.4F * hecho), true);
+        }
+    }
+
+    /** Un nombre escrito alrededor del cuerpo: mientras se vea, ese enemigo aguanta el doble. */
+    private static final class Nombre extends Trazo.Pegado {
+        private final float radio;
+
+        Nombre(Entity quien, int vida, float ancho) {
+            super(quien, vida);
+            radio = ancho * 0.75F + 0.35F;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad % 5 == 0) nube(Mota.LLAMA_ALMA, 1, quien.position().add(0, quien.getBbHeight() * 0.5, 0), radio * 0.7F, quien.getBbHeight() * 0.3F, 0, 0.02F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t) * (vida - t < 40 ? 0.6F + 0.4F * Mth.sin(t * 0.7F) : 1);
+            p.aro(Pincel.RUNAS, x, y + quien.getBbHeight() * 0.55F, z, radio, -0.16F, radio, 0.16F, t * 0.05F, Mth.TWO_PI, 2, VERDE, a * 0.95F, true);
+            p.aro(Pincel.ONDA, x, y + 0.04F, z, radio - 0.1F, 0, radio + 0.3F, 0, -t * 0.04F, Mth.TWO_PI, 3, VERDE_HONDO, a * 0.7F, true);
         }
     }
 
@@ -847,6 +928,9 @@ public final class Efectos {
                 case FLECHA -> nube(Mota.BRASA, 1, c, 0.04F, 0.04F, 0.01F, 0, 0.9F);
                 default -> {}
             }
+        } else if (e instanceof Piedra) {
+            nube(Mota.POLVO, 0.5F, e.position(), 0.1F, 0.1F, 0.01F, 0, 0.7F);
+            nube(Mota.LLAMA_ALMA, 0.9F, e.position(), 0.12F, 0.12F, 0.01F, 0, 0.8F);
         } else if (e instanceof SegadoraLanzada s && s.estado() != SegadoraLanzada.CLAVADA) RASTROS.computeIfAbsent(e.getId(), i -> new Rastro(e));
         else if (e instanceof FarolPuesto) {
             for (int i = n(0.9F); i > 0; i--) {

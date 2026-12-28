@@ -44,7 +44,7 @@ public abstract class EnemigoAbismo extends Monster {
     /** Solo ATAQUE_IMPARABLE y CARGA se anuncian en rojo, y solo deben usarlos enemigos pesados, élites y jefes. */
     public enum Accion {
         NINGUNA, ATAQUE, ATAQUE_LARGO, ATAQUE_IMPARABLE, TAMBALEO, ATURDIDO, REMATADO, DERRIBADO, LANZADO, ENRAIZADO,
-        ATAQUE_DOBLE, CARGA, SURGIR
+        ATAQUE_DOBLE, CARGA, SURGIR, AGARRAR, ESCRIBIR
     }
 
     private static final Accion[] ACCIONES = Accion.values();
@@ -53,6 +53,8 @@ public abstract class EnemigoAbismo extends Monster {
     private static final EntityDataAccessor<Float> AGUANTE =
             SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> MARCADO =
+            SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> REFORZADO =
             SynchedEntityData.defineId(EnemigoAbismo.class, EntityDataSerializers.BOOLEAN);
     public static final int TICKS_MARCA = 120, TICKS_MARCA_LARGA = 200;
     private static final double SALTO_MARCA = 7;
@@ -85,7 +87,11 @@ public abstract class EnemigoAbismo extends Monster {
     private Dificultad dificultad = Dificultad.DESCENSO;
     /** Ticks que le quedan bajo el efecto de la campanada. */
     private int campana;
-    private static final ResourceLocation FRENO = NueveAbismos.id("campanada");
+    private static final ResourceLocation FRENO = NueveAbismos.id("campanada"), PRISA = NueveAbismos.id("refuerzo");
+    /** Parte del daño que recibe con su nombre escrito. */
+    private static final float DANO_REFORZADO = 0.5F;
+    private int refuerzo;
+    private Escribano autorRefuerzo;
     // Solo cliente: animaciones en curso
     public final AnimationState reposo = new AnimationState(), gesto = new AnimationState(), sacudida = new AnimationState(), muerte = new AnimationState();
     /** Si murió derribado o por el aire: ya no tiene que caer. */
@@ -122,6 +128,12 @@ public abstract class EnemigoAbismo extends Monster {
         if (estaAtacando()) for (int g : golpes(accion())) if (g >= tiempo) return g;
         return -1;
     }
+    /** Cuándo llega el daño de ese ataque: no es lo mismo que el golpe si lo que hace es lanzar algo. */
+    protected int[] llegadas(Accion ataque) { return golpes(ataque); }
+    /** Lo que no es un ataque pero hace por su cuenta. */
+    protected void tickPropio(Accion a, int t) {}
+    /** Si a esa distancia quiere dejar el corro para atacar. */
+    protected boolean seLanza(double distancia) { return true; }
     /** Lo que tarda en desaparecer tras morir. */
     public int ticksMuerte() { return 32; }
     /** A qué distancia deja de acercarse cuando le toca atacar. */
@@ -151,6 +163,7 @@ public abstract class EnemigoAbismo extends Monster {
         datos.define(ACCION, (byte) 0);
         datos.define(AGUANTE, 1F);
         datos.define(MARCADO, false);
+        datos.define(REFORZADO, false);
     }
 
     @Override
@@ -170,7 +183,7 @@ public abstract class EnemigoAbismo extends Monster {
     public boolean estaAtacando() {
         return switch (accion()) { case ATAQUE, ATAQUE_LARGO, ATAQUE_DOBLE, ATAQUE_IMPARABLE, CARGA -> true; default -> false; };
     }
-    public boolean atacaImparable() { return accion() == Accion.ATAQUE_IMPARABLE || accion() == Accion.CARGA; }
+    public boolean atacaImparable() { return accion() == Accion.ATAQUE_IMPARABLE || accion() == Accion.CARGA || accion() == Accion.AGARRAR; }
     public boolean surgiendo() { return accion() == Accion.SURGIR; }
     /** Un pesado que ya está siendo rematado: el otro hermano aún puede sumarse. */
     public boolean admiteOtroRemate() { return isAlive() && esPesado() && accion() == Accion.REMATADO && tiempo <= Combate.VENTANA_REMATE_DOBLE; }
@@ -213,6 +226,7 @@ public abstract class EnemigoAbismo extends Monster {
         tiempo++;
         if (level().isClientSide || !isAlive()) return;
         if (marca > 0 && --marca == 0) gastarMarca();
+        if (refuerzo > 0 && (--refuerzo == 0 || !autorRefuerzo.isAlive())) perderRefuerzo();
         if (frenado > 0) frenado--;
         if (campana > 0 && --campana == 0) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FRENO);
         // aturdido por la campana espera más entre ataques, pero los que ya ha empezado conservan su ritmo
@@ -241,7 +255,7 @@ public abstract class EnemigoAbismo extends Monster {
                     iniciar(Accion.NINGUNA);
                 }
             }
-            default -> {}
+            default -> tickPropio(a, tiempo);
         }
         if (!indefenso() && aguante() < 1 && tickCount - ultimoGolpe > ESPERA_AGUANTE) {
             entityData.set(AGUANTE, Math.min(1, aguante() + 0.02F));
@@ -302,7 +316,7 @@ public abstract class EnemigoAbismo extends Monster {
             playSound(SoundEvents.SHIELD_BREAK, 1, 0.6F);
         } else if (accion() == Accion.ENRAIZADO || accion() == Accion.LANZADO || accion() == Accion.DERRIBADO || esPesado()) {
             return;
-        } else if (fuerte && !atacaImparable()) {
+        } else if (fuerte && !atacaImparable() && !reforzado()) {
             iniciar(Accion.TAMBALEO);
         } else if (!estaAtacando()) {
             frenado = 7;
@@ -433,6 +447,33 @@ public abstract class EnemigoAbismo extends Monster {
 
     public boolean marcado() { return entityData.get(MARCADO); }
 
+    // --- Nombre escrito por un Escribano -----------------------------------------------------
+
+    public boolean reforzado() { return entityData.get(REFORZADO); }
+
+    /** Aguanta el doble, corre más y los golpes fuertes no le cortan los ataques. No pega más fuerte. */
+    void reforzar(Escribano autor, int ticks) {
+        refuerzo = ticks;
+        autorRefuerzo = autor;
+        entityData.set(REFORZADO, true);
+        getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(new AttributeModifier(PRISA, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        Efecto.sobre(this, Efecto.Clase.NOMBRE, 0, getBbWidth(), ticks);
+    }
+
+    void perderRefuerzo() {
+        refuerzo = 0;
+        autorRefuerzo = null;
+        entityData.set(REFORZADO, false);
+        getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(PRISA);
+        Efecto.sobre(this, Efecto.Clase.NOMBRE, 0, 0, 0);
+    }
+
+    @Override
+    public boolean hurt(DamageSource fuente, float dano) {
+        boolean protegido = reforzado() && !indefenso() && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return super.hurt(fuente, protegido ? dano * DANO_REFORZADO : dano);
+    }
+
     /** Con la mejora del Farol, la marca de un muerto salta al enemigo más cercano. */
     @Override
     public void die(DamageSource fuente) {
@@ -448,6 +489,7 @@ public abstract class EnemigoAbismo extends Monster {
             murioTumbado = accion() == Accion.DERRIBADO || accion() == Accion.LANZADO;
             muerte.start(tickCount);
         }
+        if (!level().isClientSide && reforzado()) perderRefuerzo();
         super.die(fuente);
     }
 
@@ -540,7 +582,8 @@ public abstract class EnemigoAbismo extends Monster {
                 contar = 10;
                 delante = companeros(o).stream().filter(e -> e.distanceToSqr(o) < distanceToSqr(o)).count() < 2;
             }
-            boolean turno = esperaAtaque <= 0 && companeros(o).stream().filter(EnemigoAbismo::estaAtacando).count() < dificultad.atacantes;
+            boolean turno = esperaAtaque <= 0 && companeros(o).stream().filter(EnemigoAbismo::estaAtacando).count() < dificultad.atacantes
+                    && seLanza(distancia);
             double[] corro = corro(delante);
             if (!turno && distancia < corro[1] + 1.9 && hasLineOfSight(o)) {
                 rodear(o, distancia, corro);
@@ -567,17 +610,22 @@ public abstract class EnemigoAbismo extends Monster {
         }
 
         private List<EnemigoAbismo> companeros(LivingEntity o) {
-            return level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(12),
+            return level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(16),
                     e -> e != EnemigoAbismo.this && e.isAlive() && e.getTarget() == o);
         }
 
         /** Ninguno de sus golpes debe llegar pegado al de otro enemigo. */
         private boolean cabe(LivingEntity o, Accion a) {
+            boolean rojo = a == Accion.ATAQUE_IMPARABLE || a == Accion.CARGA;
+            if (rojo && o instanceof Player j && Rastrero.sujeto(j)) return false;
             for (EnemigoAbismo e : companeros(o)) {
                 if (!e.estaAtacando()) continue;
-                for (int suyo : e.golpes(e.accion())) {
+                // un agarre no puede dejar a nadie clavado delante de un golpe que solo se esquiva
+                if (rojo && e instanceof Rastrero && e.accion() == Accion.ATAQUE_LARGO
+                        || e.atacaImparable() && a == Accion.ATAQUE_LARGO && EnemigoAbismo.this instanceof Rastrero) return false;
+                for (int suyo : e.llegadas(e.accion())) {
                     if (suyo < e.tiempo) continue;
-                    for (int mio : golpes(a)) if (Math.abs(suyo - e.tiempo - mio) < SEPARACION) return false;
+                    for (int mio : llegadas(a)) if (Math.abs(suyo - e.tiempo - mio) < SEPARACION) return false;
                 }
             }
             return true;

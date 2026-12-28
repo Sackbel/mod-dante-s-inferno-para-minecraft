@@ -2,7 +2,11 @@ package com.nueveabismos;
 
 import com.mojang.serialization.Codec;
 import com.nueveabismos.entidad.FarolPuesto;
+import com.nueveabismos.entidad.Cantero;
+import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Piedra;
+import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.Olvidado;
 import com.nueveabismos.entidad.Proyectil;
 import com.nueveabismos.entidad.SegadoraLanzada;
@@ -54,6 +58,22 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Lapidario>> LAPIDARIO =
             ENTIDADES.register("lapidario", () -> EntityType.Builder.of(Lapidario::new, MobCategory.MONSTER)
                     .sized(1.3F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8).build("lapidario"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Rastrero>> RASTRERO =
+            ENTIDADES.register("rastrero", () -> EntityType.Builder.of(Rastrero::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.8F).eyeHeight(0.5F).clientTrackingRange(8).build("rastrero"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Cantero>> CANTERO =
+            ENTIDADES.register("cantero", () -> EntityType.Builder.of(Cantero::new, MobCategory.MONSTER)
+                    .sized(0.75F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build("cantero"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Escribano>> ESCRIBANO =
+            ENTIDADES.register("escribano", () -> EntityType.Builder.of(Escribano::new, MobCategory.MONSTER)
+                    .sized(0.75F, 2.35F).eyeHeight(2.05F).clientTrackingRange(8).build("escribano"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Piedra>> PIEDRA =
+            ENTIDADES.register("piedra", () -> EntityType.Builder.<Piedra>of(Piedra::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().noSummon().clientTrackingRange(6).updateInterval(1).build("piedra"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SegadoraLanzada>> SEGADORA_LANZADA =
             ENTIDADES.register("segadora_lanzada", () -> EntityType.Builder.<SegadoraLanzada>of(SegadoraLanzada::new, MobCategory.MISC)
@@ -111,6 +131,18 @@ public final class Registros {
             OBJETOS.register("huevo_lapidario",
                     () -> new DeferredSpawnEggItem(LAPIDARIO, 0x3E3A36, 0xE09A3C, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_RASTRERO =
+            OBJETOS.register("huevo_rastrero",
+                    () -> new DeferredSpawnEggItem(RASTRERO, 0x7E8C8C, 0xC4BA9E, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_CANTERO =
+            OBJETOS.register("huevo_cantero",
+                    () -> new DeferredSpawnEggItem(CANTERO, 0x54382A, 0x8A8A84, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_ESCRIBANO =
+            OBJETOS.register("huevo_escribano",
+                    () -> new DeferredSpawnEggItem(ESCRIBANO, 0x2E2B3C, 0xD0BE94, new Item.Properties()));
+
     /** Personaje de cada jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Hermano>> HERMANO =
             DATOS.register("hermano", () -> AttachmentType.builder(() -> Hermano.NINGUNO)
@@ -156,6 +188,9 @@ public final class Registros {
                     salida.accept(FAROL);
                     salida.accept(ARCO);
                     salida.accept(HUEVO_OLVIDADO);
+                    salida.accept(HUEVO_RASTRERO);
+                    salida.accept(HUEVO_CANTERO);
+                    salida.accept(HUEVO_ESCRIBANO);
                     salida.accept(HUEVO_LAPIDARIO);
                 }).build());
     }
@@ -189,6 +224,9 @@ public final class Registros {
         DATOS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(OLVIDADO.get(), Olvidado.crearAtributos().build());
+            e.put(RASTRERO.get(), Rastrero.crearAtributos().build());
+            e.put(CANTERO.get(), Cantero.crearAtributos().build());
+            e.put(ESCRIBANO.get(), Escribano.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });
     }

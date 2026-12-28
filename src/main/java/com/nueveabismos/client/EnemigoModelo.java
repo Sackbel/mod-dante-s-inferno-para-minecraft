@@ -65,7 +65,7 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
 
     /** Huesos cuyo paso de una animación a otra se suaviza. */
     private static final Set<String> ARTICULACIONES = Set.of("root", "cadera", "torso", "cabeza", "brazoD", "brazoI", "codoD", "codoI",
-            "manoD", "manoI", "musloD", "musloI", "piernaD", "piernaI", "pieD", "pieI", "lapida");
+            "manoD", "manoI", "musloD", "musloI", "piernaD", "piernaI", "pieD", "pieI", "lapida", "quijada", "cola0", "cola1", "cola2");
     private static final int DATOS_HUESO = 6;
 
     /** Lo que se recuerda de cada enemigo entre fotogramas: su última postura y el vaivén de la ropa, que sigue al cuerpo con retraso. */
@@ -181,14 +181,17 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
     }
 
     /** Sube o baja un hueso hasta que el punto más bajo de los indicados toque el suelo. Cada punto es {x, y, z} respecto al suyo. */
-    protected void apoyar(ModelPart mueve, ModelPart[] de, float[][] puntos) {
+    protected void apoyar(ModelPart mueve, ModelPart[] de, float[][] puntos) { mueve.y -= hundido(de, puntos); }
+
+    /** Cuánto baja del suelo el más bajo de esos puntos; negativo si no lo toca. */
+    protected float hundido(ModelPart[] de, float[][] puntos) {
         float fondo = -100;
         Vector3f p = new Vector3f();
         for (ModelPart h : de) {
             Matrix4f m = lugar(h);
             for (float[] c : puntos) fondo = Math.max(fondo, m.transformPosition(p.set(c[0], c[1], c[2])).y);
         }
-        mueve.y += SUELO - fondo;
+        return fondo - SUELO;
     }
 
     // --- Postura -----------------------------------------------------------------------------

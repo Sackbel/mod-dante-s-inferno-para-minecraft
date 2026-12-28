@@ -296,7 +296,7 @@ En el cementerio hay una fosa perfecta, sin tierra al lado. La lápida no tiene 
 **Noche 1.** Un cementerio sin cielo donde esperan los que nadie recuerda. Llanuras de lápidas en blanco, colas interminables y un juzgado
 levantado con ataúdes. **Tema:** ser olvidado. **Tono:** gris, seco, burocrático.
 
-**Enemigos:** Olvidados (ligeros), Olvidados Escribanos (élites: escriben un nombre en el aire y refuerzan a otro hasta que se les interrumpe)
+**Enemigos:** Olvidados (ligeros), Rastreros (ligeros: agarran las piernas), Canteros (ligeros: lanzan lápidas), Olvidados Escribanos (élites: escriben un nombre en el aire y refuerzan a otro hasta que se les interrumpe)
 y Lapidarios (pesados). **Jefes menores:** la Partera de Lápidas y el Alguacil Sin Rostro. **Jefe:** el Juez de las Mil Balanzas.
 
 ## Recorrido

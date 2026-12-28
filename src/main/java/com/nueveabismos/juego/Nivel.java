@@ -95,10 +95,13 @@ public class Nivel extends Mapa {
     protected boolean oleada(int numero) {
         if (numero > 2) return false;
         if (zona() == ARENA) {
-            aparecer(Registros.OLVIDADO.get(), numero == 1 ? 32 : 36, numero + 2);
+            aparecer(Registros.OLVIDADO.get(), numero == 1 ? 32 : 37, numero == 1 ? 3 : 2);
+            if (numero == 2) aparecer(Registros.RASTRERO.get(), 34, 2);
         } else {
             aparecer(Registros.LAPIDARIO.get(), 122, 1);
-            aparecer(Registros.OLVIDADO.get(), numero == 1 ? 118 : 116, numero * 2);
+            if (numero == 1) aparecer(Registros.OLVIDADO.get(), 118, 1);
+            else aparecer(Registros.RASTRERO.get(), 116, 2);
+            aparecer(Registros.CANTERO.get(), 125, numero);
         }
         return true;
     }

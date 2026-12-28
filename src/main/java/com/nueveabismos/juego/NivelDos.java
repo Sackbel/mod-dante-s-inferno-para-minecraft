@@ -187,11 +187,16 @@ public final class NivelDos extends Mapa {
     @Override
     protected boolean oleada(int numero) {
         if (numero > 2) return false;
-        if (zona() == ARMAS) aparecer(Registros.OLVIDADO.get(), 33, numero + 2);
-        else if (numero == 1) aparecer(Registros.OLVIDADO.get(), 132, 4);
-        else {
+        if (zona() == ARMAS) {
+            aparecer(Registros.OLVIDADO.get(), 33, numero);
+            aparecer(numero == 1 ? Registros.RASTRERO.get() : Registros.CANTERO.get(), numero == 1 ? 31 : 36, 2);
+        } else if (numero == 1) {
+            aparecer(Registros.OLVIDADO.get(), 131, 3);
+            aparecer(Registros.ESCRIBANO.get(), 135, 1);
+        } else {
             aparecer(Registros.LAPIDARIO.get(), 134, 2);
-            aparecer(Registros.OLVIDADO.get(), 128, 2);
+            aparecer(Registros.RASTRERO.get(), 128, 1);
+            aparecer(Registros.ESCRIBANO.get(), 137, 1);
         }
         return true;
     }

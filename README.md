@@ -6,7 +6,20 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
 
-## Contenido de la versión 0.13.0 (fase 5, ritmo de las peleas)
+## Contenido de la versión 0.14.0 (fase 5, tres enemigos nuevos)
+
+- **Rastrero:** media alma que se arrastra deprisa y salta a tus piernas. Si te **agarra**, no puedes andar, saltar ni esquivar
+  y te muerde: tu hermano te lo quita de un golpe; solo, aguanta un par de segundos o pégale para acortarlo. Un parry, la guardia o
+  una esquiva a tiempo evitan el agarre. Mientras te sujeta, nadie te lanza un golpe rojo.
+- **Cantero:** se queda lejos y lanza pedazos de lápida. El anillo va en la propia **piedra**: un parry se la devuelve, y duele
+  más que un golpe normal; si te apartas, pasa de largo. De cerca solo sabe empujar. El Arco y la Segadora lanzada llegan bien hasta él.
+- **Escribano:** élite que escribe en el aire el nombre de otro enemigo. Si termina, ese enemigo queda rodeado de letras verdes durante
+  10 segundos: recibe la mitad de daño, va más deprisa y los golpes fuertes no le cortan los ataques. Cualquier golpe fuerte
+  **interrumpe** la escritura, y al morir él se borran sus nombres.
+- Los tres salen ya en las peleas de los dos niveles de prueba.
+
+### De la 0.13.0
+
 
 - **Peleas con más ritmo:** los enemigos se reparten entre los dos hermanos, esperan su turno en corro y sus golpes nunca llegan
   pegados: siempre hay al menos medio segundo entre los de dos enemigos distintos. La oleada siguiente entra cuando quedan uno o dos;
@@ -67,7 +80,7 @@ El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la hist
 - **Primer nivel:** arena, abismo (el Sepulturero se balancea en las raíces, el Campanero tiende un puente con la
   campana), puerta que necesita a los dos y pelea final. Cada zona es un punto de control.
 - **Segundo nivel:** sala de las armas, sendero que solo se ve con el Farol, zarzas y braseros para
-  el Arco, y pelea final contra dos Lapidarios. Se llega por la luz del final del primero.
+  el Arco, y pelea final contra dos Lapidarios y un Escribano. Se llega por la luz del final del primero.
 - Los dos niveles son **de prueba**: los sustituirán los círculos de la historia.
 - **Cámara** en tercera persona sobre el hombro.
 - **Olvidado:** un anillo se cierra sobre su luz antes de cada ataque. **Blanco:** se puede
@@ -82,7 +95,7 @@ El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la hist
 - **Flechas:** avisan de los ataques que vienen de fuera de la pantalla.
 - **Aguante:** cada golpe vacía la barra amarilla. Al agotarse, el enemigo queda aturdido y
   se puede rematar. El remate cura 2 corazones y da 2 almas extra.
-- **Almas:** 5 por Olvidado, 20 por Lapidario y 2 más por remate, **para cada hermano**, lo derrote quien lo derrote.
+- **Almas:** 5 por Olvidado, Rastrero o Cantero, 10 por Escribano, 20 por Lapidario y 2 más por remate, **para cada hermano**, lo derrote quien lo derrote.
   Se conservan al morir y al guardar. Mientras los niveles sean de prueba, cada hermano recibe **600 de regalo**, una vez.
 - **Árbol de habilidades:** se abre con `Esc` y se compra en cualquier sitio, salvo en plena pelea. Nada se puede deshacer.
   - *Ramas:* cada una tiene tres niveles, que se abren en orden por 150, 250 y 350 almas. Las habilidades de cada
@@ -161,7 +174,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.13.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.14.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -197,7 +210,7 @@ python3 herramientas/efectos.py src/main/resources   # la textura de todos los e
 
 `interfaz.py` imprime la posición de cada pieza: si cambia alguna, hay que copiarlas a `client/Pieza.java`.
 
-Los dos hermanos, el Olvidado y el Lapidario (forma, huesos y textura) salen de `herramientas/hermanos.html` con Node, Playwright y three.js 0.160:
+Los dos hermanos y los enemigos (forma, huesos y textura) salen de `herramientas/hermanos.html` con Node, Playwright y three.js 0.160:
 
 ```
 node herramientas/hermanos.js src/main/resources <node_modules con three> [carpeta para los bocetos [cuáles, separados por comas]]
@@ -205,7 +218,7 @@ node herramientas/hermanos.js src/main/resources <node_modules con three> [carpe
 
 Si se dice cuáles, solo dibuja esos bocetos y no toca el juego.
 
-Las poses de los hermanos están en `client/AnimacionJugador.java` (brazos y torso) y `client/Esqueleto.java` (resto del cuerpo). Las de los enemigos, en `client/OlvidadoModelo.java` y `client/LapidarioModelo.java`;
+Las poses de los hermanos están en `client/AnimacionJugador.java` (brazos y torso) y `client/Esqueleto.java` (resto del cuerpo). Las de los enemigos, en `client/*Modelo.java`, una clase por enemigo;
 lo que comparten, en `client/EnemigoModelo.java`.
 
 Los efectos están en `client/Efectos.java` (cómo se ve cada uno), `client/Motas.java` (piezas sueltas), `client/Trazo.java` (formas) y

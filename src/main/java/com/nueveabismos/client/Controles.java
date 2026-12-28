@@ -5,10 +5,13 @@ import com.nueveabismos.almas.PaquetesAlmas;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.Piedra;
+import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.FueraDeLaMano;
 import java.util.Comparator;
 import net.minecraft.client.CameraType;
@@ -319,6 +322,13 @@ final class Controles {
         if (!Camara.libre() || Fijado.objetivo() != null) return;
         Movimiento m = AnimacionJugador.movimiento(j);
         if (m != Movimiento.NINGUNO && m != Movimiento.BLOQUEO) return;
+        // una pedrada a punto de llegar va antes que nadie
+        for (Piedra p : j.level().getEntitiesOfClass(Piedra.class, j.getBoundingBox().inflate(9))) {
+            float falta = p.llegada(j, 1);
+            if (falta < 0 || falta > 11) continue;
+            j.setYRot(Efecto.hacia(j.position(), p.position()));
+            return;
+        }
         LivingEntity o = j.level().getEntitiesOfClass(EnemigoAbismo.class, j.getBoundingBox().inflate(7),
                 e -> e.isAlive() && e.estaAtacando()).stream()
                 .min(Comparator.comparingDouble(e -> e.proximoGolpe() < 0 ? 1000 : j.distanceToSqr(e))).orElse(null);
@@ -332,6 +342,7 @@ final class Controles {
         boolean voltereta = ventanaVoltereta > 0;
         if (!voltereta && (proximaEsquiva > 0 || !j.onGround())) return;
         esquivaPendiente = 0;
+        if (Rastrero.sujeto(j)) return;
         ventanaVoltereta = voltereta ? 0 : Combate.VENTANA_VOLTERETA;
         proximaEsquiva = voltereta ? Combate.ESPERA_VOLTERETA : Combate.ESPERA_PASO;
         float rumbo = Float.isNaN(direccion) ? j.getYRot() + 180 : Camara.giro(j) + direccion;
@@ -355,7 +366,7 @@ final class Controles {
             fuerza = Mth.clamp((d.length() - 1.7) / 2.2, 0, 1.5);
             d = d.normalize();
         }
-        j.setDeltaMovement(d.x * fuerza, j.getDeltaMovement().y, d.z * fuerza);
+        if (!Rastrero.sujeto(j)) j.setDeltaMovement(d.x * fuerza, j.getDeltaMovement().y, d.z * fuerza);
     }
 
     private static void moverse(MovementInputUpdateEvent e) {

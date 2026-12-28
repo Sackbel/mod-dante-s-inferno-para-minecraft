@@ -40,8 +40,10 @@ final class Indicadores {
         }
         boolean rematable = enemigo != null && enemigo.sePuedeRematar();
         if (enemigo != null && o.distanceToSqr(mc.player) < 24 * 24
-                && (fijado || o.getHealth() < o.getMaxHealth() || enemigo.aguante() < 1)) {
-            rect(pose, buffer, -21, -1, 21, 7, 0, 0xB0101418);
+                && (fijado || o.getHealth() < o.getMaxHealth() || enemigo.aguante() < 1 || enemigo.reforzado())) {
+            // con su nombre escrito, la barra lleva un marco verde: ahora mismo aguanta el doble
+            if (enemigo.reforzado()) rect(pose, buffer, -22.5F, -2.5F, 22.5F, 8.5F, -0.2F, VERDE_ALMA);
+            rect(pose, buffer, -21, -1, 21, 7, 0, enemigo.reforzado() ? 0xFF101418 : 0xB0101418);
             rect(pose, buffer, -20, 0, -20 + 40 * o.getHealth() / o.getMaxHealth(), 3, 0.3F, 0xFFB3392F);
             rect(pose, buffer, -20, 4, -20 + 40 * (rematable ? 1 : enemigo.aguante()), 6, 0.3F, rematable ? VERDE_ALMA : 0xFFD9C27A);
         }

@@ -177,11 +177,14 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
 
     private static final float[][] SUELAS = {{0, 1.15F, 1.6F}, {0, 1.15F, -3.6F}}, CUERPO = {{0, 0, 3.6F}, {0, -9, 3.6F}, {0, 1, 0}};
 
-    private final ModelPart cadera, cabeza, luz, solapaD, solapaI, jironD, jironI;
-    private final ModelPart[] capa, pies, apoyos;
+    private final ModelPart cadera, cabeza, luz;
+    private final ModelPart[] capa, solapas, jirones, pies, apoyos;
 
-    OlvidadoModelo(ResourceManager recursos) {
-        super("olvidado", recursos);
+    OlvidadoModelo(ResourceManager recursos) { this("olvidado", recursos); }
+
+    /** Los que comparten su esqueleto parten de la misma postura y cambian lo que haga falta. */
+    protected OlvidadoModelo(String nombre, ResourceManager recursos) {
+        super(nombre, recursos);
         postura("torso", 17, 0, 0);
         postura("cabeza", -7, 0, -7);
         postura("brazoD", -22, 0, 9);
@@ -199,10 +202,8 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
         pies = new ModelPart[] {hueso("pieD"), hueso("pieI")};
         apoyos = new ModelPart[] {hueso("pieD"), hueso("pieI"), hueso("torso"), cabeza};
         luz = hueso("luz");
-        solapaD = hueso("solapaD");
-        solapaI = hueso("solapaI");
-        jironD = hueso("jironD");
-        jironI = hueso("jironI");
+        solapas = serie("solapa");
+        jirones = serie("jiron");
         capa = serie("capa");
     }
 
@@ -250,10 +251,9 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
         if (lejos) return;
         moverFaldones(edad);
         for (int i = 0; i < capa.length; i++) colgar(capa[i], 1, edad, i, 1);
-        colgar(solapaD, -1, edad, 5, 0.7F);
-        colgar(solapaI, -1, edad, 6, 0.7F);
+        for (int i = 0; i < solapas.length; i++) colgar(solapas[i], -1, edad, 5 + i, 0.7F);
         // los jirones de los brazos caen casi a plomo
-        for (ModelPart j : new ModelPart[] {jironD, jironI}) {
+        for (ModelPart j : jirones) {
             j.xRot += Mth.clamp(-lugar(j).getNormalizedRotation(new Quaternionf()).getEulerAnglesZYX(new Vector3f()).x, 0, 2.2F);
             colgar(j, 1, edad, 8, 0.8F);
         }

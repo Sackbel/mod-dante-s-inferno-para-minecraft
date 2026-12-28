@@ -11,6 +11,8 @@ import com.nueveabismos.combate.Paquetes.Fuerza;
 import com.nueveabismos.combate.Paquetes.Tipo;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.FarolPuesto;
+import com.nueveabismos.entidad.Piedra;
+import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.SegadoraLanzada;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Partida;
@@ -164,7 +166,7 @@ public final class Combate {
                 }
             }
             case ESQUIVAR -> {
-                if (e.movimiento == Movimiento.REMATE || e.movimiento == Movimiento.BALANCEO || ahora(j) < e.esquivaLista) return;
+                if (e.movimiento == Movimiento.REMATE || e.movimiento == Movimiento.BALANCEO || ahora(j) < e.esquivaLista || Rastrero.sujeto(j)) return;
                 e.pendiente = null;
                 e.invulnerableHasta = ahora(j) + INVULNERABLE_PASO;
                 e.esquivaLista = ahora(j) + ESPERA_PASO;
@@ -173,7 +175,7 @@ public final class Combate {
                 sonar(j, SoundEvents.PLAYER_ATTACK_WEAK, 0.7F, 0.7F);
             }
             case VOLTERETA -> {
-                if (ahora(j) > e.volteretaHasta
+                if (ahora(j) > e.volteretaHasta || Rastrero.sujeto(j)
                         || e.movimiento != Movimiento.PASO && e.movimiento != Movimiento.NINGUNO) return;
                 e.volteretaHasta = 0;
                 e.pendiente = null;
@@ -380,6 +382,15 @@ public final class Combate {
         impacto(j, o, Fuerza.COMBINADO);
         sonar(j, SoundEvents.BELL_BLOCK, 1, 1.5F);
         sonar(j, SoundEvents.TRIDENT_THUNDER.value(), 0.4F, 1.8F);
+    }
+
+    /** La pedrada devuelta con un parry cuenta como un golpe fuerte de quien la devuelve. */
+    public static void golpeDevuelto(ServerPlayer j, EnemigoAbismo o, float dano, float aguante) {
+        o.invulnerableTime = 0;
+        if (!o.hurt(j.damageSources().playerAttack(j), dano)) return;
+        if (o.isAlive()) o.perderAguante(aguante, true);
+        ganarFuria(j, 6);
+        impacto(j, o, Fuerza.FUERTE);
     }
 
     /** Impacto de un ánima, una flecha, el anillo o la lluvia de ceniza. */
@@ -753,7 +764,8 @@ public final class Combate {
             e.parryListo = 0;
             e.contraHasta = ahora(j) + VENTANA_CONTRAATAQUE;
             iniciar(j, e, Movimiento.PARRY, 0);
-            if (enemigo != null) enemigo.sufrirParry(j);
+            if (fuente.getDirectEntity() instanceof Piedra p) p.devolver(j);
+            else if (enemigo != null) enemigo.sufrirParry(j);
             sonar(j, SoundEvents.ANVIL_LAND, 0.5F, 1.8F);
             ganarFuria(j, 12);
             Magia.ganar(j, 8);
@@ -777,6 +789,7 @@ public final class Combate {
     @SubscribeEvent
     static void alEmpujar(LivingKnockBackEvent evento) {
         if (evento.getEntity() instanceof ServerPlayer j) {
+            if (Rastrero.sujeto(j)) evento.setCanceled(true);
             Estado e = ESTADOS.get(j.getUUID());
             if (e != null && e.movimiento == Movimiento.BLOQUEO) evento.setStrength(evento.getStrength() * 0.4F);
         }

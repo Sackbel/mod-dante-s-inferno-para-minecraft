@@ -8,21 +8,29 @@ import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Combate;
+import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes.Tipo;
+import com.nueveabismos.entidad.Cantero;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.EnemigoAbismo.Accion;
+import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Olvidado;
+import com.nueveabismos.entidad.Piedra;
+import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.juego.Hermano;
 import com.nueveabismos.juego.Mapa;
 import com.nueveabismos.juego.Nivel;
 import com.nueveabismos.juego.Progreso;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -42,6 +50,13 @@ public final class PruebasPeleas {
         for (int x = o.getX() - 16 >> 4; x <= o.getX() + 16 >> 4; x++) for (int z = o.getZ() - 8 >> 4; z <= o.getZ() + 30 >> 4; z++) prueba.getLevel().setChunkForced(x, z, true);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-14, 0, -4), o.offset(14, 0, 26))) prueba.getLevel().setBlock(p, Blocks.STONE.defaultBlockState(), 2);
         return o;
+    }
+
+    /** Hace algo cuando toda la explanada está ya en marcha, y otra cosa unos ticks después. */
+    private static void enMarcha(GameTestHelper prueba, BlockPos o, Runnable primero, int espera, Runnable despues) {
+        prueba.startSequence().thenIdle(LISTO).thenWaitUntil(() -> {
+            for (BlockPos p : List.of(o.offset(-14, 1, -4), o.offset(14, 1, -4), o.offset(-14, 1, 26), o.offset(14, 1, 26), o.offset(0, 1, 11))) prueba.assertTrue(prueba.getLevel().isPositionEntityTicking(p), "aún no");
+        }).thenExecute(primero).thenIdle(espera).thenExecute(despues);
     }
 
     private static <T extends EnemigoAbismo> T poner(GameTestHelper prueba, net.minecraft.world.entity.EntityType<T> tipo, BlockPos o, double x, double z) {
@@ -126,6 +141,268 @@ public final class PruebasPeleas {
             prueba.assertValueEqual(l.accion(), Accion.NINGUNA, "ha frenado");
             prueba.assertTrue(l.getZ() < o.getZ() && l.isAlive() && l.getY() >= o.getY() + 0.9, "sigue en el borde");
             l.discard();
+        });
+    }
+
+    // --- Rastrero --------------------------------------------------------------------------
+
+    /** Salta sobre el jugador, que está a tres pasos. */
+    private static Rastrero salto(GameTestHelper prueba, ServerPlayer j) {
+        Rastrero r = prueba.spawnWithNoFreeWill(Registros.RASTRERO.get(), new Vec3(2.5, 2, 4.4));
+        encarar(j, r);
+        prueba.runAfterDelay(LISTO, () -> {
+            r.setNoAi(false);
+            r.setTarget(j);
+            r.setYRot(j.getYRot() + 180);
+            r.iniciar(Accion.ATAQUE_LARGO);
+        });
+        return r;
+    }
+
+    @GameTest(template = "vacio", batch = "peleas7", timeoutTicks = 200)
+    public static void elRastreroAgarraYAcabaSoltando(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 2.5, 1.5);
+        Rastrero r = salto(prueba, j);
+        float[] vida = new float[1];
+        prueba.runAfterDelay(LISTO + 21, () -> {
+            prueba.assertValueEqual(r.accion(), Accion.AGARRAR, "lo tiene");
+            prueba.assertTrue(Rastrero.sujeto(j) && j.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "y no puede andar");
+            vida[0] = j.getHealth();
+            hacer(j, Tipo.ESQUIVAR);
+            prueba.assertTrue(Combate.movimiento(j) != Movimiento.PASO, "ni esquivar");
+        });
+        prueba.runAfterDelay(LISTO + 22 + Rastrero.TICKS_AGARRE, () -> {
+            prueba.assertFalse(Rastrero.sujeto(j), "al rato suelta");
+            prueba.assertTrue(j.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0, "y se vuelve a andar");
+            prueba.assertTrue(j.getHealth() < vida[0] && j.getHealth() > j.getMaxHealth() / 2, "muerde, pero poco: " + j.getHealth());
+            fin(prueba, j);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas7", timeoutTicks = 200)
+    public static void unParryEvitaElAgarre(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 2.5, 1.5);
+        Rastrero r = salto(prueba, j);
+        prueba.runAfterDelay(LISTO + 16, () -> hacer(j, Tipo.BLOQUEO_INICIO));
+        prueba.runAfterDelay(LISTO + 21, () -> {
+            prueba.assertTrue(r.accion() == Accion.TAMBALEO || r.accion() == Accion.ATURDIDO, "lo aparta: " + r.accion());
+            prueba.assertTrue(!Rastrero.sujeto(j) && j.getHealth() == j.getMaxHealth(), "ni agarre ni daño");
+            fin(prueba, j);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas7", timeoutTicks = 200)
+    public static void cubrirseEvitaElAgarre(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 2.5, 1.5);
+        Rastrero r = salto(prueba, j);
+        prueba.runAfterDelay(LISTO + 2, () -> hacer(j, Tipo.BLOQUEO_INICIO));
+        prueba.runAfterDelay(LISTO + 21, () -> {
+            prueba.assertTrue(!Rastrero.sujeto(j) && r.accion() != Accion.AGARRAR, "no llega a la pierna");
+            fin(prueba, j);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas8", timeoutTicks = 200)
+    public static void elOtroHermanoLoSueltaDeUnGolpe(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 2.5, 1.5), otro = jugador(prueba, Hermano.CAMPANERO, 4, 1.5);
+        Rastrero r = salto(prueba, j);
+        prueba.runAfterDelay(LISTO + 22, () -> {
+            prueba.assertTrue(Rastrero.sujeto(j), "lo tiene");
+            r.hurt(j.damageSources().playerAttack(j), 1);
+            prueba.assertTrue(Rastrero.sujeto(j), "sus propios golpes no bastan");
+            r.invulnerableTime = 0;
+            r.hurt(otro.damageSources().playerAttack(otro), 1);
+            prueba.assertFalse(Rastrero.sujeto(j), "el del hermano sí");
+            prueba.assertValueEqual(r.accion(), Accion.DERRIBADO, "y lo deja panza arriba");
+            fin(prueba, j, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas8", timeoutTicks = 200)
+    public static void siDesapareceNoDejaANadieClavado(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 2.5, 1.5);
+        Rastrero r = salto(prueba, j);
+        prueba.runAfterDelay(LISTO + 22, () -> {
+            prueba.assertTrue(Rastrero.sujeto(j), "lo tiene");
+            r.discard();
+            prueba.assertFalse(Rastrero.sujeto(j), "libre");
+            fin(prueba, j);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas15", timeoutTicks = 4000)
+    public static void elSaltoLlegaDesdeCualquierDistancia(GameTestHelper prueba) {
+        BlockPos o = explanada(prueba, 7100);
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        ir(j, o, 0, 4);
+        double[] lejos = {2.6, 3.8, 5.1};
+        int[] cual = {0};
+        Rastrero[] r = new Rastrero[1];
+        Runnable saltar = () -> {
+            j.setHealth(j.getMaxHealth());
+            j.invulnerableTime = 0;
+            r[0] = poner(prueba, Registros.RASTRERO.get(), o, 0, 0);
+            r[0].moveTo(j.getX(), j.getY(), j.getZ() + lejos[cual[0]++], 180, 0);
+            r[0].setTarget(j);
+            r[0].iniciar(Accion.ATAQUE_LARGO);
+        };
+        Runnable mirar = () -> {
+            prueba.assertValueEqual(r[0].accion(), Accion.AGARRAR, "agarra desde " + lejos[cual[0] - 1]);
+            r[0].discard();
+        };
+        enMarcha(prueba, o, saltar, 21, () -> {
+            mirar.run();
+            prueba.startSequence().thenIdle(5).thenExecute(saltar).thenIdle(21).thenExecute(mirar).thenIdle(5).thenExecute(saltar).thenIdle(21).thenExecute(() -> {
+                mirar.run();
+                fin(prueba, j);
+            });
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas9", timeoutTicks = 4000)
+    public static void nadieAtacaEnRojoAlQueEstaAgarrado(GameTestHelper prueba) {
+        BlockPos o = explanada(prueba, 6500);
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        ir(j, o, 0, 10);
+        List<EnemigoAbismo> todos = new ArrayList<>();
+        for (int i = 0; i < 3; i++) todos.add(poner(prueba, Registros.RASTRERO.get(), o, -3 + i * 3, 15));
+        for (int i = 0; i < 2; i++) todos.add(poner(prueba, Registros.LAPIDARIO.get(), o, -3 + i * 6, 17));
+        todos.forEach(e -> e.setTarget(j));
+        int[] agarrado = {0};
+        prueba.onEachTick(() -> {
+            j.setHealth(j.getMaxHealth());
+            if (!Rastrero.sujeto(j)) return;
+            agarrado[0]++;
+            for (EnemigoAbismo e : todos) prueba.assertFalse(e.atacaImparable() && e.proximoGolpe() >= 0 && e.accion() != Accion.AGARRAR, "golpe rojo con el jugador clavado");
+        });
+        enMarcha(prueba, o, () -> {}, 450, () -> {
+            prueba.assertTrue(agarrado[0] > 30, "lo han agarrado: " + agarrado[0]);
+            todos.forEach(EnemigoAbismo::discard);
+            fin(prueba, j);
+        });
+    }
+
+    // --- Cantero ---------------------------------------------------------------------------
+
+    /** Lanza una piedra al jugador desde ocho bloques y espera a que salga. */
+    private static Cantero pedrada(GameTestHelper prueba, int lejos, ServerPlayer j, int espera, Consumer<Cantero> despues) {
+        BlockPos o = explanada(prueba, lejos);
+        ir(j, o, 0, 4);
+        Cantero c = poner(prueba, Registros.CANTERO.get(), o, 0, 12);
+        c.setNoAi(true);
+        encarar(j, c);
+        enMarcha(prueba, o, () -> {
+            c.setNoAi(false);
+            c.setTarget(j);
+            c.iniciar(Accion.ATAQUE_LARGO);
+            prueba.assertValueEqual(c.proximoGolpe(), -1, "el aviso va en la piedra");
+        }, Cantero.SUELTA + espera, () -> {
+            despues.accept(c);
+            c.discard();
+            fin(prueba, j);
+        });
+        return c;
+    }
+
+    private static List<Piedra> piedras(Cantero c) { return c.level().getEntitiesOfClass(Piedra.class, c.getBoundingBox().inflate(30)); }
+
+    /** Hace algo cuando a la piedra le faltan esos ticks para llegar. */
+    private static void alFaltar(GameTestHelper prueba, Cantero c, ServerPlayer j, float ticks, Runnable que) {
+        boolean[] hecho = {false};
+        prueba.onEachTick(() -> {
+            if (hecho[0]) return;
+            for (Piedra p : piedras(c)) {
+                float falta = p.llegada(j, 1);
+                if (falta < 0 || falta > ticks) continue;
+                hecho[0] = true;
+                que.run();
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas10", timeoutTicks = 4000)
+    public static void laPedradaHiere(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        int[] vuelo = {0};
+        Cantero suyo = pedrada(prueba, 6600, j, 16, c -> {
+            prueba.assertTrue(vuelo[0] >= 7, "se la ve venir: " + vuelo[0]);
+            prueba.assertTrue(j.getHealth() < j.getMaxHealth(), "da");
+            prueba.assertTrue(piedras(c).isEmpty(), "y se rompe");
+        });
+        prueba.onEachTick(() -> vuelo[0] += piedras(suyo).size());
+    }
+
+    @GameTest(template = "vacio", batch = "peleas11", timeoutTicks = 4000)
+    public static void unParryDevuelveLaPiedra(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        boolean[] volvio = {false};
+        Cantero suyo = pedrada(prueba, 6700, j, 26, c -> {
+            prueba.assertTrue(volvio[0], "sale de vuelta");
+            prueba.assertValueEqual(j.getHealth(), j.getMaxHealth(), "sin daño");
+            prueba.assertTrue(c.getHealth() <= c.getMaxHealth() - 10, "y le da a él: " + c.getHealth());
+        });
+        alFaltar(prueba, suyo, j, 2, () -> hacer(j, Tipo.BLOQUEO_INICIO));
+        prueba.onEachTick(() -> volvio[0] |= piedras(suyo).stream().anyMatch(Piedra::devuelta));
+    }
+
+    @GameTest(template = "vacio", batch = "peleas12", timeoutTicks = 4000)
+    public static void laPiedraEsquivadaPasaDeLargo(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        double[] lejos = {100};
+        Cantero suyo = pedrada(prueba, 6800, j, 18, c -> {
+            prueba.assertValueEqual(j.getHealth(), j.getMaxHealth(), "sin daño");
+            prueba.assertTrue(lejos[0] < -0.8, "sigue su camino: " + lejos[0]);
+        });
+        alFaltar(prueba, suyo, j, 2, () -> hacer(j, Tipo.ESQUIVAR));
+        prueba.onEachTick(() -> piedras(suyo).forEach(p -> lejos[0] = Math.min(lejos[0], p.getZ() - j.getZ())));
+    }
+
+    // --- Escribano -------------------------------------------------------------------------
+
+    /** Escribano y Olvidado con un jugador lejos, a punto de escribir. */
+    private static Escribano escribano(GameTestHelper prueba, int lejos, ServerPlayer j, Olvidado[] aliado) {
+        BlockPos o = explanada(prueba, lejos);
+        ir(j, o, 0, 2);
+        Escribano e = poner(prueba, Registros.ESCRIBANO.get(), o, 0, 16);
+        aliado[0] = poner(prueba, Registros.OLVIDADO.get(), o, 4, 16);
+        aliado[0].setNoAi(true);
+        e.setTarget(j);
+        prueba.onEachTick(() -> j.setHealth(j.getMaxHealth()));
+        return e;
+    }
+
+    @GameTest(template = "vacio", batch = "peleas13", timeoutTicks = 4000)
+    public static void elEscribanoRefuerzaYAlMorirSeBorra(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        Olvidado[] o = new Olvidado[1];
+        Escribano e = escribano(prueba, 6900, j, o);
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(o[0].reforzado(), "nombre escrito")).thenExecute(() -> {
+            float antes = o[0].getHealth();
+            o[0].hurt(j.damageSources().playerAttack(j), 8);
+            prueba.assertTrue(Math.abs(antes - o[0].getHealth() - 4) < 0.6, "recibe la mitad: " + (antes - o[0].getHealth()));
+            // el aliado tiene que moverse para enterarse
+            o[0].setNoAi(false);
+            e.kill();
+        }).thenIdle(3).thenExecute(() -> {
+            prueba.assertFalse(o[0].reforzado(), "sin escribano no hay nombre");
+            o[0].discard();
+            fin(prueba, j);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "peleas14", timeoutTicks = 4000)
+    public static void unGolpeFuerteLeCortaLaEscritura(GameTestHelper prueba) {
+        ServerPlayer j = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5);
+        Olvidado[] o = new Olvidado[1];
+        Escribano e = escribano(prueba, 7000, j, o);
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertValueEqual(e.accion(), Accion.ESCRIBIR, "escribe")).thenIdle(20).thenExecute(() -> {
+            e.perderAguante(5, true);
+            prueba.assertValueEqual(e.accion(), Accion.TAMBALEO, "se corta");
+        }).thenIdle(Escribano.TICKS_ESCRIBIR).thenExecute(() -> {
+            prueba.assertFalse(o[0].reforzado(), "y el nombre no llega a escribirse");
+            e.discard();
+            o[0].discard();
+            fin(prueba, j);
         });
     }
 

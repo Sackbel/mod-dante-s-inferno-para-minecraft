@@ -3,11 +3,13 @@ package com.nueveabismos.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.Piedra;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -42,7 +44,7 @@ final class Avisos {
                 e -> e.isAlive() && e.estaAtacando())) {
             float falta = e.proximoGolpe() - e.tiempoAccion() - parcial;
             if (falta <= 0) continue;
-            float[] p = proyectar(g, e, parcial);
+            float[] p = proyectar(g, altura(e, parcial));
             if (p == null || p[0] < 0 || p[1] < 0 || p[0] > g.guiWidth() || p[1] > g.guiHeight()) {
                 flecha(g, mc, e, e.atacaImparable() ? ROJO : BLANCO);
                 continue;
@@ -55,8 +57,16 @@ final class Avisos {
             anillo(g, p, falta, e.atacaImparable());
             if (e == fijado) fijado = null;
         }
+        // las pedradas avisan ellas mismas: el anillo se cierra al llegar
+        for (Piedra o : mc.level.getEntitiesOfClass(Piedra.class, mc.player.getBoundingBox().inflate(20))) {
+            float falta = o.llegada(mc.player, parcial);
+            if (falta <= 0) continue;
+            float[] p = proyectar(g, o.getPosition(parcial));
+            if (p == null || p[0] < 0 || p[1] < 0 || p[0] > g.guiWidth() || p[1] > g.guiHeight()) flecha(g, mc, o, BLANCO);
+            else anillo(g, p, falta, false);
+        }
         if (fijado != null && fijado.isAlive()) {
-            float[] p = proyectar(g, fijado, parcial);
+            float[] p = proyectar(g, altura(fijado, parcial));
             if (p != null) {
                 corona(g, p[0], p[1], 0, 5, 4, SOMBRA);
                 corona(g, p[0], p[1], 0, 3.2F, 4, AMBAR);
@@ -78,7 +88,7 @@ final class Avisos {
     }
 
     /** Flecha alrededor del centro: arriba es delante, abajo es detrás. */
-    static void flecha(GuiGraphics g, Minecraft mc, LivingEntity e, int color) {
+    static void flecha(GuiGraphics g, Minecraft mc, Entity e, int color) {
         double dx = e.getX() - mc.player.getX(), dz = e.getZ() - mc.player.getZ();
         float a = ((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - mc.gameRenderer.getMainCamera().getYRot()) * Mth.DEG_TO_RAD;
         float sx = Mth.sin(a), sy = -Mth.cos(a), r = g.guiHeight() * 0.34F;
@@ -92,9 +102,11 @@ final class Avisos {
         }
     }
 
+    private static Vec3 altura(LivingEntity e, float parcial) { return e.getPosition(parcial).add(0, e.getBbHeight() * 0.66, 0); }
+
     /** Centro en pantalla (x, y), píxeles por bloque a esa distancia y distancia a la cámara; null si queda detrás. */
-    private static float[] proyectar(GuiGraphics g, LivingEntity e, float parcial) {
-        Vec3 o = e.getPosition(parcial).add(0, e.getBbHeight() * 0.66, 0).subtract(camara);
+    private static float[] proyectar(GuiGraphics g, Vec3 punto) {
+        Vec3 o = punto.subtract(camara);
         Vector4f v = VISTA.transform(new Vector4f((float) o.x, (float) o.y, (float) o.z, 1));
         if (v.w <= 0.05F) return null;
         float escala = Mth.clamp(g.guiHeight() / 2F * Math.abs(VISTA.getRowColumn(1, 1)) / v.w, 38, 130);

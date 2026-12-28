@@ -26,6 +26,10 @@ public final class Cliente {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Registros.OLVIDADO.get(), c -> new EnemigoRenderer<>(c, new OlvidadoModelo<>(c.getResourceManager()), 0.4F));
             e.registerEntityRenderer(Registros.LAPIDARIO.get(), c -> new EnemigoRenderer<>(c, new LapidarioModelo(c.getResourceManager()), 0.8F));
+            e.registerEntityRenderer(Registros.RASTRERO.get(), c -> new EnemigoRenderer<>(c, new RastreroModelo(c.getResourceManager()), 0.45F));
+            e.registerEntityRenderer(Registros.CANTERO.get(), c -> new EnemigoRenderer<>(c, new CanteroModelo(c.getResourceManager()), 0.45F));
+            e.registerEntityRenderer(Registros.ESCRIBANO.get(), c -> new EnemigoRenderer<>(c, new EscribanoModelo(c.getResourceManager()), 0.45F));
+            e.registerEntityRenderer(Registros.PIEDRA.get(), PiedraRenderer::new);
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
             e.registerEntityRenderer(Registros.PROYECTIL.get(), ProyectilRenderer::new);
