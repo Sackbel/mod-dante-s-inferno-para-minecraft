@@ -136,7 +136,8 @@ public abstract class Mapa {
         reloj++;
         List<ServerPlayer> todos = jugadores.get();
         if (todos.isEmpty()) return;
-        voces.tick(todos);
+        if (pelea) voces.interrumpir(todos);
+        else voces.tick(todos);
         if (reloj % 20 == 0) todos.forEach(this::informarFaena);
         if (cita != null) {
             cita.tick(todos, progreso, progreso.dificultad());

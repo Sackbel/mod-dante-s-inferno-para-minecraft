@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.20.0
+
+- **Los dos combates especiales del primer círculo**, cada uno con sus propias reglas. A mitad de la pelea cambian, y ninguno se gana si cada hermano va por su lado.
+- **Acaban con una escena de botones:** si se falla, duele, y hay que volver a la carga hasta que reaparezca el aviso.
+- **Barra de vida arriba** para los enemigos más importantes.
+
 ## 0.19.0
 
 - **El primer círculo ya se juega:** el prólogo lleva directo a él, y tiene diecisiete peleas, cada una con su mezcla de enemigos y más difíciles según se baja.

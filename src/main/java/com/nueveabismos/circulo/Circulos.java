@@ -13,6 +13,7 @@ public final class Circulos {
         Feria.apuntar();
         Primero.apuntar();
         JefesPrimero.apuntar();
+        EscenasPrimero.apuntar();
     }
 
     private Circulos() {}

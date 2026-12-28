@@ -49,6 +49,12 @@ public final class Progreso extends SavedData implements Memoria {
         Partida.guardar(false);
     }
 
+    /** Una conversación del camino, que tampoco se repite al volver a abrir la partida. Se guarda con el siguiente punto de control. */
+    public void oir(String charla) {
+        vistas.add(charla);
+        setDirty();
+    }
+
     void avanzar(int zona) {
         this.zona = zona;
         setDirty();

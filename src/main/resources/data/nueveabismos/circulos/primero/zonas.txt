@@ -1,12 +1,12 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Cada zona es un punto de control. «PELEA» y «ESCENA» marcan dónde va lo que falta; en las peleas, las puertas de su sala ya se
+# Cada zona es un punto de control. «PELEA» marca dónde va lo que falta; en las peleas, las puertas de su sala ya se
 # cierran antes y se abren después. Una sala con «_entra» se cierra al llegar; con «_sale», se abre al acabar.
 
 # ---- 1. La fosa ----
 zona fosa
   punto fondo 0 -6 0
+  cita primero.llegada fondo 0 -3 sola
   titulo primero.fosa
-  # ESCENA: la llegada
   tarea accion fondo 0 9 primero.apartar 4
     pista primero.fondo
   abrir fondo_sale
@@ -21,6 +21,8 @@ zona fosa
   llegar galeria
 
 zona raigambre
+  charla galeria 0 0 9 muerden.1.david muerden.2.daniel muerden.3.david muerden.4.daniel
+  charla boca 0 8 9 raices.1.daniel raices.2.david raices.3.daniel
   punto galeria 2 -4 0
   tarea golpe galeria 0 9 primero.tapon 6
     pista primero.tapon
@@ -47,12 +49,17 @@ zona raigambre
 
 # ---- 2. La cola ----
 zona cola
+  compania urraca primero.cola
+  charla llano 15 6 8 taquilla.1.urraca taquilla.2.david taquilla.3.urraca
+    si visto primero.cola
+  charla turnos 0 10 9 espera.1.urraca espera.2.urraca espera.3.daniel espera.4.urraca
   punto llano 0 -32 0
   cerrar boca_sale
   titulo primero.cola
+  java urraca llano 3 -14
   llegar llano 0 -14 9
     pista primero.cola
-  # ESCENA: alguien conocido se cuela, en (0, -14)
+  cita primero.cola llano 0 -14
   tarea accion llano 16 11 primero.numero 1
     pista primero.numero
   pausa 30
@@ -69,6 +76,14 @@ zona cola
   llegar feretros
 
 zona feretro
+  compania urraca primero.cola
+  charla feretros 0 -8 7 feretro.1.david feretro.2.daniel feretro.3.urraca feretro.4.david
+  charla despedida 0 10 12 libre.1.daniel libre.2.david libre.3.daniel
+    si primero.rodrigo libre
+  charla despedida 0 10 12 dejado.1.david dejado.2.daniel dejado.3.david dejado.4.daniel
+    si primero.rodrigo dejado
+  charla despedida 0 10 12 medias.1.david medias.2.daniel medias.3.urraca
+    si primero.rodrigo desacuerdo
   punto feretros 0 -15 0
   cerrar turnos_sale
   java feretro feretros 0 -9 feretros 0 11
@@ -78,9 +93,18 @@ zona feretro
   punto despedida 15 -6 60
   cerrar despedida_entra
   pausa 20
-  # ESCENA: decisión 1.2, con un ánima de la cola, en (0, 2)
+  cita primero.rodrigo despedida 0 2
+  # lo que decidan trae una pelea u otra, o ninguna
   pelea despedida
+    si primero.rodrigo libre
     java leccion 60 rojo lapidario
+    oleada dura lapidario olvidado
+    oleada olvidado*2 rastrero*2
+    oleada dura escribano olvidado*3 cantero
+  pelea despedida
+    si primero.rodrigo desacuerdo
+    java leccion 60 rojo lapidario
+    oleada olvidado@0,3
     oleada dura lapidario olvidado
     oleada olvidado*2 rastrero*2
   abrir despedida_sale
@@ -88,6 +112,7 @@ zona feretro
 
 # ---- 3. Las lápidas en blanco ----
 zona islas
+  compania urraca primero.cola
   punto isla_uno 0 -11 0
   cerrar despedida_sale
   titulo primero.islas
@@ -117,6 +142,8 @@ zona islas
         pista cruza
 
 zona contrapeso
+  compania urraca primero.cola
+  charla isla_tres 0 0 9 blanco.1.daniel blanco.2.david blanco.3.urraca
   punto isla_dos 0 -4 0
   cerrar orilla_campana primera_raiz segunda_raiz
   pelea isla_dos
@@ -131,6 +158,8 @@ zona contrapeso
     pista cruza
 
 zona derrumbe
+  compania urraca primero.cola
+  charla rellano 0 0 8 corre.1.david corre.2.daniel corre.3.david
   punto isla_cuatro 0 -12 0
   pelea isla_cuatro
     oleada olvidado*3 escribano
@@ -142,6 +171,7 @@ zona derrumbe
 
 # ---- 4. El nido de piedra ----
 zona cantera
+  compania urraca primero.cola
   punto rellano 0 -4 0
   titulo primero.nido
   abrir rellano_sale
@@ -163,6 +193,8 @@ zona cantera
   llegar gruas
 
 zona grua
+  compania urraca primero.cola
+  charla gruas -4 -9 8 cincel.1.urraca cincel.2.david cincel.3.urraca cincel.4.urraca
   punto gruas -4 -13 0
   cerrar taller_sale
   separados
@@ -181,6 +213,7 @@ zona grua
     pista primero.salta
 
 zona nido
+  compania urraca primero.cola
   punto nido -16 8 -95
   cerrar trampilla
   pelea nido
@@ -191,6 +224,10 @@ zona nido
 
 # ---- 5. El osario ----
 zona osario
+  compania urraca primero.cola
+  charla escombrera 0 -2 8 nombre.1.david nombre.2.daniel nombre.3.david nombre.4.daniel nombre.5.david
+  charla nicho_a1 0 0 22 pared.1.daniel pared.2.david pared.3.daniel pared.4.david
+  charla nicho_a3 0 0 22 canta.1.daniel canta.2.david canta.3.daniel
   ambiente osario
   punto escombrera 0 -5 0
   cerrar nido_sale
@@ -199,7 +236,7 @@ zona osario
   llegar osario
   punto osario 0 -8 0
   cerrar escombrera_sale
-  # ESCENA: se separan, en (0, -4)
+  cita primero.muro osario 0 -4 sola
   abrir dintel_a dintel_b
   separados
     sepulturero
@@ -240,6 +277,8 @@ zona osario
         pista primero.pared
 
 zona costillar
+  compania urraca primero.cola
+  charla costillar 0 0 12 costillas.1.urraca costillas.2.daniel costillas.3.urraca
   ambiente osario
   punto reencuentro 0 -9 0
   cerrar pared_a3 pared_b3
@@ -259,6 +298,7 @@ zona costillar
   llegar nichos
 
 zona nichos
+  compania urraca primero.cola
   ambiente osario
   punto nichos 14 0 90
   cerrar nichos_entra
@@ -271,6 +311,9 @@ zona nichos
 
 # ---- 6. El archivo ----
 zona archivo
+  compania urraca primero.cola
+  charla recepcion 0 -5 7 atiende.1.daniel atiende.2.urraca atiende.3.daniel atiende.4.urraca
+  charla laberinto 0 -12 15 estantes.1.david estantes.2.daniel estantes.3.david estantes.4.daniel
   ambiente archivo
   punto recepcion 0 -8 0
   cerrar nichos_sale
@@ -316,6 +359,7 @@ zona archivo
         pista primero.sal
 
 zona lectura
+  compania urraca primero.cola
   ambiente archivo
   punto laberinto 0 21 0
   cerrar fila_a4 fila_b4
@@ -332,6 +376,8 @@ zona lectura
   llegar nombres
 
 zona nombres
+  compania urraca primero.cola
+  charla deposito 0 12 9 ventanilla.1.urraca ventanilla.2.david
   ambiente archivo
   punto nombres 0 -6 0
   cerrar lectura_sale
@@ -342,7 +388,7 @@ zona nombres
     campanero
       tarea accion nombres 10 2 primero.su_cajon 1
         pista primero.su_cajon
-  # ESCENA: lo que lee cada uno y decisión 1.1, en (0, 0)
+  cita primero.hoja nombres 0 0 sola
   pausa 20
   abrir nombres_sale
   llegar deposito
@@ -356,6 +402,11 @@ zona nombres
 
 # ---- 7. La antesala ----
 zona ventanillas
+  compania urraca primero.cola
+  charla ventanillas 0 -8 8 unidos.1.daniel unidos.2.david unidos.3.daniel
+    si vinculo 55
+  charla ventanillas 0 -8 8 distantes.1.david distantes.2.daniel distantes.3.urraca
+    si vinculo -47
   ambiente archivo
   punto ventanillas 0 -10 0
   cerrar deposito_sale
@@ -391,6 +442,8 @@ zona ventanillas
   llegar careos
 
 zona careos
+  compania urraca primero.cola
+  charla prueba 0 -21 8 prueba.1.david prueba.2.daniel prueba.3.david prueba.4.daniel
   ambiente archivo
   punto careos 4 -14 0
   cerrar careos_entra
@@ -409,6 +462,7 @@ zona careos
   llegar alguacil
 
 zona alguacil
+  compania urraca primero.cola
   ambiente archivo
   punto alguacil 0 -16 0
   cerrar alguacil_entra
@@ -420,6 +474,8 @@ zona alguacil
 
 # ---- 8. El juzgado ----
 zona juzgado
+  compania urraca primero.cola
+  charla vispera 0 -2 8 juez.1.urraca juez.2.daniel juez.3.urraca
   ambiente limbo
   punto vispera 0 -6 0
   cerrar alguacil_sale
@@ -431,5 +487,5 @@ zona juzgado
   # PELEA 20: juzgado (jefe). Las losas de los platos ya están
   pisar plato_a plato_b
     pista primero.platos
-  # ESCENA: el cierre
+  cita primero.firma juzgado 0 4
   salida juzgado 0 12

@@ -60,6 +60,9 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     static void registrar() { PaquetesEscena.receptor = new EscenaCliente(); }
 
     static boolean activa() { return cuadro != null; }
+    static int numero() { return cuadro == null ? 0 : cuadro.numero(); }
+    /** Ticks de la toma en marcha, o -1. */
+    static int llevaToma() { return cuadro == null ? -1 : t; }
 
     static void limpiar() {
         terminar();

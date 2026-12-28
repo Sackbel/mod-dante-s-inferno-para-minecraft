@@ -69,6 +69,18 @@ public final class Hondovalle {
         this.origen = origen;
     }
 
+    /** El pueblo en el sitio donde se levantó para el prólogo, para volver a él desde un círculo. */
+    public static Hondovalle otraVez(ServerLevel mundo) {
+        Hondovalle p = new Hondovalle(mundo, sitio());
+        p.construir();
+        p.fosa(false);
+        p.tumba(2);
+        return p;
+    }
+
+    /** Desde dónde se mide. */
+    public static BlockPos sitio() { return Partida.origen(Progreso.PROLOGO); }
+
     void construir() {
         terreno();
         iglesia();

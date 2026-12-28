@@ -69,7 +69,8 @@ public final class PruebasCirculos {
             Progreso p = Progreso.leer(datos(n, 0));
             Circulo c = circulo(prueba, n, id, p, List.of(el, otro));
             Automata a = new Automata(c, List.of(el, otro));
-            for (int k = 0; k < 2000 && !c.levantado(); k++) c.tick();
+            // durante una escena no se construye: la primera se juega mientras tanto
+            for (int k = 0; k < 4000 && !c.levantado(); k++) if (Escenas.activa()) a.tick(); else c.tick();
             prueba.assertTrue(c.levantado(), "todo lo que se ve queda levantado");
             int zona = -1, desde = 0, i = 0;
             for (; i < 200_000 && p.nivel() == n; i++) {

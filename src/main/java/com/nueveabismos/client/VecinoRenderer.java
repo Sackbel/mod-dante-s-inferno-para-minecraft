@@ -34,7 +34,7 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
 
     VecinoRenderer(EntityRendererProvider.Context c) {
         super(c);
-        for (Quien q : Quien.values()) modelos.put(q, new HermanoModelo("vecinos", q.name().toLowerCase(Locale.ROOT), Hermano.NINGUNO, c.getResourceManager()));
+        for (Quien q : Quien.values()) modelos.put(q, new HermanoModelo(q == Quien.DAVID || q == Quien.DANIEL ? "hermanos" : "vecinos", q.name().toLowerCase(Locale.ROOT), Hermano.NINGUNO, c.getResourceManager()));
         shadowRadius = 0.4F;
     }
 
@@ -105,9 +105,13 @@ final class VecinoRenderer extends EntityRenderer<Vecino> {
             }
             default -> { if (e.vela()) d.pose[0] = -58 * Mth.DEG_TO_RAD; }
         }
-        HermanoModelo.Hueso vela = m.hueso("vela"), baston = m.hueso("baston");
+        HermanoModelo.Hueso vela = m.hueso("vela"), baston = m.hueso("baston"), silla = m.hueso("silla");
         if (vela != null) vela.visible = e.vela();
         if (baston != null) baston.visible = p != Postura.TUMBADO;
+        if (silla != null) {
+            silla.visible = p == Postura.SENTADO;
+            silla.lugar.identity();
+        }
         c.esqueleto.resolver(d, m);
         if (vela != null) vela.seguir().rotateX(-Mth.HALF_PI * 0.35F);
         if (baston != null) {

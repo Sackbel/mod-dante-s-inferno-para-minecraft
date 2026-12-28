@@ -5,10 +5,11 @@
 
 Una orden por línea. Con «1:» o «2:» delante, solo la hace ese jugador (1 es David, 2 es Daniel); sin nada, los dos.
   espera 40              ticks (20 por segundo)
+  toma 40                hasta que otra toma de la escena, distinta de la última, lleve esos ticks en pantalla
   foto nombre            la hoja lleva debajo el nombre y los fotogramas por segundo
   mira giro altura       en grados
   pulsa key.forward 30   mantiene una tecla los ticks que se digan
-  /orden                 cualquier orden de las pruebas: /nivel, /zona, /ver, /sitio, /feria, /bajar... (prueba/EscenaPrueba.java)
+  /orden                 cualquier orden de las pruebas: /nivel, /zona, /ver, /sitio, /escena, /salta, /bajar... (prueba/EscenaPrueba.java)
 Siempre crea una partida nueva, que empieza en el prólogo: «1: /nivel 0» lleva al primer nivel de prueba.
 """
 import os, re, shutil, signal, subprocess, sys, time

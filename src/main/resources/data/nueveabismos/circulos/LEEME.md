@@ -6,7 +6,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 **Para añadir uno:** la carpeta, su línea en `circulo/Circulos.java` (el primero es el nivel 11) y, si tiene algo propio, una clase como `circulo/Feria.java`.
 **Para comprobarlo:** `python3 herramientas/probar.py PruebasCirculos` (15 s: lo levanta, lo anda, lo juega entero y vuelve a cada punto de control).
-**Para verlo:** `/nivel 11`, `/zona n` y `/sala nombre x z giro` en un guion de `ver.py`; de modelo, `herramientas/tomas/circulo.txt`; los del primero, `nivel11a.txt` y `nivel11b.txt`.
+**Para verlo:** `/nivel 11`, `/zona n` y `/sala nombre x z giro` en un guion de `ver.py`; de modelo, `herramientas/tomas/circulo.txt`; los del primero, `nivel11a.txt` y `nivel11b.txt`. Una escena: `/solas` (se juegan solas), `/escena nombre` y `/salta paso`; de modelo, `escenas11a.txt`.
 
 ## circulo.txt
 
@@ -60,6 +60,7 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `prender brasero-o-zarza` | Con una flecha |
 | `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso |
 | `java nombre datos...` | Cuando lo diga la clase |
+| `compania quien escena` | No es una orden: durante toda la zona, y desde que se vio esa escena, ese vecino va con ellos. En las peleas y separados se aparta |
 | `java feretro sala x z sala x z` | Llevar un ataúd entre los dos de un sitio al otro, sin separarse |
 | `java derrumbe sala` | El suelo de esa sala larga (sin muros) se cae detrás de ellos. Va antes de un punto nuevo |
 | `separados` | Debajo, `sepulturero` y `campanero`, cada uno con su lista; se cumple cuando acaban los dos |
@@ -68,11 +69,21 @@ Reglas de pelea para cualquier círculo (`circulo/Reglas.java`): `java leccion [
 (caen piedras), `java llamado` (todos van a por uno, por turnos) y `java tapar cuántos x z x z` (ataúdes abiertos de los que salen Rastreros hasta que los tapan).
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
+Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).
+
+Debajo de `pelea`, `hablar` o `charla`, `si` pone una condición (varias: todas): `si decisión respuesta [respuesta]`, `si visto escena`, `si vinculo 55` (al menos) o
+`si vinculo -47` (como mucho). En una pregunta de acuerdo, no entenderse deja `desacuerdo`; en las de contar, la decisión es `id/sepulturero` o `id/campanero`.
+
+## Escenas
+
+Se escriben en Java, en una clase como `circulo/JefesPrimero.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar
+o si se corta; `luz(...)` cambia la luz mientras dure. Al viajar lejos, esperar unos 30 ticks a oscuras antes de crear a nadie: ese trozo de mundo aún no está en marcha.
+Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
 
 ## Textos
 
 En `textos.txt`, `clave = español | inglés`; `herramientas/arte.py` los lleva a los idiomas (después, descartar los cambios de `textures/` y `vacio.nbt`, que solo son ruido).
-Clases: `nivel.x` y `nivel.x.sub` (títulos), `pista.x`, `faena.x`, `dialogo.x.quien`, `voz.quien`, y `zona.11.0`, `zona.11.1`... (para el menú).
+Clases: `nivel.x` y `nivel.x.sub` (títulos), `pista.x`, `faena.x`, `dialogo.x.quien`, `voz.quien`, `escena.x` (preguntas y respuestas), y `zona.11.0`, `zona.11.1`... (para el menú).
 
 ## Lo que caza el comprobador
 

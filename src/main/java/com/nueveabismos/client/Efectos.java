@@ -1303,6 +1303,9 @@ public final class Efectos {
         else if (t == ParticleTypes.FLAME || t == ParticleTypes.SMALL_FLAME) mota(Mota.LLAMA, x, y, z, vx, vy, vz, 0.8F);
         else if (t == ParticleTypes.SMOKE || t == ParticleTypes.LARGE_SMOKE) mota(Mota.HUMO, x, y, z, vx, vy, vz, 0.5F);
         else if (t == ParticleTypes.ASH || t == ParticleTypes.WHITE_ASH) mota(Mota.CENIZA, x, y, z, azar(0.02F), -0.02, azar(0.02F), 0.8F);
+        // solo las piden las escenas
+        else if (t == ParticleTypes.CLOUD) mota(Mota.ALIENTO, x, y, z, 0, 0.004, 0.02, 1);
+        else if (t == ParticleTypes.FALLING_WATER) mota(Mota.LLUVIA, x, y, z, 0.03, -0.85, 0, 1);
         // un cuerpo que se deshace
         else if (t == ParticleTypes.POOF) mota(AZAR.nextInt(3) == 0 ? Mota.LLAMA_ALMA : AZAR.nextBoolean() ? Mota.CENIZA : Mota.POLVO, x, y, z, vx, 0.02 + vy, vz, 1.2F);
         // pasos al correr y caídas

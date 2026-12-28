@@ -16,26 +16,27 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Objetos que se ven y se mueven sin ser bloques: una campana que se balancea, su soga... */
-final class Atrezo {
+public final class Atrezo {
     private Atrezo() {}
 
     /** {@code esquina}: desde el punto de giro hasta la esquina inferior del bloque, ya a su tamaño. */
-    static Display bloque(ServerLevel mundo, Vec3 donde, BlockState s, Vector3f esquina, Vector3f talla) {
+    public static Display bloque(ServerLevel mundo, Vec3 donde, BlockState s, Vector3f esquina, Vector3f talla) {
         CompoundTag t = new CompoundTag();
         t.put("block_state", NbtUtils.writeBlockState(s));
         return crear(EntityType.BLOCK_DISPLAY, mundo, donde, t, esquina, new Quaternionf(), talla);
     }
 
-    static Display objeto(ServerLevel mundo, Vec3 donde, ItemStack que, Quaternionf giro, float talla) {
+    public static Display objeto(ServerLevel mundo, Vec3 donde, ItemStack que, Quaternionf giro, float talla) {
         CompoundTag t = new CompoundTag();
         t.put("item", que.save(mundo.registryAccess()));
         return crear(EntityType.ITEM_DISPLAY, mundo, donde, t, new Vector3f(), giro, new Vector3f(talla));
     }
 
-    static Display letrero(ServerLevel mundo, Vec3 donde, Component texto, float giro, float talla, int color) {
+    public static Display letrero(ServerLevel mundo, Vec3 donde, Component texto, float giro, float talla, int color) {
         CompoundTag t = new CompoundTag();
         t.putString("text", Component.Serializer.toJson(texto.copy().withColor(color), mundo.registryAccess()));
         t.putInt("background", 0);
+        t.putInt("line_width", 2000);
         CompoundTag luz = new CompoundTag();
         luz.putInt("block", 13);
         luz.putInt("sky", 0);
@@ -55,7 +56,7 @@ final class Atrezo {
     }
 
     /** Pasa a esa forma poco a poco. */
-    static void mover(Display d, Vector3f mueve, Quaternionf giro, Vector3f talla, int ticks) {
+    public static void mover(Display d, Vector3f mueve, Quaternionf giro, Vector3f talla, int ticks) {
         CompoundTag t = new CompoundTag();
         t.put("transformation", transformacion(mueve, giro, talla));
         t.putInt("interpolation_duration", ticks);

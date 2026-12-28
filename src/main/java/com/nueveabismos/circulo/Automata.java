@@ -17,6 +17,10 @@ public final class Automata {
     private int reloj, pulsado = -9;
     /** Enemigos que han salido, y los más que ha habido a la vez. */
     public int enemigos, vivos;
+    /** Lo que responden Daniel y David a cada pregunta. */
+    public int deDaniel, deDavid;
+    /** Se salta las escenas que ya se han visto. */
+    public boolean salta = true;
 
     public Automata(Circulo c, List<ServerPlayer> todos) {
         this.c = c;
@@ -50,7 +54,8 @@ public final class Automata {
         int n = Escenas.marcha().numero();
         for (ServerPlayer j : todos) {
             Escenas.latido(j);
-            if (n != pulsado && Escenas.activa()) Escenas.pulsar(j, n, Boton.ACCION, true);
+            if (n != pulsado) Escenas.votar(j, n, Hermano.de(j) == Hermano.SEPULTURERO ? deDaniel : deDavid);
+            if (n != pulsado && Escenas.activa() && (salta || !Escenas.marcha().cuadro(Hermano.de(j)).teclas().isEmpty())) Escenas.pulsar(j, n, Boton.ACCION, true);
         }
         pulsado = n;
         Escenas.tick();

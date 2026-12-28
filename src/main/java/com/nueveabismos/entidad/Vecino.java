@@ -17,7 +17,10 @@ import net.minecraft.world.phys.Vec3;
 public class Vecino extends Mob {
     public enum Quien {
         BELTRAN(1), SANCHA(0.97F), GIL(1), MENCIA(0.96F), VIEJO1(0.94F), VIEJO2(0.95F), HOMBRE(1.03F), MUJER(0.96F),
-        INES(0.64F), NINO(0.6F), NINA(0.55F), PERRO(1);
+        INES(0.64F), NINO(0.6F), NINA(0.55F), PERRO(1),
+        /** Los dos hermanos, cuando una escena necesita a uno donde no está su jugador. */
+        DAVID(1), DANIEL(1),
+        URRACA(0.93F), NADIE(1.02F);
         static final Quien[] TODOS = values();
         public final float escala;
         Quien(float escala) { this.escala = escala; }
@@ -33,6 +36,7 @@ public class Vecino extends Mob {
     private final Deque<Vec3> camino = new ArrayDeque<>();
     private double paso = 0.12;
     private Entity mira;
+    private java.util.UUID soloPara;
 
     public Vecino(EntityType<? extends Vecino> tipo, Level mundo) {
         super(tipo, mundo);
@@ -55,6 +59,14 @@ public class Vecino extends Mob {
     public void postura(Postura p) { entityData.set(POSTURA, (byte) p.ordinal()); }
     public boolean vela() { return entityData.get(VELA); }
     public void vela(boolean si) { entityData.set(VELA, si); }
+
+    /** Los demás no lo ven: ni siquiera se les dice que existe. */
+    public Vecino soloPara(net.minecraft.world.entity.player.Player j) {
+        soloPara = j.getUUID();
+        return this;
+    }
+
+    @Override public boolean broadcastToPlayer(net.minecraft.server.level.ServerPlayer j) { return soloPara == null || soloPara.equals(j.getUUID()); }
 
     /** Echa a andar por esos puntos; al acabar se queda allí. */
     public void andar(double paso, Vec3... puntos) {
@@ -104,7 +116,7 @@ public class Vecino extends Mob {
     @Override public boolean hurt(DamageSource s, float d) { return false; }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
-    @Override public boolean canBeCollidedWith() { return quien() != Quien.PERRO && postura() != Postura.TUMBADO; }
+    @Override public boolean canBeCollidedWith() { return quien().ordinal() < Quien.PERRO.ordinal() && postura() != Postura.TUMBADO; }
     @Override public boolean isPickable() { return false; }
     @Override public boolean removeWhenFarAway(double d) { return false; }
     @Override public boolean shouldShowName() { return false; }

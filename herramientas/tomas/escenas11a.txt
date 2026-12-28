@@ -1,0 +1,63 @@
+# Nivel 11: escenas del recorrido, jugadas solas y pasando deprisa lo que no se mira.
+1: /nivel 11
+espera 100
+1: /solas
+mira 0 8
+1: /escena primero.llegada
+espera 30
+1: /salta 2
+espera 6
+toma 40
+foto ll2
+1: /salta 5
+espera 6
+toma 40
+foto ll5
+1: /escena primero.cola
+espera 30
+1: /salta 0
+espera 6
+toma 50
+foto co0
+1: /salta 7
+espera 6
+toma 40
+foto co7
+1: /salta 14
+espera 6
+toma 34
+foto co14
+1: /escena primero.rodrigo
+espera 30
+1: /salta 3
+espera 6
+toma 40
+foto ro3
+1: /salta 4
+espera 6
+toma 30
+foto ro4
+1: /salta 5
+espera 6
+toma 20
+foto ro5
+1: /escena primero.muro
+espera 30
+1: /salta 1
+espera 6
+toma 30
+foto mu1
+1: /escena primero.hoja
+espera 30
+1: /salta 0
+espera 6
+toma 34
+foto ho0
+1: /salta 1
+espera 6
+toma 60
+foto ho1
+1: /salta 2
+espera 6
+toma 40
+foto ho2

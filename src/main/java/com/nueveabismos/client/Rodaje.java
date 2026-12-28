@@ -27,7 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class Rodaje {
     private static final String GUION = System.getProperty("nueveabismos.tomas");
     private static List<String> lineas;
-    private static int yo, linea, espera = 60, suelta;
+    private static int yo, linea, espera = 60, suelta, toma = -1, retratada;
     private static boolean entrando, empezado, hecho;
     private static KeyMapping pulsada;
     private static Path carpeta;
@@ -67,7 +67,12 @@ final class Rodaje {
         }
         if (suelta > 0 && --suelta == 0) pulsada.setDown(false);
         if (espera > 0) espera--;
-        while (espera == 0 && !hecho) {
+        if (toma >= 0 && espera == 0) {
+            if (EscenaCliente.llevaToma() < toma || EscenaCliente.numero() == retratada) return;
+            toma = -1;
+            retratada = EscenaCliente.numero();
+        }
+        while (espera == 0 && toma < 0 && !hecho) {
             if (linea == lineas.size()) {
                 hecho = true;
                 mc.stop();
@@ -101,6 +106,7 @@ final class Rodaje {
         String[] p = l.split("\\s+");
         switch (p[0]) {
             case "espera" -> espera = Integer.parseInt(p[1]);
+            case "toma" -> toma = Integer.parseInt(p[1]);
             case "mira" -> {
                 mc.player.setYRot(Float.parseFloat(p[1]));
                 mc.player.setXRot(Float.parseFloat(p[2]));

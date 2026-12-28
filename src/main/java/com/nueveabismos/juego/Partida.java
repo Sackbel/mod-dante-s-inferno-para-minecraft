@@ -113,10 +113,12 @@ public final class Partida {
         abrirNivel(mundo);
     }
 
+    static BlockPos origen(int nivel) { return ORIGEN.east(SEPARACION * nivel); }
+
     private static void abrirNivel(ServerLevel mundo) {
         MinecraftServer s = mundo.getServer();
         Progreso p = Progreso.de(mundo);
-        BlockPos origen = ORIGEN.east(SEPARACION * p.nivel());
+        BlockPos origen = origen(p.nivel());
         nivel = switch (p.nivel()) {
             case Progreso.PROLOGO -> new Prologo(mundo, origen, p, () -> activos(s));
             case 0 -> new Nivel(mundo, origen, p, () -> activos(s));

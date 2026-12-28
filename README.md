@@ -7,12 +7,12 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.20.0 (fase 5, primer círculo: los dos combates especiales)
+## Contenido de la versión 0.21.0 (fase 5, primer círculo: escenas y conversaciones)
 
-- **Los dos combates especiales del primer círculo**, cada uno con sus propias reglas. A mitad de la pelea cambian, y ninguno se gana si cada hermano va por su lado.
-- **Acaban con una escena de botones:** si se falla, duele, y hay que volver a la carga hasta que reaparezca el aviso.
-- **Barra de vida arriba** para los enemigos más importantes.
-- Al primer círculo le faltan las escenas y el jefe, que van en las próximas versiones.
+- **Seis escenas nuevas en el primer círculo,** de la llegada al cierre. Los dos las ven a la vez, aunque no siempre lo mismo.
+- **Decisiones que cuentan:** unas se toman entre los dos y otras cada uno en secreto. Se guardan, y alguna cambia lo que viene después.
+- **Conversaciones por el camino:** cerca de veinte, que saltan al pasar. Si las corta una pelea, se retoman al acabar.
+- Al primer círculo solo le falta el jefe.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -65,7 +65,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.20.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.21.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -103,6 +103,7 @@ python3 herramientas/arte.py src/main/resources    # todo menos las armas, los h
 python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
 python3 herramientas/menu.py src/main/resources    # menú de inicio; necesita las armas ya hechas
 python3 herramientas/interfaz.py src/main/resources   # árbol, altar e interfaz de combate
+python3 herramientas/hojas.py                    # láminas que se leen en las escenas (destripa)
 python3 herramientas/efectos.py src/main/resources   # la textura de todos los efectos
 ```
 

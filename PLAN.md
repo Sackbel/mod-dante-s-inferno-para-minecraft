@@ -205,7 +205,7 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
    - Lo único de cada círculo (mecánicas propias, jefe, momentos clave) sigue siendo Java, enganchado por nombre con `Ganchos`.
    - `PruebasCirculos` vale para cualquiera que se añada: se anda, se juega entero y se vuelve a cada punto de control.
 2. **Primer círculo**, en varias entregas: escenario y recorrido (hecho en la 0.18.0); peleas (hecho en la 0.19.0: 124 ligeros,
-   22 élites y 15 pesados, sin contar jefes menores); jefes menores (hecho en la 0.20.0); escenas y conversaciones; jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
+   22 élites y 15 pesados, sin contar jefes menores); jefes menores (hecho en la 0.20.0); escenas y conversaciones (hecho en la 0.21.0); jefe; repaso. El orden y lo hecho están en [ESTADO.md](ESTADO.md).
 
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 

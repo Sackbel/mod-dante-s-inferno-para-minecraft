@@ -21,7 +21,7 @@ import net.minecraft.world.entity.EntityType;
  * {@code donde}: suelo de ese sitio, relativo al origen. {@code n}: veces, ticks o radio, según el tipo.
  */
 record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, List<String> claves, int n, Boton boton,
-             List<Oleada> oleadas, List<Orden> sepulturero, List<Orden> campanero, Map<Hermano, String> pistas) {
+             List<Oleada> oleadas, List<Orden> sepulturero, List<Orden> campanero, Map<Hermano, String> pistas, Condicion si) {
     enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, CITA, JAVA, SEPARADOS, SALIDA }
 
     /** {@code donde}: null si se busca sitio al salir. */
@@ -47,7 +47,14 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
             throw n.fallo("«" + n.clave() + "» es cosa de los dos: no puede ir en la parte de uno");
         Map<Hermano, String> pistas = new EnumMap<>(Hermano.class);
         List<Nodo> resto = new ArrayList<>();
+        Condicion si = Condicion.SIEMPRE;
         for (Nodo h : n.hijos()) {
+            if (h.clave().equals("si")) {
+                // de lo demás depende el camino: saltárselo podría dejarlos encerrados
+                if (t != Tipo.HABLAR && t != Tipo.PELEA) throw h.fallo("solo «hablar» y «pelea» pueden llevar «si»");
+                si = Condicion.leer(h);
+                continue;
+            }
             if (!h.clave().equals("pista")) {
                 resto.add(h);
                 continue;
@@ -184,7 +191,7 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
                 n.hasta(4);
             }
         }
-        return new Orden(t, n, sala, donde, nombre, claves, num, boton, oleadas, a, b, pistas);
+        return new Orden(t, n, sala, donde, nombre, claves, num, boton, oleadas, a, b, pistas, si);
     }
 
     private static String despues(Nodo n, String palabra) {

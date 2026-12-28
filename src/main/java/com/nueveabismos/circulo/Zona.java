@@ -7,7 +7,9 @@ import net.minecraft.core.BlockPos;
 /** De un punto de control al siguiente. */
 final class Zona {
     /** Conversación que salta al pasar los dos cerca, sin parar a nadie. */
-    record Charla(BlockPos donde, int radio, List<String> frases) {}
+    record Charla(BlockPos donde, int radio, List<String> frases, List<Condicion> si) {}
+    /** Quien va con ellos, y la escena desde la que lo hace. */
+    record Compania(com.nueveabismos.entidad.Vecino.Quien quien, String desde) {}
 
     final Nodo nodo;
     final String id;
@@ -18,6 +20,8 @@ final class Zona {
     final com.nueveabismos.juego.Ambiente ambiente;
     final List<Orden> ordenes;
     final List<Charla> charlas = new ArrayList<>();
+
+    Compania compania;
 
     private Zona(Nodo nodo, BlockPos punto, int giro, boolean segundas, com.nueveabismos.juego.Ambiente ambiente, List<Orden> ordenes) {
         this.ambiente = ambiente;
@@ -39,15 +43,30 @@ final class Zona {
             ambiente = Obra.ambiente(h);
             pasos.remove(h);
         }
+        Compania compania = null;
+        for (Nodo h : List.copyOf(pasos)) if (h.clave().equals("compania")) {
+            // compania quien escena
+            h.sinHijos().hasta(3);
+            try {
+                compania = new Compania(com.nueveabismos.entidad.Vecino.Quien.valueOf(h.palabra(1, "quién").toUpperCase(java.util.Locale.ROOT)), h.palabra(2, "desde qué escena"));
+            } catch (IllegalArgumentException e) { throw h.fallo("no hay ningún vecino «" + h.palabras().get(1) + "»"); }
+            pasos.remove(h);
+        }
         List<Orden> l = Orden.leer(o, pasos, null);
         if (l.size() < 2 || l.get(0).tipo() != Orden.Tipo.PUNTO) throw n.fallo("una zona empieza por «punto» y sigue con lo que hay que hacer");
         Zona z = new Zona(n, l.get(0).donde(), l.get(0).n(), n.tiene("segundas"), ambiente, l.subList(1, l.size()));
+        z.compania = compania;
         for (Nodo c : charlas) {
             // charla sala x z radio frases...
-            Sala s = o.sala(c.sinHijos(), 1);
+            Sala s = o.sala(c, 1);
+            List<Condicion> si = new ArrayList<>();
+            for (Nodo h : c.hijos()) {
+                if (!h.clave().equals("si")) throw h.fallo("una charla solo lleva «si» debajo");
+                si.add(Condicion.leer(h));
+            }
             c.palabra(5, "frase");
             for (String f : c.desde(5)) if (!com.nueveabismos.escena.Lectura.existe(f)) throw c.fallo("no existe el diálogo «" + f + "»");
-            z.charlas.add(new Charla(Orden.suelo(o, s, c, 2), c.numero(4, "radio"), c.desde(5)));
+            z.charlas.add(new Charla(Orden.suelo(o, s, c, 2), c.numero(4, "radio"), c.desde(5), si));
         }
         return z;
     }

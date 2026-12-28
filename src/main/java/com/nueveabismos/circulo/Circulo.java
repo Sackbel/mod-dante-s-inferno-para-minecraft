@@ -16,7 +16,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -116,8 +115,13 @@ public final class Circulo extends Mapa {
     private final Map<Hermano, Vec3> puntos = new EnumMap<>(Hermano.class);
     private final Map<Hermano, Float> giros = new EnumMap<>(Hermano.class);
     private final Map<UUID, Double> pisado = new HashMap<>();
-    private final Set<String> oidas = new HashSet<>();
     private Hilo principal;
+    private final Compania compania = new Compania();
+    /** Lo que saca una escena, y la luz que pone: dura lo que ella. */
+    private final List<Entity> utileria = new ArrayList<>();
+    private Ambiente luz;
+    /** Solo para las pruebas: la pelea se juega aunque lo decidido diga que no. */
+    private boolean forzada;
 
     public Circulo(ServerLevel mundo, BlockPos origen, Progreso progreso, Supplier<List<ServerPlayer>> jugadores, Obra obra) {
         super(mundo, origen.atY(obra.altura), progreso, jugadores);
@@ -144,6 +148,25 @@ public final class Circulo extends Mapa {
         Sala s = obra.salas.get(sala);
         return local(s.x + x + 0.5, s.y + 1 + alto, s.z + z + 0.5);
     }
+    /** Lo quita el círculo al acabar la escena o si se corta. */
+    public <T extends Entity> T utileria(T e) {
+        utileria.add(e);
+        return e;
+    }
+    public Compania compania() { return compania; }
+    /** La luz de la escena en marcha; null, la de la zona. */
+    public void luz(Ambiente a) { luz = a; }
+    /** Antes de llevar a los dos a otra parte: que haya suelo. */
+    public void levantarCerca(String sala) {
+        Sala s = obra.salas.get(sala);
+        levantarCerca(new BlockPos(s.x, s.y, s.z));
+    }
+    private void recoger() {
+        utileria.forEach(Entity::discard);
+        utileria.clear();
+        luz = null;
+    }
+
     public void abrir(String puerta) { mover(obra.puertas.get(puerta), true, true); }
     public void cerrar(String puerta) { mover(obra.puertas.get(puerta), false, true); }
     public boolean abierta(String puerta) { return abiertas.get(puerta); }
@@ -155,7 +178,7 @@ public final class Circulo extends Mapa {
 
     // --- Lo que pregunta la partida ------------------------------------------------------------
 
-    @Override public Ambiente ambiente() { return zonaActual().ambiente; }
+    @Override public Ambiente ambiente() { return luz != null ? luz : zonaActual().ambiente; }
     @Override public boolean segundasArmas() { return zonaActual().segundas; }
     @Override protected int inicio(int zona) { return obra.zonas.get(zona).punto.getZ(); }
     @Override public Vec3 puntoDeControl(int lado) { return alLado(centro(zonaActual().punto), zonaActual().giro, lado * 0.9); }
@@ -270,6 +293,9 @@ public final class Circulo extends Mapa {
     public void reiniciarZona() {
         principal.soltar();
         limpiarPelea();
+        recoger();
+        compania.quitar();
+        forzada = false;
         principal = new Hilo(zonaActual().ordenes, null);
         tendidos.clear();
         repiten.clear();
@@ -292,6 +318,8 @@ public final class Circulo extends Mapa {
         puentes();
         if (reloj % 10 == 0) charlas(todos);
         if (!juntos(todos)) return;
+        var quien = zonaActual().compania;
+        compania.seguir(this, quien != null && progreso.vista(quien.desde()) && principal.a == null ? quien.quien() : null, todos);
         principal.tick(todos);
         if (!principal.acabado() || zona() + 1 >= obra.zonas.size()) return;
         avanzar(zona() + 1, todos, null);
@@ -318,8 +346,8 @@ public final class Circulo extends Mapa {
         if (!voces.calladas()) return;
         for (Zona.Charla c : zonaActual().charlas) {
             Vec3 p = centro(c.donde());
-            if (oidas.contains(c.frases().get(0)) || !todos.stream().allMatch(j -> j.position().distanceTo(p) <= c.radio())) continue;
-            oidas.add(c.frases().get(0));
+            if (progreso.vista("charla." + c.frases().get(0)) || !c.si().stream().allMatch(s -> s.vale(progreso)) || !todos.stream().allMatch(j -> j.position().distanceTo(p) <= c.radio())) continue;
+            progreso.oir("charla." + c.frases().get(0));
             hablar(c.frases().toArray(String[]::new));
             return;
         }
@@ -328,6 +356,11 @@ public final class Circulo extends Mapa {
     // --- Órdenes ---------------------------------------------------------------------------
 
     private void empezar(Orden o, Hilo h, List<ServerPlayer> todos) {
+        if (!forzada && !o.si().vale(progreso)) {
+            h.hecha = true;
+            return;
+        }
+        forzada = false;
         switch (o.tipo()) {
             case TITULO -> titulo(todos, o.nombre());
             case HABLAR -> hablar(o.claves().toArray(String[]::new));
@@ -349,7 +382,10 @@ public final class Circulo extends Mapa {
             case TOCAR -> { if (o.claves().get(1) != null) repiten.put(obra.campanas.get(o.nombre()), o); }
             case CITA -> {
                 var escena = Ganchos.escena(o.nodo(), o.nombre());
-                Cita c = Cita.en(centro(o.donde()), () -> escena.apply(this), () -> h.hecha = true);
+                Cita c = Cita.en(centro(o.donde()), () -> escena.apply(this), () -> {
+                    recoger();
+                    h.hecha = true;
+                });
                 citar(o.n() == 1 ? c.sinAviso() : c);
             }
             case JAVA -> h.accion = accion(o, o.claves());
@@ -494,6 +530,7 @@ public final class Circulo extends Mapa {
 
     @Override protected void durantePelea(List<ServerPlayer> todos) {
         seguirObra(todos);
+        compania.apartar(this, todos);
         if (principal.accion != null) principal.accion.tick(this, todos);
     }
 
@@ -522,6 +559,27 @@ public final class Circulo extends Mapa {
         return -1;
     }
 
+    /** Zona en la que se cita para esa escena, o -1. */
+    public int zonaDeCita(String escena) {
+        for (int z = 0; z < obra.zonas.size(); z++) if (cita(z, escena) >= 0) return z;
+        return -1;
+    }
+
+    private int cita(int zona, String escena) {
+        List<Orden> l = obra.zonas.get(zona).ordenes;
+        for (int i = 0; i < l.size(); i++) if (l.get(i).tipo() == Orden.Tipo.CITA && l.get(i).nombre().equals(escena)) return i;
+        return -1;
+    }
+
+    /** Se salta lo que haya antes de esa cita de la zona actual, y dice dónde es. */
+    public Vec3 saltarACita(String escena) {
+        principal.soltar();
+        principal.empezada = principal.hecha = false;
+        principal.i = cita(zona(), escena);
+        levantarCerca(principal.actual().donde());
+        return centro(principal.actual().donde());
+    }
+
     private int pelea(int zona, String sala) {
         List<Orden> l = obra.zonas.get(zona).ordenes;
         for (int i = 0; i < l.size(); i++) if (l.get(i).tipo() == Orden.Tipo.PELEA && l.get(i).sala().id.equals(sala)) return i;
@@ -533,6 +591,7 @@ public final class Circulo extends Mapa {
         principal.soltar();
         principal.empezada = principal.hecha = false;
         principal.i = pelea(zona(), sala);
+        forzada = true;
     }
 
     /** Lo que tiene que hacer ahora ese hermano, o null si ya ha acabado lo suyo. */

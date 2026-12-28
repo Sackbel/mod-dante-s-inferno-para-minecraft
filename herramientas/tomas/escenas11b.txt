@@ -1,0 +1,47 @@
+# Nivel 11: la escena que lo cierra.
+1: /nivel 11
+espera 100
+1: /solas
+mira 0 8
+1: /escena primero.firma
+espera 30
+1: /salta 1
+espera 6
+toma 90
+foto fi1
+1: /salta 3
+espera 6
+toma 30
+foto fi3
+1: /salta 7
+espera 6
+toma 90
+foto fi7
+1: /salta 9
+espera 6
+toma 20
+foto fi9
+1: /salta 12
+espera 6
+toma 30
+foto fi12
+1: /salta 13
+espera 6
+toma 60
+foto fi13
+1: /salta 15
+espera 6
+toma 40
+foto fi15
+1: /salta 17
+espera 6
+toma 24
+foto fi17
+1: /salta 26
+espera 6
+toma 14
+foto fi26
+1: /salta 27
+espera 6
+toma 8
+foto fi27
