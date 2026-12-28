@@ -214,7 +214,7 @@ async function lapidario(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,15,0]),[0
  caja(c,[0,8.7,.6],[9,1.2,8.6],M.piedraO);caja(c,[-2.6,9.5,.6],[3.6,1,5],M.musgo);
  // velas derretidas
  const vela=(b,x,y,z,w,h)=>{const v=gr(b,[x,y,z]);caja(v,[0,h/2,0],[w,h,w],M.cera);caja(v,[0,.4,0],[w+1.3,1,w+1.1],M.cera);caja(v,[w*.45,h*.55,w*.3],[.8,h*.7,.8],M.cera);caja(v,[-w*.4,h*.66,w*.42],[.7,h*.45,.7],M.cera);
-  caja(v,[0,h+.4,0],[.3,.9,.3],M.hilo);const f=hs(v,`llama${x}_${z}`,[0,h+.8,0]);caja(f,[0,.8,0],[1.05,1.7,1.05],M.llama);caja(f,[0,.55,0],[.7,1,1.12],M.nucleo);caja(f,[0,2,0],[.5,.9,.5],M.brasa)};
+  caja(v,[0,h+.4,0],[.3,.9,.3],M.hilo);const f=hs(v,`llama${b.name}${x}_${z}`,[0,h+.8,0]);caja(f,[0,.8,0],[1.05,1.7,1.05],M.llama);caja(f,[0,.55,0],[.7,1,1.12],M.nucleo);caja(f,[0,2,0],[.5,.9,.5],M.brasa)};
  for(const s of[-1,1]){const h=hs(B,'hombro'+(s<0?'D':'I'),[s*12,33.6,0]);caja(h,[0,0,0],[9,3.4,11],M.piedraO,{r:[0,0,-s*.12]});caja(h,[0,2,0],[8,1,9.6],M.cera,{r:[0,0,-s*.12]});
   (s<0?[[-2,1.4,2.2,5.6],[1.8,2.6,1.8,3.2],[.4,-2.2,2.4,7.4],[-2.6,-2.6,1.7,3.4]]:[[-1.6,2.4,2.4,6.8],[2.2,1.2,1.8,3.6],[-1,-1.8,1.8,4.4],[2,-2.8,2.2,5.6]]).forEach(([x,z,w,l])=>vela(h,x,2.1,z,w,l));
   [[-3.2,3.2,1.6],[-1.7,6,1],[.4,3.6,2.4],[2.4,7,1.2],[3.7,2.8,1]].forEach(([x,l,w])=>caja(h,[x,1.9-l/2,5.75],[w,l,.9],M.cera));[[-2.6,5],[0,3.4],[2.4,6]].forEach(([z,l])=>caja(h,[s*4.75,1.4-l/2,z],[.9,l,1.3],M.cera));[[-2,4.6],[1.6,3]].forEach(([x,l])=>caja(h,[x,1.8-l/2,-5.8],[1.4,l,.8],M.cera));
@@ -226,8 +226,8 @@ async function lapidario(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,15,0]),[0
  const[ai]=brazo(1,[-.22,0,.16],[-.34,0,-.1]),[ad,md]=brazo(-1,[-.3,0,-.02],[-.55,0,0]);
  cadena(hs(ai,'cadenaI',[4.9,-6.4,0],[.4,0,-.06]),[0,0,0],[0,-9,0]);
  // la lápida, de pie delante de la mano derecha: origen en el asa
- const L=hs(md,'lapida',[0,-3,0]);
- {g.updateMatrixWorld(true);const q=new T.Matrix4().compose(new T.Vector3().setFromMatrixPosition(md.matrixWorld).setY(18.4).add(new T.Vector3(-1.5,0,8.2)),new T.Quaternion().setFromEuler(new T.Euler(-.07,.12,.02)),new T.Vector3(1,1,1)),m=md.matrixWorld.clone().invert().multiply(q);m.decompose(L.position,L.quaternion,L.scale)}
+ const LB=hs(md,'lapida',[0,-3,0]),L=quieto?gr(LB,[0,-1,6.8]):LB;
+ if(!quieto){g.updateMatrixWorld(true);const q=new T.Matrix4().compose(new T.Vector3().setFromMatrixPosition(md.matrixWorld).setY(18.4).add(new T.Vector3(-1.5,0,8.2)),new T.Quaternion().setFromEuler(new T.Euler(-.07,.12,.02)),new T.Vector3(1,1,1)),m=md.matrixWorld.clone().invert().multiply(q);m.decompose(L.position,L.quaternion,L.scale)}
  const tallada=(f,a,b)=>{const R='#3f403e',N='#a9a89f',O='#565753';
   f(R,2,2,a-4,1);f(R,2,b-4,a-4,1);f(R,2,2,1,b-6);f(R,a-3,2,1,b-6);
   // restos de letras en los bordes del nombre
@@ -242,11 +242,13 @@ async function lapidario(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,15,0]),[0
  caja(L,[0,8.9,0],[15,1.9,3.8],M.piedra);caja(L,[0,10.6,0],[11,1.6,3.8],M.piedra);caja(L,[-.4,11.9,0],[6,1.1,3.8],M.piedra);caja(L,[0,-17.3,0],[20,2,5.6],M.piedraO,{barro:1});
  caja(L,[0,8.1,2.2],[1.3,5.4,.9],M.piedraO);caja(L,[0,8.9,2.25],[4,1.3,.9],M.piedraO); // cruz en relieve
  [[-6.6,10,0,3.6,.9,4.2],[4,11.7,0,3.4,.9,4.3],[8.8,3,0,.9,5,4.2],[-8.9,-9,0,.9,8,4.3],[6.4,-15.4,2.3,5.4,3,.8],[-6,-16,2.4,6,1.8,.8]].forEach(([x,y,z,w,h,d],i)=>caja(L,[x,y,z],[w,h,d],M.musgo,{f:i}));
- caja(L,[0,1,-2.4],[8,1.5,1.2],M.oxido);for(const s of[-1,1])caja(L,[s*3.6,0,-2.6],[1.3,3.6,1.8],M.oxido);
+ caja(L,[0,1,quieto?-6.8:-2.4],[8,1.5,1.2],M.oxido);for(const s of[-1,1])caja(L,[s*3.6,quieto?1:0,quieto?-4.6:-2.6],[1.3,quieto?1.5:3.6,quieto?5.6:1.8],M.oxido);
  // cadena que la abraza por debajo del nombre
  cadena(L,[-9.3,-11.4,2.6],[9.3,-7.6,2.6]);cadena(L,[-9.3,-11.4,-2.6],[9.3,-7.6,-2.6]);for(const[x,y]of[[-9.5,-11.4],[9.5,-7.6]])caja(L,[x,y,0],[1.1,1.5,5.4],M.oxido);
  for(const[x,y]of[[-7.4,-11],[7.4,-8]])caja(L,[x,y,2.9],[2.2,2.2,1.5],M.hierro,{r:[0,0,.3]});
- if(!quieto){ // tramo libre de la cadena, de la lápida a la cintura; en el juego lo calculará la animación
+ if(quieto){hs(L,'anclaA',[9.6,-7.6,0]);hs(B,'anclaB',[-7,19,8]);
+  for(let i=0;i<9;i++){const e=hs(g,'tramo'+i,[0,0,0]);if(i%2)caja(e,[0,0,0],[.75,2.7,1.9],M.oxido);else{for(const s of[-1,1]){caja(e,[s*.72,0,0],[.65,2.7,.8],M.oxido);caja(e,[0,s*1.03,0],[.9,.65,.8],M.oxido)}}}}
+ else{ // tramo libre de la cadena, de la lápida a la cintura; en el juego lo calculará la animación
   g.updateMatrixWorld(true);const a=L.localToWorld(new T.Vector3(9.6,-7.6,0)),b=B.localToWorld(new T.Vector3(-7,19,8));cadena(g,a.toArray(),b.toArray(),3)}
  return g}
 
@@ -270,15 +272,18 @@ else{const f=V=='david'?david:daniel,s=escena(V=='david'),g=await f();s.add(g);c
  g.rotation.y=Math.PI;vista(s,38*u,35*u,[-x0-20,25,82],[-x0-1,20.5,0],37);g.rotation.y=0;
  const X=V=='david'?[17,32,56]:[7,31,V=='daniel'?34:30];vista(s,73*u,27*u,X,V=='david'?[0,28.5,0]:[0,27.6,0],V=='david'?30:28,0,V=='daniel'?H/2:H);
  if(V=='daniel'){const s2=escena(false),q=await daniel(true);s2.add(q);vista(s2,73*u,27*u,X,[0,27.6,0],28,H/2,H/2)}}
-window.exportar=async nombre=>{quieto=true;sem=7;const g=await(nombre=='david'?david:daniel)();quieto=false;g.updateMatrixWorld(true);
- const L=256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
+window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario})[nombre]();quieto=false;g.updateMatrixWorld(true);
+ const enemigo=nombre!='david'&&nombre!='daniel',L=nombre=='lapidario'?512:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
  g.traverse(o=>{if(o.name)hu.push(o)});const de=o=>{while(o&&!o.name)o=o.parent;return o};
+ const piezas=[];if(enemigo)g.traverse(o=>{if(o.isMesh&&o.material.every(q=>q.visible&&!q.alphaTest)){const{width:a,height:b,depth:c}=o.geometry.parameters;piezas.push({o,h:de(o),i:o.matrixWorld.clone().invert(),t:[a/2,b/2,c/2]})}});
+ const oculta=(o,h,k)=>{const P=o.geometry.attributes.position,e=[0,1,2,3].map(j=>new T.Vector3().fromBufferAttribute(P,k*4+j).applyMatrix4(o.matrixWorld));
+  return piezas.some(q=>q.o!=o&&q.h==h&&e.every(v=>{const w=v.clone().applyMatrix4(q.i);return Math.abs(w.x)<q.t[0]-.01&&Math.abs(w.y)<q.t[1]-.01&&Math.abs(w.z)<q.t[2]-.01}))};
  g.traverse(o=>{if(!o.isMesh)return;const h=de(o),m=h.matrixWorld.clone().invert().multiply(o.matrixWorld),nm=new T.Matrix3().getNormalMatrix(m),P=o.geometry.attributes.position,U=o.geometry.attributes.uv,N=o.geometry.attributes.normal;
-  o.material.forEach((q,i)=>{if(!q.visible)return;const c=q.map.image;caras.push({h:hu.indexOf(h),c,n:new T.Vector3().fromBufferAttribute(N,i*4).applyMatrix3(nm).normalize().toArray(),
+  o.material.forEach((q,i)=>{if(!q.visible||enemigo&&oculta(o,h,i))return;const c=q.map.image;caras.push({h:hu.indexOf(h),luz:!!q.isMeshBasicMaterial,c,n:new T.Vector3().fromBufferAttribute(N,i*4).applyMatrix3(nm).normalize().toArray(),
    v:[0,2,3,1].map(k=>[...new T.Vector3().fromBufferAttribute(P,i*4+k).applyMatrix4(m).toArray(),U.getX(i*4+k),1-U.getY(i*4+k)])})})});
  let px=0,py=0,alto=0;for(const f of[...caras].sort((a,b)=>b.c.height-a.c.height||b.c.width-a.c.width)){const{width:w,height:h}=f.c;if(px+w>L){px=0;py+=alto;alto=0}alto=Math.max(alto,h);if(py+h>L)throw Error('no cabe');
   x.drawImage(f.c,px,py);for(const v of f.v){v[3]=(px+v[3]*w)/L;v[4]=(py+v[4]*h)/L}px+=w}
  return{png:hoja.toDataURL(),uso:py+alto,huesos:hu.map((o,i)=>{const p=de(o.parent),m=p?p.matrixWorld.clone().invert().multiply(o.matrixWorld):o.matrixWorld;return{nombre:o.name,padre:p?hu.indexOf(p):-1,p:new T.Vector3().setFromMatrixPosition(m).toArray(),
-  caras:caras.filter(f=>f.h==i).map(f=>[...f.n,...f.v.flat()])}})}};
+  caras:caras.filter(f=>f.h==i&&!f.luz).map(f=>[...f.n,...f.v.flat()]),luces:caras.filter(f=>f.h==i&&f.luz).map(f=>[...f.n,...f.v.flat()])}})}};
 document.title='listo';
 </script>

@@ -57,7 +57,7 @@ Sinopsis aprobada:
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
 | – | Guion completo de la historia | Hecho, en `GUION.md` |
-| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.10.0) |
+| 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.11.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
 | 15 | Pulido | Pendiente |
@@ -179,7 +179,7 @@ Va después del guion, que define cómo son los personajes, y antes de construir
 círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban antes de programar.
 
 - **Los dos hermanos (hecho en la 0.10.0):** aspecto y animaciones propios, según los bocetos aprobados de `bocetos/`. Daniel va sin capucha en las escenas y fuera de las peleas, y con ella puesta al pelear.
-- **Olvidado y Lapidario:** modelos finales, según la descripción del final de este plan. Bocetos en `bocetos/`, pendientes de aprobación.
+- **Olvidado y Lapidario (hecho en la 0.11.0):** modelos y animaciones finales, según los bocetos aprobados de `bocetos/`.
 - **Efectos propios:** hechizos, golpes, sangre y almas, en lugar de las partículas de Minecraft. Deben ir fluidos con
   gráficos integrados.
 - **Peleas:** animaciones, ritmo y variedad de enemigos.
@@ -209,8 +209,8 @@ Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jef
 
 Limbo, Lujuria, Gula, Avaricia, Ira, Herejía, Violencia, Fraude y Traición. Sus enemigos, jefes y recorridos están en `GUION.md`.
 
-El Lapidario es el primer enemigo pesado. Los modelos actuales son borradores jugables:
+El Lapidario es el primer enemigo pesado. Aspecto de los dos:
 
-- **Olvidado final:** mortaja hecha jirones, cara lisa y cosida, luz escapando por las grietas del pecho.
-- **Lapidario final:** encadenado a su lápida, con musgo, velas derretidas en los hombros y el nombre
+- **Olvidado:** mortaja hecha jirones, cara lisa y cosida, luz escapando por las grietas del pecho.
+- **Lapidario:** encadenado a su lápida, con musgo, velas derretidas en los hombros y el nombre
   arrancado a golpes.

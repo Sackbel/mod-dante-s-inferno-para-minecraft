@@ -23,13 +23,9 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = NueveAbismos.ID, dist = Dist.CLIENT)
 public final class Cliente {
     public Cliente(IEventBus modBus) {
-        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
-            e.registerLayerDefinition(OlvidadoModelo.CAPA, OlvidadoModelo::crear);
-            e.registerLayerDefinition(LapidarioModelo.CAPA, LapidarioModelo::crear);
-        });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
-            e.registerEntityRenderer(Registros.OLVIDADO.get(), OlvidadoRenderer::new);
-            e.registerEntityRenderer(Registros.LAPIDARIO.get(), LapidarioRenderer::new);
+            e.registerEntityRenderer(Registros.OLVIDADO.get(), c -> new EnemigoRenderer<>(c, new OlvidadoModelo(c.getResourceManager()), 0.4F));
+            e.registerEntityRenderer(Registros.LAPIDARIO.get(), c -> new EnemigoRenderer<>(c, new LapidarioModelo(c.getResourceManager()), 0.8F));
             e.registerEntityRenderer(Registros.SEGADORA_LANZADA.get(), SegadoraLanzadaRenderer::new);
             e.registerEntityRenderer(Registros.FAROL_PUESTO.get(), FarolPuestoRenderer::new);
             e.registerEntityRenderer(Registros.PROYECTIL.get(), ProyectilRenderer::new);

@@ -6,12 +6,15 @@ original inspirada en la *Divina Comedia*.
 
 El plan completo está en [PLAN.md](PLAN.md). **`GUION.md` destripa toda la historia: no lo abras si vas a jugar.**
 
-## Contenido de la versión 0.10.0 (fase 5, primera parte del diseño)
+## Contenido de la versión 0.11.0 (fase 5, segunda parte del diseño)
 
 - **David y Daniel:** cada jugador ve a los dos hermanos con su propio aspecto en lugar del personaje de Minecraft, también
   al elegirlos. El tamaño para los golpes no cambia.
 - **Animaciones nuevas:** codos y rodillas, pies apoyados, las dos manos en las armas grandes y ropa que se mueve con el
   cuerpo. David es pesado y firme; Daniel, ligero e inquieto, y se pone la capucha al pelear. Los tiempos del combate son los mismos.
+- **Olvidado y Lapidario:** aspecto definitivo y animaciones nuevas, con codos, rodillas y pies apoyados. La mortaja, los harapos
+  y las cadenas se mueven, las velas tiemblan y la luz de los dos se ve en la oscuridad. Sus ataques, tiempos y tamaño para los golpes
+  son los mismos.
 - **Juego lineal:** menú propio y un solo camino. No hay inventario, construcción, hambre, clima ni
   mundo abierto. Los mundos normales de Minecraft no se tocan, pero tampoco se ven con el mod
   puesto: para jugarlos, usa un perfil sin él.
@@ -146,7 +149,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.10.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.11.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
@@ -173,7 +176,7 @@ Requiere Java 21.
 Las texturas, los modelos y los textos se generan con cuatro programas (necesitan Pillow y NumPy):
 
 ```
-python3 herramientas/arte.py src/main/resources    # todo menos las armas
+python3 herramientas/arte.py src/main/resources    # todo menos las armas, los hermanos y los enemigos
 python3 herramientas/armas.py src/main/resources   # las cuatro armas, con sus tres formas
 python3 herramientas/menu.py src/main/resources    # menú de inicio; necesita las armas ya hechas
 python3 herramientas/interfaz.py src/main/resources   # árbol, altar e interfaz de combate
@@ -181,13 +184,16 @@ python3 herramientas/interfaz.py src/main/resources   # árbol, altar e interfaz
 
 `interfaz.py` imprime la posición de cada pieza: si cambia alguna, hay que copiarlas a `client/Pieza.java`.
 
-Los dos hermanos (forma, huesos y textura) salen de `herramientas/hermanos.html` con Node, Playwright y three.js 0.160:
+Los dos hermanos, el Olvidado y el Lapidario (forma, huesos y textura) salen de `herramientas/hermanos.html` con Node, Playwright y three.js 0.160:
 
 ```
-node herramientas/hermanos.js src/main/resources <node_modules con three> [carpeta para los bocetos]
+node herramientas/hermanos.js src/main/resources <node_modules con three> [carpeta para los bocetos [cuáles, separados por comas]]
 ```
 
-Sus poses están en `client/AnimacionJugador.java` (brazos y torso) y `client/Esqueleto.java` (resto del cuerpo).
+Si se dice cuáles, solo dibuja esos bocetos y no toca el juego.
+
+Las poses de los hermanos están en `client/AnimacionJugador.java` (brazos y torso) y `client/Esqueleto.java` (resto del cuerpo). Las de los enemigos, en `client/OlvidadoModelo.java` y `client/LapidarioModelo.java`;
+lo que comparten, en `client/EnemigoModelo.java`.
 
 La letra de los menús es Cinzel, de The Cinzel Project Authors, con licencia SIL Open Font License 1.1
 (`src/main/resources/assets/nueveabismos/font/licencia_cinzel.txt`).

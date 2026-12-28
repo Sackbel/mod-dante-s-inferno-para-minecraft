@@ -1,4 +1,4 @@
-# Texturas, modelos y textos: python3 herramientas/arte.py src/main/resources  (las cuatro armas salen de armas.py)
+# Texturas, modelos y textos: python3 herramientas/arte.py src/main/resources  (las cuatro armas salen de armas.py; los hermanos y los enemigos, de hermanos.html)
 import sys,json,random,gzip,struct
 from PIL import Image
 R=sys.argv[1]; A=R+'/assets/nueveabismos/'; random.seed(9)
@@ -6,59 +6,6 @@ def noise(im,x,y,w,h,c,v=9,alpha=255):
     for i in range(x,x+w):
         for j in range(y,y+h):
             d=random.randint(-v,v); im.putpixel((i,j),tuple(max(0,min(255,k+d)) for k in c)+(alpha,))
-def box(im,u,v,w,h,d,c,va=9): noise(im,u+d,v,2*w,d,c,va); noise(im,u,v+d,2*(w+d),h,c,va)
-SKIN=(136,146,148);CLOTH=(66,74,82);DARK=(24,28,34)
-t=Image.new('RGBA',(64,64)); g=Image.new('RGBA',(64,64))
-box(t,0,0,7,8,7,SKIN)
-noise(t,8,9,5,5,(112,121,124),4)                       # rostro liso, hundido
-for y in range(8,15): t.putpixel((10,y),(92,100,104,255))  # costura vertical
-box(t,28,0,7,8,7,CLOTH)
-for x in range(36,41):                                  # abertura de la capucha
-    for y in range(8,15): t.putpixel((x,y),(0,0,0,0))
-for x in range(28,56):
-    for k in range(random.randint(0,2)): t.putpixel((x,14-k),(0,0,0,0))
-box(t,0,16,8,12,4,CLOTH)
-hole=[(7,23),(8,23),(6,24),(7,24),(8,24),(9,24),(6,25),(7,25),(8,25),(9,25),(7,26),(8,26),(8,27)]
-for x in range(5,11):
-    for y in range(22,29): t.putpixel((x,y),DARK+(255,))
-for x,y in hole:
-    c=(143,227,208,255) if x in(7,8) else (70,140,130,255); t.putpixel((x,y),c); g.putpixel((x,y),c)
-for u in(24,36):
-    box(t,u,16,3,16,3,SKIN)
-    noise(t,u,19,12,6,CLOTH)
-    noise(t,u,33,12,2,(52,58,62),5)
-box(t,0,36,9,9,5,(56,63,71))
-for x in range(28):
-    for k in range(random.randint(0,4)): t.putpixel((x,49-k),(0,0,0,0))
-for u in(28,40): box(t,u,36,3,9,2,(44,50,57))
-t.save(A+'textures/entity/olvidado.png'); g.save(A+'textures/entity/olvidado_brillo.png')
-# Lapidario
-PIEDRA=(98,96,92);BARRO=(74,64,54);BRASA=(224,154,60)
-t=Image.new('RGBA',(128,128)); g=Image.new('RGBA',(128,128))
-box(t,0,0,16,18,9,BARRO); noise(t,9,9,16,4,(58,50,43)); noise(t,34,9,16,4,(58,50,43))
-box(t,52,0,8,8,8,(112,104,94))
-box(t,0,28,6,18,6,(92,82,70)); box(t,24,28,6,18,6,(92,82,70))
-for u in(0,24):
-    noise(t,u,46,24,6,(60,52,45))
-box(t,0,54,6,11,6,(56,48,42)); box(t,24,54,6,11,6,(56,48,42))
-box(t,52,54,8,5,8,PIEDRA,12)
-box(t,52,20,14,24,3,PIEDRA,12); box(t,52,48,10,2,3,PIEDRA,12)
-def brasa(x,y,k=1.0):
-    c=tuple(int(v*k) for v in BRASA)+(255,); t.putpixel((x,y),c); g.putpixel((x,y),c)
-for x,y in((16,14),(17,15),(17,16),(16,17),(15,18),(16,19),(17,20),(18,21),(18,16),(14,19),(19,22)): brasa(x,y)   # grieta del pecho
-for x in(62,63,65,66): brasa(x,12)                       # ojos hundidos
-for x in range(61,67): t.putpixel((x,11),(52,46,40,255))
-for x in range(56,68):                                   # marco de la lápida
-    for y in(24,45): t.putpixel((x,y),(62,60,58,255))
-for y in range(24,46):
-    for x in(56,67): t.putpixel((x,y),(62,60,58,255))
-for y in(28,31,34):                                      # nombre borrado a golpes
-    for x in range(58,66):
-        if random.random()<.7: brasa(x,y,.75) if random.random()<.35 else t.putpixel((x,y),(50,48,46,255))
-for k in range(9): t.putpixel((58+k//2+random.randint(0,1),36+k),(48,46,44,255))
-for _ in range(60):                                      # musgo
-    x,y=random.randint(52,85),random.randint(40,46); t.putpixel((x,y),(70,86,52,255)) if t.getpixel((x,y))[3] else None
-t.save(A+'textures/entity/lapidario.png'); g.save(A+'textures/entity/lapidario_brillo.png')
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_olvidado.json','w'))
 json.dump({'parent':'minecraft:item/template_spawn_egg'},open(A+'models/item/huevo_lapidario.json','w'))
 es={'itemGroup.nueveabismos':'Nueve Abismos','item.nueveabismos.segadora':'Segadora','item.nueveabismos.huevo_olvidado':'Generar Olvidado','entity.nueveabismos.olvidado':'Olvidado','item.nueveabismos.huevo_lapidario':'Generar Lapidario','entity.nueveabismos.lapidario':'Lapidario','entity.nueveabismos.segadora_lanzada':'Segadora','hud.nueveabismos.furia':'[%s] Furia de Ánimas','key.nueveabismos.especial':'Especial del arma','key.nueveabismos.furia':'Furia de Ánimas','hud.nueveabismos.almas':'Almas: %s','hud.nueveabismos.rematar':'[%s] Rematar','key.categories.nueveabismos':'Nueve Abismos','key.nueveabismos.fijar':'Fijar enemigo','key.nueveabismos.esquiva':'Esquivar (en pelea)','key.nueveabismos.rematar':'Rematar / levantar al hermano','key.nueveabismos.correr':'Correr (con arma)','key.nueveabismos.agachar':'Agacharse (con arma)','key.nueveabismos.camara':'Cambiar cámara'}
