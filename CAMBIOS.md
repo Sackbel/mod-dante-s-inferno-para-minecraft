@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.18.0
+
+- **El escenario del primer círculo, entero:** ocho tramos seguidos, cada uno con su aspecto, sus materiales y su luz, y veinte puntos de control.
+- **Tareas para los dos por el camino:** llevar algo pesado sin separarse, abrirse paso el uno al otro desde sitios distintos, correr cuando toca...
+- **Luz nueva:** cada tramo tiene la suya, y se pasa de una a otra poco a poco.
+- Todavía no se llegaba a él jugando.
+
 ## 0.17.0
 
 - **Constructor de círculos:** cada círculo se describe en unos pocos archivos de texto (salas, caminos, puertas, peleas, tareas y

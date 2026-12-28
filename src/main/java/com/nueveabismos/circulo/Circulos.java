@@ -9,6 +9,7 @@ public final class Circulos {
     private static final Map<Integer, String> NIVELES = new TreeMap<>(Map.of(BASE + 1, "primero", FERIA, "feria"));
 
     static {
+        Reglas.apuntar();
         Feria.apuntar();
         Primero.apuntar();
     }

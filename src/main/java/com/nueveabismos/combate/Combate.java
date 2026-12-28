@@ -120,6 +120,8 @@ public final class Combate {
         return h.puedeUsar(a);
     }
 
+    /** En mitad de un paso o una voltereta. */
+    public static boolean esquivando(ServerPlayer j) { return ahora(j) < estado(j).invulnerableHasta; }
     public static Movimiento movimiento(ServerPlayer j) { return estado(j).movimiento; }
 
     /** La Segadora está lanzada o el Farol en el suelo: se pelea con los puños. */

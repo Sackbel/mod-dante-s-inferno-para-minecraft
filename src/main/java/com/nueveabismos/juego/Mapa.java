@@ -55,7 +55,7 @@ public abstract class Mapa {
     /** Enemigos vivos a la vez, para que siempre vaya fluido y se entienda la pelea. Los demás esperan bajo tierra. */
     public static final int TOPE_VIVOS = 8, TOPE_PESADOS = 2;
     private static final int ENTRE_ENEMIGOS = 5, RESPIRO = 20, RESPIRO_LARGO = 55;
-    private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde) {}
+    private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde, boolean sellado) {}
     private final List<Pendiente> bajoTierra = new ArrayList<>();
     protected int reloj, oleada;
     protected boolean pelea;
@@ -203,7 +203,7 @@ public abstract class Mapa {
     private void pelear(List<ServerPlayer> todos) {
         durantePelea(todos);
         enemigos.removeIf(e -> {
-            if (e.isAlive() && seCae(e)) e.discard();
+            if (e.isAlive() && seCae(e)) e.despenarse();
             return !e.isAlive() || e.isRemoved();
         });
         if (salida > 0) salida--;
@@ -271,7 +271,9 @@ public abstract class Mapa {
     }
 
     /** {@code donde}: relativo al origen. */
-    protected final void aparecer(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde) { bajoTierra.add(new Pendiente(tipo, donde)); }
+    protected final void aparecer(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde) { aparecer(tipo, donde, false); }
+    /** {@code sellado}: con doble firma. */
+    protected final void aparecer(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde, boolean sellado) { bajoTierra.add(new Pendiente(tipo, donde, sellado)); }
 
     private void sacarAlguno() {
         if (bajoTierra.isEmpty() || enemigos.size() >= TOPE_VIVOS) return;
@@ -287,6 +289,7 @@ public abstract class Mapa {
             mundo.addFreshEntity(e);
             enemigos.add(e);
             e.surgir();
+            if (q.sellado) e.sellar();
             salida = ENTRE_ENEMIGOS;
             return;
         }

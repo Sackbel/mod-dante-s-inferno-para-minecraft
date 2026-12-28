@@ -395,7 +395,16 @@ public final class Efectos {
             case ANILLO -> quien == null ? null : new Anillo(quien, e.ticks(), f);
             case FURIA -> quien == null ? null : new Furia(quien, e.ticks());
             case ESCRITURA -> quien == null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Escritura(quien, a, e.ticks());
-            case NOMBRE -> quien == null ? null : new Nombre(quien, e.ticks(), f);
+            case NOMBRE -> {
+                int firmas = Math.round(e.giro());
+                Trazo igual = null;
+                // la doble firma la repite el servidor: la que ya se ve solo se alarga
+                if (firmas > 0) for (Trazo t : TRAZOS) if (t instanceof Nombre v && v.quien == quien && v.firmas == firmas) igual = v;
+                if (igual != null) igual.vida = igual.edad + e.ticks();
+                yield quien == null || igual != null ? null : new Nombre(quien, e.ticks(), f, firmas);
+            }
+            case LLAMADO -> quien == null ? null : new Llamado(quien, e.ticks());
+            case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case RESCOLDO -> new Rescoldo(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -556,24 +565,81 @@ public final class Efectos {
     /** Un nombre escrito alrededor del cuerpo: mientras se vea, ese enemigo aguanta el doble. */
     private static final class Nombre extends Trazo.Pegado {
         private final float radio;
+        /** 0, de Escribano; 1, con doble firma; 2, con una ya puesta. */
+        private final int firmas;
 
-        Nombre(Entity quien, int vida, float ancho) {
+        Nombre(Entity quien, int vida, float ancho, int firmas) {
             super(quien, vida);
+            this.firmas = firmas;
             radio = ancho * 0.75F + 0.35F;
         }
 
         @Override
         void tick(ClientLevel m) {
             super.tick(m);
-            if (edad % 5 == 0) nube(Mota.LLAMA_ALMA, 1, quien.position().add(0, quien.getBbHeight() * 0.5, 0), radio * 0.7F, quien.getBbHeight() * 0.3F, 0, 0.02F, 0.8F);
+            if (edad % 5 == 0) nube(firmas > 0 ? Mota.ORO : Mota.LLAMA_ALMA, 1, quien.position().add(0, quien.getBbHeight() * 0.5, 0), radio * 0.7F, quien.getBbHeight() * 0.3F, 0, 0.02F, 0.8F);
         }
 
         @Override
         void pintar(Pincel p, float t, float px, float py, float pz) {
             Vec3 c = cuerpo(quien, p, t);
-            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t) * (vida - t < 40 ? 0.6F + 0.4F * Mth.sin(t * 0.7F) : 1);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t) * (firmas == 0 && vida - t < 40 ? 0.6F + 0.4F * Mth.sin(t * 0.7F) : 1);
+            if (firmas > 0) {
+                // dos renglones que giran al revés: cada hermano borra uno
+                float alto = quien.getBbHeight();
+                p.aro(Pincel.RUNAS, x, y + alto * 0.7F, z, radio, -0.17F, radio, 0.17F, t * 0.05F, Mth.TWO_PI, 2, ORO, a, true);
+                if (firmas == 1) p.aro(Pincel.RUNAS, x, y + alto * 0.35F, z, radio * 1.1F, -0.17F, radio * 1.1F, 0.17F, -t * 0.05F, Mth.TWO_PI, 2, BRONCE, a, true);
+                p.aro(Pincel.ONDA, x, y + 0.04F, z, radio - 0.1F, 0, radio + 0.3F, 0, -t * 0.04F, Mth.TWO_PI, 3, BRONCE, a * 0.7F, true);
+                return;
+            }
             p.aro(Pincel.RUNAS, x, y + quien.getBbHeight() * 0.55F, z, radio, -0.16F, radio, 0.16F, t * 0.05F, Mth.TWO_PI, 2, VERDE, a * 0.95F, true);
             p.aro(Pincel.ONDA, x, y + 0.04F, z, radio - 0.1F, 0, radio + 0.3F, 0, -t * 0.04F, Mth.TWO_PI, 3, VERDE_HONDO, a * 0.7F, true);
+        }
+    }
+
+    /** Le ha tocado el turno: una luz de ventanilla lo sigue a todas partes. */
+    private static final class Llamado extends Trazo.Pegado {
+        Llamado(Entity quien, int vida) { super(quien, vida); }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (edad % 6 == 0) nube(Mota.ORO, 1, quien.position().add(0, 2.4, 0), 0.4F, 0.2F, 0, -0.02F, 0.9F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t);
+            p.aro(Pincel.RAYOS, x, y + 0.03F, z, 1.05F, 0, 0.75F, 3.4F, t * 0.02F, Mth.TWO_PI, 2, ORO, a * 0.35F, true);
+            p.aro(Pincel.ONDA, x, y + 0.04F, z, 0.9F, 0, 1.25F, 0, -t * 0.05F, Mth.TWO_PI, 4, ORO, a, true);
+        }
+    }
+
+    /** Algo va a caer aquí: la sombra se cierra según se acerca. Clara y no roja, que es el color de los golpes que no se paran. */
+    private static final class Sombra extends Trazo {
+        private final float radio;
+
+        Sombra(Vec3 c, int vida, float radio) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            float a = AZAR.nextFloat() * Mth.TWO_PI, r = radio * Mth.sqrt(AZAR.nextFloat());
+            if (edad % 3 == 0) mota(Mota.POLVO, x + Mth.cos(a) * r, y + 3, z + Mth.sin(a) * r, 0, -0.06, 0, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float k = Mth.clamp(t / vida, 0, 1), a = Math.min(1, t / 4) * p.visible(px, py, pz, radio);
+            p.color(0x100C10, a * (0.35F + 0.5F * k), false);
+            p.mancha(Pincel.QUEMADO);
+            p.suelo(px, py, pz, radio * 1.1F, 0);
+            p.aro(Pincel.ONDA, px, py + 0.01F, pz, radio - 0.3F, 0, radio, 0, 0, Mth.TWO_PI, 4, 0xE8E0D0, a, false);
+            float cierra = radio * (1 - k);
+            p.aro(Pincel.ONDA, px, py + 0.02F, pz, cierra, 0, cierra + 0.25F, 0, 0, Mth.TWO_PI, 4, 0xE8E0D0, a * 0.8F, false);
         }
     }
 

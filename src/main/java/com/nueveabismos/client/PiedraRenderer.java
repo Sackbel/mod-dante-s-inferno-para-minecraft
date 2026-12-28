@@ -31,6 +31,7 @@ final class PiedraRenderer extends EntityRenderer<Piedra> {
     public void render(Piedra e, float giro, float parcial, PoseStack pose, MultiBufferSource buffer, int luz) {
         float t = e.tickCount + parcial;
         pose.pushPose();
+        if (e.desprendida()) pose.scale(2.6F, 2.6F, 2.6F);
         pose.mulPose(Axis.YP.rotationDegrees(t * 14));
         pose.mulPose(Axis.XP.rotationDegrees(t * (e.devuelta() ? -46 : 31)));
         // el dibujo cuelga del suelo del modelo, un bloque y medio más abajo

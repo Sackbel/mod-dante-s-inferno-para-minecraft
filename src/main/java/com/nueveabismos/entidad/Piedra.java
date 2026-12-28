@@ -6,6 +6,7 @@ import com.nueveabismos.combate.Movimiento;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,6 +37,8 @@ public class Piedra extends Entity {
     private ServerPlayer dueno;
     private float dano;
     private int vuelo;
+    /** Solo en las que se desprenden del techo: lo que pasa donde caen. */
+    private Consumer<Vec3> alCaer;
     private final Set<Integer> esquivada = new HashSet<>();
 
     public Piedra(EntityType<? extends Piedra> tipo, Level nivel) {
@@ -50,6 +53,19 @@ public class Piedra extends Entity {
         setDeltaMovement(a.position().add(0, a.getBbHeight() * 0.6, 0).subtract(desde).normalize().scale(VELOCIDAD));
     }
 
+    /** Se desprende sobre ese punto y tarda esos ticks en llegar. No se puede devolver. */
+    public static void soltar(ServerLevel mundo, Vec3 suelo, double alto, int ticks, Consumer<Vec3> alCaer) {
+        Piedra p = com.nueveabismos.Registros.PIEDRA.get().create(mundo);
+        if (p == null) return;
+        p.alCaer = alCaer;
+        p.setPos(suelo.add(0, alto, 0));
+        p.setDeltaMovement(0, -alto / ticks, 0);
+        mundo.addFreshEntity(p);
+    }
+
+    /** Vale en los dos lados. */
+    public boolean desprendida() { return getDeltaMovement().horizontalDistanceSqr() < 1e-6; }
+
     public boolean devuelta() { return entityData.get(DEVUELTA); }
 
     /** Vuelve más deprisa y busca a quien la lanzó. */
@@ -63,7 +79,7 @@ public class Piedra extends Entity {
 
     /** Ticks que le faltan para darle a ese cuerpo si nadie se mueve, o -1 si va a pasar de largo. */
     public float llegada(LivingEntity o, float parcial) {
-        if (devuelta()) return -1;
+        if (devuelta() || desprendida()) return -1;
         Vec3 p = getPosition(parcial), v = getDeltaMovement();
         AABB caja = o.getBoundingBox().inflate(GROSOR);
         if (caja.contains(p)) return 0;
@@ -92,6 +108,13 @@ public class Piedra extends Entity {
         var pared = level().clip(new ClipContext(desde, hasta, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         boolean choca = pared.getType() != HitResult.Type.MISS;
         if (choca) hasta = pared.getLocation();
+        if (alCaer != null) {
+            setPos(hasta);
+            if (!choca) return;
+            romper(hasta);
+            alCaer.accept(hasta);
+            return;
+        }
         if (devuelta() ? vengarse(desde, hasta) : pegar(desde, hasta)) return;
         setPos(hasta);
         if (choca) romper(hasta);

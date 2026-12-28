@@ -53,7 +53,7 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `titulo t` · `hablar frases...` · `abrir puertas...` · `cerrar puertas...` | Al momento |
 | `escuchar` · `pausa ticks` | Al callar las voces, o al pasar ese tiempo |
 | `llegar sala [x z radio]` | Cuando están los dos |
-| `pelea sala` | Al caer todos. Debajo, `oleada [dura] olvidado*3 lapidario@4,-2` y, si hace falta, `java nombre` |
+| `pelea sala` | Al caer todos. Debajo, `oleada [dura] olvidado*3 lapidario@4,-2` y las reglas que haga falta, `java nombre datos...`. Con `!` (`olvidado!*2`), con doble firma: protegido hasta que lo hieren los dos |
 | `tarea boton sala x z texto veces` | Cuando cada uno lo ha hecho esas veces. Botón: `accion`, `golpe`, `guardia` o `salto` |
 | `pisar losa [losa]` | Con las dos a la vez |
 | `tocar campana [mientras losa] [tiende puente ticks]` | Al tocarla. El puente se puede volver a tender el resto de la zona |
@@ -63,6 +63,9 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `java feretro sala x z sala x z` | Llevar un ataúd entre los dos de un sitio al otro, sin separarse |
 | `java derrumbe sala` | El suelo de esa sala larga (sin muros) se cae detrás de ellos. Va antes de un punto nuevo |
 | `separados` | Debajo, `sepulturero` y `campanero`, cada uno con su lista; se cumple cuando acaban los dos |
+
+Reglas de pelea para cualquier círculo (`circulo/Reglas.java`): `java leccion [espera] golpe parry...` (consejos, `pista.leccion.*`), `java desprendimiento cada`
+(caen piedras), `java llamado` (todos van a por uno, por turnos) y `java tapar cuántos x z x z` (ataúdes abiertos de los que salen Rastreros hasta que los tapan).
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 

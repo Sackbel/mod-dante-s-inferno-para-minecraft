@@ -96,6 +96,14 @@ public abstract class EnemigoAbismo extends Monster {
     private static final float DANO_REFORZADO = 0.5F;
     private int refuerzo;
     private Escribano autorRefuerzo;
+    /** Nombre con doble firma: protege hasta que lo hieren los dos hermanos, uno poco después del otro. */
+    public static final int TICKS_FIRMA = 100;
+    private boolean sellado;
+    private Player firma;
+    private int quedaFirma;
+    /** A quien le ha tocado el turno: van todos a por él y descuidan la espalda. */
+    private ServerPlayer atiende;
+    private static final float DANO_DESCUIDADO = 1.4F;
     // Solo cliente: animaciones en curso
     public final AnimationState reposo = new AnimationState(), gesto = new AnimationState(), sacudida = new AnimationState(), muerte = new AnimationState();
     /** Si murió derribado o por el aire: ya no tiene que caer. */
@@ -233,6 +241,12 @@ public abstract class EnemigoAbismo extends Monster {
         if (level().isClientSide || !isAlive()) return;
         if (marca > 0 && --marca == 0) gastarMarca();
         if (refuerzo > 0 && (--refuerzo == 0 || !autorRefuerzo.isAlive())) perderRefuerzo();
+        if (quedaFirma > 0 && --quedaFirma == 0) {
+            firma = null;
+            renglones();
+        }
+        if (sellado && tickCount % 20 == 5) renglones();
+        if (atiende != null && getTarget() != atiende && canAttack(atiende)) setTarget(atiende);
         if (frenado > 0) frenado--;
         if (campana > 0 && --campana == 0) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FRENO);
         // aturdido por la campana espera más entre ataques, pero los que ya ha empezado conservan su ritmo
@@ -292,7 +306,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Si un hermano tiene a muchos más encima, alguno se va con el otro. */
     private void repartirse() {
-        if (accion() != Accion.NINGUNA || !(getTarget() instanceof Player presa)) return;
+        if (atiende != null || accion() != Accion.NINGUNA || !(getTarget() instanceof Player presa)) return;
         List<? extends Player> otras = level().players().stream()
                 .filter(j -> j != presa && j.isAlive() && canAttack(j) && j.canBeSeenAsEnemy() && distanceTo(j) < Math.min(20, distanceTo(presa) + 13)).toList();
         if (otras.isEmpty()) return;
@@ -467,8 +481,10 @@ public abstract class EnemigoAbismo extends Monster {
     }
 
     void perderRefuerzo() {
-        refuerzo = 0;
+        refuerzo = quedaFirma = 0;
         autorRefuerzo = null;
+        sellado = false;
+        firma = null;
         entityData.set(REFORZADO, false);
         getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(PRISA);
         Efecto.sobre(this, Efecto.Clase.NOMBRE, 0, 0, 0);
@@ -477,7 +493,55 @@ public abstract class EnemigoAbismo extends Monster {
     @Override
     public boolean hurt(DamageSource fuente, float dano) {
         boolean protegido = reforzado() && !indefenso() && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        return super.hurt(fuente, protegido ? dano * DANO_REFORZADO : dano);
+        Player autor = fuente.getEntity() instanceof Player j ? j : null;
+        if (protegido) dano *= DANO_REFORZADO;
+        if (atiende != null && autor != null && autor != atiende) dano *= DANO_DESCUIDADO;
+        if (!super.hurt(fuente, dano)) return false;
+        if (sellado && autor != null && isAlive()) firmar(autor);
+        return true;
+    }
+
+    // --- Reglas de algunas peleas --------------------------------------------------------------
+
+    public void sellar() {
+        sellado = true;
+        entityData.set(REFORZADO, true);
+    }
+
+    /** Se repite mientras dura: un cliente puede no conocerlo todavía. */
+    private void renglones() { Efecto.sobre(this, Efecto.Clase.NOMBRE, firma == null ? 1 : 2, getBbWidth(), 50); }
+
+    public boolean sellado() { return sellado; }
+
+    private void firmar(Player j) {
+        if (firma != null && firma != j) {
+            perderRefuerzo();
+            Efecto.sobre(this, Efecto.Clase.NOMBRE_ROTO, 1);
+            playSound(SoundEvents.GLASS_BREAK, 1, 0.6F);
+            playSound(SoundEvents.BELL_BLOCK, 0.8F, 1.5F);
+            perderAguante(aguanteMaximo() * 0.35F, true);
+            return;
+        }
+        boolean primera = firma == null;
+        firma = j;
+        if (primera) {
+            renglones();
+            playSound(SoundEvents.BOOK_PAGE_TURN, 1.2F, 0.6F);
+        }
+        quedaFirma = TICKS_FIRMA;
+    }
+
+    /** Con null vuelve a elegir presa como siempre. */
+    public void atender(ServerPlayer j) { atiende = j; }
+
+    /** Se ha caído al vacío: si lo ha tirado un hermano, cuenta como suyo. */
+    public void despenarse() {
+        if (isAlive() && lastHurtByPlayer instanceof ServerPlayer j && !j.isRemoved()) {
+            limite = 0;
+            invulnerableTime = 0;
+            super.hurt(damageSources().playerAttack(j), getMaxHealth() * 100);
+        }
+        discard();
     }
 
     /** Con la mejora del Farol, la marca de un muerto salta al enemigo más cercano. */
@@ -534,6 +598,9 @@ public abstract class EnemigoAbismo extends Monster {
     private void raices() {
         Efecto.sobre(this, Efecto.Clase.RAICES, 1);
     }
+
+    /** Algo le cae encima. */
+    public void derribar() { if (!esPesado() && accion() != Accion.ENRAIZADO) arrollado(); }
 
     /** Un pesado a la carrera se lo lleva por delante. */
     void arrollado() { if (!indefenso() && !surgiendo() && accion() != Accion.DERRIBADO && accion() != Accion.LANZADO) iniciar(Accion.DERRIBADO); }

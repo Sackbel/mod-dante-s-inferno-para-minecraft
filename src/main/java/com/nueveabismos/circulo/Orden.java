@@ -25,7 +25,7 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
     enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, CITA, JAVA, SEPARADOS, SALIDA }
 
     /** {@code donde}: null si se busca sitio al salir. */
-    record Grupo(EntityType<? extends EnemigoAbismo> tipo, int cuantos, BlockPos donde) {}
+    record Grupo(EntityType<? extends EnemigoAbismo> tipo, int cuantos, BlockPos donde, boolean sellado) {}
     record Oleada(boolean dura, List<Grupo> grupos) {}
 
     static final int RADIO_TAREA = 2, RADIO_SALIDA = 3;
@@ -107,10 +107,12 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
                 sala = o.sala(n, 1);
                 n.hasta(2);
                 oleadas = new ArrayList<>();
+                claves = new ArrayList<>();
                 for (Nodo h : resto) {
                     if (h.clave().equals("java")) {
-                        Ganchos.accion(h, nombre = h.palabra(1, "nombre"));
-                        h.sinHijos().hasta(2);
+                        Ganchos.accion(h, h.palabra(1, "nombre"));
+                        h.sinHijos();
+                        claves.add(String.join(" ", h.desde(1)));
                     } else if (h.clave().equals("oleada")) oleadas.add(oleada(o, sala, h.sinHijos()));
                     else throw h.fallo("en una pelea van «oleada», «java» y «pista»");
                 }
@@ -219,18 +221,18 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
         boolean dura = n.palabra(1, "enemigo").equals("dura");
         List<Grupo> g = new ArrayList<>();
         for (String w : n.desde(dura ? 2 : 1)) {
-            var m = java.util.regex.Pattern.compile("([a-z_]+)(?:\\*(\\d+))?(?:@(-?\\d+),(-?\\d+))?").matcher(w);
-            if (!m.matches()) throw n.fallo("no se entiende «" + w + "»: olvidado, olvidado*3 u olvidado@4,-2");
+            var m = java.util.regex.Pattern.compile("([a-z_]+)(!)?(?:\\*(\\d+))?(?:@(-?\\d+),(-?\\d+))?").matcher(w);
+            if (!m.matches()) throw n.fallo("no se entiende «" + w + "»: olvidado, olvidado*3, olvidado!*2 u olvidado@4,-2");
             ResourceLocation id = com.nueveabismos.NueveAbismos.id(m.group(1));
             if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id) || !enemigo(id)) throw n.fallo("no hay ningún enemigo «" + m.group(1) + "»");
             BlockPos donde = null;
-            if (m.group(3) != null) {
-                int x = s.x + Integer.parseInt(m.group(3)), z = s.z + Integer.parseInt(m.group(4));
+            if (m.group(4) != null) {
+                int x = s.x + Integer.parseInt(m.group(4)), z = s.z + Integer.parseInt(m.group(5));
                 if (!s.claros.contains(BlockPos.asLong(x, s.y + 1, z))) throw n.fallo("«" + w + "» no tiene sitio ahí");
                 donde = new BlockPos(x, s.y + 1, z);
             }
             @SuppressWarnings("unchecked") var tipo = (EntityType<? extends EnemigoAbismo>) BuiltInRegistries.ENTITY_TYPE.get(id);
-            g.add(new Grupo(tipo, m.group(2) == null ? 1 : Integer.parseInt(m.group(2)), donde));
+            g.add(new Grupo(tipo, m.group(3) == null ? 1 : Integer.parseInt(m.group(3)), donde, m.group(2) != null));
         }
         if (g.isEmpty()) throw n.fallo("una oleada sin enemigos");
         if (s.claros.size() < 20) throw n.fallo("en «" + s.id + "» no queda suelo despejado para pelear");

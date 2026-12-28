@@ -65,7 +65,6 @@ public final class Partida {
     /** Cada nivel se construye en su propio sitio: así no hay que borrar el anterior. */
     private static final int SEPARACION = 1000;
     private static final int JUGADORES = 2;
-    public static final int ALMAS_REGALO = 600;
 
     private static final ResourceLocation ESCALON = NueveAbismos.id("escalon");
 
@@ -156,7 +155,6 @@ public final class Partida {
         MinecraftServer s = evento.getServer();
         for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
             if (nivel.segundasArmas() && Hermano.de(j) != Hermano.NINGUNO) j.setData(Registros.SEGUNDA, true);
-            if (Hermano.de(j) != Hermano.NINGUNO && !j.getData(Registros.REGALO) && nivel.progreso.nivel() != Progreso.PROLOGO) regalar(j);
             equipar(j);
             j.getFoodData().setFoodLevel(20);
             if (Hermano.de(j) == Hermano.NINGUNO && s.getTickCount() % 20 == 0) pedirEleccion(j);
@@ -200,14 +198,6 @@ public final class Partida {
     private static boolean cuenta;
     /** El último que se ha enviado. */
     private static Ambiente cielo = Ambiente.HONDO;
-
-    /** Los niveles de prueba dan pocas almas: con estas se puede estrenar la magia. Se quitarán con el primer círculo. */
-    private static void regalar(ServerPlayer j) {
-        j.setData(Registros.REGALO, true);
-        Almas.dar(j, ALMAS_REGALO);
-        Arbol.informar(j, false);
-        j.sendSystemMessage(Component.translatable("juego.nueveabismos.regalo", ALMAS_REGALO));
-    }
 
     private static void difundirEspera(MinecraftServer s) {
         for (ServerPlayer j : s.getPlayerList().getPlayers()) informar(j);

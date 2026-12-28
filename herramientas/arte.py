@@ -188,13 +188,13 @@ es.update({'rama.nueveabismos.sacra':'Sacra','rama.nueveabismos.impia':'Impía',
 M+'comprar':'Comprar',M+'volver':'Volver',M+'ajustes':'Ajustes',M+'hechizos':'Hechizos equipados',M+'hueco':'Vacío',M+'requiere':'Requiere %s y el nivel %s abierto.',M+'requiere.nivel':'Requiere el nivel %s abierto.',M+'mejora.pie':'Se compra en cualquier orden; cada una sube el precio de las demás.',
 M+'arbol.ayuda':'Elige una habilidad para ver qué hace. Las compras no se pueden deshacer.',M+'arbol.pelea':'En plena pelea o caído solo puedes consultar el árbol.',M+'arbol.equipar':'Adquirida. Pulsa uno de los dos huecos del centro para llevarla.',
 M+'altar.pie':'Ofrece almas a cambio de una bendición. Solo puedes llevar una.',M+'altar.una':'Se gasta una sola vez.',M+'altar.lleva':'Ya llevas %s. Podrás ofrecer de nuevo cuando la gastes.',M+'ofrecer':'Ofrecer',M+'cerrar':'Cerrar',
-'pista.nueveabismos.altar':'Tienes almas para una bendición: acércate al altar','juego.nueveabismos.regalo':'Regalo de prueba: %s almas. Pulsa Esc para abrir el árbol.','hud.nueveabismos.hermano.caido':'Caído  ·  %s s',
+'pista.nueveabismos.altar':'Tienes almas para una bendición: acércate al altar','hud.nueveabismos.hermano.caido':'Caído  ·  %s s',
 'key.nueveabismos.magia1':'Primer hechizo','key.nueveabismos.magia2':'Segundo hechizo'})
 en.update({'rama.nueveabismos.sacra':'Sacred','rama.nueveabismos.impia':'Profane',M+'arbol':'Skill tree',M+'nivel':'Level %s',M+'abrir':'open',M+'abrir.boton':'Open',M+'abierto':'Open',M+'nivel.texto':'Lets you buy the level %s skills of this branch.',
 M+'comprar':'Buy',M+'volver':'Back',M+'ajustes':'Settings',M+'hechizos':'Equipped spells',M+'hueco':'Empty',M+'requiere':'Requires %s and level %s open.',M+'requiere.nivel':'Requires level %s open.',M+'mejora.pie':'Buy them in any order; each one raises the price of the rest.',
 M+'arbol.ayuda':'Choose a skill to see what it does. Purchases cannot be undone.',M+'arbol.pelea':'During a fight or while down you can only look at the tree.',M+'arbol.equipar':'Owned. Click one of the two slots in the middle to carry it.',
 M+'altar.pie':'Offer souls in exchange for a blessing. You can only carry one.',M+'altar.una':'It is spent after a single use.',M+'altar.lleva':'You already carry %s. You can offer again once it is spent.',M+'ofrecer':'Offer',M+'cerrar':'Close',
-'pista.nueveabismos.altar':'You have souls for a blessing: go to the altar','juego.nueveabismos.regalo':'Test gift: %s souls. Press Esc to open the tree.','hud.nueveabismos.hermano.caido':'Down  ·  %s s',
+'pista.nueveabismos.altar':'You have souls for a blessing: go to the altar','hud.nueveabismos.hermano.caido':'Down  ·  %s s',
 'key.nueveabismos.magia1':'First spell','key.nueveabismos.magia2':'Second spell'})
 # --- 0.15.0: escenas, botones y decisiones ----------------------------------------------------
 E='escena.nueveabismos.'
@@ -443,6 +443,43 @@ en.update({
  'dialogo.nueveabismos.solo.1.david':"Where do you think you're going alone?",
  'dialogo.nueveabismos.solo.2.daniel':'Both of us or neither.',
 })
+# --- 0.19.0: consejos y reglas de las peleas --------------------------------------------------
+es.update({'pista.nueveabismos.leccion.golpe':'[%s] golpea y encadena. Mantenlo y suéltalo para un golpe pesado',
+'pista.nueveabismos.leccion.parry':'Pulsa [%s] cuando se cierre el anillo dorado: paras el golpe. Mantenlo para cubrirte',
+'pista.nueveabismos.leccion.esquivar':'[%s] con una dirección te aparta; dos veces seguidas, ruedas',
+'pista.nueveabismos.leccion.fijar':'[%s] fija a un enemigo; al girar la rueda pasas a otro',
+'pista.nueveabismos.leccion.rastrero':'Si uno se agarra a las piernas de tu hermano, pégale: lo suelta',
+'pista.nueveabismos.leccion.especial':'[%s] usa el especial de tu arma; [%s], la Furia cuando está llena',
+'pista.nueveabismos.leccion.cantero':'Las pedradas vuelven a quien las lanza si las paras a tiempo',
+'pista.nueveabismos.leccion.escribano':'Si uno se pone a escribir, córtalo con un golpe pesado: está reforzando a otro',
+'pista.nueveabismos.leccion.rojo':'El anillo rojo no se para: apártate con [%s]',
+'pista.nueveabismos.leccion.lapidario':'Se cubre por delante: empújalo ([%s] y [%s]) o rodéenlo entre los dos',
+'pista.nueveabismos.leccion.remate':'¡Aturdido! Acércate y pulsa [%s] para rematarlo',
+'pista.nueveabismos.leccion.vacio':'Aquí no hay muros: un buen empujón también acaba con ellos',
+'pista.nueveabismos.leccion.sello':'Nombre con doble firma: hiéranlo los dos, uno detrás de otro, para romperlo',
+'pista.nueveabismos.regla.desprendimiento':'Caen piedras: sal de las sombras, y que se queden ellos debajo',
+'pista.nueveabismos.regla.llamado':'¡Es tu turno! Van todos a por ti: aguanta',
+'pista.nueveabismos.regla.llamado.otro':'Llaman a tu hermano: pégales por la espalda, que no miran',
+'pista.nueveabismos.regla.tapar':'Siguen saliendo de los ataúdes: que uno los tape y el otro lo cubra',
+'faena.nueveabismos.regla.tapar':'Tapar'})
+en.update({'pista.nueveabismos.leccion.golpe':'[%s] strikes and chains. Hold and release it for a heavy blow',
+'pista.nueveabismos.leccion.parry':'Press [%s] as the golden ring closes to parry. Hold it to guard',
+'pista.nueveabismos.leccion.esquivar':'[%s] with a direction sidesteps; twice in a row, you roll',
+'pista.nueveabismos.leccion.fijar':'[%s] locks onto an enemy; scroll the wheel to switch',
+'pista.nueveabismos.leccion.rastrero':'If one grabs your brother by the legs, hit it to free him',
+'pista.nueveabismos.leccion.especial':'[%s] uses your weapon special; [%s] unleashes Fury when it is full',
+'pista.nueveabismos.leccion.cantero':'Parry a thrown stone in time and it flies back',
+'pista.nueveabismos.leccion.escribano':'If one starts writing, stop it with a heavy blow: it is strengthening another',
+'pista.nueveabismos.leccion.rojo':'A red ring cannot be parried: get away with [%s]',
+'pista.nueveabismos.leccion.lapidario':'It guards its front: shove it ([%s] and [%s]) or flank it together',
+'pista.nueveabismos.leccion.remate':'Stunned! Get close and press [%s] to finish it',
+'pista.nueveabismos.leccion.vacio':'No walls here: a good shove will finish them too',
+'pista.nueveabismos.leccion.sello':'A name signed twice: both of you must wound it, one after the other, to break it',
+'pista.nueveabismos.regla.desprendimiento':'Rocks are falling: leave the shadows, and let them stand there instead',
+'pista.nueveabismos.regla.llamado':'Your number is up! They are all after you: hold on',
+'pista.nueveabismos.regla.llamado.otro':'Your brother has been called: strike their backs while they look away',
+'pista.nueveabismos.regla.tapar':'More keep climbing out of the coffins: one shuts them, the other covers',
+'faena.nueveabismos.regla.tapar':'Shut'})
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):

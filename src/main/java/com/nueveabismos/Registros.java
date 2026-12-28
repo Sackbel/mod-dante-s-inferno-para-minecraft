@@ -204,11 +204,6 @@ public final class Registros {
             DATOS.register("bendicion", () -> AttachmentType.builder(() -> 0)
                     .serialize(Codec.INT).copyOnDeath().build());
 
-    /** Si ya ha recibido las almas de prueba. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> REGALO =
-            DATOS.register("regalo", () -> AttachmentType.builder(() -> false)
-                    .serialize(Codec.BOOL).copyOnDeath().build());
-
     static {
         PESTANAS.register("principal", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.nueveabismos"))

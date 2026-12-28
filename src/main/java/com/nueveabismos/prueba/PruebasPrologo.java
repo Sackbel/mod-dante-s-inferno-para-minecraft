@@ -181,7 +181,7 @@ public final class PruebasPrologo {
             prueba.assertTrue(m.progreso.decision("prologo.vela") != null, "lo que no se hace también queda");
             m.llevar(-10, 5, 13);
             m.hasta(-1, 6000);
-            prueba.assertValueEqual(m.progreso.nivel(), 0, "se llega al primer nivel");
+            prueba.assertValueEqual(m.progreso.nivel(), com.nueveabismos.circulo.Circulos.BASE + 1, "se llega al primer círculo");
             prueba.assertValueEqual(m.progreso.zona(), 0, "desde su principio");
             prueba.assertTrue(m.mapa.enMano(Hermano.SEPULTURERO).is(Registros.SEGADORA.get()), "ya armados");
             for (ServerPlayer j : m.todos()) prueba.assertTrue(Math.abs(j.getAttributeValue(Attributes.GRAVITY) - 0.08) < 1e-6, "vuelve a pesar lo suyo");

@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Cada zona es un punto de control. «PELEA» y «ESCENA» marcan dónde va lo que falta: la pelea, justo ahí; las puertas de su sala ya se cierran antes y
-# se abren después. Una sala con «_entra» se cierra al llegar; con «_sale», se abre al acabar.
+# Cada zona es un punto de control. «PELEA» y «ESCENA» marcan dónde va lo que falta; en las peleas, las puertas de su sala ya se
+# cierran antes y se abren después. Una sala con «_entra» se cierra al llegar; con «_sale», se abre al acabar.
 
 # ---- 1. La fosa ----
 zona fosa
@@ -13,8 +13,10 @@ zona fosa
   llegar revuelta
   punto revuelta 0 -11 0
   cerrar revuelta_entra
-  pausa 20
-  # PELEA 1: revuelta
+  pelea revuelta
+    java leccion golpe parry esquivar
+    oleada olvidado*2
+    oleada olvidado*3
   abrir revuelta_sale
   llegar galeria
 
@@ -26,14 +28,20 @@ zona raigambre
   llegar raigambre
   punto raigambre 0 -11 0
   cerrar raigambre_entra
-  pausa 20
-  # PELEA 2: raigambre
+  pelea raigambre
+    java leccion fijar rastrero especial
+    oleada olvidado*2 rastrero
+    oleada rastrero*3 olvidado*2
   abrir raigambre_sale
   llegar boca
   punto boca -7 -9 0
   cerrar boca_entra
-  pausa 20
-  # PELEA 3: boca
+  pelea boca
+    java tapar 2 10 6 -10 6
+    java leccion 170 cantero
+    oleada cantero*2 olvidado
+    oleada olvidado*2 cantero rastrero
+    oleada dura olvidado*3 rastrero
   abrir boca_sale
   llegar llano
 
@@ -52,8 +60,11 @@ zona cola
   llegar turnos
   punto turnos -4 -13 0
   cerrar turnos_entra
-  pausa 20
-  # PELEA 4: turnos
+  pelea turnos
+    java leccion escribano
+    java llamado
+    oleada escribano olvidado*2
+    oleada olvidado*3 cantero
   abrir turnos_sale
   llegar feretros
 
@@ -68,7 +79,10 @@ zona feretro
   cerrar despedida_entra
   pausa 20
   # ESCENA: decisión 1.2, con un ánima de la cola, en (0, 2)
-  # PELEA 5: despedida
+  pelea despedida
+    java leccion 60 rojo lapidario
+    oleada dura lapidario olvidado
+    oleada olvidado*2 rastrero*2
   abrir despedida_sale
   llegar isla_uno
 
@@ -77,8 +91,11 @@ zona islas
   punto isla_uno 0 -11 0
   cerrar despedida_sale
   titulo primero.islas
-  pausa 20
-  # PELEA 6: isla_uno
+  pelea isla_uno
+    java leccion vacio
+    oleada olvidado*4
+    oleada cantero*2 rastrero*2
+    oleada escribano olvidado*2
   separados
     sepulturero
       llegar isla_raiz
@@ -102,8 +119,9 @@ zona islas
 zona contrapeso
   punto isla_dos 0 -4 0
   cerrar orilla_campana primera_raiz segunda_raiz
-  pausa 20
-  # PELEA 7: isla_dos
+  pelea isla_dos
+    oleada cantero*2 olvidado*2
+    oleada dura lapidario cantero*2 rastrero*2
   abrir isla_dos_sale
   llegar isla_tres
   tocar cercana mientras contrapeso tiende pasarela 360
@@ -114,8 +132,9 @@ zona contrapeso
 
 zona derrumbe
   punto isla_cuatro 0 -12 0
-  pausa 20
-  # PELEA 8: isla_cuatro
+  pelea isla_cuatro
+    oleada olvidado*3 escribano
+    oleada dura lapidario escribano olvidado*2 rastrero*2
   abrir isla_cuatro_sale
   java derrumbe corredera
     pista primero.corre
@@ -129,14 +148,17 @@ zona cantera
   llegar talud
   punto talud 0 -13 0
   cerrar rellano_sale
-  pausa 20
-  # PELEA 9: talud
+  pelea talud
+    java desprendimiento 80
+    oleada cantero*3 olvidado*2
+    oleada dura lapidario cantero*2
   abrir talud_sale
   llegar taller
   punto taller -8 -11 -60
   cerrar taller_entra
-  pausa 20
-  # PELEA 10: taller
+  pelea taller
+    oleada lapidario escribano cantero
+    oleada dura lapidario*2 escribano cantero*2
   abrir taller_sale
   llegar gruas
 
@@ -220,15 +242,18 @@ zona costillar
   ambiente osario
   punto reencuentro 0 -9 0
   cerrar pared_a3 pared_b3
-  pausa 20
-  # PELEA 12: reencuentro
+  pelea reencuentro
+    oleada rastrero*5
+    oleada rastrero*3 olvidado*2 escribano
   abrir reencuentro_sale
   llegar costillar
   llegar calavera
   punto calavera 0 -13 0
   cerrar calavera_entra
-  pausa 20
-  # PELEA 13: calavera
+  pelea calavera
+    java desprendimiento 65
+    oleada olvidado*4 cantero*2
+    oleada dura lapidario escribano rastrero*3
   abrir calavera_sale
   llegar nichos
 
@@ -236,8 +261,10 @@ zona nichos
   ambiente osario
   punto nichos 14 0 90
   cerrar nichos_entra
-  pausa 20
-  # PELEA 14: nichos
+  pelea nichos
+    java tapar 3 0 13 0 -13 -7 0
+    oleada escribano olvidado*2 rastrero*2
+    oleada dura lapidario olvidado*2 rastrero
   abrir nichos_sale
   llegar recepcion
 
@@ -295,8 +322,11 @@ zona lectura
   llegar lectura
   punto lectura 0 -13 0
   cerrar lectura_entra
-  pausa 20
-  # PELEA 15: lectura
+  pelea lectura
+    java leccion sello
+    oleada escribano! olvidado*3
+    oleada escribano!*2 olvidado*2
+    oleada dura escribano!*2 cantero*2
   abrir lectura_sale
   llegar nombres
 
@@ -317,8 +347,9 @@ zona nombres
   llegar deposito
   punto deposito 0 -13 0
   cerrar deposito_entra
-  pausa 20
-  # PELEA 16: deposito
+  pelea deposito
+    oleada olvidado!*2 escribano! rastrero*2
+    oleada dura lapidario! escribano!*2 olvidado*2
   abrir deposito_sale
   llegar ventanillas
 
@@ -351,8 +382,10 @@ zona ventanillas
   llegar espera
   punto espera 13 -9 40
   cerrar espera_entra
-  pausa 20
-  # PELEA 17: espera
+  pelea espera
+    java llamado
+    oleada olvidado*4 escribano
+    oleada dura lapidario*2 escribano! cantero*2
   abrir espera_sale
   llegar careos
 
@@ -360,8 +393,11 @@ zona careos
   ambiente archivo
   punto careos 4 -14 0
   cerrar careos_entra
-  pausa 20
-  # PELEA 18: careos
+  pelea careos
+    java llamado
+    oleada escribano!*2 olvidado*3
+    oleada lapidario! cantero*2 rastrero*2
+    oleada dura lapidario*2 escribano! olvidado*2
   abrir careos_sale
   llegar prueba
   punto prueba 0 -25 0

@@ -147,6 +147,21 @@ public final class EscenaPrueba {
             }
             return 1;
         })));
+        // «pelea sala»: los dos a esa pelea del círculo, que empieza ya
+        e.getDispatcher().register(Commands.literal("pelea").then(Commands.argument("sala", StringArgumentType.word()).executes(x -> {
+            String s = StringArgumentType.getString(x, "sala");
+            var server = x.getSource().getServer();
+            if (!(Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) || n.zonaDePelea(s) < 0) return 0;
+            Partida.irAZona(server, n.zonaDePelea(s));
+            if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo c) {
+                c.saltarAPelea(s);
+                for (ServerPlayer j : server.getPlayerList().getPlayers()) {
+                    Vec3 p = c.en(s, Hermano.de(j) == Hermano.CAMPANERO ? 2 : -2, 0, -8);
+                    j.teleportTo(j.serverLevel(), p.x, p.y, p.z, 0, 0);
+                }
+            }
+            return 1;
+        })));
         // «cuantas»: al registro, las entidades de cada tipo
         e.getDispatcher().register(Commands.literal("cuantas").executes(x -> {
             var hay = new java.util.TreeMap<String, Integer>();

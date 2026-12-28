@@ -5,12 +5,14 @@ import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
+import com.nueveabismos.almas.Almas;
 import com.nueveabismos.circulo.Automata;
 import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
 import com.nueveabismos.circulo.Recorrido;
+import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.escena.Lectura;
 import com.nueveabismos.juego.Hermano;
@@ -191,7 +193,12 @@ public final class PruebasCirculos {
     @GameTest(template = "vacio", batch = "circulo6", timeoutTicks = 400)
     public static void elSueloQueSeCaeSeRehaceSiUnoVuelve(GameTestHelper prueba) {
         juntos(prueba, (el, otro) -> {
-            Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, 6)), List.of(el, otro));
+            Circulo c = enPelea(prueba, 6, "isla_cuatro", el, otro);
+            for (int i = 0; i < 2000 && c.peleando(); i++) {
+                List.copyOf(c.enemigos()).forEach(EnemigoAbismo::discard);
+                c.tick();
+            }
+            prueba.assertFalse(c.peleando(), "ganada la pelea");
             for (int i = 0; i < 40; i++) c.tick();
             BlockPos fila = BlockPos.containing(c.en("corredera", 0, -1, -30));
             Vec3 a = c.en("corredera", 0, 0, -28);
@@ -212,6 +219,130 @@ public final class PruebasCirculos {
             c.tick();
             prueba.assertValueEqual(c.zona(), 7, "y al llegar los dos se sigue");
         });
+    }
+
+    // --- Reglas de las peleas ------------------------------------------------------------------------
+
+    /** Lleva a los dos hasta una pelea del primer círculo, con los enemigos ya fuera. */
+    private static Circulo enPelea(GameTestHelper prueba, int zona, String sala, ServerPlayer el, ServerPlayer otro) {
+        Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, zona)), List.of(el, otro));
+        Automata a = new Automata(c, List.of(el, otro));
+        for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
+        prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
+        for (int i = 0; i < 40; i++) c.tick();
+        prueba.assertTrue(c.enemigos().size() > 1, "y hay con quién");
+        return c;
+    }
+
+    @GameTest(template = "vacio", batch = "circulo7", timeoutTicks = 400)
+    public static void losAtaudesSeTapanYNoSePierdenSusAlmas(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 1, "boca", el, otro);
+            int antes = Almas.de(otro);
+            for (int caja = 0; caja < 2; caja++) {
+                Vec3 p = c.faena(Hermano.SEPULTURERO).donde();
+                BlockPos b = BlockPos.containing(p);
+                prueba.assertTrue(prueba.getLevel().getBlockState(b).is(Registros.ATAUD.get()), "hay un ataúd");
+                en(el, p.add(1, 0, 0));
+                for (int i = 0; i < 40 && c.faena(Hermano.SEPULTURERO) != null && c.faena(Hermano.SEPULTURERO).donde().equals(p); i++) {
+                    c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+                    c.tick();
+                }
+            }
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "tapados los dos, no queda nada que hacer");
+            prueba.assertValueEqual(Almas.de(otro) - antes, 20, "las almas de dentro son para los dos");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && !c.peleando(), "y al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo8", timeoutTicks = 400)
+    public static void alLlamadoVanTodosYSuHermanoPegaMas(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 2, "turnos", el, otro);
+            for (int i = 0; i < 110; i++) c.tick();
+            EnemigoAbismo e = c.enemigos().get(0);
+            for (EnemigoAbismo x : c.enemigos()) if (x.surgiendo()) x.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            float vida = e.getHealth();
+            e.invulnerableTime = 0;
+            e.hurt(el.damageSources().playerAttack(el), 5);
+            float uno = vida - e.getHealth();
+            vida = e.getHealth();
+            e.invulnerableTime = 0;
+            e.hurt(otro.damageSources().playerAttack(otro), 5);
+            float dos = vida - e.getHealth();
+            prueba.assertTrue(Math.abs(uno - 5) < 0.01 && Math.abs(dos - 7) < 0.01, "la espalda duele más: " + uno + " y " + dos);
+            for (int i = 0; i < 180; i++) c.tick();
+            vida = e.getHealth();
+            e.invulnerableTime = 0;
+            e.hurt(otro.damageSources().playerAttack(otro), 5);
+            prueba.assertTrue(Math.abs(vida - e.getHealth() - 5) < 0.01, "al acabar el turno, todo como antes");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo9", timeoutTicks = 400)
+    public static void quienCaeAlVacioDaSusAlmas(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "isla_uno", el, otro);
+            EnemigoAbismo tirado = c.enemigos().get(0), solo = c.enemigos().get(1);
+            for (EnemigoAbismo x : List.of(tirado, solo)) {
+                x.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                x.invulnerableTime = 0;
+            }
+            int antes = Almas.de(otro);
+            tirado.hurt(el.damageSources().playerAttack(el), 1);
+            for (EnemigoAbismo x : List.of(tirado, solo)) x.setPos(x.getX(), x.getY() - 30, x.getZ());
+            c.tick();
+            prueba.assertTrue(!c.enemigos().contains(tirado) && !c.enemigos().contains(solo), "ya no cuentan");
+            prueba.assertValueEqual(Almas.de(otro) - antes, tirado.almas(), "y solo da almas el que han tirado ellos");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo10", timeoutTicks = 200)
+    public static void lasPiedrasHierenATodosMenosAlQueSeAparta(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 7, "talud", el, otro);
+            EnemigoAbismo e = c.enemigos().get(0);
+            e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            en(el, e.position());
+            en(otro, e.position().add(5, 0, 0));
+            float vida = e.getHealth(), suya = el.getHealth(), lejos = otro.getHealth();
+            el.invulnerableTime = 0;
+            Automata.piedra(c, e.position());
+            prueba.assertTrue(e.getHealth() < vida && el.getHealth() < suya, "al que pilla debajo le duele");
+            prueba.assertTrue(e.esPesado() || e.accion() == EnemigoAbismo.Accion.DERRIBADO || e.sePuedeRematar(), "y lo tumba: " + e.accion());
+            prueba.assertValueEqual(otro.getHealth(), lejos, "a quien está lejos, no");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo11", timeoutTicks = 200)
+    public static void laDobleFirmaLaRompenLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 14, "lectura", el, otro);
+            EnemigoAbismo e = c.enemigos().stream().filter(EnemigoAbismo::sellado).findFirst().orElseThrow();
+            e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            for (int i = 0; i < 2; i++) {
+                float vida = e.getHealth();
+                e.invulnerableTime = 0;
+                e.hurt(el.damageSources().playerAttack(el), 6);
+                prueba.assertTrue(Math.abs(vida - e.getHealth() - 3) < 0.01 && e.sellado() && e.reforzado(), "uno solo no la rompe");
+            }
+            for (int i = 0; i <= EnemigoAbismo.TICKS_FIRMA; i++) e.aiStep();
+            e.invulnerableTime = 0;
+            e.hurt(otro.damageSources().playerAttack(otro), 1);
+            prueba.assertTrue(e.sellado(), "si tardan demasiado, hay que empezar otra vez");
+            e.invulnerableTime = 0;
+            e.hurt(el.damageSources().playerAttack(el), 1);
+            prueba.assertTrue(!e.sellado() && !e.reforzado(), "los dos seguidos, sí");
+        });
+    }
+
+    @GameTest(template = "vacio")
+    public static void cadaConsejoTieneSuTexto(GameTestHelper prueba) {
+        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello"))
+            prueba.assertTrue(Lectura.hay("pista.nueveabismos.leccion." + k), "falta el consejo " + k);
+        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
+        prueba.succeed();
     }
 
     // --- Errores -------------------------------------------------------------------------------------
@@ -315,6 +446,16 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo5") public static void tras5(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo6") public static void antes6(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo6") public static void tras6(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo7") public static void antes7(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo7") public static void tras7(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo8") public static void antes8(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo8") public static void tras8(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo9") public static void antes9(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo9") public static void tras9(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo10") public static void antes10(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo10") public static void tras10(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo11") public static void antes11(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo11") public static void tras11(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo4") public static void antes4(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo4") public static void tras4(ServerLevel n) { limpiar(n); }
 }

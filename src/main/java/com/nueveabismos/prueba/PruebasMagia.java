@@ -139,7 +139,7 @@ public final class PruebasMagia {
         prueba.assertValueEqual(copia.getMaxHealth(), 26F, "vida máxima al volver");
         // una partida de la 0.8.0 no trae nada de esto, pero sí las mejoras y las almas
         CompoundTag datos = guardado.getCompound("neoforge:attachments");
-        for (String k : new String[] {"arbol", "bendicion", "regalo"}) datos.remove(NueveAbismos.ID + ":" + k);
+        for (String k : new String[] {"arbol", "bendicion"}) datos.remove(NueveAbismos.ID + ":" + k);
         datos.putInt(NueveAbismos.ID + ":mejoras", 5);
         datos.putInt(NueveAbismos.ID + ":almas", 33);
         ServerPlayer vieja = jugador(prueba, Hermano.NINGUNO, 2.5, 1.5);
@@ -147,7 +147,7 @@ public final class PruebasMagia {
         vieja.load(guardado);
         vieja.setUUID(id);
         Partida.equipar(vieja);
-        prueba.assertTrue(Arbol.de(vieja) == 0 && Bendicion.de(vieja) == null && !vieja.getData(Registros.REGALO), "empieza el árbol de cero");
+        prueba.assertTrue(Arbol.de(vieja) == 0 && Bendicion.de(vieja) == null, "empieza el árbol de cero");
         prueba.assertTrue(Mejora.compradas(vieja) == 5 && Almas.de(vieja) == 33 && vieja.getMaxHealth() == 20, "y conserva lo suyo");
         fin(prueba, j, copia, vieja);
     }

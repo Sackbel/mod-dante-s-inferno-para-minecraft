@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
@@ -228,6 +229,10 @@ public final class Circulo extends Mapa {
         }
     }
 
+    /** Donde se está peleando. */
+    Sala campo() { return principal.actual().sala(); }
+    RandomSource azar() { return azar; }
+
     /** Mientras se construye un círculo puede no tener todavía ninguna. */
     public boolean conPeleas() { return obra.zonas.stream().anyMatch(z -> z.ordenes.stream().anyMatch(o -> o.tipo() == Orden.Tipo.PELEA)); }
 
@@ -335,7 +340,7 @@ public final class Circulo extends Mapa {
                 }
             }
             case PELEA -> {
-                if (o.nombre() != null) h.accion = accion(o, List.of());
+                if (!o.claves().isEmpty()) h.accion = Reglas.juntas(this, o);
                 empezarPelea(null);
             }
             case TAREA -> {
@@ -460,7 +465,7 @@ public final class Circulo extends Mapa {
         for (Orden.Grupo g : oleadas().get(numero - 1).grupos()) for (int i = 0; i < g.cuantos(); i++) {
             BlockPos p = g.donde() != null && i == 0 ? g.donde() : sitio(principal.actual().sala(), usados);
             usados.add(p);
-            aparecer(g.tipo(), new Vec3(p.getX() + 0.5, p.getY(), p.getZ() + 0.5));
+            aparecer(g.tipo(), new Vec3(p.getX() + 0.5, p.getY(), p.getZ() + 0.5), g.sellado());
         }
         BlockPos p = usados.get(0);
         sonido(p.getX(), p.getY(), p.getZ(), SoundEvents.SOUL_ESCAPE.value(), 2, 0.5F);
@@ -471,8 +476,10 @@ public final class Circulo extends Mapa {
     private BlockPos sitio(Sala s, List<BlockPos> usados) {
         BlockPos mejor = null;
         double nota = -Double.MAX_VALUE;
-        for (int k = 0; k < 24; k++) {
+        for (int k = 0; k < 24 || mejor == null; k++) {
             BlockPos p = BlockPos.of(s.claros.getLong(azar.nextInt(s.claros.size())));
+            // una regla de la pelea puede haber puesto algo ahí
+            if (k < 200 && !obra.lienzo.en(p.getX(), p.getY(), p.getZ()).isAir()) continue;
             double cerca = 99, junto = 99;
             for (ServerPlayer j : jugadores.get()) cerca = Math.min(cerca, centro(p).distanceTo(j.position()));
             for (BlockPos u : usados) junto = Math.min(junto, Math.sqrt(u.distSqr(p)));
@@ -508,6 +515,25 @@ public final class Circulo extends Mapa {
     }
 
     // --- Para las pruebas --------------------------------------------------------------------
+
+    /** Zona en la que está esa pelea, o -1. */
+    public int zonaDePelea(String sala) {
+        for (int z = 0; z < obra.zonas.size(); z++) if (pelea(z, sala) >= 0) return z;
+        return -1;
+    }
+
+    private int pelea(int zona, String sala) {
+        List<Orden> l = obra.zonas.get(zona).ordenes;
+        for (int i = 0; i < l.size(); i++) if (l.get(i).tipo() == Orden.Tipo.PELEA && l.get(i).sala().id.equals(sala)) return i;
+        return -1;
+    }
+
+    /** Se salta lo que haya antes de esa pelea de la zona actual. */
+    public void saltarAPelea(String sala) {
+        principal.soltar();
+        principal.empezada = principal.hecha = false;
+        principal.i = pelea(zona(), sala);
+    }
 
     /** Lo que tiene que hacer ahora ese hermano, o null si ya ha acabado lo suyo. */
     Orden pendiente(Hermano h) { return principal.de(h).actual(); }

@@ -23,6 +23,11 @@ public final class Automata {
         this.todos = todos;
     }
 
+    /** La sala en la que se pelea. */
+    public static String campo(Circulo c) { return c.campo().id; }
+    /** Cae una piedra ahí, ya mismo. */
+    public static void piedra(Circulo c, Vec3 p) { Reglas.Desprendimiento.golpear(c, p); }
+
     /** Un tick de partida. */
     public void tick() {
         reloj++;

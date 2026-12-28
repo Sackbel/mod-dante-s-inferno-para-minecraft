@@ -27,10 +27,14 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         MAZAZO,
         // Acompañan a quien los lleva
         HALO(true), ANILLO(true), FURIA(true),
-        /** Lo que escribe el Escribano y el nombre ya escrito sobre su aliado. */
+        /** Lo que escribe el Escribano y el nombre ya escrito sobre su aliado. {@code giro}: 1 si lleva doble firma, 2 si ya solo falta una. */
         ESCRITURA(true), NOMBRE(true),
         // Se quedan en su sitio
-        FOSA(true), LLUVIA(true), RESCOLDO(true), BRASERO(true), SALIDA(true);
+        FOSA(true), LLUVIA(true), RESCOLDO(true), BRASERO(true), SALIDA(true),
+        /** Donde va a caer una piedra. */
+        SOMBRA(true),
+        /** A quien le ha tocado el turno. */
+        LLAMADO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

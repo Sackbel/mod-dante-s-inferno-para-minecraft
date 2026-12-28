@@ -612,7 +612,7 @@ public final class Prologo extends Mapa {
         todos.forEach(Prologo::soltarCaida);
         limpiarPelea();
         echarATodos();
-        progreso.cambiarNivel(0);
+        progreso.cambiarNivel(com.nueveabismos.circulo.Circulos.BASE + 1);
         Partida.siguienteNivel(todos);
         Partida.guardar(true);
     }
