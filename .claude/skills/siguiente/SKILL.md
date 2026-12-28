@@ -13,7 +13,7 @@ El usuario no elige skills ni piezas: lo lleva todo esta. Siempre manda el mismo
    solo si el mensaje del usuario no da ya permiso.
 4. Antes de publicar, actualizar `ESTADO.md`: marcar la pieza, dejar en «Notas para la siguiente» lo que ahorre volver a investigar (como mucho
    10 líneas, borrando lo que ya no sirva) y pasar a «Por comprobar al final» lo que aquí no se pueda comprobar. Sin destripes.
-5. Publicar con la skill `publicar`. Si el usuario no ha dado permiso para `main`, pedirlo: los chats nuevos parten de ahí.
+5. Publicar con la skill `publicar`. Se sube a `main` sin preguntar: hay permiso permanente, y los chats nuevos parten de ahí.
 6. Acabar siempre con este cierre, y nada más sobre los pasos siguientes:
 
    > **Abre un chat nuevo**, elige **<modelo de la próxima pieza>** y pega: `<el mensaje de ESTADO.md>`
