@@ -268,6 +268,13 @@ public final class Partida {
         alPunto(s);
     }
 
+    /** Solo para las pruebas: a un nivel, desde su principio. */
+    public static void irANivel(MinecraftServer s, int cual) {
+        Escenas.cortar();
+        nivel.progreso.cambiarNivel(cual);
+        siguienteNivel(activos(s));
+    }
+
     private static void alPunto(MinecraftServer s) {
         Escenas.cortar();
         List<ServerPlayer> todos = List.copyOf(s.getPlayerList().getPlayers());

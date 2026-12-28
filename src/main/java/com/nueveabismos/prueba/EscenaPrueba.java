@@ -122,6 +122,11 @@ public final class EscenaPrueba {
             Partida.irAZona(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "n"));
             return 1;
         })));
+        // «nivel n»: -1 es el prólogo
+        e.getDispatcher().register(Commands.literal("nivel").then(Commands.argument("n", IntegerArgumentType.integer(-1, 20)).executes(x -> {
+            Partida.irANivel(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "n"));
+            return 1;
+        })));
         // «ver x y z x y z»: cámara fija, en décimas y relativa al prólogo; «sitio x y z»: ir allí
         for (String que : new String[] {"ver", "sitio"}) e.getDispatcher().register(Commands.literal(que).then(Commands.argument("c", StringArgumentType.greedyString()).executes(x -> {
             ServerPlayer j = x.getSource().getPlayerOrException();

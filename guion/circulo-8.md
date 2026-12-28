@@ -1,0 +1,111 @@
+> **ALTO: este archivo destripa la historia.** Si vas a jugar, ciérralo.
+
+# 12. Octavo círculo: Fraude
+
+**Noche 8.** Un teatro sin fondo. Cada escenario imita un círculo anterior y está mal hecho. **Tema:** no saber quién es quién. **Tono:** risueño y siniestro.
+Mezcla las ocho funciones de las armas.
+
+**Enemigos:** Impostores (ligeros; copian a los hermanos con algún error), Tramoyistas (élites que cambian el decorado en plena pelea) y Titiriteros (pesados
+que devuelven a la pelea a los vencidos mientras cuelguen de sus hilos). **Jefes menores:** la Compañía y la Madre. **Jefe:** la Serpiente de Máscaras.
+
+## Recorrido
+
+| Zona | Qué ocurre | Peleas |
+|---|---|---|
+| 1. La salida | **Falso final** | 1 |
+| 2. Bastidores | El teatro por detrás; los falsos vecinos | 3 |
+| 3. La Compañía | Representan el viaje de los jugadores, con sus decisiones reales. Jefe menor | 3 |
+| 4. Los dos camerinos | Separados, cada uno con un hermano falso | 4 |
+| 5. La casa | La Madre, jefe menor | 3 |
+| 6. El foso | Todas las funciones de las armas | 3 |
+| 7. El patio de butacas | Público de Impostores. Altar | 2 |
+| 8. El escenario | Jefe | 1 |
+
+## Escenas
+
+### El falso final `[Ambos]`
+
+*Al caer al octavo círculo encuentran una puerta con sol. Salen a Hondovalle. Todos despiertan. Suena música alegre, los vecinos los abrazan. Una voz lee un epílogo.
+**Empiezan los créditos**, que imitan los del juego.*
+
+Se puede caminar por el pueblo mientras pasan los nombres. Tres cosas están mal: la campana suena con David al lado, Sancha tiene los dos hijos del mismo tamaño y a
+nadie se le mueven los labios cuando reza. Tras un minuto y medio aparece en los créditos:
+
+> *Y con la colaboración de:* **NADIE**
+
+`[A la vez]` **Los dos golpean la campana.** El cielo se rasga: es tela.
+
+> **DANIEL:** Ya decía yo que me alegraba demasiado.
+
+### La Compañía
+
+Actores con máscaras de los hermanos repiten las decisiones de la partida y se burlan. Si Mencía se quedó bailando, la bailan. Si dejaron caer a Inés, la escena dura
+más y no hay chiste. La obra acaba en el punto exacto en que están los jugadores, y los actores se vuelven a mirarlos.
+
+### Los dos camerinos
+
+*Se separan.* «No te mueras.» «Tú primero.» *Cada uno se reúne enseguida con su hermano… que es un Impostor guiado por el juego.* Pelea bien, bromea y, al rato,
+pregunta por el secreto: *«¿Qué es lo que no me has contado?»*
+
+Lo que se le conteste **se oye en el camerino del otro**. Se descubre al falso de una forma: decirle «No te mueras». Contesta:
+
+> **FALSO HERMANO:** Nunca.
+
+Si alguien tarda, el falso ataca por la espalda (daño, sin otra consecuencia). El reencuentro exige la prueba:
+
+> **DAVID:** No te mueras.
+> **DANIEL:** Tú primero.
+> **DAVID:** Gracias a Dios.
+> **DANIEL:** A Dios no lo he visto en ocho pisos.
+
+### La casa: la Madre
+
+*La cocina de casa, con cuatro sillas ocupadas. **Elvira** canta su tonada mientras remienda.*
+
+> **ELVIRA:** Llegáis tarde. Se enfría la cena.
+
+Quien empeñó la voz de su madre **no la reconoce** y ve desde el principio la máscara. Es la primera vez que aquella pérdida sirve de algo. El otro no quiere verla.
+
+**Decisión 8.1, Secreto:** quedarse a cenar o levantarse de la mesa.
+
+- **Ambos se levantan:** pelea normal. +3.
+- **Uno se queda:** el otro empieza solo el combate y debe sacarlo de la silla.
+- **Ambos se quedan:** cenan. Es una escena de un minuto, preciosa. La pelea empieza con media vida.
+
+Al vencerla, la máscara cae sin cara debajo.
+
+> **DANIEL:** ¿Se parecía?
+> **DAVID:** *(si aún la recuerda)* Cantaba peor.
+
+## Jefe: la Serpiente de Máscaras
+
+Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
+
+> **SERPIENTE:** *(con la voz de Urraca)* ¿Quién miente aquí? *(con la de Inés)* ¿Tú? *(con la de Daniel)* ¿O tú?
+
+**Si David no ha confesado:** lo dice ella. −12.
+
+> **SERPIENTE:** *(con la voz de David)* «Te moriste, Daniel. En enero. Y me dio vergüenza decírtelo.»
+> **DANIEL:** *(se toca el pecho)* …¿David?
+
+**Si David confesó:** la Serpiente lo intenta y Daniel la interrumpe:
+
+> **DANIEL:** Eso ya lo sé. ¿Tienes algo nuevo o solo repites?
+
+- **Fase 1:** cada máscara trae un ataque de un jefe anterior.
+- **Fase 2, pantallas que mienten:** cada jugador ve algunos avisos cambiados y el otro ve los correctos. **Hay que avisarse en voz alta.** El dorado del parry nunca miente.
+- **Fase 3:** lleva las caras de los dos. Se protege cuando le habla uno; el otro ataca.
+
+**Escena de botones:**
+
+1. `[A la vez]` `E`: agarran una máscara cada uno.
+2. `[Cada uno el suyo]` Cada pantalla enseña **el botón del otro**. Tienen que decírselo en voz alta. Margen de 4 segundos.
+3. `[Cada uno el suyo]` Otra vez, con dos botones y 5 segundos.
+4. `[Individual]` Daniel, clic izquierdo: abre la piel.
+5. `[Individual]` David, clic izquierdo: hunde el Badajo.
+6. `[A la vez]` machacar `E`: le arrancan la última máscara.
+
+*Debajo está la silla plegable, vacía.*
+
+---
+

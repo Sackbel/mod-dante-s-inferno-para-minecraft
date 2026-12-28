@@ -7,7 +7,8 @@ referencia de ritmo y sensación: no se copian movimientos, personajes, diseños
 ## Forma de trabajo
 
 - Antes de escribir código, explicar qué se va a hacer y pedir confirmación.
-- Máxima calidad con los mínimos recursos: pruebas automáticas y una sola revisión visual corta por versión.
+- Máxima calidad con los mínimos recursos: pruebas automáticas y una sola revisión visual corta por versión,
+  con `herramientas/probar.py` y `herramientas/ver.py`.
 - Cada versión se publica en `descargas/` (se reemplaza la anterior) y se sube a `main`.
 - Debe ir fluido en un equipo con gráficos integrados.
 
@@ -20,7 +21,7 @@ avanza zona por zona. Los mundos normales no se tocan.
 ## Historia
 
 **El usuario va a jugar y no quiere conocer la trama.** Todos los secretos, jefes, decisiones y finales están solo en
-[GUION.md](GUION.md), que él no abre. Este archivo, el README, los mensajes de los commits y las respuestas del chat no
+la carpeta `guion/`, que él no abre. Este archivo, el README, los mensajes de los commits y las respuestas del chat no
 deben destripar nada. Si hay que aprobar un boceto, se enseña sin explicar qué papel tiene en la historia, y se avisa antes si
 muestra un jefe o un personaje sorpresa.
 
@@ -56,7 +57,7 @@ Sinopsis aprobada:
 | 2 | Dos hermanos, cuatro armas y cooperación básica | Hecha (0.6.0) |
 | 3 | Almas, mejora de habilidades y diseño final de las cuatro armas | Hecha (0.7.0) |
 | 4 | Partidas y progreso: dificultad, borrar partidas, puntos de control, desconexiones, árbol de habilidades, magia y bendiciones | Hecha (0.9.0) |
-| – | Guion completo de la historia | Hecho, en `GUION.md` |
+| – | Guion completo de la historia | Hecho, en `guion/` |
 | 5 | Diseño de hermanos, enemigos, efectos y peleas (primera entrega), prólogo, sistema de escenas y botones, y primer círculo, en varias entregas | En curso (0.16.0) |
 | 6 a 13 | Círculos 2 a 9: una fase por círculo, cada una en varias entregas | Pendiente |
 | 14 | Voces, música y mejora de las escenas | Pendiente |
@@ -198,7 +199,16 @@ círculos nazcan con el estilo definitivo. Se enseñan bocetos y se aprueban ant
 
 ### Entregas siguientes
 
-Falta construir el primer círculo con ese aspecto.
+1. **Constructor de círculos.** Antes del primer círculo, para no escribir a mano más de 600 líneas de Java por escenario.
+   - Un círculo se describe en archivos cortos de `data/nueveabismos/circulos/`: salas y sus uniones, tema de bloques, atrezo, puntos de
+     control, oleadas, pistas, conversaciones, tareas y citas con escenas. Se comprueban al cargar, con errores que digan archivo y línea.
+   - Una clase que hereda de `Mapa` lo levanta y lleva las zonas. Aprovecha `sala`, `caja`, `aparecer`, `citar` y `faena`, que ya existen.
+   - Lo único de cada círculo (mecánicas propias, jefe, momentos clave) sigue siendo Java, enganchado por nombre. El constructor ahorra lo
+     repetido; no debe hacer que dos círculos se parezcan.
+   - Pruebas para cualquier círculo: se carga, se recorre de principio a fin, ninguna sala deja atrapado y cada punto de control funciona.
+   - Se estrena con un círculo inventado, ajeno a la historia. Los niveles actuales y el prólogo no se tocan.
+2. **Primer círculo**, en varias entregas: escenario y recorrido; enemigos y peleas; escenas y conversaciones; jefe; ajustes tras jugarlo.
+
 Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jefe de cada círculo se diseñan en la fase de ese círculo.
 
 ## Reglas cooperativas
@@ -219,7 +229,7 @@ Cada fase incluye los textos y las escenas de su círculo. Los enemigos y el jef
 
 ## Círculos
 
-Limbo, Lujuria, Gula, Avaricia, Ira, Herejía, Violencia, Fraude y Traición. Sus enemigos, jefes y recorridos están en `GUION.md`.
+Limbo, Lujuria, Gula, Avaricia, Ira, Herejía, Violencia, Fraude y Traición. Sus enemigos, jefes y recorridos están en `guion/`.
 
 El Lapidario es el primer enemigo pesado. Aspecto de los dos:
 

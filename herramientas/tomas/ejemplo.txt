@@ -1,0 +1,9 @@
+# Ejemplo sin nada de la historia: primer nivel de prueba, andar un poco y golpear.
+1: /nivel 0
+espera 100
+foto llegada
+pulsa key.forward 20
+espera 30
+pulsa key.attack
+espera 5
+foto golpe

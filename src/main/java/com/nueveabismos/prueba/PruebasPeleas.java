@@ -112,7 +112,7 @@ public final class PruebasPeleas {
         });
     }
 
-    @GameTest(template = "vacio", batch = "peleas2", timeoutTicks = 200)
+    @GameTest(template = "vacio", batch = "peleas2", timeoutTicks = 2000) // el terreno lejano tarda en ponerse en marcha
     public static void laCargaContraUnMuroLoAturde(GameTestHelper prueba) {
         BlockPos o = explanada(prueba, 6000);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, 1, 0), o.offset(3, 4, 0))) prueba.getLevel().setBlock(p, Blocks.STONE.defaultBlockState(), 2);
@@ -131,7 +131,7 @@ public final class PruebasPeleas {
         });
     }
 
-    @GameTest(template = "vacio", batch = "peleas3", timeoutTicks = 200)
+    @GameTest(template = "vacio", batch = "peleas3", timeoutTicks = 2000) // el terreno lejano tarda en ponerse en marcha
     public static void laCargaFrenaAntesDelVacio(GameTestHelper prueba) {
         BlockPos o = explanada(prueba, 6100);
         Lapidario l = poner(prueba, Registros.LAPIDARIO.get(), o, 0.5, 4.5);

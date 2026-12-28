@@ -1,0 +1,119 @@
+> **ALTO: este archivo destripa la historia.** Si vas a jugar, ciérralo.
+
+# 13. Noveno círculo: Traición
+
+**Noche 9.** Un lago helado bajo una oscuridad enorme. Silencio. En el hielo están los que traicionaron a quienes confiaban en ellos. **Tema:** perdonar lo que no tiene
+perdón. **Tono:** vacío, íntimo, inmenso. Mezcla todas las funciones.
+
+**Enemigos:** Caballeros de Hielo (ligeros), Judas Menores (élites; fingen rendirse y atacan por la espalda) y Témpanos (pesados con gente dentro). **Jefes menores:** los Dos
+Hermanos, primeros traidores de la tierra, y el Ala. **Jefe:** el Primer Caído.
+
+## Recorrido
+
+| Zona | Qué ocurre | Peleas |
+|---|---|---|
+| 1. El silencio | Diez minutos casi sin palabras ni música | 2 |
+| 2. El hielo claro | Se ven caras debajo. Rodrigo, si lo salvaron, canta el camino | 3 |
+| 3. Martín | El padre | 2 |
+| 4. Los Dos Hermanos | Jefe menor: uno mató al otro y siguen encadenados | 3 |
+| 5. El espejo | La verdad sobre el precio | 1 |
+| 6. El viento de las alas | Escalada; el Ala, jefe menor | 4 |
+| 7. La última vigilia | Altar. Hoguera. Conversación larga | 4 |
+| 8. La fosa | Jefe, entierro y final | 1 |
+
+## Escenas
+
+### Martín
+
+*Un hombre congelado hasta el cuello, cubierto de escarcha.*
+
+> **MARTÍN:** ¿Esa guadaña no será la mía?
+> **DANIEL:** Usted murió en la cruzada.
+> **MARTÍN:** Eso habría estado bien. *(silencio)* Entramos en Constantinopla. Eran cristianos. Vi lo que hicimos y eché a andar. Llegué a tres días de casa. Tres días. Y no
+> supe qué cara poner. Compré una pala y me quedé.
+> **DAVID:** Madre murió esperándote.
+> **MARTÍN:** Lo sé. Fui al entierro. Desde el camino. Tocaste muy bien.
+
+**Decisión 9.1, Secreto:** romper el hielo o dejarlo.
+
+- **Ambos rompen:** queda libre y da un consejo de oficio: «Para enterrar bien hacen falta tres cosas: el nombre, la verdad y alguien que llore». +5.
+- **Ambos lo dejan:** dice lo mismo, más bajo, cuando ya se alejan. Es justo y no resta.
+- **No coinciden:** uno golpea y el otro le sujeta el brazo. Martín: «Déjalo, hijo. Tiene razón». −4.
+
+El consejo se oye siempre: es la clave del mejor final.
+
+### El espejo
+
+Dos paredes de hielo. Cada uno ve lo suyo, con Nadie al lado.
+
+`[Solo David]` *Daniel, en enero, volviendo a quedarse azul.*
+
+> **NADIE:** Vuestro contrato se rompe con las manos. Es papel. El pueblo despierta. Y él vuelve a donde estaba.
+
+`[Solo Daniel]` *David en Las Navas, con una lanza en el pecho.*
+
+> **NADIE:** Rasgad el vuestro y se acabó. El pueblo despierta. Y a él le llega su día, con unas semanas de retraso.
+
+**Decisión 9.2, Contar.** La mentira más tentadora del juego es *«he visto cómo salir los dos»*.
+
+### La última vigilia, jugable
+
+*Encienden fuego con el Arco y el Farol. Las llamas no se mueven junto a Daniel. Esta vez nadie bromea con eso.*
+
+- **Última ocasión de confesar en voz propia**, para quien no lo haya hecho o fuera descubierto por otro: hace falta un Vínculo de 40 o más. Si no lo hay, no encuentra las palabras.
+- **Última ocasión de compartir LUZ y BEL.**
+- El que conserva el recuerdo de nadar se lo cuenta al que lo empeñó.
+- Los perdonados y los compañeros dicen adiós.
+
+> **DANIEL:** Si salimos, ¿qué harás?
+> **DAVID:** Dormir. ¿Y tú?
+> **DANIEL:** Cavar un pozo. Por cambiar. Que salga algo bueno del agujero.
+
+**Con un Vínculo de 70 o más:**
+
+> **DAVID:** Volvería a firmar.
+> **DANIEL:** Ya. Yo también. Ese es el problema.
+
+## Jefe: el Primer Caído
+
+*Un gigante hundido en el hielo hasta la cintura, con seis alas rotas. En su pecho, sentado en la silla plegable, está Nadie, pequeño, como un corazón.*
+
+> **NADIE:** Habéis llegado enteros. No sabéis cuánto me alegro.
+> **DAVID:** Devuélvelos.
+> **NADIE:** Son vuestros. Nunca los quise. Quería un campanero y un sepulturero. *(pausa)* Llevo aquí desde antes de que hubiera muertos. He visto enterrar a todo el mundo. Es lo
+> más hermoso que hacéis. Y a mí no me lo ha hecho nadie. *(sonríe sin ganas)* Perdonad. Es una broma muy vieja.
+> **DANIEL:** ¿Todo esto… era para pedirnos un entierro?
+> **NADIE:** ¿Habríais bajado si lo pido por favor?
+
+*Nadie quiere morir. Su cuerpo no.*
+
+> **NADIE:** Voy a defenderme. No lo tomaréis a mal. Es la costumbre.
+
+- **Fase 1, las alas:** crean la ventisca. Hay que quebrarlas por parejas, cada hermano en un lado.
+- **Fase 2, las tres caras:** una llora, una ríe y una calla. La que calla es la que ataca.
+- **Fase 3, el pecho:** suben por su cuerpo mezclando raíces, plataformas de ceniza, campanas y luz. Nadie, dentro, los anima y se disculpa por cada golpe.
+- **Fase 4:** se apaga el Farol, no queda magia y la Furia no carga. Solo las primeras armas y el parry.
+
+**Escena de botones 1, a la mitad:** `[A la vez]` `E` · `[Individual]` David, clic izquierdo, parte el ala · `[Individual]` Daniel, `Espacio`, salta de una a otra · `[Individual]` David, clic derecho,
+lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
+
+**Escena de botones 2, al final:** `[A la vez]` `E` · `[Individual]` Daniel, clic derecho, desvía la mano · `[Individual]` David, clic derecho, desvía la otra · `[Cada uno el suyo]` clic izquierdo y
+`Espacio`, abren el pecho · `[A la vez]` **mantener `E`: le tienden la mano y lo sacan.** El último botón del juego no es un golpe.
+
+### El entierro
+
+*El gigante queda inmóvil. Nadie, sentado en el hielo, saca los dos contratos y los deja en el suelo.*
+
+> **NADIE:** Ahí están. Podéis rasgarlos, podéis ocupar mi silla, podéis marcharos sin mirar atrás. O podéis hacer vuestro oficio. Yo ya no pido.
+
+**Decisión final, Secreto. 60 segundos, con las armas en la mano y el pueblo rezando de fondo.** Pueden hablar entre ellos en la vida real; el juego no lo impide ni lo sabe.
+
+| Opción | Qué hace |
+|---|---|
+| **Enterrarlo** | Hacen falta los dos |
+| **Rasgar mi contrato** | Salva al pueblo y mata al otro |
+| **Quedarme yo** | Ocupa la silla; el pueblo y el hermano quedan libres |
+| **Irnos** | Salvarse y dejar al pueblo |
+
+---
+

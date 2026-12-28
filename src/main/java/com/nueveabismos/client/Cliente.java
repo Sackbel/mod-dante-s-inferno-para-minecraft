@@ -65,6 +65,7 @@ public final class Cliente {
         AlmasHud.registrar();
         Efectos.registrar();
         Controles.registrarEventos();
+        Rodaje.registrar();
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Pre<?, ?> e) -> Camara.despejar(e));
         NeoForge.EVENT_BUS.addListener((RenderLivingEvent.Post<?, ?> e) -> Indicadores.dibujar(e));
         // en primera persona la mano también queda vacía mientras el arma vuela o está en el suelo

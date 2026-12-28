@@ -1,0 +1,117 @@
+> **ALTO: este archivo destripa la historia.** Si vas a jugar, ciérralo.
+
+# 10. Sexto círculo: Herejía
+
+**Noche 6.** Una catedral infinita de sepulcros ardiendo, con púlpitos que predican solos. **Tema:** mentir en nombre de algo sagrado; confesar. **Tono:**
+solemne y asfixiante. **Es el centro del juego.**
+
+**Enemigos:** Predicadores Sin Rostro (ligeros; su sermón cura a otros), Penitentes (élites que se azotan y devuelven parte del daño) y Relicarios
+(pesados, armaduras llenas de huesos). **Jefes menores:** el Inquisidor de Cera y el Coro. **Jefe:** el Papa de Ceniza.
+
+**Mejora del Farol:** guiar almas que abren sellos.
+
+## Recorrido
+
+| Zona | Qué ocurre | Peleas |
+|---|---|---|
+| 1. El pórtico | Estatuas que apartan la cara de Daniel | 2 |
+| 2. Los sepulcros | Fuego por filas; el Farol guía almas | 3 |
+| 3. La sacristía | Fray Beltrán y el padrón | 2 |
+| 4. El Inquisidor de Cera | Jefe menor; sus heridas gotean y se cierran | 3 |
+| 5. El confesionario | Escena central, sin peleas | 0 |
+| 6. Las criptas | Juntos otra vez; peleas distintas según el Vínculo | 5 |
+| 7. El Coro | Jefe menor: hay que callar las voces en orden. Altar | 4 |
+| 8. El altar mayor | Jefe | 1 |
+
+## Escenas
+
+### Fray Beltrán
+
+*Encadenado al arcón, escribe el mismo nombre una y otra vez y se borra.*
+
+> **FRAY BELTRÁN:** Yo conté las habas. Las conté bien. Y a la mañana el papel decía otra cosa, con mi letra. No dije nada. ¿Quién iba a creerme?
+> **DANIEL:** *(demasiado rápido)* Nadie.
+
+**Decisión 6.1, Acuerdo:**
+
+- **Perdonarlo:** se une a las almas. En el epílogo entierra gratis.
+- **Dejarlo encadenado:** se pierde. Quedan 12.
+- **Desacuerdo:** se suelta solo, avergonzado, y huye. Aparece en el círculo 8 con una máscara y ahí se decide su suerte: se salva solo si el Vínculo es 50 o más.
+
+### LUZ `[Solo Daniel]`
+
+El Farol guía a un alma muy vieja hasta un muro. Al tocarlo se ve escrito, con luz, medio nombre: **LUZ**. El resto está arrancado.
+
+> **URRACA:** ¿Qué pone?
+
+**Decisión 6.2, Contar.** Si calla, tendrá otra ocasión en el 9.
+
+### El confesionario
+
+*Dos puertas, una a cada lado de la nave. Se cierran tras ellos. En cada pantalla hay una rejilla y, detrás, la sombra de un sacerdote.*
+
+Cada jugador cree hablar con un cura del infierno. **La sombra es el otro hermano**, con la voz cambiada. Lo que uno elige decir, el otro lo oye como si lo
+dijera un penitente desconocido. Se alternan: uno confiesa, otro responde como «sacerdote».
+
+> **VOZ:** ¿De qué te acusas?
+
+| Paso | Quien confiesa elige | Quien escucha elige |
+|---|---|---|
+| 1 | Una culpa pequeña, un chiste o silencio | Reír, preguntar o callar |
+| 2 | «Firmé algo», «Le mentí a alguien» o silencio | «¿Por qué?», «¿A quién?» o «Eso no tiene perdón» |
+| 3 | **La verdad entera** o «Nada más» | **Absolver** o **condenar** |
+
+*Al acabar, la rejilla cae. **Se ven.***
+
+**Si los dos dijeron la verdad:**
+
+> **DAVID:** …Tú también.
+> **DANIEL:** ¿Cómo que «también»?
+> *(Silencio. Daniel empieza a reírse. David también. Dejan de reírse a la vez.)*
+> **DANIEL:** ¿Por qué firmaste, David?
+> **DAVID:** *(no puede mirarlo)* Te moriste. En enero. No te desmayaste. Te saqué y estabas muerto.
+> **DANIEL:** …
+> **DANIEL:** Por eso tengo frío.
+> **DAVID:** Por eso tienes frío.
+> **DANIEL:** La haba negra era tuya. La cambié. No sabía que le tocaría a Tomé.
+> **DAVID:** *(se sienta en el suelo)* Tomé.
+
+*Los contratos se juntan en el aire. Se leen las dos frases seguidas, y entonces los jugadores entienden qué es «Nadie».*
+
+**Si solo uno la dijo:** el otro ya lo sabe todo de él y debe decidir allí mismo si corresponde (última ocasión voluntaria del círculo). Si no lo hace,
+el que confesó queda como único culpable a ojos de ambos. −5.
+
+**Si ninguno la dijo:** se miran por el hueco. «¿Qué le has contado?» «Nada. ¿Y tú?» «Nada.» *Detrás de los dos, Nadie aplaude muy despacio.*
+
+Quien «condenó» a su hermano sin saber que era él lo recordará: −4, y su frase vuelve en boca de la Serpiente.
+
+### Conversación en las criptas, si se sabe todo
+
+> **DANIEL:** ¿Qué se siente?
+> **DAVID:** ¿El qué?
+> **DANIEL:** Al tocar por mí. Tocarías, ¿no?
+> **DAVID:** No toqué. No pude. Por eso apareció él.
+
+## Jefe: el Papa de Ceniza
+
+Un pontífice falso hecho con las cenizas de los que quemó. Su tiara es una chimenea. Predica la cruzada con las palabras exactas de Fray Beltrán en el
+prólogo.
+
+- **Fase 1:** sus sermones crean zonas donde está prohibido algo («No golpearéis», «No correréis»). Romperla hiere.
+- **Fase 2:** se deshace en ceniza; el Arco enciende braseros y el Farol guía almas para darle cuerpo.
+- **Fase 3:** absuelve a un hermano y maldice al otro: uno no recibe daño y el otro, doble. Cambia cada 15 segundos.
+
+**Escena de botones:**
+
+1. `[A la vez]` `E`: suben la escalinata entre llamas.
+2. `[Individual]` Daniel, clic derecho: para el báculo.
+3. `[Individual]` David, clic izquierdo: parte la tiara.
+4. `[Cada uno el suyo]` machacar `E` y machacar clic izquierdo: uno le sujeta las manos y otro le abre la boca.
+5. `[Individual]` Daniel, `E`: mete el Farol dentro.
+6. `[A la vez]` `Espacio`: saltan mientras arde.
+
+> **PAPA:** ¡Dios lo quiere!
+> **DAVID:** Pues que baje a decirlo.
+
+---
+

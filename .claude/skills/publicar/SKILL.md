@@ -1,0 +1,14 @@
+---
+name: publicar
+description: Pasos para publicar una versión nueva del mod. Usar cuando una pieza está terminada y el usuario pide o ha autorizado publicarla.
+---
+
+# Publicar una versión
+
+1. Subir `mod_version` en `gradle.properties`.
+2. `python3 herramientas/probar.py`, **todas**. Si falla alguna, se busca la causa; no se repite hasta que pase por suerte.
+3. `./gradlew build -q` y copiar `build/libs/nueveabismos-<versión>.jar` a `descargas/`, quitando el anterior.
+4. README: la versión nueva, en su sección, y el nombre del `.jar` en la instalación. Lo que hubiera pasa a `CAMBIOS.md`. `PLAN.md`: marcar lo hecho.
+5. Repasar que ni el mensaje del commit, ni el README, ni el plan destripen nada. El `git diff --stat` basta para revisar el commit.
+6. Commit y subida a la rama de trabajo. A `main`, solo con permiso del usuario.
+7. Al usuario: qué notará, qué no se ha podido comprobar, dónde está el `.jar` y el mensaje para empezar el chat siguiente.

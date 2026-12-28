@@ -65,7 +65,7 @@ final class Menus {
         return prologo ? t("partida.prologo", zona, dificultad) : t("partida.lugar", p.nivel() + 1, zona, dificultad);
     }
 
-    private static void nuevaPartida(Screen anterior, Dificultad d) {
+    static void nuevaPartida(Screen anterior, Dificultad d) {
         Minecraft mc = Minecraft.getInstance();
         String carpeta = Guardadas.libre(mc.getLevelSource().getBaseDir());
         LevelSettings ajustes = new LevelSettings("Nueve Abismos " + Guardadas.numero(carpeta), GameType.ADVENTURE, false, Difficulty.NORMAL, false,
