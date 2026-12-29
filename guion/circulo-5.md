@@ -57,6 +57,8 @@ Los dos viejos que habían apostado quién moriría antes siguen discutiéndolo,
 Al vencerlos hay un empate técnico. **Decisión 5.1, Turno de Daniel:** dar la razón al primero, al segundo o decirles que perdieron los dos. Lo que elija
 aparece como chiste en el epílogo.
 
+Hecho (0.44.0): la pelea y su final en empate. Se van al acabar; la decisión 5.1 es de la pieza de escenas.
+
 ### La discusión `[Ambos]`, jugable
 
 *El pantano saca lo peor. Caminan con el agua a la cintura. El jugador elige el tono de cada réplica entre dos opciones, por turnos. Todas hieren algo.*

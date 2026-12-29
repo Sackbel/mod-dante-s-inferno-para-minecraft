@@ -1,0 +1,24 @@
+# El final de una de las peleas especiales del nivel 15, jugado solo.
+1: /nivel 15
+espera 200
+1: /solas
+1: /pelea manojo
+espera 110
+foto v0
+1: /bajar
+espera 80
+1: /bajar
+espera 60
+foto v1
+espera 60
+foto v2
+espera 60
+foto v3
+espera 60
+foto v4
+espera 60
+foto v5
+espera 70
+foto v6
+espera 60
+foto v7

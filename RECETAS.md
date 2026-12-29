@@ -7,7 +7,7 @@ Sin destripes. Ir directo a estos archivos en vez de explorar. Rutas desde `src/
 | Escenario | `src/main/resources/data/nueveabismos/circulos/cuarto/`, `circulo/Cuarto.java` | órdenes y reglas de `data/nueveabismos/circulos/LEEME.md` |
 | Mecánica nueva | `circulo/Acarreo.java`, `circulo/Puja.java`; de coordinarse, `circulo/Travesia.java`; una sala en marcha, `viaje` (`circulo/Paisaje.java`); algo que se derriba, `circulo/Columna.java`; un tramo por un camino, de sigilo o con multitud, `circulo/Sigilo.java`, `circulo/Estampida.java` y `circulo/Ruta.java` | `circulo/Reglas.java`, `circulo/ReglasPalacio.java` |
 | Enemigo | `entidad/Tasador.java`, `entidad/Acunado.java`; con algo que se suelta del cuerpo y queda en el mundo, `entidad/Ancla.java` y `client/AnclaModelo.java` | `entidad/EnemigoAbismo.java` |
-| Jefes menores | `circulo/JefesCuarto.java` | `entidad/Jefe.java`, `entidad/JefeVarios.java`, `Pelea` en `circulo/JefesPrimero.java` |
+| Jefes menores | `circulo/JefesCuarto.java`; uno muy grande, `circulo/JefesQuinto.java` (`Foro.firme`) | `entidad/Jefe.java`, `entidad/JefeVarios.java`, `Pelea` en `circulo/JefesPrimero.java` |
 | Escenas | `circulo/EscenasTercero.java`; el cierre, `circulo/CierreCuarto.java` | `escena/Escena.java`, `escena/Paso.java` |
 | Jefe | `circulo/ColosoCuarto.java`, `circulo/EscenasColoso.java`; de varios cuerpos, `circulo/BestiaTercero.java` | `entidad/Jefe.java` |
 | Pruebas | la clase `prueba/Pruebas*` de lo mismo, copiando el caso más parecido | |

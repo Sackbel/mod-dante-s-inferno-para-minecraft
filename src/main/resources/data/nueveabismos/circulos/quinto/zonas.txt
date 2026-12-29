@@ -134,6 +134,10 @@ zona banco segundas
     oleada dura ancla atizador furioso*12
   tarea golpe banco 0 10 quinto.despertar 4
     pista quinto.despertar
+  punto banco 0 -8 0
+  pelea banco
+    java viejos
+    oleada viejos@0,6
 
 # ---- 8. Con el agua a la cintura ----
 zona discusion segundas
@@ -262,6 +266,10 @@ zona fosa segundas
     oleada furioso*10 rastrero*4
     oleada ancla atizador furioso*10
     oleada dura ancla*2 furioso*12
+  punto fosa 0 -6 0
+  pelea fosa
+    java manojo
+    oleada manojo@0,-2
   derribar maestra
     pista sepulturero quinto.abrazo.tira
     pista campanero quinto.maestra

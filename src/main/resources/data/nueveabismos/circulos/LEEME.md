@@ -116,6 +116,8 @@ donde empezó el camino; hacen falta restos de dos de alto tras los que ponerse,
 puntos con una multitud detrás, hasta atar y tocar esa campana; «!»: paso atrancado; se levantan los `na:furioso` de adorno a los lados; `circulo/Estampida.java`). Los dos miden el suelo con `circulo/Ruta.java`.
 Lo que una acción quiera que se lea en cada momento, con `Accion.aviso`: sale en el acto y manda sobre la pista del archivo.
 Solo de pelea: `java rina cada` (dos `furioso` se pelean entre sí: si se meten los dos hermanos, los tumban; `circulo/Rina.java`). En una sala en marcha, las oleadas suben por la borda.
+Las dos peleas especiales, `java viejos` (en `banco`) y `java manojo` (en `fosa`), están en `circulo/JefesQuinto.java`. Van tras otra pelea en la misma sala, con un `punto` en medio; para verlas,
+`/pelea viejos` y `/pelea manojo`: esa orden admite también el nombre de una regla de Java.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

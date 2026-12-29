@@ -21,6 +21,8 @@ import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
 import com.nueveabismos.entidad.Tenia;
 import com.nueveabismos.entidad.Tuerto;
+import com.nueveabismos.entidad.Viejos;
+import com.nueveabismos.entidad.Manojo;
 import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Coloso;
@@ -184,6 +186,14 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Yelmo>> YELMO =
             ENTIDADES.register("yelmo", () -> EntityType.Builder.of(Yelmo::new, MobCategory.MONSTER)
                     .sized(1.05F, 2.95F).eyeHeight(2.6F).clientTrackingRange(8).build("yelmo"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Viejos>> VIEJOS =
+            ENTIDADES.register("viejos", () -> EntityType.Builder.of(Viejos::new, MobCategory.MONSTER)
+                    .sized(1.9F, 4.1F).eyeHeight(3.6F).clientTrackingRange(8).build("viejos"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Manojo>> MANOJO =
+            ENTIDADES.register("manojo", () -> EntityType.Builder.of(Manojo::new, MobCategory.MONSTER)
+                    .sized(2.8F, 5.2F).eyeHeight(4.8F).clientTrackingRange(8).build("manojo"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Tenia>> TENIA =
             ENTIDADES.register("tenia", () -> EntityType.Builder.of(Tenia::new, MobCategory.MONSTER)
@@ -496,6 +506,7 @@ public final class Registros {
                 || t == AHOGADO.get() || t == ATIZADOR.get() || t == ANCLA.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
+                || t == VIEJOS.get() || t == MANOJO.get()
                 || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get();
     }
 
@@ -548,6 +559,8 @@ public final class Registros {
             e.put(NOVIAS.get(), Novia.crearAtributos().build());
             e.put(MAESTRESALA.get(), Maestresala.crearAtributos().build());
             e.put(TUERTO.get(), Tuerto.crearAtributos().build());
+            e.put(VIEJOS.get(), Viejos.crearAtributos().build());
+            e.put(MANOJO.get(), Manojo.crearAtributos().build());
             e.put(YELMO.get(), Yelmo.crearAtributos().build());
             e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());

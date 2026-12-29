@@ -1,0 +1,18 @@
+# La regla de la segunda pelea especial del nivel 15, desde cada lado.
+1: /nivel 15
+espera 200
+1: /inmunes
+2: /inmunes
+1: /pelea manojo
+espera 100
+1: /sala fosa -1 -16 0
+2: /sala fosa 1 -16 0
+mira 0 0
+espera 100
+foto m0
+espera 80
+foto m1
+espera 16
+foto m2
+espera 14
+foto m3

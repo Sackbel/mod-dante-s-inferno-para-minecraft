@@ -164,7 +164,7 @@ public final class EscenaPrueba {
             if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo c) {
                 c.saltarAPelea(s);
                 for (ServerPlayer j : server.getPlayerList().getPlayers()) {
-                    Vec3 p = c.en(s, Hermano.de(j) == Hermano.CAMPANERO ? 2 : -2, 0, -8);
+                    Vec3 p = c.en(com.nueveabismos.circulo.Automata.campo(c), Hermano.de(j) == Hermano.CAMPANERO ? 2 : -2, 0, -8);
                     j.teleportTo(j.serverLevel(), p.x, p.y, p.z, 0, 0);
                 }
             }

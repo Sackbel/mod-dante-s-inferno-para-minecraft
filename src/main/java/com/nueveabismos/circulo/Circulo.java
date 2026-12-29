@@ -761,7 +761,7 @@ public final class Circulo extends Mapa {
 
     // --- Para las pruebas --------------------------------------------------------------------
 
-    /** Zona en la que está esa pelea, o -1. */
+    /** Zona en la que está esa pelea, o -1. Vale el nombre de la sala o, si en ella hay varias, el de una de sus reglas de Java. */
     public int zonaDePelea(String sala) {
         for (int z = 0; z < obra.zonas.size(); z++) if (pelea(z, sala) >= 0) return z;
         return -1;
@@ -790,7 +790,7 @@ public final class Circulo extends Mapa {
 
     private int pelea(int zona, String sala) {
         List<Orden> l = obra.zonas.get(zona).ordenes;
-        for (int i = 0; i < l.size(); i++) if (l.get(i).tipo() == Orden.Tipo.PELEA && l.get(i).sala().id.equals(sala)) return i;
+        for (int i = 0; i < l.size(); i++) if (l.get(i).tipo() == Orden.Tipo.PELEA && (l.get(i).sala().id.equals(sala) || l.get(i).claves().stream().anyMatch(k -> k.equals(sala) || k.startsWith(sala + " ")))) return i;
         return -1;
     }
 

@@ -63,6 +63,16 @@ public final class Atrezo {
         return d;
     }
 
+    /** Se ve con esa luz, de 0 a 15, haya la que haya donde está. */
+    public static Display alumbrar(Display d, int luz) {
+        CompoundTag t = new CompoundTag(), b = new CompoundTag();
+        b.putInt("block", luz);
+        b.putInt("sky", 0);
+        t.put("brightness", b);
+        cambiar(d, t);
+        return d;
+    }
+
     /** Pasa a esa forma poco a poco. */
     public static void mover(Display d, Vector3f mueve, Quaternionf giro, Vector3f talla, int ticks) {
         CompoundTag t = new CompoundTag();

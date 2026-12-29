@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.43.0
+
+- **Un tramo de sigilo:** hay que pasar entre enemigos distraídos sin que se den cuenta, estar atentos a cuándo levantan la cabeza y tener algo tras lo que esconderse. Entre los dos se puede quitar de en medio a algunos sin ruido.
+- **Una huida multitudinaria:** los persiguen muchos más enemigos que en ninguna pelea, sin pausa y por todas partes. No se trata de acabar con ellos, sino de abrirse paso, cubrirse y llegar.
+- Todavía sin jefes menores, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.42.0
 
 - **Las peleas del quinto círculo:** trece, repartidas por las dos mitades, y las primeras pensadas para llegar a dieciséis enemigos a la vez.

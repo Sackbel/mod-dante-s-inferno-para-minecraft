@@ -368,15 +368,34 @@ final class JefesPrimero {
         private final Circulo c;
         private final Jefe jefe;
         private final Vec3 o, frente, lado;
+        private boolean firme;
 
-        Foro(Circulo c, Jefe jefe) {
+        Foro(Circulo c, Jefe jefe) { this(c, jefe, null); }
+
+        /** {@code hacia}: adónde mira él; con null, al centro de la sala. */
+        Foro(Circulo c, Jefe jefe, Vec3 hacia) {
             this.c = c;
             this.jefe = jefe;
             o = jefe.position();
             Vec3 centro = Vec3.atBottomCenterOf(new BlockPos(c.campo().x, c.campo().y + 1, c.campo().z).offset(c.origen())), v = centro.subtract(o).multiply(1, 0, 1);
-            frente = v.length() < 2 ? new Vec3(0, 0, -1) : v.normalize();
+            frente = hacia != null ? hacia : v.length() < 2 ? new Vec3(0, 0, -1) : v.normalize();
             lado = new Vec3(frente.z, 0, -frente.x);
         }
+
+        /** No se vuelve hacia nadie mientras dure: a los grandes se les nota mucho. La pelea lo suelta después con {@link #soltar}. */
+        Foro firme() {
+            firme = true;
+            return this;
+        }
+
+        private void clavar() {
+            if (!firme) return;
+            jefe.setTarget(null);
+            jefe.setNoAi(true);
+            encarar(jefe);
+        }
+
+        static void soltar(Jefe jefe) { if (jefe.isNoAi()) jefe.setNoAi(false); }
 
         Vec3 p(double x, double y, double z) { return o.add(lado.scale(x)).add(frente.scale(z)).add(0, y, 0); }
         Plano fijo(double... d) { return Plano.fijo(p(d[0], d[1], d[2]), p(d[3], d[4], d[5])); }
@@ -387,6 +406,7 @@ final class JefesPrimero {
             m.colocar(Hermano.SEPULTURERO, Reglas.Desprendimiento.claro(c, p(-x, 0, z)), o);
             m.colocar(Hermano.CAMPANERO, Reglas.Desprendimiento.claro(c, p(x, 0, z)), o);
             encarar(jefe);
+            clavar();
         }
 
         private void encarar(Jefe e) {
@@ -406,11 +426,13 @@ final class JefesPrimero {
         void los(Marcha m, Movimiento que) { for (Hermano h : new Hermano[] {Hermano.SEPULTURERO, Hermano.CAMPANERO}) m.representar(h, que); }
 
         void queja(Accion a, SoundEvent s, float tono) {
+            clavar();
             jefe.posar(a);
             Reglas.sonar(c, o, s, 1.4F, tono);
         }
 
         void golpe(SoundEvent s, float tono) {
+            clavar();
             Efecto.en(c.mundo(), Efecto.Clase.PIEDRA_ROTA, p(0, 1.6, 0.6), 0.7F);
             Reglas.sonar(c, o, s, 1.6F, tono);
         }

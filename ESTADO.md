@@ -43,7 +43,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.41.0) | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
 | Sí (0.42.0) | Círculo 5: enemigos y peleas | Opus |
 | Sí (0.43.0) | Círculo 5: sigilo y huida (idea del usuario) | Opus |
-| | Círculo 5: jefes menores | Opus |
+| Sí (0.44.0) | Círculo 5: jefes menores | Opus |
 | | Círculo 5: escenas y conversaciones | Opus |
 | | Círculo 5: jefe | Opus |
 | | Añadir aquí las piezas del círculo 6, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
@@ -71,8 +71,11 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Escenario completo: `circulos/quinto/` (`tramo1` a `tramo8`, 13 zonas), `circulo/Quinto.java` y `Diques.java` (adornos), `Paisaje`, `Travesia`,
   `Embarque`, `Columna` y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
 - Enemigos del 5 en `entidad/`: `Furioso` (en `Registros`, `AHOGADO`: ya había un bloque `FURIOSO`), `Atizador` y `Ancla`. Regla `java rina cada`, en `circulo/Rina.java`.
-- Peleas del 5: trece, en `quinto/zonas.txt`. Las zonas 4 y 5 no llevan ninguna: son `java sigilo` y `java estampida` (`circulo/Sigilo.java` y `Estampida.java`). `quilla`, la última (radio 24 por 30), es para el jefe. La del `banco` va antes de llamar al asiento: ahí
-  va el primer jefe menor, y el segundo en `fosa`, tras su pelea. Hay ocho altares. En una prueba, `Circulo.darPorGanada(sala)` se salta la pelea con la que empiece una zona.
+- Peleas del 5: trece, en `quinto/zonas.txt`. Las zonas 4 y 5 no llevan ninguna: son `java sigilo` y `java estampida` (`circulo/Sigilo.java` y `Estampida.java`). `quilla`, la última (radio 24 por 30), es para el jefe. Hay ocho altares. En una prueba, `Circulo.darPorGanada(sala)` se salta la pelea con la que empiece una zona.
+- Jefes menores del 5 en `circulo/JefesQuinto.java`, `Viejos` y `Manojo`: van en `banco` y `fosa`, tras la pelea normal. Al acabar el primero desaparece (`Viejos.vencer`): la escena de su decisión va
+  justo detrás, al final de la zona 7 del archivo, y puede volver a sacarlo con `EscenasCuarto.actor`.
+- Un jefe grande en una escena: `new Foro(...).firme()` para que no se vuelva hacia nadie, y las cámaras a más de 6 bloques. Un objeto que se mueve pegado al suelo sale a oscuras: `Atrezo.alumbrar`.
+- No abrir dos `ver.py` a la vez: se descuadran los tiempos y se cuelgan. Guiones nuevos: `peleas25.txt` y `peleas25b.txt` a `d`.
 - Una columna que cae hiere mucho a los enemigos que pilla debajo: colocar oleadas cerca de `abrazo`, `pila_norte` y `maestra`. Un `derribar` no corre a la vez que una `pelea`: para usarla en plena pelea,
   una acción de Java con `mazazo` y `Circulo.derribar`.
 - Los Furiosos del sigilo pasan a ser `utileria` al llegar, y la huida los recoge (`Circulo.adoptar`). Una escena entre la una y la otra se los llevaría: no pasa nada, la huida saca los suyos.
@@ -139,5 +142,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El sigilo del quinto círculo: que se entienda a la primera cuándo se puede andar, que dé tiempo a esconderse con retraso de red y que, si los ven, se pueda salir del apuro.
 - La huida del quinto círculo: que veinticuatro enemigos a la vez no cuesten fluidez con gráficos integrados (aquí, entre 16 y 28 fotogramas por segundo, frente a 22 a 30 sin ellos), que apriete sin
   agobiar, que dé tiempo a apartar lo que cierra el paso y a la tarea del final, y cuánto dura.
+- Los dos combates especiales del quinto círculo: vida, tiempos de cada regla, que se entiendan a la primera y que repartirse el daño salga natural con dos armas tan distintas; con retraso de red, que dé tiempo a
+  juntarse y a hacer cosas a la vez (medio segundo de margen).
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.
