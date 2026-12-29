@@ -438,6 +438,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             case SECRETO -> t(votos.suyo() == Votos.OCULTO ? "secreto.ya" : "secreto");
             case TURNO -> t("turno");
             case CONTAR -> t(votos.mio() >= 0 ? "contar.ya" : "contar");
+            case A_CIEGAS -> votos.mio() >= 0 ? t("contar.ya") : null;
         };
         if (pie != null) rotulo(g, pie, w / 2, y + alto + 44, 25, d.modo() == Modo.ACUERDO && votos.mio() >= 0 && votos.suyo() >= 0 ? Lamina.IMPIA : Lamina.GRIS);
     }

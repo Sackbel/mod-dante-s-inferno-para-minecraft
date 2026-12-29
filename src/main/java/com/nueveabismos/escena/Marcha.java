@@ -392,7 +392,7 @@ public final class Marcha implements Memoria {
         for (Hermano h : lados.keySet()) {
             int suyo = otro(h).voto;
             // de lo secreto solo se dice que ya ha elegido; de lo que se calla, ni eso
-            if (m == Modo.CONTAR || m == Modo.TURNO) suyo = PaquetesEscena.Votos.NADA;
+            if (m == Modo.CONTAR || m == Modo.A_CIEGAS || m == Modo.TURNO) suyo = PaquetesEscena.Votos.NADA;
             else if (m == Modo.SECRETO && !revelar && suyo >= 0) suyo = PaquetesEscena.Votos.OCULTO;
             enviar(h, new PaquetesEscena.Votos(numero, lados.get(h).voto, suyo, revelar));
         }
@@ -428,8 +428,12 @@ public final class Marcha implements Memoria {
                 nuevas.put(Memoria.clave(q.id(), h), que);
                 vinculo += switch (que) { case Paso.CONFESAR -> 12; case Paso.CONTAR -> 4; case Paso.CALLAR -> -2; case Paso.MENTIR -> -3; default -> 0; };
             });
+            case A_CIEGAS -> {
+                lados.forEach((h, l) -> { if (vota(q, h)) nuevas.put(Memoria.clave(q.id(), h), elegida(q, h, l)); });
+                if (p.pesa != null) vinculo += p.pesa.applyAsInt(this);
+            }
         }
-        votos(q.modo() != Modo.CONTAR);
+        votos(q.modo() != Modo.CONTAR && q.modo() != Modo.A_CIEGAS);
         cierre = q.modo() == Modo.SECRETO || tarde ? VER_ELECCION : VER_ACUERDO;
     }
 

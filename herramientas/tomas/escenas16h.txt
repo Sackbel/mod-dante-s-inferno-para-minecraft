@@ -1,0 +1,36 @@
+# Nivel 16: la escena de la zona 9, si no habla ninguno.
+1: /nivel 16
+espera 200
+1: /solas
+1: /decide sexto.culpa1/sepulturero culpa
+1: /decide sexto.culpa1/campanero chiste
+1: /decide sexto.oido1/sepulturero reir
+1: /decide sexto.oido1/campanero silencio
+1: /decide sexto.culpa2/sepulturero firme
+1: /decide sexto.culpa2/campanero menti
+1: /decide sexto.oido2/sepulturero noperdon
+1: /decide sexto.oido2/campanero aquien
+1: /decide sexto.confesion/sepulturero callar
+1: /decide sexto.confesion/campanero callar
+1: /decide sexto.sentencia/sepulturero condenar
+1: /decide sexto.sentencia/campanero condenar
+1: /escena sexto.confesionario
+espera 60
+1: /salta 55
+espera 10
+toma 50
+foto n55
+espera 16
+1: /salta 117
+espera 10
+toma 20
+foto n117
+espera 16
+1: /salta 120
+espera 10
+toma 30
+foto n120
+espera 16
+espera 40
+foto n120b
+espera 10

@@ -44,7 +44,7 @@ public final class PruebasRelato {
             TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9, LOMO = 11,
             CUARTO = Circulos.BASE + 4, ADUANA = 0, MERCADO = 1, MINAS = 3, EMPENOS = 6, ACUEDUCTO = 7, PASARELA = 9, BOVEDA = 10, TESORO = 11,
             QUINTO = Circulos.BASE + 5, ORILLA = 0, FONDO = 3, BANCO = 6, BRAZO = 7, PARTIDOS = 8, QUILLA = 12,
-            SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, COLUMBARIO = 11, NAVE_MAYOR = 14;
+            SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, PENITENCIAL = 8, COLUMBARIO = 11, NAVE_MAYOR = 14;
 
     private PruebasRelato() {}
 
@@ -1118,9 +1118,9 @@ public final class PruebasRelato {
     @GameTest(template = "vacio", batch = "relato43", timeoutTicks = 1600)
     public static void lasDelSextoCortadasNoDejanNada(GameTestHelper prueba) {
         jugar(prueba, SEXTO, EXPLANADA, primero -> {
-            String[] escenas = {"sexto.llegada", "sexto.estatuas", "sexto.beltran", "sexto.molde", "sexto.hermanas", "sexto.losa", "sexto.luz", "sexto.rezo"},
-                    salas = {"explanada", "portico", "sacristia", "cereria", "cereria", "columbario", "columbario", "nave_mayor"}, destinos = {"ines", "nueve", Paso.DESACUERDO};
-            int[] zonas = {EXPLANADA, EXPLANADA, SACRISTIA, CERERIA, CERERIA, COLUMBARIO, COLUMBARIO, NAVE_MAYOR};
+            String[] escenas = {"sexto.llegada", "sexto.estatuas", "sexto.beltran", "sexto.molde", "sexto.hermanas", "sexto.confesionario", "sexto.losa", "sexto.luz", "sexto.rezo"},
+                    salas = {"explanada", "portico", "sacristia", "cereria", "cereria", "confesionario", "columbario", "columbario", "nave_mayor"}, destinos = {"ines", "nueve", Paso.DESACUERDO};
+            int[] zonas = {EXPLANADA, EXPLANADA, SACRISTIA, CERERIA, CERERIA, PENITENCIAL, COLUMBARIO, COLUMBARIO, NAVE_MAYOR};
             for (int k = 0; k < zonas.length; k++) {
                 Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEXTO, zonas[k]);
                 j.p.anotar(Map.of("tercero.ines", destinos[k % 3]), 0, null);
@@ -1147,6 +1147,67 @@ public final class PruebasRelato {
             }
         });
     }
+
+    /** Las cuatro formas de acabar y las dos de corresponder: lo que se oye en cada lado, lo que une y lo que se recuerda. */
+    @GameTest(template = "vacio", batch = "relato44", timeoutTicks = 1600)
+    public static void cadaUnoOyeAlOtroSinSaberQuienEs(GameTestHelper prueba) {
+        // lo que hace Daniel, lo que hace David, si corresponde el que falta, quién condena (1, Daniel; 2, David) y lo que queda
+        Object[][] casos = {{true, true, null, 0, "dos", 24}, {true, true, null, 3, "dos", 16}, {true, false, true, 2, "dos", 18}, {true, false, false, 0, "daniel", 5},
+                {false, true, true, 1, "dos", 18}, {false, true, false, 0, "david", 5}, {false, false, null, 1, "ninguno", -8}};
+        jugar(prueba, SEXTO, PENITENCIAL, primero -> {
+            for (int k = 0; k < casos.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEXTO, PENITENCIAL);
+                Object[] q = casos[k];
+                boolean yo = (boolean) q[0], el = (boolean) q[1];
+                int condena = (int) q[3];
+                j.hasta("sexto.confesionario");
+                int v = j.p.vinculo(), n = -1;
+                j.a.salta = false;
+                StringBuilder a = new StringBuilder(), b = new StringBuilder(), antes = new StringBuilder();
+                boolean ciegos = true;
+                for (int i = 0; Escenas.activa(); i++) {
+                    prueba.assertTrue(i < 20_000, "la escena no se acaba");
+                    if (n != Escenas.marcha().numero()) {
+                        n = Escenas.marcha().numero();
+                        var x = Escenas.marcha().cuadro(Hermano.SEPULTURERO);
+                        var y = Escenas.marcha().cuadro(Hermano.CAMPANERO);
+                        prueba.assertTrue(x.ticks() == y.ticks(), "duran lo mismo");
+                        a.append(x.vista());
+                        b.append(y.vista());
+                        if (x.vista().toString().contains("caras.1.nadie")) ciegos = false;
+                        if (ciegos) antes.append(x.vista().toString().replaceAll("culpa\\.\\d\\.daniel|oido\\.\\d\\.daniel", ""));
+                        for (var c : List.of(x, y)) if (c.duda().isPresent()) {
+                            String p = c.duda().get().toString();
+                            boolean suyo = c == x;
+                            int voto = p.contains("sexto.sentencia") ? (condena & (suyo ? 1 : 2)) != 0 ? 1 : 0 : p.contains("sexto.confesion") ? (suyo ? yo : el) ? 0 : 1 : p.contains("sexto.corresponde") ? (boolean) q[2] ? 0 : 1 : (k + (suyo ? 0 : 1)) % 3;
+                            if (suyo) j.a.deDaniel = voto; else j.a.deDavid = voto;
+                        }
+                    }
+                    j.a.tick();
+                }
+                String en = ", en " + k;
+                prueba.assertTrue(antes.indexOf("voz.nueveabismos.david") < 0 && antes.indexOf("voz.nueveabismos.sombra") > 0, "a David no se le nombra hasta que se ven" + en);
+                prueba.assertTrue(a.indexOf(el ? "culpa.6.david" : "culpa.7.david") > 0 && b.indexOf(yo ? "culpa.6.daniel" : "culpa.7.daniel") > 0, "cada uno oye lo del otro" + en);
+                boolean dos = q[4].equals("dos");
+                for (StringBuilder s : List.of(a, b)) {
+                    prueba.assertTrue(s.indexOf("lamina5") > 0 == dos && s.indexOf("papeles.8.david") > 0 == dos, "los papeles, solo si han hablado los dos" + en);
+                    prueba.assertTrue(s.indexOf("nada.4.nadie") > 0 == q[4].equals("ninguno"), "quien aplaude, solo si no ha hablado ninguno" + en);
+                    prueba.assertTrue(s.indexOf("verdad.3.david") > 0 == (dos || el) && s.indexOf("verdad.7.daniel") > 0 == (dos || yo), "se cuenta lo que se ha contado" + en);
+                }
+                prueba.assertValueEqual(j.p.vinculo() - v, q[5], "lo que une o separa" + en);
+                j.a.salta = true;
+                for (int i = 0; i < 40 && j.p.decision("sexto.verdad") == null; i++) j.c.tick();
+                prueba.assertValueEqual(j.p.decision("sexto.verdad"), q[4], "lo que se recuerda" + en);
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "confesionario") == 0, "no queda nada" + en);
+                for (int i = 0; i < 20_000 && j.p.zona() == PENITENCIAL; i++) j.a.tick();
+                prueba.assertTrue(j.p.zona() > PENITENCIAL, "y se sigue" + en);
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
+    @BeforeBatch(batch = "relato44") public static void antes44(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato44") public static void tras44(ServerLevel n) { limpiar(n); }
 
     /** Lo que flota en esa sala sin ser un bloque. */
     private static int objetos(Juego j, String sala) {

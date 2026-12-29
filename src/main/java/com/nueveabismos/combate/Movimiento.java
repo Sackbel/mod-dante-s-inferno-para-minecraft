@@ -81,7 +81,8 @@ public enum Movimiento {
     SENTADO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
     DORMIDO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
     DESPIERTO(100000, -1, 0, 0, 0, 0, 0, 0, 0),
-    CAER(100000, -1, 0, 0, 0, 0, 0, 0, 0);
+    CAER(100000, -1, 0, 0, 0, 0, 0, 0, 0),
+    DE_RODILLAS(100000, -1, 0, 0, 0, 0, 0, 0, 0);
 
     public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 

@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.51.0
+
+- **Las escenas del recorrido del sexto círculo,** con decisiones nuevas que se recuerdan, y conversaciones por el camino y en las peleas que cambian según lo elegido antes.
+- **Otra parte en la que cada pantalla cuenta algo distinto a la vez,** y cada uno decide después qué le dice a su hermano.
+- Todavía sin la escena grande ni el jefe de este círculo: llegan en las próximas versiones.
+
 ## 0.50.0
 
 - **Dos combates especiales nuevos en el sexto círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.

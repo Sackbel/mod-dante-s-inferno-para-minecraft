@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** ALTO: destripa la historia. Guion técnico de las escenas del sexto círculo, menos la grande; los textos, en {@code sexto/textos.txt}. */
+/** ALTO: destripa la historia. Guion técnico de las escenas del sexto círculo, menos la grande ({@link Confesionario}); los textos, en {@code sexto/textos.txt}. */
 final class EscenasSexto {
     static final String BELTRAN = "sexto.beltran", PERDONAR = "perdonar", DEJAR = "dejar", LUZ = "sexto.luz", REZO = "sexto.rezo", HERMANO = "hermano", PUEBLO = "pueblo", NADA = "nada";
 
@@ -64,6 +64,7 @@ final class EscenasSexto {
         Ganchos.escena("sexto.losa", EscenasSexto::losa);
         Ganchos.escena(LUZ, EscenasSexto::medio);
         Ganchos.escena(REZO, EscenasSexto::rezo);
+        Confesionario.apuntar();
     }
 
     // --- Ayudas ----------------------------------------------------------------------------------------------
@@ -495,7 +496,10 @@ final class EscenasSexto {
                 toma(aDavid, 12, "medio.7.david").cuando(cuenta),
                 toma(aDaniel, 6, "medio.8.daniel").cuando(cuenta),
                 toma(aDavid, 16, "medio.9.david").cuando(cuenta),
-                toma(aDaniel, 26, "medio.10.daniel").cuando(cuenta),
+                toma(aDaniel, 26, "medio.10.daniel").cuando(cuenta.and(d -> !Confesionario.dijo(d, SEPULTURERO))),
+                // si ya sabe quién la cambió, sabe qué día es ese
+                toma(aDavid, 10, "medio.19.david").cuando(cuenta.and(d -> Confesionario.dijo(d, SEPULTURERO))),
+                toma(aDaniel, 26, "medio.20.daniel").cuando(cuenta.and(d -> Confesionario.dijo(d, SEPULTURERO))),
                 toma(aDaniel, 4, "medio.11.daniel").cuando(calla),
                 toma(dos, 1, "medio.12.urraca").cuando(calla),
                 toma(aDaniel, 12, "medio.13.daniel").cuando(calla),

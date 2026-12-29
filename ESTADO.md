@@ -52,7 +52,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.49.0) | Círculo 6: enemigos y peleas | Opus |
 | Sí (0.50.0) | Círculo 6: jefes menores | Opus |
 | Sí (0.51.0) | Círculo 6: escenas y conversaciones | Opus |
-| | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
+| Sí (0.52.0) | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
 | | Círculo 6: jefe | Opus |
 | | Añadir aquí las piezas del círculo 7, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
@@ -99,7 +99,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Peleas del 6: diecinueve, en `sexto/zonas.txt`; solo falta el jefe. Dónde van y qué queda libre: al final de `guion/circulo-6.md`.
 - Jefes menores del 6 en `circulo/JefesSexto.java`, `Inquisidor` y `Voz`. Para que algo lo vea u oiga uno solo: `Paquetes.enviar(j, new Efecto(...))` y `playNotifySound` (`Coral.entonar`).
   Guiones: `peleas26.txt` (golpes), `peleas26b.txt` y `peleas26c.txt` (hasta el final) y `peleas26d.txt` y `peleas26e.txt` (reglas). `rematarEscena` ya sabe mantener un botón.
-- Escenas del 6 en `circulo/EscenasSexto.java`; decisiones y dónde encaja la escena grande, al final de `guion/circulo-6.md` (leerlo antes de empezarla). Guiones: `escenas16a.txt` a `e`.
+- Escenas del 6 en `circulo/EscenasSexto.java`; decisiones, al final de `guion/circulo-6.md`. Guiones: `escenas16a.txt` a `e`.
+- La escena grande del 6 está en `circulo/Confesionario.java` (guiones `escenas16f.txt` a `h`; lista de qué se recuerda, al final de `guion/circulo-6.md`: leerla antes del cierre). Para copiar: `Paso.aCiegas` y `Confesionario.cruce`
+  (explicados en el propio código). `Movimiento.DE_RODILLAS` dura hasta que otro gesto lo quita.
+- Para fotografiar un final concreto de una escena con muchas preguntas, `/decide` antes de `/escena`: lo ya decidido no se pregunta.
 - En una escena, no colocar a un hermano pegado a un bloque macizo o a una cadena: si no cabe de pie, el juego lo tumba.
 - Varios cuerpos que tienen que empezar algo a la vez: que se vayan parando según acaban (`Coral.reunir`), o siempre habrá alguno ocupado.
 - Enemigos del 6 en `entidad/`: `Predicador`, `Penitente` y `Relicario`. Regla `java culpa cada`, en `circulo/Culpa.java`.
@@ -183,6 +186,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Los dos combates especiales del sexto círculo: vida, tiempos de cada regla, que se entiendan a la primera, que con retraso de red dé tiempo a repartirse los papeles y a decirse lo que solo sabe uno,
   que lo que solo ve y oye uno no le llegue al otro, y cómo se ve a quien se queda atrapado en la segunda fase del primero (aquí solo lo cubren las pruebas).
 - Las escenas del sexto círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y las dos escenas con una pantalla distinta para cada uno, en dos PC de verdad.
+- La escena grande del sexto círculo: en dos PC de verdad, que no haya esperas largas, que dé tiempo a leer y a elegir, y si dura lo justo.
 - El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

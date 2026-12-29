@@ -206,6 +206,7 @@ public final class AnimacionJugador {
         CLAVES.put(Movimiento.SENTADO, new float[][] {{0, -48, -8, 0, -48, 8, 0, 0, 5, 0}, {1, -48, -8, 0, -48, 8, 0, 0, 5, 0}});
         CLAVES.put(Movimiento.DORMIDO, new float[][] {{0, -26, -26, 0, -26, 26, 0, 0, 0, 0}, {1, -26, -26, 0, -26, 26, 0, 0, 0, 0}});
         CLAVES.put(Movimiento.DESPIERTO, CLAVES.get(Movimiento.DORMIDO));
+        CLAVES.put(Movimiento.DE_RODILLAS, new float[][] {{0, -44, -12, 0, -44, 14, 0, 0, 22, 0}, {1, -44, -12, 0, -44, 14, 0, 0, 22, 0}});
         CLAVES.put(Movimiento.CAER, new float[][] {{0, -30, 0, 40, -30, 0, -40, 0, 10, 0}, {8, -140, 0, 60, -120, 0, -66, 6, 24, 0}, {60, -120, 0, 70, -146, 0, -54, -8, 30, 0}, {200, -140, 0, 58, -120, 0, -70, 6, 24, 0}});
     }
 

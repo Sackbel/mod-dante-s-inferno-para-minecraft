@@ -217,6 +217,8 @@ zona penitencial segundas
       cerrar cancel_derecho
       tarea accion confesionario -3 0 sexto.arrodillarse 1
         pista sexto.arrodillarse
+  cita sexto.confesionario confesionario 3 0 aparte
+  java verdad
   abrir rejilla
   pausa 20
   abrir postigo
@@ -244,6 +246,9 @@ zona cripta segundas
     pista sepulturero sexto.peso
     pista campanero sexto.difuntos
   hablar toque.1.urraca toque.2.david toque.3.daniel toque.4.david toque.5.daniel
+    si sexto.verdad ninguno daniel
+  hablar campanada.1.daniel campanada.2.david campanada.3.daniel campanada.4.david campanada.5.david
+    si sexto.verdad dos david
   punto cripta 0 4 0
   pelea cripta
     si vinculo 55

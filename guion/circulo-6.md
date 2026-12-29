@@ -124,7 +124,7 @@ prólogo.
 - **Inquisidor de Cera:** `tribunal` (radio 23). **El Coro:** `coro`, con sitiales a los lados y el órgano al fondo.
 - **Papa de Ceniza:** `altar_mayor`, radio 30, con cuatro braseros (`ascua_uno` a `ascua_cuatro`) y el trono con su tiara al fondo, a cinco de alto.
 - **Jefes menores hechos (0.50.0),** en `circulo/JefesSexto.java`: `java inquisidor` en `tribunal` y `java voces` en `coro`. No dejan decisiones. El Papa puede reutilizar los cirios de quita y pon y lo de avisar a uno solo.
-- **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena (`cita ... aparte`) va tras los dos `arrodillarse` y antes de `abrir rejilla`.
+- **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena va tras los dos `arrodillarse` y antes de `abrir rejilla`.
 - **LUZ:** la losa lisa del muro de `columbario` (x 19, z 6), al acabar su `java guia`. En ese momento David está en `osario`: no lo ve.
 
 ## Decisiones guardadas (hechas en la 0.51.0)
@@ -135,7 +135,17 @@ prólogo.
 - `sexto.rezo/sepulturero` y `/campanero`: `hermano`, `pueblo` o `nada` (por quién rezan en la nave mayor). Alguien contesta «Amén» al fondo. Sirve para el Papa y para los finales.
 - Brianda y Olalla, en los moldes de la cerería: cada hermana dio el nombre de la otra y creyó ser la única. Es el espejo de los dos pactos, justo antes del confesionario.
 - `EscenasSexto.firmo(memoria, hermano)`: si ese hermano ha confesado ya que firmó un papel.
-- **Para el confesionario:** la escena va entre los dos `arrodillarse` y `abrir rejilla`; antes ya se dicen la frase. La conversación de las criptas «si se sabe todo» va tras `tocar difuntos`, donde ahora está `toque.*`
-  (acaba en «En la losa estaba yo»): ponerle a cada una su `si`. Revisar también si `sexto.luz` y `sexto.rezo`, que van después, necesitan variante.
+- `java verdad`, tras la escena del confesionario, resume lo que se sabe (ver abajo).
+
+## El confesionario (hecho en la 0.52.0)
+
+- En `circulo/Confesionario.java`. Los dos confiesan y escuchan **a la vez**: lo de cada uno sale en su pantalla con su nombre y en la otra como «LA SOMBRA». «LA VOZ» que pregunta es Nadie: trata de «vos», no miente y dice «Amén»
+  (el mismo «Amén» de la nave mayor). Hasta que cae la rejilla no se nombra al hermano ni se dice que alguien más responde (`Paso.aCiegas`).
+- **`sexto.verdad`:** `dos`, `daniel`, `david` (quién lo ha contado todo) o `ninguno`. Para usarla en `si`. En Java, `Confesionario.dijo(memoria, hermano)`: vale para los finales y la vigilia, porque es confesar en voz propia.
+- `sexto.confesion/hermano`: `confesar` (+12) o `callar` (−2). Si solo habló uno, `sexto.corresponde/hermano` del que falta: `confesar` (+12) o `callar` (−5).
+- `sexto.sentencia/hermano`: `absolver` o `condenar` (−4). La frase de quien condenó es la que repite la Serpiente en el 8: Daniel, «Pues arded. Alguien lo estará pagando por vos»; David, «No. De eso no se vuelve».
+- Sin efecto, solo se recuerdan: `sexto.culpa1`, `sexto.oido1`, `sexto.culpa2` y `sexto.oido2`.
+- Con `dos` se juntan los contratos (`lamina5`), firmados por NADIE a caballo de los dos papeles: **desde aquí los hermanos saben que Nadie es un nombre.** Con cualquier otra, no lo saben.
+- Con `dos` o `david`, tras `tocar difuntos` se dice `campanada.*`; si no, `toque.*`. En `sexto.luz`, si David sabe lo de la haba, entiende su fecha tachada. `sexto.rezo` no necesita variante.
 
 ---

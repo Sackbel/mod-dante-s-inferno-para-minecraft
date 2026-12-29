@@ -31,7 +31,9 @@ public final class Paso {
         /** Se elige sin ver la elección ajena y se revela a la vez. */
         SECRETO,
         /** Cada uno responde a lo suyo y el otro no se entera. */
-        CONTAR;
+        CONTAR,
+        /** Cada uno responde a lo suyo sin que se le diga que hay otro respondiendo. Solo une o separa lo que diga {@link #pesa}. */
+        A_CIEGAS;
         static final Modo[] TODOS = values();
     }
 
@@ -121,6 +123,13 @@ public final class Paso {
         return p;
     }
 
+    /** Como {@link #contar}, con las claves y lo que queda por defecto a elegir. */
+    public static Paso aCiegas(String id, String porDefecto, Map<Hermano, Duda> dudas) {
+        Paso p = new Paso(DECIDIR);
+        p.pregunta = new Pregunta(id, Modo.A_CIEGAS, new EnumMap<>(dudas), porDefecto);
+        return p;
+    }
+
     private static Paso decision(String id, Modo m, Duda d, String porDefecto) {
         Paso p = new Paso(DECIDIR);
         p.pregunta = new Pregunta(id, m, new EnumMap<>(Map.of(Hermano.SEPULTURERO, d, Hermano.CAMPANERO, d)), porDefecto);
@@ -162,7 +171,7 @@ public final class Paso {
         return this;
     }
 
-    /** En una decisión secreta, lo que une o separa según lo elegido, en vez de lo de siempre. */
+    /** En una decisión secreta o a ciegas, lo que une o separa según lo elegido, en vez de lo de siempre. */
     public Paso pesa(ToIntFunction<Memoria> p) {
         pesa = p;
         return this;

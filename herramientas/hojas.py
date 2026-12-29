@@ -117,3 +117,17 @@ del_cajon('lamina1', 11, 'DANIEL DE LA FOSA', enero)
 del_cajon('lamina2', 23, 'DAVID DE LA CAMPANA', julio)
 contrato('lamina3', 37, 'ACCIPIO SORTEM MUTATAM', 'DANIEL', TINTA)
 contrato('lamina4', 41, 'ACCIPIO QUOD TERRA TENET', 'DAVID', SANGRE)
+
+def juntos(n, semilla):
+    """Los dos contratos, uno junto al otro: solo así se lee entera la tercera firma."""
+    h = Hoja(semilla, 960)
+    for x, recibe, firma, color, nombres in ((282, 'ACCIPIO SORTEM MUTATAM', 'DANIEL', TINTA, PUEBLO[::2]), (742, 'ACCIPIO QUOD TERRA TENET', 'DAVID', SANGRE, PUEBLO[1::2])):
+        h.texto(x, 92, recibe, 21)
+        h.texto(x, 142, firma, 38, color, 0, 0.15)
+        for i, p in enumerate(nombres[:12]): h.texto(x + (i % 3 - 1) * 126, 338 + i // 3 * 25, p, 17)
+    for k in range(2): h.raya([(W / 2 + (-1) ** j * 3 + k, 24 + j * 22) for j in range(26)], 0.9, (60, 44, 34))
+    a = h.texto(W / 2, 278, 'NADIE', 112, SANGRE, 0, 0.12) / 2
+    h.raya([(W / 2 - a - 20, 304), (W / 2 + a * 0.3, 292), (W / 2 + a + 46, 298)], 2.2, SANGRE)
+    h.guardar(n)
+
+juntos('lamina5', 53)

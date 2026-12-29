@@ -203,7 +203,7 @@ public final class EscenaPrueba {
             return 1;
         })));
         // «salta n»: la escena en marcha pasa deprisa hasta su paso n
-        e.getDispatcher().register(Commands.literal("salta").then(Commands.argument("n", IntegerArgumentType.integer(0, 99)).executes(x -> {
+        e.getDispatcher().register(Commands.literal("salta").then(Commands.argument("n", IntegerArgumentType.integer(0, 199)).executes(x -> {
             hastaPaso = IntegerArgumentType.getInteger(x, "n");
             return 1;
         })));

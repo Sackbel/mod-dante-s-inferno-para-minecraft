@@ -285,7 +285,7 @@ final class EscenasPrimero {
                 toma(aElla, 14, "hoja.19.urraca").cuando(d -> !dicenAlgo.test(d) && !callan.test(d)));
     }
 
-    private static net.minecraft.resources.ResourceLocation lamina(String n) { return NueveAbismos.id("textures/gui/" + n + ".png"); }
+    static net.minecraft.resources.ResourceLocation lamina(String n) { return NueveAbismos.id("textures/gui/" + n + ".png"); }
 
     // --- 6. El cierre ------------------------------------------------------------------------------------------------
 
