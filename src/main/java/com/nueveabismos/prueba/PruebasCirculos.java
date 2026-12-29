@@ -7,6 +7,9 @@ import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.circulo.Cienaga;
 import com.nueveabismos.circulo.Cuchilla;
+import com.nueveabismos.circulo.Marea;
+import com.nueveabismos.circulo.Puntal;
+import com.nueveabismos.circulo.Saliva;
 import com.nueveabismos.circulo.Velado;
 import com.nueveabismos.circulo.Vendaval;
 import net.minecraft.world.level.block.Blocks;
@@ -1366,6 +1369,103 @@ public final class PruebasCirculos {
             for (ServerPlayer j : todos) en(j, k.meta(c, Hermano.SEPULTURERO));
             prueba.assertTrue(k.tick(c, todos), "al otro lado, pasado");
             k.acabar(c);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo43", timeoutTicks = 400)
+    public static void laDentaduraSeAguantaPorTurnos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 6)), List.of(el, otro));
+            c.levantarCerca("boca");
+            c.levantarCerca("muelas");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Puntal p = new Puntal();
+            p.empezar(c, List.of("bocado", "boca", "0", "17", "muelas", "0", "-9"));
+            Vec3 aqui = c.en("boca", 0, 0, 17), alli = c.en("muelas", 0, 0, -9);
+            en(el, aqui);
+            en(otro, aqui);
+            for (int i = 0; i < 20; i++) p.tick(c, todos);
+            prueba.assertFalse(c.abierta("bocado"), "sola no se abre");
+            for (int i = 0; i < 4; i++) c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            p.tick(c, todos);
+            prueba.assertTrue(c.abierta("bocado"), "a tirones, sí");
+            Vec3 medio = aqui.add(alli).scale(0.5);
+            en(otro, medio);
+            for (int i = 0; i < 120; i++) p.tick(c, todos);
+            prueba.assertTrue(c.abierta("bocado"), "con alguien debajo no se cierra");
+            en(otro, alli);
+            for (int i = 0; i < 3; i++) p.tick(c, todos);
+            prueba.assertFalse(c.abierta("bocado"), "al pasar, se cierra");
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO).donde().distanceTo(alli) < 1, "y el que ha pasado la aguanta desde allí");
+            for (int i = 0; i < 4; i++) c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+            prueba.assertFalse(p.tick(c, todos), "falta uno");
+            prueba.assertTrue(c.abierta("bocado"), "abierta para él");
+            en(el, alli);
+            prueba.assertTrue(p.tick(c, todos) && c.abierta("bocado"), "los dos al otro lado, queda abierta");
+            p.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "y no queda nada por hacer");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo44", timeoutTicks = 400)
+    public static void elNervioParaLaRiada(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 7)), List.of(el, otro));
+            c.levantarCerca("esofago_uno");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Saliva r = new Saliva();
+            r.empezar(c, List.of("esofago_uno", "cardias", "0", "-8", "esofago_uno", "7", "8", "esofago_dos", "-7", "6"));
+            Vec3 aqui = c.en("esofago_uno", 0, 0, -10), lejos = c.en("esofago_uno", 7, 0, 8);
+            en(el, lejos);
+            en(otro, aqui);
+            float sano = otro.getHealth();
+            BlockPos fila = BlockPos.containing(aqui);
+            for (int i = 0; i < Saliva.SALE; i++) r.tick(c, List.of(el));
+            prueba.assertValueEqual(otro.getHealth(), sano, "hay tiempo antes de que llegue");
+            int i = 0;
+            while (!prueba.getLevel().getBlockState(fila).is(Registros.SALIVA.get()) && i++ < 200) r.tick(c, List.of(el));
+            prueba.assertTrue(i > 20 && i < 200, "baja fila a fila: " + i);
+            int antes = r.frente();
+            for (int k = 0; k < Saliva.GOLPES; k++) c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            prueba.assertTrue(r.parada(), "a golpes se cierra la garganta");
+            for (int k = 0; k < Saliva.PARA - 1; k++) r.tick(c, List.of(el));
+            prueba.assertTrue(r.frente() == antes && r.parada(), "y se queda quieta");
+            for (int k = 0; k < Saliva.RITMO * (Saliva.FILAS + 2) + 2; k++) r.tick(c, List.of(el));
+            prueba.assertTrue(prueba.getLevel().getBlockState(fila).isAir(), "luego pasa de largo");
+            prueba.assertFalse(prueba.getLevel().getBlockState(BlockPos.containing(c.en("esofago_uno", 0, 0, r.frente() - 850))).isAir(), "y sigue bajando");
+            for (int k = 0; k < 2000 && r.frente() > 830; k++) r.tick(c, List.of(el));
+            prueba.assertTrue(r.frente() < 830, "abajo del todo se vacía y vuelve a empezar");
+            for (ServerPlayer j : todos) en(j, r.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(r.tick(c, List.of(el)), "con los dos abajo, se acaba");
+            r.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null, "sin nervios pendientes");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo45", timeoutTicks = 400)
+    public static void laMareaNoLlegaALosTejados(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", Progreso.leer(datos(Circulos.BASE + 3, 8)), List.of(el, otro));
+            c.levantarCerca("pueblo");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Marea m = new Marea();
+            m.empezar(c, List.of("pueblo", "0", "28"));
+            BlockPos abajo = BlockPos.containing(c.en("pueblo", 1, 0, 3)), arriba = BlockPos.containing(c.en("pueblo", 0, 1, -19));
+            prueba.assertTrue(prueba.getLevel().getBlockState(abajo).isAir() && prueba.getLevel().getBlockState(arriba).isAir() && !prueba.getLevel().getBlockState(arriba.below()).isAir(), "suelo y tejado");
+            en(el, Vec3.atBottomCenterOf(abajo));
+            en(otro, Vec3.atBottomCenterOf(arriba));
+            for (int i = 0; i < Marea.CALMA + Marea.AVISO; i++) m.tick(c, todos);
+            prueba.assertFalse(m.subida(), "avisa antes");
+            for (int i = 0; i < Marea.SUBE + 1; i++) m.tick(c, todos);
+            prueba.assertTrue(prueba.getLevel().getBlockState(abajo).is(Registros.ACIDO.get()), "cubre el suelo");
+            prueba.assertTrue(prueba.getLevel().getBlockState(arriba).isAir(), "y el tejado no");
+            for (int i = 0; i < Marea.ALTA + Marea.BAJA; i++) m.tick(c, todos);
+            prueba.assertTrue(!m.subida() && prueba.getLevel().getBlockState(abajo).isAir(), "se retira entera");
+            for (int i = 0; i < Marea.CALMA + Marea.AVISO + Marea.SUBE; i++) m.tick(c, todos);
+            m.acabar(c);
+            prueba.assertTrue(!m.subida() && prueba.getLevel().getBlockState(abajo).isAir(), "y al cortarse no queda nada");
+            for (ServerPlayer j : todos) en(j, m.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(m.tick(c, todos), "con los dos al otro lado, se acaba");
         });
     }
 }

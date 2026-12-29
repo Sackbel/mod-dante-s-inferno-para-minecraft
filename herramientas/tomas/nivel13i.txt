@@ -1,0 +1,24 @@
+# Nivel 13: la riada de la garganta, vista por los dos.
+1: /nivel 13
+espera 160
+1: /zona 7
+espera 120
+1: /sala gaznate 1 8 0
+2: /sala gaznate -1 8 0
+espera 60
+foto i1
+espera 20
+pulsa key.nueveabismos.rematar 4
+espera 20
+pulsa key.nueveabismos.rematar 4
+espera 20
+pulsa key.nueveabismos.rematar 4
+espera 20
+foto i2
+espera 20
+1: /sala esofago_uno 0 0 180
+2: /sala esofago_uno 5 6 -40
+espera 96
+foto i3
+espera 24
+foto i4

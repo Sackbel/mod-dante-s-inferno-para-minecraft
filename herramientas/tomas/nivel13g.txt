@@ -1,0 +1,20 @@
+# Nivel 13, segunda mitad: la marea y los detalles.
+1: /nivel 13
+espera 160
+1: /zona 8
+espera 80
+1: /sala playa 0 -12 0
+2: /sala cardias 0 -14 0
+espera 60
+foto g4
+espera 10
+1: /sala playa 1 0 0
+2: /sala playa -1 0 0
+espera 20
+1: /sala pueblo 0 -28 0
+2: /sala pueblo 1 -28 0
+espera 40
+1: /sala pueblo 0 -20 0
+2: /sala pueblo 7 -12 30
+espera 170
+foto g5

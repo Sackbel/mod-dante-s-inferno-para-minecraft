@@ -1,0 +1,110 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. La cueva de los dientes. El morro de fuera lo levanta el adorno «fauces».
+sala boca
+  en 10 -4 692
+  forma irregular 27 22
+  tema cueva
+  muro 20
+  techo
+  pilares 0
+  hondo 4
+  adorno fauces
+  adorno boveda
+  adorno colmillos
+  adorno babas
+  esparce verruga 5 2
+  esparce bolo 3 2
+
+sala muelas
+  en 10 -6 744
+  forma ochavada 15 14
+  tema encia
+  muro 13
+  techo
+  pilares 0
+  adorno muelas
+  adorno babas
+  esparce tartaro 4 1
+
+sala campanilla
+  en 10 -8 794
+  forma redonda 19 19
+  tema paladar
+  muro 24
+  techo
+  pilares 0
+  hondo 4
+  losa lengua 9 -4
+  campana campanilla -9 -4
+  adorno boveda
+  adorno campanilla
+  adorno tendones
+  adorno babas
+
+# 5. La garganta. La riada baja por «esofago_uno» y «esofago_dos»: los tres tramos van en línea recta.
+sala gaznate
+  en 10 -34 804
+  forma redonda 13 13
+  tema gaznate
+  muro 12
+  techo
+  pilares 0
+  adorno anillos
+  esparce verruga 2 1
+
+sala esofago_uno
+  en 10 -40 850
+  forma irregular 11 21
+  tema gaznate
+  muro 11
+  techo
+  pilares 0
+  adorno anillos
+  adorno babas
+  adorno nervio_uno
+
+sala esofago_dos
+  en 10 -50 908
+  forma irregular 11 21
+  tema gaznate
+  muro 11
+  techo
+  pilares 0
+  adorno anillos
+  adorno babas
+  adorno nervio_dos
+
+sala cardias
+  en 10 -60 968
+  forma redonda 18 18
+  tema gaznate
+  muro 15
+  techo
+  pilares 0
+  brasero pila_izquierda 13 3 6
+  brasero pila_derecha -13 3 6
+  adorno anillos
+  adorno tendones
+  adorno babas
+  esparce verruga 3 2
+  esparce quiste 2 1
+
+union sobremesa boca sendero
+  ancho 7
+union boca muelas pasillo
+  alto 6
+  puerta bocado dientes medio
+union muelas campanilla pasillo
+  puerta muelas_sale dientes principio
+union campanilla gaznate caida 0 9
+  ancho 7
+  puerta tragadero carne
+union gaznate esofago_uno pasillo
+  puerta gaznate_sale carne principio
+  tema gaznate
+union esofago_uno esofago_dos pasillo
+  ancho 6
+  puerta flema_uno zarza principio
+union esofago_dos cardias pasillo
+  ancho 6
+  puerta flema_dos zarza principio

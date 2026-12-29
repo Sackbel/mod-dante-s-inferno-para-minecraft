@@ -1,0 +1,26 @@
+# Nivel 13, segunda mitad: laberinto, compuertas, nido y corazón.
+1: /nivel 13
+espera 160
+1: /zona 9
+espera 120
+1: /sala nudo 0 -11 0
+2: /sala asa_uno 0 -10 0
+espera 100
+foto h1
+espera 20
+1: /sala compuertas 4 0 -90
+2: /sala nido 0 -20 0
+espera 100
+2: mira 0 -14
+espera 5
+foto h2
+espera 20
+1: /zona 10
+espera 100
+1: /sala corazon 0 -19 0
+2: /sala corazon 8 -8 40
+espera 80
+1: mira 0 -26
+2: mira 40 -30
+espera 5
+foto h3

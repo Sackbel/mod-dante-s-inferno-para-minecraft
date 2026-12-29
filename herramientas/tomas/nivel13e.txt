@@ -1,0 +1,45 @@
+# Nivel 13, segunda mitad: de la llanura al fondo.
+1: /nivel 13
+espera 160
+1: /zona 5
+espera 120
+1: /sala sobremesa 0 6 0
+2: /sala boca 0 -12 0
+espera 120
+1: mira 0 -14
+foto e1
+espera 20
+1: /zona 6
+espera 60
+1: /sala boca 0 12 0
+2: /sala muelas 0 -9 0
+espera 60
+foto e2
+espera 20
+1: /sala campanilla 0 -16 0
+2: /sala campanilla 13 6 120
+espera 80
+foto e3
+espera 20
+1: /zona 7
+espera 80
+1: /sala esofago_uno 0 -18 0
+2: /sala cardias 0 -15 0
+espera 80
+foto e4
+espera 20
+1: /zona 8
+espera 100
+1: /sala playa 0 -10 0
+2: /sala pueblo 0 -29 0
+espera 100
+2: mira 0 -8
+espera 5
+foto e5
+espera 20
+1: /sala pueblo 4 26 160
+2: /sala ermita 0 -16 0
+espera 80
+1: mira 160 -8
+espera 5
+foto e6

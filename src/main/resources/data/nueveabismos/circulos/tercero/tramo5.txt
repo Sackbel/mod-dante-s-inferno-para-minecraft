@@ -1,0 +1,47 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. El primer estómago: lo que queda del pueblo.
+sala playa
+  en 10 -63 1016
+  forma irregular 22 15
+  tema estomago
+  muro 14
+  techo
+  pilares 0
+  adorno orilla
+  adorno tendones
+  adorno babas
+  esparce ajuar 3 1
+  esparce hundido 2 1
+
+sala pueblo
+  en 10 -66 1078
+  forma irregular 33 33
+  tema estomago
+  muro 30
+  techo
+  pilares 0
+  hondo 4
+  adorno pueblo
+  adorno babas
+  esparce vecino 4 2
+  esparce pareja 2 2
+
+sala ermita
+  en 10 -63 1146
+  forma rectangular 13 19
+  tema ermita
+  muro 14
+  techo
+  pilares 8
+  altar 8 -12
+  adorno ermita
+  esparce banco 5 1
+
+union cardias playa pasillo
+  puerta cardias_sale carne principio
+union playa pueblo pasillo
+  ancho 7
+  alto 6
+  puerta playa_sale carne principio
+union pueblo ermita pasillo
+  puerta pueblo_sale principio

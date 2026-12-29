@@ -97,3 +97,65 @@ pieza servicio
   letra p dark_oak_planks
   capa pp
   capa bd
+
+pieza quiste
+  letra m na:mucosa
+  letra l shroomlight
+  capa .m.|mmm|.m.
+  capa ...|.l.|...
+
+pieza verruga
+  letra c na:carne
+  letra m na:mucosa
+  capa cc.|cmc|.c.
+  capa ...|.m.|...
+
+pieza tartaro
+  letra y yellow_terracotta
+  letra m na:muela
+  capa ym|my
+  capa m.|..
+
+pieza ajuar
+  letra b barrel
+  letra t spruce_trapdoor[half=bottom,open=false]
+  letra p spruce_planks
+  capa bp|.b
+  capa .t|..
+
+pieza tapial
+  letra c mossy_cobblestone
+  letra r cracked_stone_bricks
+  letra w cobblestone_wall
+  capa crcc
+  capa .rcw
+  capa ..c.
+
+pieza vecino
+  letra a na:digerido[facing=north,tipo=0]
+  capa a
+
+pieza pareja
+  letra a na:digerido[facing=north,tipo=3]
+  capa a
+
+pieza hundido
+  letra a na:digerido[facing=north,tipo=2]
+  capa a
+
+pieza banco
+  letra e spruce_stairs[facing=north]
+  capa eee
+
+pieza bolo
+  letra h bone_block
+  letra c na:carne
+  letra w hay_block
+  capa .hc|chc|cw.
+  capa ...|.c.|...
+
+pieza coagulo
+  letra r red_nether_bricks
+  letra c na:carne
+  capa .cc.|crrc|crrc|.cc.
+  capa ....|.cc.|.c..|....

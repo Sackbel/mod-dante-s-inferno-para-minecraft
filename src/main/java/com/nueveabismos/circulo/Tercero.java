@@ -70,7 +70,7 @@ final class Tercero {
         return false;
     }
     /** Solo si no se mete donde se juega. */
-    private static void lejos(Obra o, int x, int y, int z, BlockState s) { if (!dentro(o, x, y, z)) o.bloque(x, y, z, s); }
+    static void lejos(Obra o, int x, int y, int z, BlockState s) { if (!dentro(o, x, y, z)) o.bloque(x, y, z, s); }
 
     // --- El valle -----------------------------------------------------------------------------------
 
@@ -498,6 +498,8 @@ final class Tercero {
     /** A lo lejos, lo que parecen montañas: dos filas de picos blancos, demasiado iguales. */
     private static void dientes(Obra o, Sala s) {
         for (int fila = 0; fila < 2; fila++) for (int i = -6; i <= 6; i++) {
+            // el que falta es por donde se entra
+            if (fila == 0 && i == 0) continue;
             double a = i * 0.2;
             int x = s.x + (int) (Math.sin(a) * 46), z = s.z + s.largo + 14 + (int) (Math.cos(a) * 30), alto = 17 + azar(i, fila, 163, 6) - Math.abs(i);
             int base = fila == 0 ? s.y + 2 : s.y + 52 - Math.abs(i) * 2;

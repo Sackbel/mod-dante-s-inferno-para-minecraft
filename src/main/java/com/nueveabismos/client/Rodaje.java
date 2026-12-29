@@ -118,6 +118,8 @@ final class Rodaje {
             case "pulsa" -> {
                 if (pulsada != null) pulsada.setDown(false);
                 pulsada = java.util.Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().equals(p[1])).findFirst().orElseThrow(() -> new IllegalArgumentException("no hay tecla " + p[1]));
+                // las faenas y las citas escuchan el teclado, no la acción
+                if (EscenaCliente.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS)) return;
                 pulsada.setDown(true);
                 KeyMapping.click(pulsada.getKey());
                 suelta = p.length > 2 ? Integer.parseInt(p[2]) : 2;

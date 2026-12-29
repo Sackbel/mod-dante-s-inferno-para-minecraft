@@ -119,3 +119,103 @@ tema lengua
   luz shroomlight
   escalon mud_brick_slab
   baranda mud_brick_wall
+
+tema paladar
+  suelo na:lengua*7 na:mucosa*2 pink_terracotta
+  hondo na:carne*2 na:mucosa
+  muro na:mucosa*6 na:carne*2 pink_terracotta
+  pilar na:muela
+  remate na:carne
+  techo na:mucosa*5 na:carne
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda bone_block
+
+tema encia
+  suelo pink_terracotta*4 na:lengua*3 na:mucosa
+  hondo na:muela na:carne
+  muro pink_terracotta*5 na:mucosa*3 red_terracotta
+  pilar pink_terracotta
+  remate na:mucosa
+  techo pink_terracotta*3 na:mucosa*2
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda bone_block
+
+tema gaznate
+  suelo na:mucosa*4 magenta_terracotta*3 purple_terracotta*2
+  hondo na:carne*3 na:mucosa
+  muro purple_terracotta*3 magenta_terracotta*3 na:mucosa*3 na:carne
+  pilar bone_block
+  remate na:carne
+  techo purple_terracotta*3 na:carne*2
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda red_nether_brick_wall
+
+tema estomago
+  suelo yellow_terracotta*3 lime_terracotta*2 packed_mud*2 green_terracotta na:mucosa
+  hondo na:carne*2 yellow_terracotta
+  muro yellow_terracotta*3 lime_terracotta*3 na:mucosa*2 green_terracotta*2
+  pilar bone_block
+  remate na:mucosa
+  techo green_terracotta*3 na:mucosa*2 lime_terracotta
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda red_nether_brick_wall
+
+tema ermita
+  suelo mossy_stone_bricks*2 cracked_stone_bricks*3 lime_terracotta
+  hondo na:carne*2 cobblestone
+  muro cracked_stone_bricks*3 mossy_cobblestone*2 yellow_terracotta na:mucosa*2
+  pilar stripped_spruce_log
+  remate stone_brick_slab
+  techo spruce_planks*2 na:mucosa
+  luz lantern
+  escalon stone_brick_slab
+  baranda cobblestone_wall
+
+tema tripas
+  suelo na:tripa*5 na:mucosa*2 pink_terracotta
+  hondo na:tripa*2 na:carne
+  muro na:tripa*7 na:mucosa*2 na:carne
+  pilar na:carne
+  remate na:tripa
+  techo na:tripa*3 na:carne
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda red_nether_brick_wall
+
+tema entrana
+  suelo red_nether_bricks*3 na:carne*3 crimson_hyphae*2
+  hondo na:carne
+  muro crimson_hyphae*3 na:carne*4 red_nether_bricks*2 black_terracotta
+  pilar bone_block
+  remate na:carne
+  techo na:carne*3 na:mucosa
+  luz shroomlight
+  escalon red_nether_brick_slab
+  baranda red_nether_brick_wall
+
+tema lomo
+  suelo na:mucosa*2 na:carne*2 packed_mud*4 na:lodo coarse_dirt*2
+  hondo na:carne*2 packed_mud
+  muro packed_mud*3 na:mucosa*2 na:carne*2 brown_terracotta
+  pilar bone_block
+  remate mud_brick_slab
+  techo na:carne
+  luz ochre_froglight
+  escalon mud_brick_slab
+  baranda bone_block
+
+# de lejos, roca; de cerca, no tanto
+tema cueva
+  suelo na:lengua*4 packed_mud*2 dripstone_block*2 pink_terracotta
+  hondo dripstone_block*2 packed_mud
+  muro dripstone_block*4 brown_terracotta*3 packed_mud*2 na:mucosa
+  pilar dripstone_block
+  remate packed_mud
+  techo dripstone_block*4 brown_terracotta*2 na:mucosa
+  luz ochre_froglight
+  escalon mud_brick_slab
+  baranda mud_brick_wall

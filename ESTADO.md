@@ -26,7 +26,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.27.0) | Círculo 2: jefe | Opus |
 | Sí | Círculo 3: repartirlo en piezas | Sonnet |
 | Sí (0.28.0) | Círculo 3: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
-| | Círculo 3: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
+| Sí (0.29.0) | Círculo 3: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
 | | Círculo 3: enemigos y peleas | Opus |
 | | Círculo 3: jefes menores | Opus |
 | | Círculo 3: escenas y conversaciones | Opus |
@@ -38,17 +38,17 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 ## Notas para la siguiente
 
 - Círculo 3: diseño en `guion/circulo-3.md` (destripa). Modelos para copiar: `circulos/segundo/`, `circulo/Segundo.java`, `EscenasSegundo`, `CierreSegundo`, `ReinaSegundo`. Cómo se escribe: `circulos/LEEME.md`.
-- Primera mitad del 3 hecha: carpeta `circulos/tercero/` y `circulo/Tercero.java` (nivel 13). La segunda sigue en +Z desde la última sala, «sobremesa» (centro 10 3 584); su
-  último adorno ocupa hasta z = 640: abrir ahí el paso, bajando (el círculo va a altura 150). La `salida` de su última zona pasa a la nueva última.
-- En `tercero/zonas.txt`, «PELEA» y «ESCENA» marcan lo que falta. `java cienaga` sin datos vale como regla de pelea; `java cuchilla` y las puertas `sebo`, en `LEEME.md`.
-- El adorno `valle` rodea de terreno las salas al raso: no pone nada junto a puentes y raíces ni donde se anda. No usar calabazas encendidas: fallan al levantar el mundo.
+- El recorrido del 3 está entero: `circulos/tercero/` y `circulo/Tercero.java` (nivel 13, 12 zonas). Lo hecho en Java está en las clases que nombra `LEEME.md`, en «Del tercer círculo».
+- En `tercero/zonas.txt`, «PELEA sala», «ESCENA» y «JEFE» marcan dónde va cada cosa. Las salas de los jefes ya están despejadas.
+- Reglas de pelea ya listas: las dos de `LEEME.md` que se escriben sin datos. La nueva solo está probada como recorrido: comprobar cómo se portan los enemigos con ella.
+- Las demás mecánicas, las puertas y los adornos nuevos, también en `LEEME.md`. El adorno `valle` no pone nada donde se anda. No usar calabazas encendidas: fallan al levantar el mundo.
 - Del círculo 2 quedan guardadas decisiones que los siguientes han de recordar: `segundo.mencia`, `segundo.silla/sepulturero` y `segundo.reina` (`unida`, `rematada` o `desacuerdo`). Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
 - Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`); si son varios cuerpos con una vida, de `JefeVarios`. Los refuerzos salen uno tras otro, no a la vez (`recoger` en `ReinaSegundo`).
 - Tras fallar un botón, la escena se vuelve a crear y sigue por ese paso: cada paso con botones ha de colocar todo lo que necesita, y la pelea ha de llamar a `c.recoger()`. Prueba modelo: `fallarUnBotonDelFinalNoDejaNadaEnElAire`.
 - Un personaje nuevo: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). Las animaciones se escriben más corto con `ReinaModelo.animar`.
 - `arte.py` cambia sin querer texturas y `vacio.nbt`: pasarlo sobre una copia de `resources` y traer solo `lang/` y lo nuevo.
-- Para verlo: `/nivel 12`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/solas`, `/escena id`. `/salta n` acelera hasta el paso n y sigue puesto: quitarlo con `/salta 0`, o fallan los botones. Guiones: `peleas27.txt`, `escenas27.txt`, `cierre27.txt` y `nivel13a.txt`, `b`, `c` y `d`.
+- Para verlo: `/nivel 12`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/solas`, `/escena id`. `/salta n` acelera hasta el paso n y sigue puesto: quitarlo con `/salta 0`, o fallan los botones. Guiones: `peleas27.txt`, `escenas27.txt`, `cierre27.txt` y de `nivel13a.txt` a `nivel13i.txt`. `pulsa` ya vale también para tareas y citas.
 - Si Maven Central responde 429, un `init.d` de Gradle que apunte a `maven-central.storage-download.googleapis.com/maven2/`.
 
 ## Por comprobar al final
@@ -71,3 +71,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Los dos combates especiales del segundo círculo: vida, tiempos de cada regla, que se entiendan a la primera y que cruzarse a tiempo salga bien con retraso de red.
 - El jefe del segundo círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que dé tiempo a coordinarse con retraso de red y que las escenas de botones salgan bien en dos PC de verdad.
 - El tercer círculo, primera mitad: que el lodo frene lo justo, que se pueda cruzar el barro hondo sin agobio con retraso de red, que dé tiempo a apartarse de la trampa y que la lluvia no cueste fluidez.
+- El tercer círculo, segunda mitad: con retraso de red, que se pueda aguantar la puerta por turnos, que dé tiempo a escapar en la huida cuesta abajo y a ponerse a salvo del peligro que sube y baja. Y que ese peligro no cueste fluidez.

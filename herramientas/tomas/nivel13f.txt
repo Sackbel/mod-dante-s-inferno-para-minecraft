@@ -1,0 +1,42 @@
+# Nivel 13, segunda mitad: del laberinto al lomo.
+1: /nivel 13
+espera 160
+1: /zona 9
+espera 120
+1: /sala nudo 0 -11 0
+2: /sala asa_uno 0 -11 20
+espera 100
+foto f1
+espera 20
+1: /sala asa_dos 0 -11 -20
+2: /sala asa_cuatro 0 -9 0
+espera 100
+foto f2
+espera 20
+1: /sala compuertas 0 -11 0
+2: /sala nido 0 -20 0
+espera 100
+1: mira -50 -4
+2: mira 0 -10
+espera 5
+foto f3
+espera 20
+1: /zona 10
+espera 100
+1: /sala corazon 0 -19 0
+2: /sala cuello 0 -10 0
+espera 80
+1: mira 0 -14
+2: mira 0 -8
+espera 5
+foto f4
+espera 20
+1: /zona 11
+espera 160
+1: /sala lomo 0 -29 0
+2: /sala lomo 10 10 40
+espera 100
+1: mira 0 -16
+2: mira 40 -16
+espera 5
+foto f5

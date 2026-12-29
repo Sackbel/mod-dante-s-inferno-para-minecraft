@@ -986,3 +986,69 @@ def tirador(arco):
 rodillas=[c([4,0,3],[7,3,13]),c([9,0,3],[12,3,13]),c([4.4,3,7],[11.6,13,12]),girado(c([5,12.6,4],[11,18.6,10]),'x',-22.5,(8,13,8)),c([2.6,3,3],[4.8,12,9]),c([11.2,3,3],[13.4,12,9])]
 monton=[c([1,0,2],[15,2,14]),c([4,2,4],[12,4,11]),c([5,3,5],[10,6,10])]
 variantes('arquero',{'t':'tizne','a':'cuero','h':'hueso','b':'llama'},[tirador(1),tirador(0),rodillas,monton])
+
+# --- 0.29.0: atrezo de la segunda mitad del tercer círculo -----------------------------------------
+def mucosa(im):
+    for x in range(16):
+        for y in range(16):
+            k=[0,6,11,6,0,-8,-15,-8][(y+(x//3%2)+(x//7))%8]+random.randint(-4,4); px(im,x,y,(134+k,58+k*.7,62+k*.7))
+    for _ in range(5):
+        x,y=random.randint(0,15),random.randint(0,15)
+        for d in range(random.randint(3,6)): px(im,(x+d)%16,(y+d//2)%16,(92,28,46))
+    for _ in range(6): px(im,random.randint(0,15),random.randint(0,15),(226,158,146))
+textura('mucosa',mucosa)
+bloque('mucosa',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/mucosa'}})
+def tripa(im):
+    for y in range(16):
+        k=(20,30,24,8,-10,-30,-44,-20)[y%8]
+        for x in range(16): px(im,x,y,(178+k+random.randint(-5,5),112+k+random.randint(-5,5),98+k+random.randint(-5,5)))
+    for _ in range(4):
+        x,y=random.randint(0,15),random.randint(0,15)
+        for d in range(5): px(im,(x+d)%16,(y+(d%3==1))%16,(118,52,74))
+textura('tripa',tripa)
+bloque('tripa',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/tripa'}})
+def muela(im):
+    noise(im,0,0,16,16,(222,212,176),6)
+    for x in(3,8,12):
+        for y in range(random.randint(5,10),16): px(im,x,y,(200,182,134))
+    for x in range(16):
+        for y in range(14,16): px(im,x,y,(196,172,112))
+textura('muela',muela)
+bloque('muela',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/muela'}})
+def liquido(c,burbuja,alfa):
+    def f(im):
+        for x in range(16):
+            for y in range(16):
+                k=int(12*math.sin((x+y*.6)*.8)+8*math.sin(y*.9))+random.randint(-4,4)
+                im.putpixel((x,y),tuple(max(0,min(255,v+k)) for v in c)+(alfa,))
+        for _ in range(4):
+            x,y=random.randint(1,14),random.randint(1,14)
+            for a,b in((-1,0),(1,0),(0,-1),(0,1)): im.putpixel((x+a,y+b),burbuja+(min(255,alfa+40),))
+    return f
+import math
+def charca(nombre,alto,luz):
+    todas={k:{'uv':[0,0,16,16],'texture':'#all','cullface':k} for k in('north','south','east','west','down')}; todas['up']={'uv':[0,0,16,16],'texture':'#all'}
+    e={'from':[0,0,0],'to':[16,alto,16],'faces':todas}
+    if luz: brilla(e,luz)
+    bloque(nombre,{'render_type':'minecraft:translucent','textures':{'all':f'nueveabismos:block/{nombre}','particle':f'nueveabismos:block/{nombre}'},'elements':[e]})
+textura('saliva',liquido((206,206,176),(244,246,226),150)); charca('saliva',16,0)
+textura('acido',liquido((158,170,44),(226,232,120),205)); charca('acido',13,9)
+def deshecho(im):
+    noise(im,0,0,16,16,(170,128,104),8)
+    for x in(1,4,5,9,12,13):
+        for y in range(random.randint(3,9),16): px(im,x,y,(146,150,72))
+    for _ in range(6): px(im,random.randint(0,15),random.randint(0,15),(120,44,44))
+textura('deshecho',deshecho)
+def carados(im):
+    deshecho(im)
+    for x in(4,5,10,11): px(im,x,5,(34,20,18)); px(im,x,6,(34,20,18))
+    for y in range(9,14):
+        for x in range(6,10): px(im,x,y,(52,16,20))
+textura('deshecho_cara',carados)
+textura('sayal',tela((92,82,60),6))
+de_pie=[c([4.6,0,6],[7.6,11,10],'s'),c([8.4,0,6],[11.4,11,10],'s'),c([4.2,11,5.4],[11.8,22,10.6],'s'),c([4.8,22,5],[11.2,28.4,11],'t','f'),
+    girado(c([1.6,12,6.6],[4.2,22,9.4]),'x',-45,(3,21,8)),girado(c([11.8,12,6.6],[14.4,22,9.4]),'x',-22.5,(13,21,8)),c([4,28,4.6],[8,29,8])]
+al_muro=[c([2,0,9],[14,14,16]),c([4.4,8,6],[11.6,20,13],'s'),c([4.8,20,4],[11.2,26.4,10],'t','f'),girado(c([1,15,-3],[3.6,17.6,9]),'y',22.5,(2,16,8)),c([12.4,14,-4],[15,16.6,9]),c([1,20,11],[15,30,16])]
+hundido=[c([3,-2,4],[13,3,12]),c([4.2,2,5.4],[11.8,10,10.6],'s'),girado(c([4.8,10,5],[11.2,16.4,11],'t','f'),'x',22.5,(8,10,8)),girado(c([1.4,4,6],[4,18,8.6]),'x',-22.5,(3,5,8)),girado(c([12,4,6],[14.6,17,8.6]),'x',22.5,(13,5,8))]
+abrazados=[c([1,0,3],[8,9,12],'s'),c([8,0,5],[15,8,13],'s'),c([1.6,9,3],[7.6,15,9],'t','f'),c([8.6,8,5.6],[14.4,13.8,11.4],'t','f'),girado(c([2,5,1],[14,7.6,3.4]),'z',-22.5,(8,6,2)),c([4,0,-1],[12,2.4,4])]
+variantes('digerido',{'t':'deshecho','f':'deshecho_cara','s':'sayal'},[de_pie,al_muro,hundido,abrazados])

@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.28.0
+
+- **La primera mitad del tercer círculo se puede recorrer:** doce salas nuevas, al raso y bajo techo, que no se parecen a nada de lo anterior.
+- **Cielo, lluvia y atrezo propios,** con terreno alrededor de los caminos en vez de vacío.
+- **David consigue su segunda arma,** el Arco de Ceniza, y enseguida le hace falta.
+- **Mecánicas nuevas:** suelo que frena, barro hondo del que solo se sale bien con ayuda del hermano y una trampa que avisa de por dónde va a caer.
+- Todavía sin la segunda mitad, peleas, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.27.0
 
 - **El jefe del segundo círculo,** con aspecto, animaciones y ataques propios.

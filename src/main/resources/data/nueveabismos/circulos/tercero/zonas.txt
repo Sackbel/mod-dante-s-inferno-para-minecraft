@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Primera mitad del círculo. «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
-# «ESCENA» marca las citas del guion. Al añadir la segunda mitad, «salida» se cambia por «llegar» a la sala siguiente.
+# «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
+# «ESCENA» marca las citas del guion.
 
 # ---- 1. La lluvia ----
 zona lluvia farol
@@ -112,5 +112,159 @@ zona mantel segundas
 zona sobremesa segundas
   punto sobremesa 0 -10 0
   titulo tercero.sobremesa
+  llegar boca 0 -14 6
+    pista tercero.cueva
+
+# ---- 7. La cueva ----
+zona cueva segundas
+  punto boca 0 -17 0
+  titulo tercero.cueva
+  # PELEA boca
+  llegar boca 0 13 5
+  java puntal bocado boca 0 17 muelas 0 -9
+    pista tercero.bocado
+  abrir bocado
+  llegar muelas
+  punto muelas 0 -8 0
+  # PELEA muelas
+  tarea golpe muelas 0 10 tercero.muelas 5
+    pista tercero.muelas
+  abrir muelas_sale
+  llegar campanilla
+  punto campanilla 0 -15 0
+  tocar campanilla mientras lengua
+    pista campanero tercero.campanilla
+    pista sepulturero tercero.lengua
+  abrir tragadero
+  llegar gaznate
+    pista tercero.tragadero
+
+# ---- 8. La garganta ----
+zona garganta segundas
+  punto gaznate 0 -9 0
+  ambiente tripas
+  titulo tercero.garganta
+  # PELEA gaznate
+  tarea accion gaznate 0 9 tercero.gaznate 3
+    pista tercero.gaznate
+  abrir gaznate_sale
+  separados
+    sepulturero
+      java saliva esofago_uno cardias 0 -8 esofago_uno 7 8 esofago_dos -7 6
+        pista tercero.nervios
+    campanero
+      prender flema_uno
+        pista tercero.flemas
+      prender flema_dos
+        pista tercero.flemas
+      llegar cardias 0 -8 4
+        pista tercero.corre
+  punto cardias 0 -10 0
+  # PELEA cardias
+  separados
+    sepulturero
+      tarea golpe cardias 0 14 tercero.cardias 8
+        pista tercero.cardias
+    campanero
+      prender pila_izquierda
+        pista tercero.pilas
+      prender pila_derecha
+        pista tercero.pilas
+  abrir cardias_sale
+  llegar playa
+
+# ---- 9. El primer estómago ----
+zona estomago segundas
+  punto playa 0 -9 0
+  ambiente bilis
+  titulo tercero.estomago
+  # ESCENA la del guion en el pueblo
+  # PELEA playa
+  abrir playa_sale
+  llegar pueblo 0 -27 5
+  punto pueblo 0 -28 0
+  # PELEA pueblo (con «java marea» o sin ella)
+  java marea pueblo 0 28
+    pista tercero.marea
+  punto pueblo 0 27 0
+  abrir pueblo_sale
+  llegar ermita
+  punto ermita 0 -15 0
+  # PELEA ermita
+  java feretro ermita 0 -7 ermita 0 9
+    pista tercero.ermita
+  tarea accion ermita 0 16 tercero.ermita 3
+    pista tercero.reja
+  abrir ermita_sale
+  llegar nudo
+
+# ---- 10. El laberinto ----
+zona laberinto segundas
+  punto nudo 0 -10 0
+  ambiente tripas
+  titulo tercero.laberinto
+  # PELEA nudo
+  abrir nudo_izquierda nudo_derecha
+  separados
+    sepulturero
+      llegar asa_uno
+        pista tercero.izquierda
+      punto asa_uno 0 -9 0
+      tarea golpe asa_uno -8 3 tercero.asa 6
+        pista tercero.asa
+      abrir asa_dos_sale
+      llegar asa_tres
+        pista raiz
+      punto asa_tres 0 -8 0
+      pisar lazo_izquierdo
+        pista tercero.lazo
+      abrir asa_cuatro_sale
+      llegar compuertas
+        pista tercero.salida
+    campanero
+      llegar asa_dos
+        pista tercero.derecha
+      punto asa_dos 0 -9 0
+      prender vesicula
+        pista tercero.vesicula
+      llegar asa_cuatro
+        pista tercero.tapon
+      punto asa_cuatro 0 -9 0
+      pisar lazo_derecho
+        pista tercero.lazo
+      tocar retortijon
+        pista tercero.retortijon
+      abrir asa_tres_sale
+      llegar compuertas
+        pista tercero.salida
+  punto compuertas 0 -9 0
+  # PELEA compuertas
+  # ESCENA la decisión de las dos compuertas; la de solo David puede ir en asa_dos o aquí
+  abrir compuertas_sale
+  llegar nido 0 -19 5
+  punto nido 0 -19 0
+  # PELEA nido: jefe menor
+  abrir nido_sale
+  llegar corazon
+
+# ---- 11. Los tres cuellos ----
+zona cuellos segundas
+  punto corazon 0 -17 0
+  ambiente tripas
+  titulo tercero.corazon
+  # JEFE: empieza aquí dentro o arriba, en «lomo»
+  tarea golpe corazon 0 14 tercero.corazon 6
+    pista tercero.corazon
+  abrir corazon_sale
+  llegar cuello
+    pista tercero.cuello
+  punto cuello 0 -9 0
+  abrir cuello_sale
+  llegar lomo 0 -28 5
+
+# ---- 12. El lomo ----
+zona lomo segundas
+  punto lomo 0 -28 0
+  titulo tercero.lomo
   escuchar
-  salida sobremesa 0 9
+  salida lomo 0 20

@@ -216,6 +216,18 @@ public final class Registros {
     public static final DeferredBlock<Estampa> ARQUERO = BLOQUES.registerBlock("arquero", p -> new Estampa(p, 24, 24, 18, 6),
             pieza(MapColor.COLOR_BLACK).noOcclusion());
 
+    /** Por dentro: pared, tubos y dientes; la saliva, que solo estorba, y el ácido, que quema. */
+    public static final DeferredBlock<Block> MUCOSA = BLOQUES.registerBlock("mucosa", Block::new, pieza(MapColor.CRIMSON_HYPHAE).lightLevel(e -> 2).sound(SoundType.SLIME_BLOCK));
+    public static final DeferredBlock<Block> TRIPA = BLOQUES.registerBlock("tripa", Block::new, pieza(MapColor.COLOR_PINK).lightLevel(e -> 2).sound(SoundType.SLIME_BLOCK));
+    public static final DeferredBlock<Block> MUELA = BLOQUES.registerBlock("muela", Block::new, pieza(MapColor.SAND).sound(SoundType.BONE_BLOCK));
+    public static final DeferredBlock<Block> SALIVA = BLOQUES.registerBlock("saliva", com.nueveabismos.juego.Liquido::new,
+            pieza(MapColor.SAND).noCollission().noOcclusion().speedFactor(0.7F).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<com.nueveabismos.juego.Acido> ACIDO = BLOQUES.registerBlock("acido", com.nueveabismos.juego.Acido::new,
+            pieza(MapColor.COLOR_LIGHT_GREEN).noCollission().noOcclusion().speedFactor(0.7F).lightLevel(e -> e.getValue(com.nueveabismos.juego.Acido.MAREA) ? 0 : 9).sound(SoundType.HONEY_BLOCK));
+    /** Vecinos a medio deshacer: de pie, pegado a la pared, hundido hasta el pecho y dos abrazados. */
+    public static final DeferredBlock<Estampa> DIGERIDO = BLOQUES.registerBlock("digerido", p -> new Estampa(p, 24, 24, 16, 14),
+            pieza(MapColor.DIRT).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

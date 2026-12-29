@@ -1,0 +1,140 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. El laberinto: Daniel va por la izquierda (+X) y David por la derecha.
+sala nudo
+  en 10 -66 1194
+  forma redonda 14 14
+  tema tripas
+  muro 12
+  techo
+  pilares 0
+  adorno tripas
+  adorno tendones
+  adorno babas
+
+sala asa_uno
+  en 52 -70 1216
+  forma irregular 13 15
+  tema tripas
+  muro 12
+  techo
+  pilares 0
+  adorno tripas
+  esparce quiste 2 1
+
+sala asa_tres
+  en 52 -74 1270
+  forma ochavada 13 13
+  tema tripas
+  muro 12
+  techo
+  pilares 0
+  losa lazo_izquierdo 0 4
+  adorno tripas
+  esparce verruga 2 1
+
+sala asa_dos
+  en -32 -70 1216
+  forma irregular 13 15
+  tema tripas
+  muro 14
+  techo
+  pilares 0
+  brasero vesicula 8 8 7
+  adorno tripas
+  esparce quiste 2 1
+
+sala asa_cuatro
+  en -32 -74 1270
+  forma ochavada 13 13
+  tema tripas
+  muro 12
+  techo
+  pilares 0
+  losa lazo_derecho 0 -4
+  campana retortijon 0 5
+  adorno tripas
+  esparce verruga 2 1
+
+# las dos compuertas del guion: tras una, nadie todavía
+sala compuertas
+  en 10 -76 1312
+  forma ochavada 20 15
+  tema entrana
+  muro 13
+  techo
+  pilares 0
+  adorno compuertas
+  adorno tendones
+  adorno babas
+
+sala nido
+  en 10 -78 1368
+  forma redonda 24 24
+  tema tripas
+  muro 16
+  techo
+  pilares 0
+  hondo 4
+  altar -17 -9
+  adorno nido
+  adorno babas
+
+# 8. El corazón, el cuello y, otra vez al raso, el lomo.
+sala corazon
+  en 10 -80 1436
+  forma redonda 22 22
+  tema entrana
+  muro 24
+  techo
+  pilares 0
+  hondo 4
+  adorno corazon
+
+sala cuello
+  en 10 -62 1496
+  forma irregular 11 13
+  tema gaznate
+  muro 11
+  techo
+  pilares 0
+  adorno anillos
+  esparce verruga 2 1
+
+sala lomo
+  en 10 -46 1562
+  forma irregular 34 34
+  tema lomo
+  muro 5
+  roto 2
+  pilares 0
+  hondo 5
+  adorno valle
+  adorno charcos
+  adorno cuellos
+
+union ermita nudo pasillo
+  puerta ermita_sale carne principio
+union nudo asa_uno pasillo
+  por 38 1200
+  puerta nudo_izquierda carne principio
+union nudo asa_dos pasillo
+  por -18 1200
+  puerta nudo_derecha carne principio
+union asa_uno asa_tres raices
+union asa_dos asa_cuatro pasillo
+  puerta asa_dos_sale carne medio
+union asa_tres compuertas pasillo
+  por 46 1300
+  puerta asa_tres_sale carne principio
+union asa_cuatro compuertas pasillo
+  por -26 1300
+  puerta asa_cuatro_sale carne principio
+union compuertas nido pasillo
+  puerta compuertas_sale carne principio
+union nido corazon pasillo
+  puerta nido_sale carne principio
+union corazon cuello pasillo
+  puerta corazon_sale carne principio
+union cuello lomo pasillo
+  ancho 6
+  puerta cuello_sale carne medio

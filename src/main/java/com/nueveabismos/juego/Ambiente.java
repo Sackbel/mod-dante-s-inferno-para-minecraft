@@ -9,7 +9,9 @@ public enum Ambiente {
     /** En el huracán: al raso, y dentro de su palacio. */
     HURACAN, PALACIO,
     /** Bajo la lluvia de grasa, y a la mesa. */
-    GRASA, COMILONA;
+    GRASA, COMILONA,
+    /** Por dentro, y donde se digiere. */
+    TRIPAS, BILIS;
 
     private static final Ambiente[] TODOS = values();
 
