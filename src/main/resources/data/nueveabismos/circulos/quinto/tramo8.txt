@@ -1,0 +1,33 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 8. El varadero y la quilla, que es donde espera el jefe.
+sala varadero
+  en 0 0 1432
+  forma irregular 20 17
+  tema fango
+  muro 0
+  hondo 3
+  altar -10 -3
+  adorno cuadernas
+  adorno cercado
+  esparce devueltos 2 1
+  esparce estacas 3 1
+  esparce bultos 2 1
+  adorno mar
+  adorno pantano
+
+sala quilla
+  en 0 0 1492
+  forma redonda 24 30
+  tema casco
+  muro 0
+  hondo 3
+  pilares 0
+  adorno volcada
+  adorno cercado
+  adorno mar
+  adorno pantano
+
+union varadero quilla sendero
+  ancho 5
+  tema tablazon
+  baranda

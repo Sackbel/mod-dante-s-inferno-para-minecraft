@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "nueveabismos:block/manos_0"
+   },
+   {
+    "model": "nueveabismos:block/manos_1"
+   },
+   {
+    "model": "nueveabismos:block/manos_2"
+   }
+  ]
+ }
+}

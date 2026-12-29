@@ -150,6 +150,11 @@ public final class EscenaPrueba {
             }
             return 1;
         })));
+        // «derriba nombre»: echa abajo ese muro o esa columna del círculo, sin más
+        e.getDispatcher().register(Commands.literal("derriba").then(Commands.argument("que", StringArgumentType.word()).executes(x -> {
+            if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) n.derribar(StringArgumentType.getString(x, "que"), () -> {});
+            return 1;
+        })));
         // «pelea sala»: los dos a esa pelea del círculo, que empieza ya
         e.getDispatcher().register(Commands.literal("pelea").then(Commands.argument("sala", StringArgumentType.word()).executes(x -> {
             String s = StringArgumentType.getString(x, "sala");

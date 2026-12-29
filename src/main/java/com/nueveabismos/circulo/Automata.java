@@ -88,6 +88,13 @@ public final class Automata {
                 c.flecha(p != null ? p : BlockPos.of(c.obra().puertas.get(o.nombre()).celdas.getLong(0)));
             }
             case TIRAR -> { if (Hermano.de(j) == Hermano.SEPULTURERO) c.palanca(c.obra().palancas.get(o.nombre())); }
+            case DERRIBAR -> {
+                Puerta p = c.obra().puertas.get(o.nombre());
+                if (Hermano.de(j) == Hermano.CAMPANERO) {
+                    llevar(j, p.columna != null ? p.columna.base.offset(-p.columna.dx * 3, 0, -p.columna.dz * 3) : BlockPos.of(p.celdas.getLong(0)).north(2));
+                    c.mazazo(p.columna != null ? p.columna.base : BlockPos.of(p.celdas.getLong(0)));
+                } else if (p.columna != null && p.columna.argolla != null) c.palanca(p.columna.argolla);
+            }
             case CITA -> {
                 llevar(j, o.donde());
                 Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);

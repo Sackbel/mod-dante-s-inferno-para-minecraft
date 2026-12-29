@@ -2,18 +2,21 @@ package com.nueveabismos.circulo;
 
 import com.nueveabismos.Registros;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import java.util.function.BiConsumer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Lo que cierra un camino, o un puente que aparece y desaparece. Abierta siempre quiere decir que se puede pasar. */
 final class Puerta {
-    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO }
+    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA }
 
     final String id;
     final Tipo tipo;
     /** Como está antes de que nadie la toque. */
     final boolean deEntrada;
     final LongArrayList celdas = new LongArrayList();
+    /** Solo si es una columna que se echa abajo. */
+    Columna columna;
 
     Puerta(String id, Tipo tipo, boolean deEntrada) {
         this.id = id;
@@ -21,6 +24,20 @@ final class Puerta {
         this.deEntrada = deEntrada;
     }
 
+    /** Lo que hay en cada celda suya, abierta o cerrada. */
+    void cada(boolean abierta, BiConsumer<Long, BlockState> que) {
+        if (columna == null) {
+            for (long c : celdas) que.accept(c, bloque(abierta));
+            return;
+        }
+        columna.pie.forEach((p, s) -> que.accept(p, abierta ? Blocks.AIR.defaultBlockState() : s));
+        (abierta ? columna.tendida : columna.antes).forEach(que);
+    }
+
+    /** Las derriba el Badajo. */
+    boolean seDerriba() { return tipo == Tipo.MURO || tipo == Tipo.COLUMNA; }
+
+    /** Con lo que está hecha: de una columna, solo la base. */
     BlockState bloque(boolean abierta) {
         return (switch (tipo) {
             case PUENTE -> abierta ? Registros.PUENTE.get() : Blocks.AIR;
@@ -33,6 +50,8 @@ final class Puerta {
             case DIENTES -> abierta ? Blocks.AIR : Registros.MUELA.get();
             case CARNE -> abierta ? Blocks.AIR : Registros.MUCOSA.get();
             case ORO -> abierta ? Blocks.AIR : Registros.ORONEGRO.get();
+            case MURO, COLUMNA -> abierta ? Blocks.AIR : Registros.AGRIETADO.get();
+            case AGUA -> abierta ? Blocks.AIR : Registros.AGUANEGRA.get();
             case ROCA -> abierta ? Blocks.AIR : Blocks.COBBLED_DEEPSLATE;
         }).defaultBlockState();
     }

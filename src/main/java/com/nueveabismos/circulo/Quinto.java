@@ -46,14 +46,15 @@ final class Quinto {
         Ganchos.adorno("filtraciones", Quinto::goteras);
         Ganchos.adorno("aljibe", Quinto::aljibe);
         Ganchos.adorno("escano", Quinto::escano);
+        Diques.apuntar();
     }
 
-    private static BlockState barro(int x, int y, int z) {
+    static BlockState barro(int x, int y, int z) {
         int n = Tema.azar(x, y, z, 320, 8);
         return b(n < 4 ? Blocks.SOUL_SOIL : n < 6 ? Blocks.MUDDY_MANGROVE_ROOTS : n < 7 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT);
     }
 
-    private static Direction cualquiera(int x, int z) { return Direction.from2DDataValue(azar(x, z, 321, 4)); }
+    static Direction cualquiera(int x, int z) { return Direction.from2DDataValue(azar(x, z, 321, 4)); }
 
     // --- El agua -----------------------------------------------------------------------------------------
 
@@ -137,7 +138,7 @@ final class Quinto {
         }
     }
 
-    private static void poste(Obra o, int x, int y, int z, int alto, int lado) {
+    static void poste(Obra o, int x, int y, int z, int alto, int lado) {
         for (int k = 0; k <= alto; k++) o.bloque(x, y + k, z, b(k == 0 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_FENCE));
         o.bloque(x + lado, y + alto, z, b(Blocks.DARK_OAK_FENCE));
         o.bloque(x + lado, y + alto - 1, z, colgado());
@@ -180,7 +181,7 @@ final class Quinto {
     }
 
     /** Estacas que no se saltan y, a trechos, una maraña de raíces: por encima se ve el agua. */
-    private static void ribete(Obra o, int x, int y, int z) {
+    static void ribete(Obra o, int x, int y, int z) {
         boolean mata = Math.sin(x * 0.55) + Math.sin(z * 0.47) > 1.1;
         o.bloque(x, y + 1, z, b(mata ? Blocks.MANGROVE_ROOTS : Blocks.DARK_OAK_FENCE));
         if (mata) o.bloque(x, y + 2, z, b(Blocks.MANGROVE_ROOTS));

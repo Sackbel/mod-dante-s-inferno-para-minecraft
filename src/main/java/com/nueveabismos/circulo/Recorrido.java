@@ -82,7 +82,7 @@ public final class Recorrido {
             switch (o.tipo()) {
                 case ABRIR -> abre.addAll(o.claves());
                 case CERRAR -> o.claves().forEach(abre::remove);
-                case PRENDER, TIRAR -> abre.add(o.nombre());
+                case PRENDER, TIRAR, DERRIBAR -> abre.add(o.nombre());
                 default -> { }
             }
             aplicar(o.sepulturero(), abre);
@@ -133,6 +133,7 @@ public final class Recorrido {
         switch (o.tipo()) {
             case ABRIR -> o.claves().forEach(c -> obra.poner(obra.puertas.get(c), true));
             case CERRAR -> o.claves().forEach(c -> obra.poner(obra.puertas.get(c), false));
+            case DERRIBAR -> obra.poner(obra.puertas.get(o.nombre()), true);
             case PRENDER -> { if (obra.puertas.containsKey(o.nombre())) obra.poner(obra.puertas.get(o.nombre()), true); }
             case TOCAR -> { if (o.claves().get(1) != null) obra.poner(obra.puertas.get(o.claves().get(1)), true); }
             case PUNTO -> { for (Hermano h : quienes) vuelta.put(h, bajo(o.donde())); }
@@ -200,6 +201,16 @@ public final class Recorrido {
                 LongOpenHashSet l = alrededor(b, com.nueveabismos.combate.Combate.ALCANCE_PALANCA - 3, 6);
                 l.removeIf(p -> !seVe(p, b));
                 r.add(new Meta(Hermano.SEPULTURERO, l, "un sitio desde el que tirar de «" + o.nombre() + "»", b));
+            }
+            case DERRIBAR -> {
+                Puerta p = obra.puertas.get(o.nombre());
+                BlockPos b = p.columna != null ? p.columna.base : BlockPos.of(p.celdas.getLong(p.celdas.size() / 2)).atY(p.celdas.longStream().mapToInt(BlockPos::getY).min().getAsInt());
+                if (quienes.contains(Hermano.CAMPANERO)) r.add(new Meta(Hermano.CAMPANERO, alrededor(b, 3), "«" + o.nombre() + "»", b));
+                if (p.columna == null || p.columna.argolla == null) break;
+                BlockPos a = p.columna.argolla;
+                LongOpenHashSet l = alrededor(a, com.nueveabismos.combate.Combate.ALCANCE_PALANCA - 3, 8);
+                l.removeIf(q -> !seVe(q, a));
+                r.add(new Meta(Hermano.SEPULTURERO, l, "un sitio desde el que tirar de «" + o.nombre() + "»", a));
             }
             default -> { }
         }

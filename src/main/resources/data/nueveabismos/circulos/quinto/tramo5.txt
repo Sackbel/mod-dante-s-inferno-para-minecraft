@@ -1,0 +1,93 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. La discusión con el agua a la cintura, la horca y los dos caminos: Daniel a la izquierda, por las raíces; David a la derecha, por los muros.
+sala brazo
+  en 0 -3 900
+  forma irregular 20 28
+  tema fango
+  muro 0
+  hondo 2
+  adorno anegada
+  adorno pulso
+  adorno mar
+  adorno pantano
+
+sala horca
+  en 0 0 962
+  forma ochavada 20 18
+  tema islote
+  muro 0
+  hondo 3
+  altar -13 -5
+  adorno partida
+  adorno cercado
+  esparce cascotes 4 1
+  esparce devueltos 2 1
+  esparce rina 3 1
+  adorno mar
+  adorno pantano
+
+sala raigal
+  en 30 0 1020
+  forma irregular 14 13
+  tema manglar
+  muro 0
+  hondo 3
+  palanca contrapeso 8 5 6
+  adorno raigones
+  adorno cercado
+  adorno mar
+  adorno pantano
+
+sala nasas
+  en 30 0 1066
+  forma rectangular 12 14
+  tema tablazon
+  muro 0
+  hondo 0
+  adorno nasas
+  adorno cercado
+  esparce bultos 3 1
+  adorno mar
+
+sala empalizada
+  en -30 0 1018
+  forma rectangular 10 15
+  tema islote
+  muro 7
+  roto 3
+  pilares 6
+  adorno trinchera
+  esparce estacas 3 1
+  esparce cascotes 2 1
+  adorno mar
+
+sala locutorio
+  en -30 0 1066
+  forma ochavada 11 14
+  tema represa
+  muro 9
+  techo
+  pilares 0
+  campana sorda 4 5
+  adorno verja
+  adorno filtraciones
+  adorno mar
+
+union banco brazo sendero
+  ancho 7
+  baranda
+union brazo horca sendero
+  ancho 7
+  baranda
+union horca raigal raices
+union horca empalizada pasillo
+  por -30 990
+  tema represa
+  puerta tapia muro medio
+union raigal nasas sendero
+  ancho 5
+  baranda
+  puerta cepo reja principio
+union empalizada locutorio pasillo
+  tema represa
+  puerta rastrillo reja medio

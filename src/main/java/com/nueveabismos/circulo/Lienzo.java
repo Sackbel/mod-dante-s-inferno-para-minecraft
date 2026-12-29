@@ -19,6 +19,9 @@ final class Lienzo {
     private static final BlockState AIRE = Blocks.AIR.defaultBlockState();
     private final Long2ObjectOpenHashMap<BlockState> bloques = new Long2ObjectOpenHashMap<>();
 
+    /** Agua por la que no se anda aunque tenga fondo. */
+    final it.unimi.dsi.fastutil.longs.LongOpenHashSet profundas = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+
     BlockState en(int x, int y, int z) { return bloques.getOrDefault(BlockPos.asLong(x, y, z), AIRE); }
     BlockState en(long p) { return bloques.getOrDefault(p, AIRE); }
     /** El aire también se apunta: puede que en el mundo guardado haya otra cosa. */
@@ -37,6 +40,7 @@ final class Lienzo {
     /** Agua negra sin fondo que pisar: quien cae en ella se hunde, aunque muy abajo haya otra cosa. */
     boolean honda(int x, int y, int z) {
         if (!agua(en(x, y, z))) return false;
+        if (profundas.contains(BlockPos.asLong(x, y, z))) return true;
         while (agua(en(x, y, z))) y--;
         return alto(en(x, y, z)) == 0;
     }

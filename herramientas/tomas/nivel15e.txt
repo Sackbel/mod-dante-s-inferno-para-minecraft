@@ -1,0 +1,36 @@
+# Nivel 15, segunda mitad: la presa llena y vacía, el colector, la fosa, el varadero y la quilla.
+1: /nivel 15
+espera 150
+1: /zona 10
+espera 80
+1: /sala presa 0 -8 0
+2: /sala pilon 0 -5 0
+2: mira 0 10
+espera 60
+foto e1
+1: /derriba pila_norte
+espera 24
+1: /derriba pila_sur
+espera 60
+foto e2
+1: /zona 11
+espera 80
+1: /sala fondo 0 -4 180
+2: /sala colector 0 -9 0
+1: mira 180 -10
+espera 60
+foto e3
+1: /sala fosa 0 -22 0
+2: /sala fosa 10 6 130
+espera 60
+foto e4
+1: /zona 12
+espera 80
+1: /sala varadero 0 -14 0
+2: /sala quilla 0 -27 0
+espera 60
+foto e5
+1: /sala quilla 8 -6 0
+2: /sala quilla -10 20 200
+espera 50
+foto e6

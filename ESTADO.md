@@ -40,7 +40,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.39.0) | Círculo 4: jefe | Opus |
 | Sí | Círculo 5: repartirlo en piezas | Sonnet |
 | Sí (0.40.0) | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
-| | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
+| Sí (0.41.0) | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
 | | Círculo 5: enemigos y peleas | Opus |
 | | Círculo 5: sigilo y huida (idea del usuario) | Opus |
 | | Círculo 5: jefes menores | Opus |
@@ -68,14 +68,15 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
 - Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`, `peleas14.txt`, `peleas14b.txt`, `peleas24.txt`, `peleas24b.txt`, `escenas14a.txt` a `e`, `peleas34.txt`, `escenas34a.txt`, `escenas34b.txt` y `cierre34.txt`. En ellos el jugador 1 es Daniel; en una pelea, `mira` no gira la cámara: colocarlos ya de frente. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
-- Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Hecha la primera mitad: `circulos/quinto/` (`tramo1` a `tramo4`, 7 zonas) y `circulo/Quinto.java`, `Paisaje`, `Travesia`, `Embarque`
-  y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
-- Segunda parte: `tramo5.txt` en adelante. La última sala está en 0 0 834: quitar su `salida` de `zonas.txt`, poner la salida al fondo y seguir desde z = 870. El agua está en y = -2
-  (adornos `mar` y `pantano`). Falta ahí la mejora de arma, que ha de derribar muros y columnas.
-- Peleas del 5: las salas grandes de cada tramo ya tienen sitio, también la que va en marcha (entre `travesia` y `travesia`). Hay cuatro altares.
+- Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Escenario completo: `circulos/quinto/` (`tramo1` a `tramo8`, 13 zonas), `circulo/Quinto.java` y `Diques.java` (adornos), `Paisaje`, `Travesia`,
+  `Embarque`, `Columna` y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
+- Peleas del 5: tienen sitio las salas grandes de los tramos 1 a 4, también la que va en marcha (entre `travesia` y `travesia`), y en la segunda mitad `horca`, `rompeolas`, `noria`, `presa`, `fosa` y `varadero`;
+  separados, `raigal` y `nasas` para Daniel y `empalizada` y `locutorio` para David. `quilla`, la última (radio 24 por 30), es para el jefe. Hay ocho altares.
+- Una columna que cae hiere mucho a los enemigos que pilla debajo: colocar oleadas cerca de `abrazo`, `pila_norte` y `maestra`. Un `derribar` no corre a la vez que una `pelea`: para usarla en plena pelea,
+  una acción de Java con `mazazo` y `Circulo.derribar`.
 - Sigilo y huida: los sitios donde esconderse ya están (`COBIJOS` y `CORROS`, en la clase del sitio más grande), y la ruta de vuelta es larga y sin callejones. Ahora se va y se vuelve sin nadie: las zonas 4 y 5.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
-- Guiones: `nivel15a.txt` (superficie y viaje) y `nivel15b.txt` (el resto) y `nivel15c.txt` (el viaje, desde un lado).
+- Guiones: `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
 
@@ -129,5 +130,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El cierre del cuarto círculo junta a más gente que ninguno en pantalla: ver que no baje la fluidez.
 - El quinto círculo, primera mitad: con retraso de red, que se pueda llevar el viaje entre los dos sin que el margen sea ni muy justo ni muy largo, que lo que pasa alrededor se vea fluido en las dos pantallas y no maree,
   que se crucen los charcos sin agobio y que el cambio de sitio a oscuras no se note. Que el sitio más grande y el viaje no cuesten fluidez.
+- El quinto círculo, segunda mitad: que se entienda qué se puede derribar y con qué golpes, que dé tiempo a tirar entre los dos con retraso de red (8 segundos), que la caída se vea fluida en las dos pantallas,
+  que lo que se vacía no dé tirones y que andar por el agua no se haga pesado.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

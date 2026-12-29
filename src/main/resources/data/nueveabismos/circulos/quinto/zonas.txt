@@ -112,4 +112,127 @@ zona banco segundas
     pista quinto.banco
   tarea golpe banco 0 10 quinto.despertar 4
     pista quinto.despertar
-  salida banco 0 4
+
+# ---- 8. Con el agua a la cintura ----
+zona discusion segundas
+  punto banco 0 22 0
+  titulo quinto.discusion
+  llegar brazo 0 -22 5
+    pista quinto.brazo
+  llegar brazo 0 22 5
+    pista quinto.cruzar
+  llegar horca 0 -12 5
+    pista quinto.horca
+
+# ---- 9. El camino partido ----
+zona partidos segundas
+  punto horca 0 -12 0
+  titulo quinto.partidos
+  separados
+    sepulturero
+      llegar raigal -2 -6 5
+        pista quinto.raices
+      punto raigal -2 -6 0
+      tirar contrapeso
+        pista quinto.contrapeso
+      abrir rastrillo
+      llegar nasas 0 -10 4
+        pista quinto.cepo
+      punto nasas 0 -10 0
+      tarea accion nasas 0 3 quinto.nasa 6
+        pista quinto.nasa
+      llegar rompeolas 30 0 5
+        pista quinto.orilla_dan
+      punto rompeolas 30 0 90
+    campanero
+      derribar tapia
+        pista quinto.tapia
+      llegar empalizada 0 -10 4
+        pista quinto.empalizada
+      punto empalizada 0 -10 0
+      llegar locutorio 0 -9 4
+        pista quinto.rastrillo
+      punto locutorio 0 -9 0
+      tocar sorda
+        pista quinto.sorda
+      abrir cepo
+      llegar rompeolas -30 0 5
+        pista quinto.orilla_dav
+      punto rompeolas -30 0 -90
+  derribar abrazo
+    pista sepulturero quinto.abrazo.tira
+    pista campanero quinto.abrazo.golpea
+  llegar rompeolas 0 -2 5
+    pista quinto.juntos
+
+# ---- 10. La casa de la noria ----
+zona noria segundas
+  punto rompeolas 0 -2 0
+  titulo quinto.noria
+  llegar noria 0 -10 5
+    pista quinto.noria
+  punto noria 0 -10 0
+  tarea accion noria 0 -3 quinto.freno 6
+    pista quinto.freno
+  derribar tabique
+    pista sepulturero quinto.espera_golpe
+    pista campanero quinto.tabique
+  pisar engranaje_uno engranaje_dos
+    pista quinto.engranajes
+  abrir noria_sale
+  llegar presa 0 -6 5
+    pista quinto.presa
+
+# ---- 11. La presa ----
+zona presa segundas
+  punto presa 0 -6 0
+  titulo quinto.presa
+  separados
+    sepulturero
+      llegar pilon 0 -4 4
+        pista quinto.pilon
+      punto pilon 0 -4 180
+    campanero
+      llegar presa 3 1 4
+        pista quinto.pila
+  derribar pila_norte
+    pista sepulturero quinto.abrazo.tira
+    pista campanero quinto.abrazo.golpea
+  llegar pilon 0 0 5
+    pista quinto.cruzar_pila
+  punto pilon 0 -4 0
+  derribar pila_sur
+    pista sepulturero quinto.espera_golpe
+    pista campanero quinto.pila_sur
+  abrir tapon embalse
+  llegar fondo 0 2 5
+    pista quinto.vaciar
+  llegar colector 0 -7 4
+    pista quinto.desague
+
+# ---- 12. La fosa de las manos ----
+zona fosa segundas
+  punto colector 0 -7 0
+  ambiente sentina
+  titulo quinto.fosa
+  llegar fosa 0 -20 5
+    pista quinto.fosa
+  punto fosa 0 -20 0
+  java manos fosa 0 -1
+    pista quinto.manos
+  derribar maestra
+    pista sepulturero quinto.abrazo.tira
+    pista campanero quinto.maestra
+  abrir fosa_sale
+  llegar varadero 0 -10 5
+    pista quinto.subida
+
+# ---- 13. La quilla ----
+zona quilla segundas
+  punto varadero 0 -10 0
+  titulo quinto.quilla
+  llegar quilla 0 -23 5
+    pista quinto.varadero
+  llegar quilla 0 10 6
+    pista quinto.quilla
+  salida quilla 0 16

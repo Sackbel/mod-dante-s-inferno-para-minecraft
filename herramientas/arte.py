@@ -1288,3 +1288,39 @@ manos=garra(4,4,8,-22.5)+garra(11,6,11)+garra(7,12,7,22.5,'x')+garra(13,13,5,22.
 gritan=[c([3.6,-2,5],[12.4,6,11],'t'),girado(c([5,6,4.6],[11,12.6,10.6],'p','c'),'x',22.5,(8,6,8)),girado(c([.6,1,5],[3.2,13,7.6],'p'),'z',22.5,(2,2,6)),girado(c([12.8,1,5],[15.4,13,7.6],'p'),'x',-22.5,(14,2,6))]
 textura('ascua',lambda im:noise(im,0,0,16,16,(224,60,36),12))
 estampa('furioso',{'t':'ahogado','p':'ahogado_piel','c':'ahogado_cara','r':'ascua'},[pelea,punos,manos,gritan])
+
+# --- 0.41.0: segunda mitad del quinto círculo ---------------------------------------------------
+def agrietado(cual):
+    """Sillares partidos, con una grieta que se ve de lejos: es lo que el Badajo echa abajo. No llega a los bordes, para que no haga rayas."""
+    def f(im):
+        noise(im,0,0,16,16,(74,74,82),6)
+        for y in(0,8):
+            for x in range(16): px(im,x,y,(44,44,50))
+        for x,y0 in((5,1),(13,9)):
+            for y in range(y0,y0+7): px(im,x,y,(44,44,50))
+        ramas=(((2,2),(5,5),(7,9),(12,12)),((7,9),(4,13))),(((13,3),(9,6),(8,8),(3,10)),((8,8),(11,13))),(((4,4),(7,6),(9,5)),)
+        for r in ramas[cual]:
+            for (x0,y0),(x1,y1) in zip(r,r[1:]):
+                n=max(abs(x1-x0),abs(y1-y0))
+                for k in range(n+1):
+                    x,y=round(x0+(x1-x0)*k/n),round(y0+(y1-y0)*k/n)
+                    px(im,x,y+1,(30,26,30)); px(im,x,y,(238,164,74) if (x+y)%5 else (150,84,36))
+    return f
+for i in range(3): textura(f'agrietado_{i}',agrietado(i)); bloque(f'agrietado_{i}',{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/agrietado_{i}'}},False)
+bloque('agrietado',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/agrietado_0'}})
+dump({'variants':{'':[{'model':f'nueveabismos:block/agrietado_{i}','x':a,'y':g} for i in range(3) for a in(0,180) for g in(0,90)]}},A+'blockstates/agrietado.json')
+def manos_barro(cual):
+    def f(im):
+        noise(im,0,0,16,16,(54,46,44),6)
+        for x0,y0,s in(((1,3,1),(9,7,-1)),((3,8,-1),(10,1,1)),((6,4,1),))[cual]:
+            d=random.randint(-8,8); piel=[k+d for k in(112,126,116)]; som=[k-34 for k in piel]
+            for x in range(5):
+                for y in range(4): px(im,(x0+x)%16,(y0+3+y)%16,piel if y<3 else som)
+            for i,h in enumerate((2,3,3,2)):
+                for y in range(h): px(im,(x0+i+(1 if s<0 else 0))%16,(y0+2-y)%16,[k-i*5 for k in piel])
+                px(im,(x0+i+(1 if s<0 else 0))%16,(y0+3)%16,som)
+            for k in range(2): px(im,(x0+(5+k if s>0 else -1-k))%16,(y0+4-k)%16,piel)
+            for y in range(7,10): px(im,(x0+2)%16,(y0+y)%16,som); px(im,(x0+3)%16,(y0+y)%16,som)
+    return f
+for i in range(3): textura(f'manos_{i}',manos_barro(i)); bloque(f'manos_{i}',{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/manos_{i}'}},False)
+dump({'variants':{'':[{'model':f'nueveabismos:block/manos_{i}'} for i in range(3)]}},A+'blockstates/manos.json')

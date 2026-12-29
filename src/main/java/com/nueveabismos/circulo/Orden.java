@@ -22,7 +22,7 @@ import net.minecraft.world.entity.EntityType;
  */
 record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, List<String> claves, int n, Boton boton,
              List<Oleada> oleadas, List<Orden> sepulturero, List<Orden> campanero, Map<Hermano, String> pistas, Condicion si) {
-    enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, TIRAR, CITA, JAVA, SEPARADOS, SALIDA }
+    enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, TIRAR, DERRIBAR, CITA, JAVA, SEPARADOS, SALIDA }
 
     /** {@code donde}: null si se busca sitio al salir. */
     record Grupo(EntityType<? extends EnemigoAbismo> tipo, int cuantos, BlockPos donde, boolean sellado) {}
@@ -167,6 +167,15 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
                 n.hasta(2);
                 Obra.buscar(o.palancas, n, nombre, "la palanca");
                 if (solo == Hermano.CAMPANERO) throw n.fallo("solo la Segadora tira de las palancas");
+            }
+            // derribar columna-o-muro
+            case DERRIBAR -> {
+                nombre = n.palabra(1, "columna o muro");
+                n.hasta(2);
+                Puerta p = Obra.buscar(o.puertas, n, nombre, "la columna o el muro");
+                if (!p.seDerriba()) throw n.fallo("«" + nombre + "» no se puede derribar");
+                if (solo == Hermano.SEPULTURERO) throw n.fallo("solo el Badajo derriba");
+                if (solo != null && p.columna != null && p.columna.argolla != null) throw n.fallo("con argolla hacen falta los dos");
             }
             // cita escena sala x z [sola]
             case CITA -> {

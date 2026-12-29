@@ -43,6 +43,9 @@ public final class Circulo extends Mapa {
     /** Más allá no se levanta nada: la niebla lo tapa, y cuesta fotogramas. */
     private static final int LEJOS = 11;
     private static final int CAIDA = 14, ENTRE_TOQUES = 6;
+    /** Lo que tarda en vaciarse un embalse, los golpes fuertes que aguanta lo agrietado y, si lleva argolla, los ticks que cede. */
+    private static final int DESAGUE = 110;
+    public static final int MAZAZOS = 3, CEDE = 160;
 
     /** Una lista de órdenes en marcha: la de los dos o, separados, la de cada uno. */
     private final class Hilo {
@@ -53,6 +56,8 @@ public final class Circulo extends Mapa {
         /** Veces que ha pulsado cada uno, y si ya ha acabado lo suyo. */
         final Map<Hermano, Integer> veces = new EnumMap<>(Hermano.class);
         boolean hecha;
+        /** Lo que hay que derribar: golpes que lleva y ticks que le quedan a su base antes de asentarse. */
+        int golpes, cede;
         Ganchos.Accion accion;
         Hilo a, b;
 
@@ -77,7 +82,7 @@ public final class Circulo extends Mapa {
             soltar();
             if (o.tipo() == Orden.Tipo.TAREA) for (Hermano h : quienes()) faena(h, null);
             i++;
-            reloj = 0;
+            reloj = golpes = cede = 0;
             veces.clear();
             empezada = hecha = false;
         }
@@ -113,6 +118,10 @@ public final class Circulo extends Mapa {
     private final Map<String, Boolean> abiertas = new HashMap<>();
     /** Puentes que cuentan atrás, y campanas que los vuelven a tender. */
     private final Map<Puerta, Integer> tendidos = new HashMap<>();
+    /** Columnas en el aire, y agua que se está yendo. */
+    private final Map<Columna.Caida, Runnable> cayendo = new HashMap<>();
+    private final LongArrayList desagua = new LongArrayList();
+    private int porTick;
     private final Map<BlockPos, Orden> repiten = new HashMap<>();
     private final Map<Hermano, Vec3> puntos = new EnumMap<>(Hermano.class);
     private final Map<Hermano, Float> giros = new EnumMap<>(Hermano.class);
@@ -238,7 +247,8 @@ public final class Circulo extends Mapa {
         double y = j.getY() - origen.getY(), ultimo = pisado.getOrDefault(j.getUUID(), j.getY()) - origen.getY();
         int bajo = suelos.bajo(j.getBlockX() - origen.getX(), j.getBlockZ() - origen.getZ());
         boolean si = bajo == Integer.MAX_VALUE ? y < ultimo - CAIDA : y < bajo - 5;
-        si |= obra.lienzo.honda(j.getBlockX() - origen.getX(), j.getBlockY() - origen.getY(), j.getBlockZ() - origen.getZ());
+        // mientras se vacía, nadie se ahoga: baja con ella
+        si |= desagua.isEmpty() && obra.lienzo.honda(j.getBlockX() - origen.getX(), j.getBlockY() - origen.getY(), j.getBlockZ() - origen.getZ());
         // al volver arriba o abajo se empieza a contar de nuevo
         if (si) pisado.remove(j.getUUID());
         return si;
@@ -310,7 +320,11 @@ public final class Circulo extends Mapa {
     private void mover(Puerta p, boolean abierta, boolean suena) {
         if (abierta == abiertas.getOrDefault(p.id, !abierta)) return;
         abiertas.put(p.id, abierta);
-        for (long c : p.celdas) bloque(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), p.bloque(abierta));
+        if (p.tipo == Puerta.Tipo.AGUA && abierta && suena) {
+            // el último, el de más arriba: así se quitan por el final
+            for (int i = p.celdas.size() - 1; i >= 0; i--) desagua.add(p.celdas.getLong(i));
+            porTick = Math.max(1, desagua.size() / DESAGUE);
+        } else p.cada(abierta, (c, s) -> bloque(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s));
         if (!suena) return;
         long c = p.celdas.getLong(p.celdas.size() / 2);
         SoundEvent s = switch (p.tipo) {
@@ -324,6 +338,8 @@ public final class Circulo extends Mapa {
             case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
             case TABLERO -> SoundEvents.WOOD_PLACE;
             case ORO -> SoundEvents.NETHERITE_BLOCK_BREAK;
+            case MURO, COLUMNA -> SoundEvents.DEEPSLATE_BREAK;
+            case AGUA -> SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
     }
@@ -339,6 +355,13 @@ public final class Circulo extends Mapa {
         paisaje.quitar();
         forzada = false;
         principal = new Hilo(zonaActual().ordenes, null);
+        // lo que se quedó a medias: el agua acaba de irse y la columna vuelve a su sitio
+        while (!desagua.isEmpty()) desaguar();
+        for (Columna.Caida k : cayendo.keySet()) {
+            k.quitar();
+            abiertas.remove(k.puerta.id);
+        }
+        cayendo.clear();
         tendidos.clear();
         repiten.clear();
         puntos.clear();
@@ -360,6 +383,7 @@ public final class Circulo extends Mapa {
         seguirObra(todos);
         paisaje.tick(this, zonaActual().viaje);
         puentes();
+        caer();
         if (reloj % 10 == 0) charlas(todos);
         if (!juntos(todos)) return;
         var quien = zonaActual().compania;
@@ -373,6 +397,41 @@ public final class Circulo extends Mapa {
         puntos.clear();
         giros.clear();
         levantarCerca(zonaActual().punto);
+    }
+
+    /** Sigue lo que se está viniendo abajo, y el agua que se va. */
+    private void caer() {
+        if (!desagua.isEmpty()) desaguar();
+        for (Columna.Caida k : List.copyOf(cayendo.keySet())) {
+            if (!k.tick(this)) continue;
+            k.quitar();
+            mover(k.puerta, true, false);
+            cayendo.remove(k).run();
+        }
+    }
+
+    private void desaguar() {
+        for (int i = 0; i < porTick && !desagua.isEmpty(); i++) {
+            long p = desagua.removeLong(desagua.size() - 1);
+            bloque(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    /** Echa abajo un muro o una columna; {@code luego}, cuando ya esté en el suelo. */
+    public void derribar(String cual, Runnable luego) {
+        Puerta p = obra.puertas.get(cual);
+        if (abierta(cual) || cayendo.keySet().stream().anyMatch(k -> k.puerta == p)) return;
+        if (p.columna != null) {
+            cayendo.put(new Columna.Caida(this, p), luego);
+            return;
+        }
+        for (int i = 0; i < p.celdas.size(); i += 3) {
+            Vec3 v = centro(BlockPos.of(p.celdas.getLong(i)));
+            mundo.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, p.bloque(false)), v.x, v.y + 0.5, v.z, 14, 0.4, 0.4, 0.4, 0.2);
+        }
+        Efecto.en(mundo, Efecto.Clase.PISOTON, centro(BlockPos.of(p.celdas.getLong(0))), 1);
+        mover(p, true, true);
+        luego.run();
     }
 
     private void puentes() {
@@ -475,6 +534,10 @@ public final class Circulo extends Mapa {
                 if (o.tipo() == Orden.Tipo.TIRAR && h.reloj % 8 == 1) destello(obra.palancas.get(o.nombre()));
                 yield false;
             }
+            case DERRIBAR -> {
+                cediendo(o, h, todos);
+                yield false;
+            }
             case TAREA -> h.quienes().stream().allMatch(x -> h.veces.getOrDefault(x, 0) >= o.n());
             case PISAR -> {
                 boolean si = true;
@@ -536,6 +599,45 @@ public final class Circulo extends Mapa {
         }
     }
 
+    /** Chispas donde hay que dar o de donde hay que tirar, y el tiempo que le queda a una base que cede. */
+    private void cediendo(Orden o, Hilo h, List<ServerPlayer> todos) {
+        Puerta p = obra.puertas.get(o.nombre());
+        BlockPos a = p.columna == null ? null : p.columna.argolla;
+        if (h.cede > 0) {
+            if (h.reloj % 8 == 1) destello(a);
+            if (h.reloj % 14 == 0) {
+                Vec3 v = centro(p.columna.base);
+                mundo.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, p.bloque(false)), v.x, v.y + 1, v.z, 12, 1.3, 0.8, 1.3, 0.05);
+                Reglas.sonar(this, v, SoundEvents.DEEPSLATE_HIT, 1.8F, 0.5F + 0.4F * h.cede / CEDE);
+            }
+            if (--h.cede > 0) return;
+            h.golpes = 0;
+            for (ServerPlayer j : todos) Reglas.decir(j, "regla.derribar.asienta");
+        } else if (h.reloj % 10 == 1) {
+            Vec3 v = centro(p.columna != null ? p.columna.base : BlockPos.of(p.celdas.getLong(p.celdas.size() / 2)));
+            for (ServerPlayer j : todos) if (Hermano.de(j) == Hermano.CAMPANERO) mundo.sendParticles(j, net.minecraft.core.particles.ParticleTypes.WAX_ON, true, v.x, v.y + 1, v.z, 8, 1.6, 1, 1.6, 2);
+        }
+    }
+
+    /** Ticks que le quedan a la base que está cediendo. Lo usan las pruebas. */
+    public int cede() { return principal.cede; }
+
+    @Override
+    public void mazazo(BlockPos p) {
+        for (Hilo h : hilos()) if (h.accion != null) h.accion.mazazo(this, p);
+        for (Hilo h : hilos()) {
+            Orden o = h.actual();
+            if (o == null || o.tipo() != Orden.Tipo.DERRIBAR || h.cede > 0) continue;
+            Puerta q = obra.puertas.get(o.nombre());
+            if (abierta(q.id) || !q.celdas.contains(p.asLong()) || ++h.golpes < MAZAZOS) continue;
+            if (q.columna == null || q.columna.argolla == null) derribar(q.id, () -> h.hecha = true);
+            else {
+                h.cede = CEDE;
+                for (ServerPlayer j : jugadores.get()) Reglas.decir(j, Hermano.de(j) == Hermano.SEPULTURERO ? "regla.derribar.tira" : "regla.derribar.cede", Component.keybind("key.nueveabismos.especial"));
+            }
+        }
+    }
+
     /** Mueve una palanca, o la devuelve a su sitio. */
     void tirada(BlockPos p, boolean si) { bloque(p.getX(), p.getY(), p.getZ(), Registros.PALANCA.get().defaultBlockState().setValue(com.nueveabismos.juego.Palanca.TIRADA, si)); }
 
@@ -553,6 +655,17 @@ public final class Circulo extends Mapa {
             if (o == null || o.tipo() != Orden.Tipo.TIRAR || !p.equals(obra.palancas.get(o.nombre()))) continue;
             tirada(p, true);
             h.hecha = true;
+        }
+        for (Hilo h : hilos()) {
+            Orden o = h.actual();
+            if (o == null || o.tipo() != Orden.Tipo.DERRIBAR) continue;
+            Columna c = obra.puertas.get(o.nombre()).columna;
+            if (c == null || !p.equals(c.argolla) || abierta(o.nombre())) continue;
+            if (h.cede > 0) {
+                h.cede = 0;
+                h.golpes = -1000;
+                derribar(o.nombre(), () -> h.hecha = true);
+            } else for (ServerPlayer j : jugadores.get()) Reglas.decir(j, "regla.derribar.aguanta");
         }
     }
 
@@ -599,6 +712,7 @@ public final class Circulo extends Mapa {
     @Override protected void durantePelea(List<ServerPlayer> todos) {
         seguirObra(todos);
         compania.apartar(this, todos);
+        caer();
         paisaje.tick(this, zonaActual().viaje);
         if (principal.accion != null) principal.accion.tick(this, todos);
     }

@@ -112,6 +112,7 @@ public final class Obra {
         // el atrezo suelto va al final, cuando ya se sabe qué sitio queda
         dentro.forEach((s, l) -> l.stream().filter(n -> !n.clave().equals("esparce")).forEach(n -> contenido(s, n)));
         dentro.forEach((s, l) -> l.stream().filter(n -> n.clave().equals("esparce")).forEach(n -> esparcir(s, n)));
+        for (Puerta p : puertas.values()) if (p.columna != null) p.columna.medir(lienzo);
         lienzo.unir();
         for (Sala s : salas.values()) aclarar(s);
         for (Nodo n : todo) if (n.clave().equals("zona")) {
@@ -323,6 +324,7 @@ public final class Obra {
                 case "dientes" -> tipo = Puerta.Tipo.DIENTES;
                 case "carne" -> tipo = Puerta.Tipo.CARNE;
                 case "oro" -> tipo = Puerta.Tipo.ORO;
+                case "muro" -> tipo = Puerta.Tipo.MURO;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
                 case "abierta" -> abierta = true;
@@ -343,10 +345,10 @@ public final class Obra {
         }
     }
 
-    private interface Columna { void en(int x, int z, double[] cerca); }
+    private interface Vertical { void en(int x, int z, double[] cerca); }
 
     /** Las del camino que quedan fuera de las dos salas. */
-    private static void columnas(Union u, Columna que) {
+    private static void columnas(Union u, Vertical que) {
         int m = u.ancho / 2 + 1;
         for (int x = u.puntos.stream().mapToInt(p -> p[0]).min().getAsInt() - m; x <= u.puntos.stream().mapToInt(p -> p[0]).max().getAsInt() + m; x++)
             for (int z = u.puntos.stream().mapToInt(p -> p[1]).min().getAsInt() - m; z <= u.puntos.stream().mapToInt(p -> p[1]).max().getAsInt() + m; z++)
@@ -359,7 +361,18 @@ public final class Obra {
         poner(p, p.deEntrada);
     }
 
-    void poner(Puerta p, boolean abierta) { for (long c : p.celdas) lienzo.poner(c, p.bloque(abierta)); }
+    void poner(Puerta p, boolean abierta) { p.cada(abierta, lienzo::poner); }
+
+    /** Para los adornos: agua con fondo que se puede vaciar con «abrir». Mientras la hay, no se hace pie. */
+    void embalsar(String nombre, it.unimi.dsi.fastutil.longs.LongArrayList celdas) {
+        Puerta p = new Puerta(nombre, Puerta.Tipo.AGUA, false);
+        // se vacía de arriba abajo
+        celdas.sort((a, b) -> BlockPos.getY(b) - BlockPos.getY(a));
+        p.celdas.addAll(celdas);
+        lienzo.profundas.addAll(celdas);
+        if (puertas.put(nombre, p) != null) throw new IllegalStateException("ya hay otra puerta «" + nombre + "»");
+        poner(p, false);
+    }
 
     // --- Lo de dentro ----------------------------------------------------------------------
 
@@ -492,6 +505,19 @@ public final class Obra {
                     for (int y = 1; y <= alto; y++) c.celdas.add(BlockPos.asLong(x, s.y + y, z));
                     ocupado.add(new int[] {x, s.y, z, 1});
                 }
+                apuntarPuerta(n, c);
+            }
+            // columna nombre x z giro alto [argolla]
+            case "columna" -> {
+                int[] p = sitio(s, n, 2);
+                int giro = n.numero(4, "giro"), alto = n.numero(5, "alto");
+                n.hasta(n.tiene("argolla") ? 7 : 6);
+                if (giro != 0 && Math.abs(giro) != 90 && giro != 180) throw n.fallo("una columna cae hacia 0, 90, -90 o 180");
+                if (alto < 4 || alto > 24) throw n.fallo("una columna mide de 4 a 24");
+                Puerta c = new Puerta(n.palabra(1, "nombre"), Puerta.Tipo.COLUMNA, false);
+                c.columna = new Columna(s.tema, p[0], s.y, p[1], giro, alto, n.tiene("argolla"));
+                c.celdas.addAll(c.columna.pie.keySet());
+                for (int k = 0; k <= alto + 1; k += 2) ocupado.add(new int[] {p[0] + c.columna.dx * k, s.y, p[1] + c.columna.dz * k, 2});
                 apuntarPuerta(n, c);
             }
             case "adorno" -> Ganchos.adorno(n, n.palabra(1, "nombre")).poner(this, s);

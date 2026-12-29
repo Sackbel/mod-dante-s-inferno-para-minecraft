@@ -1,0 +1,75 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. Los diques: el rompeolas donde se reencuentran, la casa de la noria y la presa, que se vacía al echarle encima la última columna.
+sala rompeolas
+  en 0 0 1118
+  forma rectangular 42 12
+  tema represa
+  muro 0
+  hondo 4
+  vacio 8 -12 16 12
+  columna abrazo 5 3 -90 13 argolla
+  adorno espigon
+  adorno cercado
+  esparce cascotes 4 1
+  adorno mar
+  adorno pantano
+
+sala noria
+  en 0 0 1166
+  forma rectangular 18 16
+  tema represa
+  muro 13
+  techo
+  pilares 0
+  bloques -18 1 3 -5 12 4 muro
+  bloques 5 1 3 18 12 4 muro
+  bloques -4 9 3 4 12 4 muro
+  compuerta tabique -4 3 4 3 8 muro
+  losa engranaje_uno 9 11
+  losa engranaje_dos -9 11
+  adorno ruedas
+  adorno filtraciones
+
+sala presa
+  en 0 0 1214
+  forma rectangular 18 10
+  tema represa
+  muro 0
+  hondo 4
+  altar 12 -4
+  columna pila_norte 5 7 0 13 argolla
+  adorno pretil
+  adorno mar
+  adorno pantano
+
+sala fondo
+  en 0 -7 1262
+  forma rectangular 12 7
+  tema sumergido
+  muro 0
+  hondo 1
+
+sala pilon
+  en 0 0 1242
+  forma redonda 9 9
+  tema represa
+  muro 0
+  hondo 3
+  columna pila_sur -5 5 0 20
+  adorno alberca
+
+union nasas rompeolas sendero
+  por 30 1094
+  por 30 1118
+  ancho 5
+  baranda
+union locutorio rompeolas pasillo
+  por -30 1094
+  por -30 1118
+  tema represa
+union rompeolas noria pasillo
+  tema represa
+union noria presa pasillo
+  tema represa
+  puerta noria_sale principio
+union presa pilon raices

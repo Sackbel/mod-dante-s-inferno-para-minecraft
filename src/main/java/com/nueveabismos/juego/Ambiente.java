@@ -17,7 +17,9 @@ public enum Ambiente {
     /** Entre vitrinas, junto al metal fundido y donde acaba todo lo que se paga. */
     EMPENOS, CECA, TESORO,
     /** En el pantano, bajo una tormenta seca; y debajo del agua. */
-    PANTANO, HUNDIDO;
+    PANTANO, HUNDIDO,
+    /** Bajo el pantano, entre barro que se mueve. */
+    SENTINA;
 
     private static final Ambiente[] TODOS = values();
 

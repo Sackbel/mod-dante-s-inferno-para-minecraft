@@ -59,6 +59,7 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.EMPENOS, new Luz(0x947A60, 0x766452, 1.5F, 0x1A1210, 22, 104, 0x080506, 0x140D0A, 0x3A2410, 0, 4, 0, 0));
         LUCES.put(Ambiente.CECA, new Luz(0xA0704E, 0x7C6054, 1.6F, 0x2A140C, 18, 100, 0x0A0504, 0x1C0D08, 0x6A3010, 0, 4, 0, 0));
         LUCES.put(Ambiente.PANTANO, new Luz(0xA2B0AA, 0x545F66, 1.4F, 0x2C393C, 18, 100, 0x070B0F, 0x1B2A30, 0x4C2A26, 0, 2, 0, 0));
+        LUCES.put(Ambiente.SENTINA, new Luz(0x8A7A74, 0x6A5C5A, 1.4F, 0x1C1214, 14, 88, 0x080405, 0x180C0E, 0x5A2420, 0, 4, 0, 0));
         LUCES.put(Ambiente.HUNDIDO, new Luz(0x68A69C, 0x3E6266, 1.45F, 0x12363A, 10, 82, 0x3E9088, 0x1A5054, 0x12363A, 0, 90, 0, 0));
         LUCES.put(Ambiente.TESORO, new Luz(0xB08C54, 0x7C6644, 1.5F, 0x2E2010, 30, 120, 0x0A0704, 0x1E1408, 0x8A5C18, 0, 4, 0, 0));
     }

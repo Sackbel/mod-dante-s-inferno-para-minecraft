@@ -329,6 +329,9 @@ public final class Registros {
             pieza(MapColor.COLOR_BLACK).noCollission().noOcclusion().sound(SoundType.MUD));
     public static final DeferredBlock<Block> JUNCO = BLOQUES.registerBlock("junco", Block::new, pieza(MapColor.PLANT).noCollission().noOcclusion());
     public static final DeferredBlock<Block> ALGA = BLOQUES.registerBlock("alga", Block::new, pieza(MapColor.PLANT).noCollission().noOcclusion());
+    /** Piedra partida que el Badajo echa abajo, y barro apretado del que asoman manos. */
+    public static final DeferredBlock<Block> AGRIETADO = BLOQUES.registerBlock("agrietado", Block::new, pieza(MapColor.DEEPSLATE).lightLevel(e -> 7).sound(SoundType.DEEPSLATE_TILES));
+    public static final DeferredBlock<Block> MANOS = BLOQUES.registerBlock("manos", Block::new, pieza(MapColor.COLOR_CYAN).sound(SoundType.MUD));
     /** Los que siguen peleándose: dos a brazo partido, uno con los puños en alto, unas manos que asoman y uno hundido que grita. */
     public static final DeferredBlock<Estampa> FURIOSO = BLOQUES.registerBlock("furioso", p -> new Estampa(p, 24, 24, 12, 14),
             pieza(MapColor.COLOR_CYAN).noCollission().noOcclusion());

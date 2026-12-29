@@ -391,6 +391,26 @@ public final class Partida {
 
     // --- Campanas --------------------------------------------------------------------------
 
+    /** Un golpe fuerte del Badajo en lo agrietado que tenga delante: solo en lo más cercano, y una vez. */
+    public static void golpearGrietas(ServerPlayer j, float radio, float arco) {
+        BlockPos centro = j.blockPosition(), mejor = null;
+        double cerca = radio * radio;
+        int r = Mth.ceil(radio);
+        for (BlockPos p : BlockPos.betweenClosed(centro.offset(-r, -1, -r), centro.offset(r, 2, r))) {
+            if (!j.level().getBlockState(p).is(Registros.AGRIETADO.get())) continue;
+            double dx = p.getX() + 0.5 - j.getX(), dz = p.getZ() + 0.5 - j.getZ(), d = dx * dx + dz * dz;
+            float giro = Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 - j.getYRot());
+            if (d > cerca || d > 2 && Math.abs(giro) > arco / 2) continue;
+            cerca = d;
+            mejor = p.immutable();
+        }
+        if (mejor == null) return;
+        Vec3 v = mejor.getCenter();
+        j.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, Registros.AGRIETADO.get().defaultBlockState()), v.x, v.y, v.z, 40, 0.7, 0.8, 0.7, 0.15);
+        j.level().playSound(null, mejor, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 2, 0.6F);
+        if (nivel != null) nivel.romper(mejor);
+    }
+
     /** El Badajo hace sonar las campanas a su alcance. */
     public static void golpearCampanas(ServerPlayer j, float radio, float arco) {
         BlockPos centro = j.blockPosition();

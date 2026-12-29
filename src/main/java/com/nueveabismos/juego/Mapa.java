@@ -107,8 +107,11 @@ public abstract class Mapa {
     public void flecha(BlockPos p) {}
     /** La Segadora ha tirado de esa palanca. */
     public void palanca(BlockPos p) {}
+    /** El Badajo ha dado un golpe fuerte en algo agrietado. */
+    public void mazazo(BlockPos p) {}
 
     final void sonar(BlockPos absoluta) { campana(absoluta.subtract(origen)); }
+    final void romper(BlockPos absoluta) { mazazo(absoluta.subtract(origen)); }
     final void tirar(BlockPos absoluta) { palanca(absoluta.subtract(origen)); }
     final void flechazo(BlockPos absoluta) { flecha(absoluta.subtract(origen)); }
 

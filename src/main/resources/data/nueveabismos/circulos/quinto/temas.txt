@@ -76,3 +76,47 @@ tema glorieta
   luz shroomlight
   escalon mossy_cobblestone_slab
   baranda polished_deepslate_wall
+
+tema manglar
+  suelo muddy_mangrove_roots*4 soul_soil*3 moss_block*2 packed_mud
+  hondo muddy_mangrove_roots*2 soul_soil
+  muro mangrove_roots
+  pilar mangrove_log
+  remate mangrove_roots
+  techo mangrove_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda mangrove_fence
+
+tema represa
+  suelo polished_andesite*2 cracked_deepslate_tiles*2 deepslate_tiles*4 mossy_stone_bricks
+  hondo deepslate_bricks*2 cobbled_deepslate
+  muro deepslate_bricks*5 cracked_deepslate_bricks*2 dark_prismarine mossy_stone_bricks
+  pilar deepslate_tiles*3 cracked_deepslate_tiles
+  remate polished_andesite
+  techo deepslate_tiles*3 cracked_deepslate_tiles
+  luz lantern
+  escalon deepslate_tile_slab
+  baranda deepslate_brick_wall
+
+tema manos
+  suelo soul_soil*4 packed_mud*3 na:manos muddy_mangrove_roots
+  hondo soul_soil na:manos
+  muro na:manos*5 packed_mud*2 soul_soil
+  pilar deepslate_tiles*3 cracked_deepslate_tiles
+  remate polished_andesite
+  techo na:manos*3 soul_soil*2 muddy_mangrove_roots
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda mud_brick_wall
+
+tema casco
+  suelo dark_oak_planks*4 stripped_dark_oak_wood*2 spruce_planks
+  hondo dark_oak_wood*3 stripped_dark_oak_wood
+  muro dark_oak_planks
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo dark_oak_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence

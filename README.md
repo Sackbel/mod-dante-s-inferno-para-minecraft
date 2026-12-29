@@ -7,13 +7,12 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.40.0 (fase 9, quinto círculo: primera mitad del escenario)
+## Contenido de la versión 0.41.0 (fase 9, quinto círculo: segunda mitad del escenario)
 
-- **La primera mitad del quinto círculo se puede recorrer:** dieciséis salas nuevas en siete zonas, con cielo, luz y atrezo propios.
-- **Mecánicas nuevas:** un viaje en marcha que solo sale bien si los dos se coordinan, con tareas que se van turnando,
-  y un terreno en el que conviene no quedarse quieto ni lejos del hermano.
-- **Arreglado:** una sala del primer círculo llevaba desde la 0.34.0 un decorado que no era el suyo.
-- Todavía sin la segunda mitad, peleas, escenas ni jefe: llegan en las próximas versiones.
+- **El quinto círculo ya se puede recorrer entero:** quince salas nuevas en seis zonas, con cielo, luz y atrezo propios.
+- **Mejora del Badajo:** sus golpes fuertes echan abajo lo que esté agrietado. A veces basta con uno; otras hacen falta los dos hermanos a la vez.
+- **El escenario cambia** según lo que se derriba: se abren pasos nuevos donde no los había.
+- Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -44,6 +43,7 @@ Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 | Especial del Arco | `R`: lluvia de ceniza |
 | Balancearse (Segadora) | `R` mirando a una raíz, teclas de movimiento para impulsarse y `Espacio` para soltarse |
 | Tocar una campana (Badajo) | Golpearla |
+| Derribar lo agrietado (Badajo) | Tres golpes fuertes: el pesado, el cargado, el 3.º del combo o en carrera |
 | Primer y segundo hechizo | `Q` / `F` |
 | Furia de Ánimas | `G` con la barra llena |
 | Árbol de habilidades | `Esc`; dentro, **Opciones** lleva a los ajustes y a salir |
@@ -66,7 +66,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.40.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.41.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

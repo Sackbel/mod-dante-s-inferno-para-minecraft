@@ -1,0 +1,31 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. Por el desagüe: el colector y la fosa de las manos.
+sala colector
+  en 0 -20 1306
+  forma redonda 13 12
+  tema cisterna
+  muro 11
+  techo
+  pilares 0
+  altar -7 -2
+  adorno rebosadero
+  adorno filtraciones
+
+sala fosa
+  en 0 -20 1352
+  forma redonda 25 25
+  tema manos
+  muro 17
+  techo
+  pilares 0
+  columna maestra 0 5 0 15 argolla
+  adorno fosa_manos
+
+union fondo colector pasillo
+  tema cisterna
+  puerta tapon muro principio
+union colector fosa pasillo
+  tema manos
+union fosa varadero pasillo
+  tema manos
+  puerta fosa_sale muro principio

@@ -2726,6 +2726,117 @@ public final class PruebasCirculos {
         });
     }
 
+    /** Las piezas sueltas de una columna que cae. */
+    private static int figuras(Circulo c, String sala) {
+        var caja = new net.minecraft.world.phys.AABB(BlockPos.containing(c.en(sala, 0, 0, 0))).inflate(40, 30, 40);
+        return c.mundo().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, caja, e -> !e.isRemoved()).size();
+    }
+
+    private static void mazazos(Circulo c, String sala, int x, int z, int cuantos) {
+        for (int i = 0; i < cuantos; i++) c.mazazo(lugar(c, sala, x, 0, z).subtract(c.origen()));
+    }
+
+    @GameTest(template = "vacio", batch = "circulo94", timeoutTicks = 900)
+    public static void soloLosGolpesFuertesDelBadajoTiranElMuro(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
+        Circulo[] c = new Circulo[1];
+        Runnable delante = () -> {
+            enPie(el, otro);
+            en(el, c[0].en("noria", -6, 0, -3));
+            en(otro, c[0].en("noria", 0, 0, 1));
+        };
+        Runnable fuerte = () -> {
+            delante.run();
+            PruebasFase2.hacer(otro, com.nueveabismos.combate.Paquetes.Tipo.PESADO);
+            prueba.assertTrue(Combate.movimiento(otro).esFuerte(), "es fuerte: " + Combate.movimiento(otro));
+        };
+        var pasos = prueba.startSequence().thenIdle(LISTO).thenExecute(() -> {
+            c[0] = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 9)), List.of(el, otro));
+            c[0].levantarCerca("noria");
+            for (ServerPlayer j : List.of(el, otro)) en(j, c[0].en("noria", 0, 0, -10));
+            avanzar(c[0], 5);
+            for (ServerPlayer j : List.of(el, otro)) en(j, c[0].en("noria", 0, 0, -3));
+            for (int i = 0; i < 12; i++) { avanzar(c[0], 4); remar(c[0], el, otro); }
+            avanzar(c[0], 2);
+            delante.run();
+            forzar(prueba, otro.blockPosition(), true);
+        }).thenWaitUntil(() -> prueba.assertTrue(prueba.getLevel().isPositionEntityTicking(otro.blockPosition()), "aún no")).thenExecute(() -> {
+            Partida.usar(c[0]);
+            PruebasFase2.hacer(otro, com.nueveabismos.combate.Paquetes.Tipo.LIGERO);
+            prueba.assertFalse(Combate.movimiento(otro).esFuerte(), "el primero es flojo");
+        }).thenIdle(40);
+        for (int k = 1; k <= Circulo.MAZAZOS; k++) pasos = pasos.thenExecute(() -> prueba.assertFalse(c[0].abierta("tabique"), "aún aguanta")).thenExecute(fuerte).thenIdle(45);
+        pasos.thenExecute(() -> {
+            prueba.assertTrue(c[0].abierta("tabique") && prueba.getLevel().getBlockState(lugar(c[0], "noria", 0, 0, 3)).isAir(), "al tercero cae");
+            c[0].reiniciarZona();
+            prueba.assertTrue(prueba.getLevel().getBlockState(lugar(c[0], "noria", 0, 0, 3)).is(Registros.AGRIETADO.get()), "al reiniciar vuelve");
+            Partida.usar(null);
+            forzar(prueba, lugar(c[0], "noria", 0, 0, 1), false);
+            fin(prueba, el, otro);
+        });
+    }
+
+    private static void forzar(GameTestHelper prueba, BlockPos p, boolean si) {
+        net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(p), 1).forEach(q -> prueba.getLevel().setChunkForced(q.x, q.z, si));
+    }
+
+    @GameTest(template = "vacio", batch = "circulo95", timeoutTicks = 600)
+    public static void laColumnaCaeEntreLosDosYElEmbalseSeVacia(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 10)), List.of(el, otro));
+            c.levantarCerca("presa");
+            c.levantarCerca("pilon");
+            BlockPos argolla = lugar(c, "presa", 5, 4, 9).subtract(c.origen());
+            prueba.assertTrue(prueba.getLevel().getBlockState(argolla.offset(c.origen())).is(Registros.PALANCA.get()), "ahí está la argolla");
+            Runnable sitios = () -> { en(el, c.en("pilon", 0, 0, -4)); en(otro, c.en("presa", 3, 0, 1)); };
+            hasta(c, 20, el, otro, sitios, () -> false);
+            // tirar antes de tiempo no sirve
+            c.palanca(argolla);
+            hasta(c, 60, el, otro, sitios, () -> false);
+            prueba.assertFalse(c.abierta("pila_norte"), "la base aún aguanta");
+            mazazos(c, "presa", 5, 6, Circulo.MAZAZOS);
+            prueba.assertTrue(c.cede() > 0, "cede");
+            prueba.assertTrue(hasta(c, Circulo.CEDE + 2, el, otro, sitios, () -> c.cede() == 0), "si nadie tira, se asienta");
+            c.palanca(argolla);
+            prueba.assertValueEqual(figuras(c, "presa"), 0, "y no cae");
+            mazazos(c, "presa", 5, 6, Circulo.MAZAZOS);
+            hasta(c, 100, el, otro, sitios, () -> false);
+            c.palanca(argolla);
+            hasta(c, 10, el, otro, sitios, () -> false);
+            prueba.assertTrue(figuras(c, "presa") > 0 && !c.abierta("pila_norte"), "está cayendo");
+            // caerse los dos a media caída la devuelve a su sitio
+            c.reiniciarZona();
+            prueba.assertTrue(figuras(c, "presa") == 0 && prueba.getLevel().getBlockState(argolla.offset(c.origen())).is(Registros.PALANCA.get()), "vuelve entera");
+            hasta(c, 20, el, otro, sitios, () -> false);
+            mazazos(c, "presa", 5, 6, Circulo.MAZAZOS);
+            c.palanca(argolla);
+            prueba.assertTrue(hasta(c, 60, el, otro, sitios, () -> c.abierta("pila_norte")), "cae");
+            prueba.assertValueEqual(figuras(c, "presa"), 0, "sin figuras sueltas");
+            BlockPos paso = lugar(c, "presa", 5, -1, 13);
+            prueba.assertFalse(prueba.getLevel().getBlockState(paso).getCollisionShape(prueba.getLevel(), paso).isEmpty(), "y es suelo");
+            // el agua devuelve; cuando se va, se baja andando
+            BlockPos hondo = lugar(c, "pilon", 5, -4, 15);
+            prueba.assertTrue(prueba.getLevel().getBlockState(hondo).is(Registros.AGUANEGRA.get()), "hay agua");
+            en(el, hondo.getBottomCenter());
+            prueba.assertTrue(c.fuera(el), "y es honda");
+            Runnable pilon = () -> { en(el, c.en("pilon", 2, 0, -4)); en(otro, c.en("pilon", 0, 0, 0)); };
+            hasta(c, 20, el, otro, pilon, () -> false);
+            mazazos(c, "pilon", -5, 4, Circulo.MAZAZOS);
+            prueba.assertTrue(hasta(c, 80, el, otro, pilon, () -> c.abierta("embalse") && c.abierta("tapon")), "la segunda no necesita argolla");
+            hasta(c, 160, el, otro, pilon, () -> false);
+            prueba.assertTrue(prueba.getLevel().getBlockState(hondo).isAir(), "se ha vaciado");
+            en(el, hondo.getBottomCenter());
+            prueba.assertFalse(c.fuera(el), "y ya no devuelve");
+            c.reiniciarZona();
+            prueba.assertTrue(prueba.getLevel().getBlockState(hondo).is(Registros.AGUANEGRA.get()) && !c.abierta("pila_norte"), "al reiniciar, como estaba");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo94") public static void previo94(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo94") public static void posterior94(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo95") public static void previo95(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo95") public static void posterior95(ServerLevel n) { limpiar(n); }
+
     @BeforeBatch(batch = "circulo90") public static void previo90(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo90") public static void posterior90(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo91") public static void previo91(ServerLevel n) { limpiar(n); }

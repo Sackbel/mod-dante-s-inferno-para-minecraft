@@ -678,6 +678,7 @@ public final class Combate {
         if (m.esDeBadajo()) {
             if (m == Movimiento.BADAJO3 || m == Movimiento.ONDA || m == Movimiento.ONDA_ECO || m == Movimiento.BADAJO_CARGADO || m == Movimiento.BADAJO_CORRIENDO) mazazo(j, m);
             if (m != Movimiento.ONDA_ECO) Partida.golpearCampanas(j, 3.6F, 200);
+            if (m != Movimiento.ONDA_ECO && m.esFuerte()) Partida.golpearGrietas(j, Math.min(m.alcance, 4.2F), 150);
         }
         boolean furia = estado(j).enFuria;
         Arma arma = m.esPuno() || m == Movimiento.EMPUJON ? null : Arma.de(j);

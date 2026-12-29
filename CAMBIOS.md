@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.40.0
+
+- **La primera mitad del quinto círculo se puede recorrer:** dieciséis salas nuevas en siete zonas, con cielo, luz y atrezo propios.
+- **Mecánicas nuevas:** un viaje en marcha que solo sale bien si los dos se coordinan, con tareas que se van turnando,
+  y un terreno en el que conviene no quedarse quieto ni lejos del hermano.
+- **Arreglado:** una sala del primer círculo llevaba desde la 0.34.0 un decorado que no era el suyo.
+- Todavía sin la segunda mitad, peleas, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.39.0
 
 - **El jefe del cuarto círculo,** con aspecto, animaciones y ataques propios.
