@@ -218,6 +218,10 @@ A petición del usuario, la ambientación manda: salas con detalle que dan ganas
 
 Entregas: escenario y recorrido en dos partes (hechas en la 0.28.0 y la 0.29.0), enemigos y peleas (hecho en la 0.30.0), jefes menores (hecho en la 0.31.0), escenas y conversaciones (hecho en la 0.32.0), y jefe (hecho en la 0.33.0).
 
+## Fase 8: cuarto círculo
+
+Entregas: escenario y recorrido en dos partes, enemigos y peleas, jefes menores, escenas y conversaciones, y jefe.
+
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.

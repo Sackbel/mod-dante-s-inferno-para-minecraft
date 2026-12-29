@@ -31,13 +31,21 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.31.0) | Círculo 3: jefes menores | Opus |
 | Sí (0.32.0) | Círculo 3: escenas y conversaciones | Opus |
 | Sí (0.33.0) | Círculo 3: jefe | Opus |
-| | Añadir aquí las piezas del círculo 4, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 4: repartirlo en piezas | Sonnet |
+| | Círculo 4: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
+| | Círculo 4: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
+| | Círculo 4: enemigos y peleas | Opus |
+| | Círculo 4: jefes menores | Opus |
+| | Círculo 4: escenas y conversaciones | Opus |
+| | Círculo 4: jefe | Opus |
+| | Añadir aquí las piezas del círculo 5, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
-- Los tres primeros círculos están enteros. Lo siguiente es repartir el 4 en piezas (modelo: las siete del 3, en la cola) a partir de `guion/circulo-4.md` (destripa) y `PLAN.md`, sin programar nada. Si el círculo es grande, el escenario va en dos partes.
+- Círculo 4: diseño en `guion/circulo-4.md` (destripa); tiene 8 zonas. Será `circulos/cuarto/` y `circulo/Cuarto.java` (nivel 14). Al crearlo: su línea en `circulo/Circulos.java` y cambiar `siguiente 0` por 14 en `tercero/circulo.txt`.
+- Del 4 hay cosas nuevas en Java: la mejora de arma y lo que se mueve en las minas (primera parte), el avance a contrarreloj (segunda), enemigos que se influyen entre sí (peleas) y gastar almas en una decisión (jefes menores o escenas).
 - Para copiar: `circulos/tercero/`, `circulo/Tercero.java`, `EscenasTercero`, `CierreTercero`, `JefesTercero`, `BestiaTercero` y `EscenasBestia`. Cómo se escribe y qué hay hecho: `circulos/LEEME.md`. Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`), o de `JefeVarios` si son varios cuerpos.
 - Decisiones guardadas que hay que recordar: `segundo.mencia`, `segundo.silla/sepulturero`, `segundo.reina`, `tercero.ines`, `tercero.hambre/campanero` y las del final de `guion/circulo-3.md`. Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
