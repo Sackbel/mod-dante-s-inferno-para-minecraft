@@ -32,8 +32,8 @@ public final class Embarque implements Ganchos.Accion {
         if (t == 0 && (todos.size() < 2 || !todos.stream().allMatch(j -> dentro(j, centro)))) return false;
         if (t++ == 0) {
             Efecto.en(c.mundo(), Efecto.Clase.NEGRO, centro, 0, 1, NEGRO);
-            Reglas.sonar(c, centro, SoundEvents.CHAIN_PLACE, 1.6F, 0.5F);
-            Reglas.sonar(c, centro, SoundEvents.BOAT_PADDLE_WATER, 1.6F, 0.5F);
+            if (c.deViaje()) Reglas.sonar(c, centro, SoundEvents.CHAIN_PLACE, 1.6F, 0.5F);
+            if (c.deViaje()) Reglas.sonar(c, centro, SoundEvents.BOAT_PADDLE_WATER, 1.6F, 0.5F);
         }
         if (t < CAMBIA) return false;
         Vec3 va = c.en(hasta, 0, 0, 0).subtract(centro);

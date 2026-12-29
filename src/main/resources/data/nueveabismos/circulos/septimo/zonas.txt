@@ -131,4 +131,84 @@ zona umbral segundas
   titulo septimo.umbral
   llegar umbral 0 8 5
     pista septimo.umbral
-  salida umbral 0 10
+  llegar apartado 0 -15 4
+    pista septimo.apartado
+
+# ---- 10. El sitio apartado ----
+zona apartado segundas
+  punto apartado 0 -15 0
+  ambiente remanso
+  titulo septimo.apartado
+  java flores apartado 0 2 apartado -14 -4 apartado 14 2 apartado 9 -11 apartado -8 -12 apartado -11 7 apartado 11 8
+  abrir cancela
+  llegar tala 0 -17 4
+    pista septimo.cancela
+
+# ---- 11. La tala ----
+zona tala segundas
+  punto tala 0 -17 0
+  ambiente tala
+  titulo septimo.tala
+  llegar tala 0 0 6
+    pista septimo.tala
+  tarea golpe tala -9 5 septimo.cadena 5
+    pista septimo.cadena
+  abrir porton_tala
+  llegar serreria 0 -25 4
+    pista septimo.porton_tala
+
+# ---- 12. La serrería ----
+zona serreria segundas
+  punto serreria 0 -25 0
+  ambiente tala
+  titulo septimo.serreria
+  llegar serreria 0 -4 5
+    pista septimo.serreria
+  punto serreria 0 -4 0
+  java tronzador mastil_seco serreria 0 5
+  abrir mastil_seco
+  llegar serreria 0 23 4
+    pista septimo.mastil
+  punto serreria 0 23 0
+  llegar tajo 0 -19 4
+    pista septimo.salir
+
+# ---- 13. El tajo ----
+zona tajo segundas
+  punto tajo 0 -19 0
+  ambiente tala
+  titulo septimo.tajo
+  llegar tajo 0 0 6
+    pista septimo.tajo
+  tarea golpe tajo 0 19 septimo.tranca 4
+    pista septimo.tranca
+  abrir salida_tajo
+  llegar hondonada 0 -6 5
+    pista septimo.hondonada
+  java zarpar hondonada regreso 0 -6
+    pista septimo.humo
+
+# ---- 14. El campo ----
+zona yermo segundas
+  punto regreso 0 -6 0
+  ambiente yermo
+  titulo septimo.yermo
+  llegar yermo 0 -20 4
+    pista septimo.regreso
+  punto yermo 0 -20 0
+  java feretro yermo -11 -9 yermo 7 10
+    pista septimo.feretro
+  tarea accion yermo 7 6 septimo.tierra 4
+    pista septimo.tierra
+  abrir verja_fosa
+  llegar fosa 0 -22 4
+    pista septimo.verja
+
+# ---- 15. La fosa ----
+zona fosa segundas
+  punto fosa 0 -22 0
+  ambiente yermo
+  titulo septimo.fosa
+  llegar fosa 0 -4 6
+    pista septimo.fosa
+  salida fosa 0 0

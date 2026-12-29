@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.54.0
+
+- **La primera parte del séptimo círculo se puede recorrer:** doce salas nuevas en nueve zonas, con cielo, luz y atrezo propios.
+- **Mejora del Arco:** donde cae una flecha de ceniza se cuaja un suelo que aguanta unos segundos. Uno abre camino y el otro lo asienta a golpes para que dure.
+- **Mecánicas nuevas:** un tramo en el que hay que escuchar y apartarse a tiempo, y otro en el que las prisas no ayudan.
+
 ## 0.53.0
 
 - **El jefe del sexto círculo,** con aspecto, animaciones y ataques propios. Tres fases con reglas distintas, y en ninguna basta con que uno pelee bien: hay que hacerlo entre los dos.

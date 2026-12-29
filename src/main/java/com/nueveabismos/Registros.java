@@ -435,6 +435,14 @@ public final class Registros {
     /** Árboles pequeños que fueron alguien: con los brazos en alto, encogido, vuelto de espaldas y partido. */
     public static final DeferredBlock<Estampa> ARBOLADO = BLOQUES.registerBlock("arbolado", p -> new Estampa(p, 24, 20, 24, 14), pieza(MapColor.WOOD).noOcclusion());
 
+    /** Donde se tala lo que siente: madera cortada, y las herramientas de quien la corta (tajo, tronco encadenado, brazos y muela). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> VETA = BLOQUES.registerBlock("veta", net.minecraft.world.level.block.RotatedPillarBlock::new, pieza(MapColor.WOOD).sound(SoundType.WOOD));
+    public static final DeferredBlock<Estampa> TAJADERA = BLOQUES.registerBlock("tajadera", p -> new Estampa(p, 16, 24, 6, 16), pieza(MapColor.WOOD).noOcclusion());
+    /** Sierra de dos, de tres bloques de largo: solo se ve, en manos de los hermanos. */
+    public static final DeferredBlock<Estampa> SIERRA = BLOQUES.registerBlock("sierra", p -> new Estampa(p, 8), pieza(MapColor.METAL).noOcclusion().noCollission());
+    /** Donde se entierra deprisa: cruz con un yelmo, bulto amortajado, tabla en blanco y pala en un montón de tierra. */
+    public static final DeferredBlock<Estampa> FOSAL = BLOQUES.registerBlock("fosal", p -> new Estampa(p, 24, 6, 16, 10), pieza(MapColor.DIRT).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

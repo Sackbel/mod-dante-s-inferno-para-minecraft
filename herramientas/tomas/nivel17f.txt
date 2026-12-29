@@ -1,0 +1,30 @@
+# Nivel 17, segunda parte: el sitio apartado, la tala y la serrería (la fluidez, al final).
+1: /nivel 17
+espera 100
+1: /zona 9
+espera 120
+1: /sala apartado 0 -16 0
+2: /sala apartado -6 -4 -30
+espera 60
+foto f1
+1: /sala apartado 3 9 -20
+2: /sala apartado 10 -2 60
+espera 40
+foto f2
+1: /zona 10
+espera 120
+1: /sala tala 0 -18 0
+2: /sala tala -2 0 40
+espera 70
+foto f3
+1: /zona 11
+espera 120
+1: /sala serreria 0 -25 0
+2: /sala serreria 0 -8 0
+espera 70
+foto f4
+1: /mecanica tronzador
+1: /sala serreria 4 4 90
+2: /sala serreria 0 -1 0
+espera 30
+foto f5

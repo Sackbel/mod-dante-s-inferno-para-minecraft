@@ -9,8 +9,10 @@ import com.nueveabismos.circulo.Acarreo;
 import com.nueveabismos.circulo.Avenida;
 import com.nueveabismos.circulo.Prensas;
 import com.nueveabismos.circulo.Tren;
+import com.nueveabismos.circulo.Tronzador;
 import com.nueveabismos.circulo.Embarque;
 import com.nueveabismos.circulo.Embestida;
+import com.nueveabismos.circulo.Flores;
 import com.nueveabismos.circulo.Ceniza;
 import com.nueveabismos.circulo.Ramas;
 import com.nueveabismos.circulo.Candela;
@@ -4357,10 +4359,93 @@ public final class PruebasCirculos {
         });
     }
 
+    @GameTest(template = "vacio", batch = "circulo116", timeoutTicks = 600)
+    public static void cadaUnoVeLasFloresDelOtroYLasDejanJuntos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 7, "septimo", Progreso.leer(datos(Circulos.BASE + 7, 9)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Flores a = new Flores();
+            a.empezar(c, List.of("apartado", "0", "2", "apartado", "-14", "-4", "apartado", "14", "2", "apartado", "9", "-11", "apartado", "-8", "-12"));
+            a.tick(c, todos);
+            Hermano sep = Hermano.SEPULTURERO, cam = Hermano.CAMPANERO;
+            prueba.assertTrue(a.ve(cam, sep) && a.ve(sep, cam) && !a.ve(sep, sep) && !a.ve(cam, cam), "cada uno ve la del otro");
+            // la del hermano no se puede coger
+            en(el, a.flor(cam));
+            prueba.assertFalse(c.faena(sep).alcanza(el), "la que ve no es la suya");
+            en(el, a.flor(sep));
+            prueba.assertTrue(c.faena(sep).alcanza(el), "en la suya, sí");
+            // pulsar dos veces seguidas no se lleva la siguiente, que está lejos
+            var f = c.faena(sep);
+            f.alPulsar().accept(el);
+            prueba.assertTrue(a.lleva(sep) == 1 && a.lleva(cam) == 0 && !c.faena(sep).alcanza(el), "va una");
+            // a quien tarda le acaba brillando la suya
+            for (int i = 0; i < Flores.PACIENCIA; i++) a.tick(c, todos);
+            prueba.assertTrue(a.ve(cam, cam), "tras mucho buscar, también la ve");
+            for (ServerPlayer j : todos) while (a.flor(Hermano.de(j)) != null) {
+                en(j, a.flor(Hermano.de(j)));
+                c.faena(Hermano.de(j)).alPulsar().accept(j);
+            }
+            for (ServerPlayer j : todos) {
+                prueba.assertFalse(a.tick(c, todos), "falta dejarlas");
+                en(j, c.en("apartado", 0, 0, 2));
+                var d = c.faena(Hermano.de(j));
+                prueba.assertTrue(d.alcanza(j) && d.marcada(), "al pie del árbol");
+                d.alPulsar().accept(j);
+            }
+            prueba.assertTrue(a.tick(c, todos) && c.faena(sep) == null && c.faena(cam) == null, "se acaba con las de los dos");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo117", timeoutTicks = 600)
+    public static void laSierraDeDosVaPorTurnosYElMastilHaceDePuente(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 7, "septimo", Progreso.leer(datos(Circulos.BASE + 7, 11)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Vec3 foso = c.en("serreria", 0, -1, 12);
+            prueba.assertTrue(c.mundo().getBlockState(BlockPos.containing(foso)).isAir(), "el foso está abierto");
+            Tronzador t = new Tronzador();
+            t.empezar(c, List.of("mastil_seco", "serreria", "0", "5"));
+            en(el, t.meta(c, Hermano.SEPULTURERO));
+            en(otro, c.en("serreria", -4, 0, -10));
+            for (int i = 0; i < 10; i++) t.tick(c, todos);
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            prueba.assertValueEqual(t.corte(), 0, "uno solo no puede");
+            en(otro, t.meta(c, Hermano.CAMPANERO));
+            // tira quien no le toca: se atasca, y mientras no corta nadie
+            c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+            prueba.assertTrue(t.atascada(), "a destiempo se atasca");
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+            prueba.assertValueEqual(t.corte(), 0, "atascada no corta");
+            for (int i = 0; i < Tronzador.ATASCO; i++) t.tick(c, todos);
+            prueba.assertFalse(t.atascada(), "se suelta sola");
+            int tirones = 0;
+            while (!t.cayendo() && tirones < 60) {
+                ServerPlayer j = t.toca() == Hermano.SEPULTURERO ? el : otro;
+                Hermano h = Hermano.de(j);
+                c.faena(h).alPulsar().accept(j);
+                // un dedo nervioso no la atasca
+                if (!t.cayendo()) c.faena(h).alPulsar().accept(j);
+                prueba.assertFalse(t.atascada(), "pulsar dos veces seguidas se perdona");
+                tirones++;
+                for (int i = 0; i < 12; i++) t.tick(c, todos);
+            }
+            prueba.assertTrue(t.cayendo() && tirones < Tronzador.CORTE, "a compás corta más: " + tirones);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "ya no hay nada que tirar");
+            for (int i = 0; i < 50; i++) { c.tick(); }
+            prueba.assertTrue(t.tick(c, todos) && c.abierta("mastil_seco"), "ha caído");
+            prueba.assertFalse(c.mundo().getBlockState(BlockPos.containing(foso)).isAir(), "y se puede pisar sobre el foso");
+            t.acabar(c);
+        });
+    }
+
     @BeforeBatch(batch = "circulo113") public static void previo113(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo113") public static void posterior113(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo114") public static void previo114(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo114") public static void posterior114(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo115") public static void previo115(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo115") public static void posterior115(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo116") public static void previo116(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo116") public static void posterior116(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo117") public static void previo117(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo117") public static void posterior117(ServerLevel n) { limpiar(n); }
 }

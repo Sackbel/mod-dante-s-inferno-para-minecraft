@@ -178,6 +178,8 @@ public final class Circulo extends Mapa {
     }
     public Compania compania() { return compania; }
     Paisaje paisaje() { return paisaje; }
+    /** La zona pasa en una sala que va en marcha. */
+    boolean deViaje() { return zonaActual().viaje != null; }
     Sala sala(String nombre) { return obra.salas.get(nombre); }
     /** La luz de la escena en marcha; null, la de la zona. */
     public void luz(Ambiente a) { luz = a; }

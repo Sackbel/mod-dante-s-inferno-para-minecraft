@@ -1,0 +1,25 @@
+# Nivel 17, segunda parte: el tajo, la trinchera, el campo y la fosa.
+1: /nivel 17
+espera 100
+1: /zona 12
+espera 120
+1: /sala tajo 0 -20 0
+2: /sala tajo -8 -8 -50
+espera 70
+foto g1
+1: /sala hondonada 0 -12 0
+2: /sala hondonada 2 8 180
+espera 60
+foto g2
+1: /zona 13
+espera 120
+1: /sala yermo 0 -21 0
+2: /sala yermo 8 -2 40
+espera 70
+foto g3
+1: /zona 14
+espera 120
+1: /sala fosa 0 -22 0
+2: /sala fosa 0 3 0
+espera 70
+foto g4

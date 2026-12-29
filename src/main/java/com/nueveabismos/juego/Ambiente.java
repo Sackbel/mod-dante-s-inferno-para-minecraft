@@ -25,7 +25,9 @@ public enum Ambiente {
     /** Donde se amontonan los nichos, y ante el altar, donde llueve ceniza. */
     CRIPTA, CENIZA,
     /** Junto a la sangre que hierve, con una batalla a lo lejos; y en un bosque que se cierra por arriba. */
-    SANGRE, BOSQUE;
+    SANGRE, BOSQUE,
+    /** Una calma que no parece de aquí; un claro talado, entre serrín; y el campo de noche, cuando ya no queda nadie en pie. */
+    REMANSO, TALA, YERMO;
 
     private static final Ambiente[] TODOS = values();
 

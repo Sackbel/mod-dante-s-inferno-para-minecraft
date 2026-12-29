@@ -37,6 +37,7 @@ final class Septimo {
         Ganchos.adorno("arboleda", Septimo::arboleda);
         Ganchos.adorno("barranco", Septimo::barranco);
         Ganchos.adorno("tocon", Septimo::tocon);
+        Talas.apuntar();
     }
 
     static BlockState panoplia(int x, int z, int tipo) { return Registros.PANOPLIA.get().de(cualquiera(x, z), tipo); }
@@ -339,7 +340,7 @@ final class Septimo {
     // --- El bosque ----------------------------------------------------------------------------------------------
 
     /** Un árbol de verdad: raíces que agarran, tronco retorcido con caras, y ramas que son brazos y acaban en dedos. */
-    private static void arbol(Obra o, int x, int y, int z, int alto, double grueso) {
+    static void arbol(Obra o, int x, int y, int z, int alto, double grueso) {
         BlockState c = b(Registros.CORTEZA.get());
         double giro = azar(x, z, 540, 628) / 100.0, cae = 0.10 + azar(z, x, 541, 12) / 100.0;
         double tx = x + Math.cos(giro) * alto * cae, tz = z + Math.sin(giro) * alto * cae;
@@ -366,8 +367,11 @@ final class Septimo {
         for (int x = s.x - s.ancho - r; x <= s.x + s.ancho + r; x++) for (int z = s.z - s.largo - r; z <= s.z + s.largo + r; z++) {
             double d = lejania(o, x, z);
             if (d < 1.7 || d > r || z < o.salas.get("linde").z - 17 || corte(o, x, z)) continue;
+            // donde empieza la tala se acaba el bosque, cortado a pico
+            int fin = o.salas.get("tala").z - 34;
+            if (z > fin) continue;
             int alto = s.y + (int) Math.round(5 + Math.min(2, d * 0.1) + Math.sin(x * 0.21) * 0.7 + Math.sin(z * 0.17 + 1) * 0.7 + azar(Math.floorDiv(x, 2), Math.floorDiv(z, 2), 559, 3) * 0.6);
-            for (int y = alto - (d < 4 || corte(o, x, z - 2) || corte(o, x, z + 2) ? 9 : 2); y <= alto; y++) hueco(o, x, y, z, b(y == alto ? azar(x, z, 542, 3) == 0 ? Blocks.COARSE_DIRT : Blocks.PODZOL
+            for (int y = alto - (d < 4 || z > fin - 2 || corte(o, x, z - 2) || corte(o, x, z + 2) ? 9 : 2); y <= alto; y++) hueco(o, x, y, z, b(y == alto ? azar(x, z, 542, 3) == 0 ? Blocks.COARSE_DIRT : Blocks.PODZOL
                     : Math.sin(x * 0.7 + z * 0.9 + y * 0.35) > 0.55 ? Registros.CORTEZA.get() : Tema.azar(x, y, z, 560, 3) == 0 ? Blocks.MUDDY_MANGROVE_ROOTS : Blocks.ROOTED_DIRT));
             if (d < 4 && azar(x, z, 543, 7) == 0) hueco(o, x, alto + 1, z, b(Registros.RAMA.get()));
         }
@@ -375,7 +379,7 @@ final class Septimo {
         int cada = 12;
         for (int x = Math.ceilDiv(s.x - s.ancho - r + 3, cada) * cada; x <= s.x + s.ancho + r - 3; x += cada) for (int z = Math.ceilDiv(s.z - s.largo - r + 3, cada) * cada; z <= s.z + s.largo + r - 3; z += cada) {
             int px = x + azar(x, z, 544, 5) - 2, pz = z + azar(z, x, 545, 5) - 2;
-            if (lejania(o, px, pz) < 5 || corte(o, px, pz) || z < o.salas.get("linde").z - 12) continue;
+            if (lejania(o, px, pz) < 5 || corte(o, px, pz) || z < o.salas.get("linde").z - 12 || z > o.salas.get("tala").z - 37) continue;
             for (int y = s.y + 11; y >= s.y; y--) if (o.hay(px, y, pz).is(Blocks.PODZOL) || o.hay(px, y, pz).is(Blocks.COARSE_DIRT)) {
                 arbol(o, px, y + 1, pz, 13 + azar(px, pz, 546, 12), 1.1 + azar(pz, px, 547, 8) * 0.1);
                 break;
@@ -383,7 +387,7 @@ final class Septimo {
         }
     }
 
-    private static double lejania(Obra o, int x, int z) {
+    static double lejania(Obra o, int x, int z) {
         double d = 99;
         for (Sala t : o.salas.values()) d = Math.min(d, t.borde(x, z));
         for (Union u : o.uniones) if (u.tipo != Union.Tipo.RAICES) d = Math.min(d, u.cerca(x, z)[0] - u.mitad());

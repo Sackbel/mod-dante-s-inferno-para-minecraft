@@ -1545,3 +1545,33 @@ estampa('arbolado',{'t':'corteza_lisa','h':'hondon','s':'savia'},[
  raices_a+[c([4.6,0,5],[11.4,8,12],'t'),girado(c([4.4,7,4],[11.6,15,10],'t'),'x',22.5,(8,8,8)),c([5,11,1.6],[11,17,7.4],'t'),c([3,6,1],[5.4,15,3.6],'t'),c([10.6,6,1],[13,15,3.6],'t'),c([6,12,1.2],[6.6,16,1.6],'s')]+dedos(8,17,5),
  raices_a+[c([5,0,5],[11,15,11],'t'),c([4.4,14,5],[11.6,17,11],'t'),c([5.2,17,5.4],[10.8,23,11],'t')]+rostro_a(17.6,11.1)+[c([2.4,6,6],[4.8,17,9],'t'),c([11.2,6,6],[13.6,17,9],'t')]+dedos(6,23,8)+dedos(10,23,8),
  raices_a+[c([4.6,0,4.6],[11.4,9,11.4],'t'),c([5.6,9,5.6],[8,13,8],'t'),c([8.6,9,8],[10.6,11,10.6],'t'),c([5.4,9,7.8],[10.6,9.4,10.8],'s'),girado(c([10,0,2],[13,3,15],'t'),'y',22.5)]+rostro_a(3.4,4.4)])
+
+# --- 0.55.0: segunda parte del séptimo círculo --------------------------------------------------
+def veta(im):
+    """Madera recién cortada: anillos, una raja y lo que rezuma."""
+    for x in range(16):
+        for y in range(16):
+            d=math.hypot(x-7.5,y-7.5)+.7*math.sin(math.atan2(y-7.5,x-7.5)*3); k=random.randint(-6,6)
+            px(im,x,y,(134+k,104+k,80+k) if d%2.6<1.4 else (106+k,78+k,60+k))
+    for i in range(9): px(im,8+i-(i//3),7-i//2,(74,20,20))
+    for _ in range(12): x,y=random.randint(5,10),random.randint(5,10); px(im,x,y,(150,30,26))
+textura('veta',veta); bloque('veta',{'parent':'minecraft:block/cube_column','textures':{'end':'nueveabismos:block/veta','side':'nueveabismos:block/corteza_0'}},{'axis=y':{'model':'nueveabismos:block/veta'},'axis=z':{'model':'nueveabismos:block/veta','x':90},'axis=x':{'model':'nueveabismos:block/veta','x':90,'y':90}})
+textura('acero',lambda im:[noise(im,0,0,16,16,(138,140,144),8),noise(im,0,13,16,3,(196,198,200),8),noise(im,0,5,16,1,(94,90,92),6)])
+textura('tosca',lambda im:[noise(im,0,0,16,16,(126,102,72),9)]+[noise(im,0,y,16,1,(98,76,54),6) for y in(3,8,12)])
+# tajo con hacha, tronco encadenado, brazos cortados y muela de afilar
+eslabones=lambda y,z0,z1:[c([4,y,z0],[12,y+1.4,z0+.8],'f'),c([4,y,z1-.8],[12,y+1.4,z1],'f'),c([3.4,y,z0],[4.2,y+1.4,z1],'f'),c([11.8,y,z0],[12.6,y+1.4,z1],'f')]
+estampa('tajadera',{'t':'corteza_lisa','v':'veta','m':'roble_negro','f':'hierro_viejo','a':'acero','s':'savia','h':'hondon'},[
+ [c([2,0,2],[14,9,14],'t'),c([2.4,9,2.4],[13.6,9.4,13.6],'v'),girado(c([7.2,8,7.2],[8.8,27,8.8],'m'),'z',22.5,(8,9,8)),girado(c([4,7.6,7.4],[11,13,8.6],'a'),'z',22.5,(8,9,8)),c([5,9.3,4],[9,9.6,8],'s'),c([13.9,2,6],[14.2,9,8],'s')],
+ [c([5,0,5],[11,20,11],'t'),girado(c([10,13,7],[12,24,9],'t'),'z',-22.5,(11,13,8)),girado(c([4,13,7],[6,24,9],'t'),'z',22.5,(5,13,8))]+rostro_a(14,4.8)+[e for y in(3,7,11) for e in eslabones(y,4,12)]+[c([0,0,7],[2,3,9],'f'),c([14,0,7],[16,3,9],'f'),girado(c([1,2,7.5],[5,3.4,8.5],'f'),'z',45,(1,2,8)),girado(c([11,3,7.5],[15,4.4,8.5],'f'),'z',-45,(15,3,8))],
+ [girado(c([1,0,3],[14,3,6],'t'),'y',22.5),girado(c([2,0,9],[15,3,12],'t'),'y',-22.5),girado(c([3,3,5],[13,5.6,8],'t'),'y',45),c([13,0,1],[15,4,3],'t'),c([1,.4,8],[1.6,2.6,11],'v'),c([4,0,1],[12,.3,14],'s')]+dedos(14,2,6)+dedos(3,3,10),
+ [c([2,0,5],[4,11,7],'m'),c([12,0,5],[14,11,7],'m'),c([2,0,9],[4,11,11],'m'),c([12,0,9],[14,11,11],'m'),c([1,9,7.2],[15,10.4,8.8],'f'),c([6,3,2],[10,16,14],'a'),c([6.2,1.4,4.4],[9.8,17.6,11.6],'a'),c([15,7,7.4],[16,12,8.6],'m'),c([4,2,4],[12,3,12],'h')]])
+# lo que queda después: cruz sin nombre, bulto amortajado, tabla en blanco y pala en la tierra
+textura('terruno',lambda im:noise(im,0,0,16,16,(82,64,52),10))
+estampa('fosal',{'m':'roble_negro','t':'terruno','p':'mortaja','f':'hierro_viejo','h':'hondon','r':'jiron','w':'tosca'},[
+ [c([2,0,3],[14,2.4,13],'t'),c([7.2,0,7.2],[8.8,22,8.8],'m'),c([3,14,7.3],[13,15.8,8.7],'m'),c([5.4,20,5.4],[10.6,26,10.6],'f'),c([5.8,22.4,5],[10.2,23.4,5.5],'h')],
+ [c([1,0,4],[13,4.4,12],'p'),c([13,0,5],[16,4,11],'p'),c([4,4.3,3.8],[5,4.8,12.2],'m'),c([9,4.3,3.8],[10,4.8,12.2],'m'),c([4,0,3.6],[5,4.8,4],'m'),c([9,0,3.6],[10,4.8,4],'m')],
+ [c([3,0,4],[13,2,12],'t'),c([4,0,7.4],[5.4,14,8.6],'m'),c([10.6,0,7.4],[12,14,8.6],'m'),girado(c([1.6,8,6.6],[14.4,16,7.6],'w'),'z',0),c([2.4,11.6,6.4],[13.6,12,6.7],'m')],
+ [c([1,0,2],[15,3,14],'t'),c([3,3,4],[13,6,12],'t'),c([5,6,6],[11,8,10],'t'),girado(c([7.3,5,7.3],[8.7,24,8.7],'m'),'x',22.5,(8,5,8)),girado(c([5.4,23.6,7.3],[10.6,25,8.7],'m'),'x',22.5,(8,5,8))]])
+# sierra de dos: tres bloques de hoja, con los dientes hacia donde corta (+z) y un puño en cada punta
+estampa('sierra',{'a':'acero','m':'roble_negro'},[
+ [c([-14,7.4,5],[30,8.4,9.6],'a')]+[girado(c([-14+i*3.1,7.45,8.6],[-12+i*3.1,8.35,10.6],'a'),'y',45,(-13+i*3.1,8,9.6)) for i in range(15)]+[c([-16,3,5.6],[-14,14,7.6],'m'),c([30,3,5.6],[32,14,7.6],'m')]]*4)

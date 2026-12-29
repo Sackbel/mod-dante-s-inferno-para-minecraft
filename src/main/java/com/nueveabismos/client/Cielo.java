@@ -64,6 +64,9 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.HEREJIA, new Luz(0xB48276, 0x967A7C, 1.55F, 0x361A1C, 20, 108, 0x07040A, 0x26101A, 0xC2481E, 0, 2, 0, 0));
         LUCES.put(Ambiente.SANGRE, new Luz(0xC08A78, 0x7C5A5C, 1.5F, 0x54201E, 24, 116, 0x140608, 0x4A1A1A, 0xE0642C, 0, 5, 0, 0));
         LUCES.put(Ambiente.BOSQUE, new Luz(0x8C9A8C, 0x5E6660, 1.45F, 0x28302C, 14, 88, 0x0A0E0E, 0x26302C, 0x6A5A48, 0, 6, 0, 0));
+        LUCES.put(Ambiente.REMANSO, new Luz(0xC4C8C0, 0x6E7470, 1.05F, 0xA4ACA6, 14, 84, 0x7E8C94, 0xA0AAA8, 0xF0E0C8, 0, 10, 0, 0));
+        LUCES.put(Ambiente.TALA, new Luz(0xC09468, 0x7C6654, 1.5F, 0x4A3220, 22, 112, 0x120C0A, 0x3E281A, 0xD07A30, 0, 5, 0, 0));
+        LUCES.put(Ambiente.YERMO, new Luz(0x8A94AC, 0x545C70, 1.4F, 0x1E2432, 24, 120, 0x05070E, 0x161C2C, 0x8CA0C0, -1, 13, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -100,6 +103,7 @@ final class Cielo extends DimensionSpecialEffects {
         });
         bus.addListener((ClientTickEvent.Post e) -> {
             if (actual == Ambiente.GRASA && activo() && !Minecraft.getInstance().isPaused()) gotas();
+            if ((actual == Ambiente.REMANSO || actual == Ambiente.TALA) && activo() && !Minecraft.getInstance().isPaused()) posan(actual == Ambiente.TALA);
             if (desde == null) return;
             if (++pasando >= PASO) desde = mezclada = null;
             else mezclada = entre(desde, LUCES.get(actual), pasando / (float) PASO);
@@ -263,6 +267,18 @@ final class Cielo extends DimensionSpecialEffects {
             g.setColor(0.86F * k, 0.68F * k, 0.3F * k);
             g.scale(1.2F + azar.nextFloat() * 0.9F);
         }
+    }
+
+    /** Pétalos blancos que caen sin viento, o serrín que no acaba de posarse. */
+    private static void posan(boolean serrin) {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 p = mc.gameRenderer.getMainCamera().getPosition();
+        int uno = switch (mc.options.particles().get()) { case ALL -> 2; case DECREASED -> 5; case MINIMAL -> 14; };
+        var azar = mc.level.random;
+        if (azar.nextInt(uno) != 0) return;
+        double x = p.x + (azar.nextDouble() - 0.5) * 34, z = p.z + (azar.nextDouble() - 0.5) * 34, y = p.y + 2 + azar.nextDouble() * 7;
+        // el mod las cambia por las suyas
+        mc.particleEngine.createParticle(serrin ? net.minecraft.core.particles.ParticleTypes.WHITE_ASH : net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, x, y, z, 0, 0, 0);
     }
 
     /** Panzas de nube, bajas y pesadas, que pasan despacio por encima. */

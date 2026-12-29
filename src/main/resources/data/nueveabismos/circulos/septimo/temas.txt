@@ -42,3 +42,69 @@ tema ramaje
   luz shroomlight
   escalon mangrove_slab
   baranda na:rama
+
+tema prado
+  suelo moss_block*5 podzol
+  hondo rooted_dirt*2 coarse_dirt
+  muro azalea_leaves[persistent=true]
+  pilar stripped_birch_log
+  remate mossy_cobblestone_wall
+  techo mangrove_roots
+  luz shroomlight
+  escalon mossy_cobblestone_slab
+  baranda na:rama
+
+tema tala
+  suelo coarse_dirt*4 podzol*2 rooted_dirt
+  hondo rooted_dirt*3 muddy_mangrove_roots
+  muro stripped_dark_oak_log
+  pilar stripped_dark_oak_log
+  remate dark_oak_fence
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema serreria
+  suelo spruce_planks*4 dark_oak_planks stripped_spruce_wood
+  hondo dark_oak_planks dark_oak_wood
+  muro dark_oak_planks*7 spruce_planks
+  pilar stripped_dark_oak_wood
+  remate chiseled_polished_blackstone
+  techo dark_oak_planks*3 spruce_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda dark_oak_fence
+
+tema tajo
+  suelo stripped_dark_oak_wood*2 stripped_spruce_wood
+  hondo na:corteza
+  muro na:corteza
+  pilar na:corteza
+  remate mangrove_roots
+  techo mangrove_roots
+  luz shroomlight
+  escalon mangrove_slab
+  baranda na:rama
+
+tema trinchera
+  suelo packed_mud*3 coarse_dirt*2 mud_bricks
+  hondo rooted_dirt*2 coarse_dirt
+  muro packed_mud*2 rooted_dirt*3 coarse_dirt*2 muddy_mangrove_roots*2
+  pilar stripped_dark_oak_log
+  remate dark_oak_fence
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema yermo
+  suelo coarse_dirt*4 packed_mud*2 rooted_dirt*2 podzol
+  hondo rooted_dirt*2 coarse_dirt
+  muro packed_mud
+  pilar stripped_dark_oak_log
+  remate dark_oak_fence
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence

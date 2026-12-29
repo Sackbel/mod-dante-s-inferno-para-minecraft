@@ -39,7 +39,8 @@ final class Motas {
         BILIS(Pincel.HUMO, 4, 18, 32, 0.13F, 0.30F, 0xD8D45C, 0x70742A, 0.85F, 0, 0.022F, 0.95F),
         /** Rebota y se queda un rato en el suelo. */
         MONEDA(Pincel.ESQUIRLA, 3, 26, 46, 0.09F, 0.07F, 0xFFD870, 0xB07A28, 1, REPOSA, 0.045F, 0.97F),
-        AGUA(Pincel.GOTA, 3, 16, 30, 0.085F, 0.055F, 0xA4BEBC, 0x46605E, 0.85F, ESTIRA, 0.055F, 0.97F);
+        AGUA(Pincel.GOTA, 3, 16, 30, 0.085F, 0.055F, 0xA4BEBC, 0x46605E, 0.85F, ESTIRA, 0.055F, 0.97F),
+        PETALO(Pincel.CENIZA, 1, 60, 110, 0.075F, 0.065F, 0xFFF4F2, 0xE8C8CC, 0.95F, VAIVEN, 0.0016F, 0.95F);
 
         final int dibujo, variantes, vida, vidaMas, color0, color1, rasgos;
         final float t0, t1, alfa, gravedad, roce;

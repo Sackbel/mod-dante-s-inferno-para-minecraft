@@ -1,0 +1,17 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. El sitio apartado: un prado, un árbol joven y, al otro lado de una tapia, una lápida sin nombre. La escena que falta va aquí; no lleva peleas.
+sala apartado
+  en 0 8 650
+  forma irregular 24 22
+  tema prado
+  muro 0
+  compuerta cancela -2 12 2 12 3 reja
+  adorno remanso
+  adorno espesor
+
+union umbral apartado sendero
+  por 9 604
+  por -5 614
+  ancho 5
+union apartado tala sendero
+  ancho 5

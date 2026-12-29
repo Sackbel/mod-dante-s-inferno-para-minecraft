@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -109,7 +109,7 @@ Del quinto círculo: `viaje sala` en una zona (no es una orden, como `compania`)
 (`circulo/Paisaje.java` mueve lo de alrededor; la sala va sola, sin uniones, con los adornos `barca` y `mar`). `java travesia sala remar escollo fuga...`: lo que hay que hacer por el camino,
 en ese orden y repetible. `java zarpar sala sala x z`: a negro y a otra sala igual, cada uno en su sitio (`Efecto.Clase.NEGRO`). `java manos sala x z`: como `cienaga`, en charcos de `na:aguanegra`.
 `na:aguanegra` y `na:corriente` (la que corre) no sostienen: sin fondo debajo devuelven al punto; con un suelo a un bloque, se vadean. También `na:junco`, `na:alga` y `na:furioso` (`tipo` 0 a 3).
-Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una unión, `puerta nombre muro medio`; en una sala, `compuerta nombre x z x z alto muro` o `columna nombre x z giro alto [argolla] [encima]`,
+Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una unión, `puerta nombre muro medio`; en una sala, `compuerta nombre x z x z alto muro` o `columna nombre x z giro alto [argolla] [encima] [serrada]`,
 que cae hacia el giro (0 a +Z, 90 a −X, −90 a +X) y deja suelo donde no lo había; con `encima`, cae sobre suelo firme y queda un bloque más alta. En las zonas, `derribar nombre` (con argolla hacen falta los dos: cuando la base cede, Daniel tira con la Segadora; separados, solo
 sirve sin argolla y para el campanero). Al empezar una zona posterior ya está en el suelo. `Obra.embalsar(nombre, celdas)`, desde un adorno: agua honda que `abrir nombre` vacía a la vista. Una acción de Java se entera
 de esos golpes con `Accion.mazazo`. El adorno `cercado` pone al borde una valla del estilo del tema y deja libres los caminos. `na:manos`: barro con manos, de adorno.
@@ -142,6 +142,10 @@ La sala la prepara el adorno `hervor` (río de orilla a orilla, un bloque por de
 `java embestida sala x z` (algo recorre de punta a punta la calle en la que esté un hermano; avisa 48 ticks antes; las tres calles y sus huecos, del adorno `calles`, para una sala de 26 por 30; en una pelea, sin datos, y arrolla a los enemigos; `circulo/Embestida.java`) y
 `java ramas puerta puerta...` (se apartan solas si los dos se quedan quietos delante; a golpes también ceden, y queda en la decisión `septimo.ramas`: `cortadas` o `respetadas`; detrás, `abrir` con las mismas; `circulo/Ramas.java`). Puerta `rama` para una unión.
 Bloques: `na:paves` (escudos), `na:corteza`, `na:rama` y, con `tipo`, `na:panoplia` y `na:arbolado`. Adornos: `rio` (alrededor), `playa`, `arboleda` y `espesor` (terreno y árboles de alrededor). El plano del laberinto está dibujado en `circulo/Septimo.java`. Para verlo: `nivel17a.txt` a `e`.
+`java flores sala x z sala x z...` (lo primero, donde se dejan; lo demás, una flor para Daniel y otra para David, por turnos: cada uno solo ve brillar las del otro; `circulo/Flores.java`) y
+`java tronzador columna sala x z` (la sierra de dos: tiran por turnos, uno a cada lado, y a compás corta el doble; `circulo/Tronzador.java`). La columna se escribe en ese mismo sitio con `serrada` al final: es de madera, no la derriba el Badajo y cae de puente; detrás, `abrir columna`.
+`zarpar` sirve también sin barca: entonces no suena a agua. Bloques: `na:veta` (madera cortada, con `axis`), `na:sierra` y, con `tipo`, `na:tajadera` y `na:fosal`. Adorno `ladera`: terreno bajo que sube alrededor de una sala al raso, de tocones o de cruces. Todo en `circulo/Talas.java`. Para verlo: `nivel17f.txt` a `h`.
+Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

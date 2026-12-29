@@ -39,10 +39,11 @@ final class Columna {
     /** Cómo está de pie, el suelo que deja al caer y lo que había ahí antes. */
     final Map<Long, BlockState> pie = new LinkedHashMap<>(), tendida = new LinkedHashMap<>(), antes = new LinkedHashMap<>();
     private final Tema tema;
-    private final boolean encima;
+    private final boolean encima, serrada;
 
-    Columna(Tema tema, int x, int y, int z, int giro, int alto, boolean conArgolla, boolean encima) {
+    Columna(Tema tema, int x, int y, int z, int giro, int alto, boolean conArgolla, boolean encima, boolean serrada) {
         this.encima = encima;
+        this.serrada = serrada;
         this.tema = tema;
         this.alto = alto;
         base = new BlockPos(x, y + 1, z);
@@ -60,9 +61,12 @@ final class Columna {
 
     /** Agrietada por abajo, que es por donde se parte. */
     private BlockState fila(int k, int x, int y, int z) {
-        if (k <= 2) return Registros.AGRIETADO.get().defaultBlockState();
+        if (k <= 2 && !serrada) return Registros.AGRIETADO.get().defaultBlockState();
         return tema.en(k == 3 || k >= alto - 1 ? Rol.REMATE : Rol.PILAR, x, y, z);
     }
+
+    private BlockState astilla() { return serrada ? tema.en(Rol.PILAR, base.getX(), base.getY(), base.getZ()) : Registros.AGRIETADO.get().defaultBlockState(); }
+    private net.minecraft.sounds.SoundEvent cruje() { return serrada ? SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR : SoundEvents.DEEPSLATE_BREAK; }
 
     /** Con todo lo demás ya puesto, dónde hará falta suelo. */
     void medir(Lienzo l) {
@@ -108,7 +112,7 @@ final class Columna {
             Vec3 eje = eje(n);
             for (int k = 1; k <= c.alto; k++) trozos.add(Atrezo.bloque(n.mundo(), eje, c.fila(k, c.base.getX(), c.base.getY() + k - 1, c.base.getZ()), esquina(k), new Vector3f(3, 1, 3)));
             c.pie.keySet().forEach(q -> n.bloque(BlockPos.getX(q), BlockPos.getY(q), BlockPos.getZ(q), Blocks.AIR.defaultBlockState()));
-            Reglas.sonar(n, eje, SoundEvents.DEEPSLATE_BREAK, 2, 0.5F);
+            Reglas.sonar(n, eje, c.cruje(), 2, 0.5F);
             Reglas.sonar(n, eje, SoundEvents.WARDEN_AGITATED, 0.8F, 0.5F);
         }
 
@@ -140,11 +144,11 @@ final class Columna {
             for (int k = 2; k <= c.alto; k += 4) {
                 Vec3 p = e.add(d.scale(k));
                 Efecto.en(n.mundo(), Efecto.Clase.PISOTON, p, 1.2F);
-                n.mundo().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Registros.AGRIETADO.get().defaultBlockState()), p.x, p.y + 0.4, p.z, 26, 1.4, 0.4, 1.4, 0.2);
+                n.mundo().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, c.astilla()), p.x, p.y + 0.4, p.z, 26, 1.4, 0.4, 1.4, 0.2);
             }
             Vec3 m = e.add(d.scale(c.alto / 2.0));
             Reglas.sonar(n, m, SoundEvents.GENERIC_EXPLODE.value(), 1.6F, 0.55F);
-            Reglas.sonar(n, m, SoundEvents.DEEPSLATE_BREAK, 2, 0.4F);
+            Reglas.sonar(n, m, c.cruje(), 2, 0.4F);
             // a quien pilla debajo: a los hermanos los magulla; a los demás los aplasta
             for (ServerPlayer j : n.hermanos()) if (debajo(j.position().subtract(e)) && !Caidos.caido(j)) Tren.herir(n, j, DANO);
             if (n.hermanos().isEmpty()) return;

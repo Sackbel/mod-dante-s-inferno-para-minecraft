@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "nueveabismos:block/veta",
+  "side": "nueveabismos:block/corteza_0"
+ }
+}

@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Séptimo círculo: un río de sangre que hierve (la ribera, el vado, el islote, el hervidero y el arenal), un laberinto de escudos (las calles, el laberinto y el coso) y un bosque que sangra (la linde, la espesura, el arroyo y el umbral).
-incluye temas.txt tramo1.txt tramo2.txt tramo3.txt zonas.txt
+# Séptimo círculo: un río de sangre que hierve (la ribera, el vado, el islote, el hervidero y el arenal), un laberinto de escudos (las calles, el laberinto y el coso) y un bosque que sangra (la linde, la espesura, el arroyo y el umbral). Después, un prado apartado, la tala del verdugo (el claro, la serrería y el tajo) y, tras la batalla, el campo y la fosa. Falta la batalla: tramo6.txt y tramo7.txt.
+incluye temas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt tramo8.txt zonas.txt
 altura 120
 ambiente sangre
 siguiente 18

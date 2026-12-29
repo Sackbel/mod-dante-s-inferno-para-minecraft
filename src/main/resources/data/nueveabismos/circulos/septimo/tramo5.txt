@@ -1,0 +1,50 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. La tala del verdugo: el claro, la serrería (con el foso que se cruza por el mástil) y el tajo, para el jefe menor. Acaba en una trinchera: de aquí a la batalla.
+sala tala
+  en 0 4 724
+  forma irregular 27 24
+  tema tala
+  muro 0
+  altar 13 -9
+  adorno talado
+  adorno ladera
+
+sala serreria
+  en 0 4 798
+  forma rectangular 18 28
+  tema serreria
+  muro 18
+  techo
+  pilares 0
+  vacio -18 8 18 17
+  columna mastil_seco 0 5 0 14 serrada
+  adorno serreria
+
+sala tajo
+  en 0 4 874
+  forma redonda 23
+  tema tajo
+  muro 0
+  altar -13 -9
+  adorno anillos_tajo
+  adorno ladera
+
+# Entre estas dos caben las salas de la tercera parte (z 940 a 1580): entonces se quita el «java zarpar».
+sala hondonada
+  en 0 4 922
+  forma rectangular 10 14
+  tema trinchera
+  muro 9
+  roto 3
+  pilares 0
+  adorno trinchera_humo
+
+union tala serreria sendero
+  ancho 5
+  puerta porton_tala madera
+union serreria tajo sendero
+  tema tala
+  ancho 5
+union tajo hondonada sendero
+  ancho 5
+  puerta salida_tajo madera principio

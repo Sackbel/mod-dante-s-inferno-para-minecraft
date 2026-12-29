@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "nueveabismos:block/veta"
+  },
+  "axis=z": {
+   "model": "nueveabismos:block/veta",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "nueveabismos:block/veta",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

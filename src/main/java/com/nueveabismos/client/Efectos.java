@@ -1802,6 +1802,8 @@ public final class Efectos {
         // solo las piden las escenas
         else if (t == ParticleTypes.CLOUD && vx * vx + vz * vz > 0.1) mota(Mota.VIENTO, x, y, z, vx, vy, vz, 1);
         else if (t == ParticleTypes.CLOUD) mota(Mota.ALIENTO, x, y, z, 0, 0.004, 0.02, 1);
+        else if (t == ParticleTypes.CHERRY_LEAVES) mota(Mota.PETALO, x, y, z, vx + azar(0.02F), vy - 0.01, vz + azar(0.02F), 1);
+        else if (t == ParticleTypes.END_ROD) mota(Mota.ORO, x, y, z, vx, vy, vz, 1);
         else if (t == ParticleTypes.FALLING_WATER) mota(Mota.LLUVIA, x, y, z, 0.03, -0.85, 0, 1);
         // un cuerpo que se deshace
         else if (t == ParticleTypes.POOF) mota(AZAR.nextInt(3) == 0 ? Mota.LLAMA_ALMA : AZAR.nextBoolean() ? Mota.CENIZA : Mota.POLVO, x, y, z, vx, 0.02 + vy, vz, 1.2F);

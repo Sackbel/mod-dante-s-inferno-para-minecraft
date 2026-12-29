@@ -1,0 +1,33 @@
+# Nivel 17, segunda parte: las flores (cada uno ve las del otro), la sierra a mitad, el mástil caído y el entierro.
+1: /nivel 17
+espera 100
+1: /zona 9
+espera 100
+1: /sala apartado 14 -7 0
+2: /sala apartado -10 -13 20
+espera 40
+foto h1
+1: /zona 11
+espera 110
+1: /mecanica tronzador
+1: /sala serreria 4 4 90
+2: /sala serreria -4 4 -90
+espera 30
+2: pulsa key.nueveabismos.rematar 3
+1: pulsa key.nueveabismos.rematar 3
+espera 12
+foto h2
+1: /zona 11
+espera 60
+1: /derriba mastil_seco
+1: /sala serreria 2 1 0
+2: /sala serreria 0 0 0
+espera 60
+foto h3
+1: /zona 13
+espera 100
+1: /mecanica feretro
+1: /sala yermo -11 -12 -40
+2: /sala yermo 1 4 -50
+espera 50
+foto h4
