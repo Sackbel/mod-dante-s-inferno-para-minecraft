@@ -61,6 +61,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.PANTANO, new Luz(0xA2B0AA, 0x545F66, 1.4F, 0x2C393C, 18, 100, 0x070B0F, 0x1B2A30, 0x4C2A26, 0, 2, 0, 0));
         LUCES.put(Ambiente.SENTINA, new Luz(0x8A7A74, 0x6A5C5A, 1.4F, 0x1C1214, 14, 88, 0x080405, 0x180C0E, 0x5A2420, 0, 4, 0, 0));
         LUCES.put(Ambiente.HUNDIDO, new Luz(0x68A69C, 0x3E6266, 1.45F, 0x12363A, 10, 82, 0x3E9088, 0x1A5054, 0x12363A, 0, 90, 0, 0));
+        LUCES.put(Ambiente.HEREJIA, new Luz(0xB48276, 0x967A7C, 1.55F, 0x361A1C, 20, 108, 0x07040A, 0x26101A, 0xC2481E, 0, 2, 0, 0));
+        LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.TESORO, new Luz(0xB08C54, 0x7C6644, 1.5F, 0x2E2010, 30, 120, 0x0A0704, 0x1E1408, 0x8A5C18, 0, 4, 0, 0));
     }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
@@ -185,6 +187,7 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.GRASA || actual == Ambiente.COMILONA) nubarrones(m, ticks + parcial);
         if (actual == Ambiente.PANTANO) borrasca(m, ticks + parcial);
         if (actual == Ambiente.HUNDIDO) superficie(m, ticks + parcial);
+        if (actual == Ambiente.HEREJIA) boveda(m, ticks + parcial);
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -332,6 +335,29 @@ final class Cielo extends DimensionSpecialEffects {
             }
         }
         for (int i = 0; i < 12; i++) mancha(b, m, direccion(-8, i * 30), 22, 0x0EC07820);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Nervios de una bóveda inmensa que se juntan en lo alto, y las hileras de fuegos que se pierden a lo lejos. */
+    private static void boveda(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < 16; i++) {
+            float giro = i * 22.5F + 11;
+            for (int k = 0; k < 9; k++) {
+                float a = k * 9.4F, z = a + 9.4F, ga = (1.7F - k * 0.05F) / Math.max(0.12F, Mth.cos(a * Mth.DEG_TO_RAD)), gz = (1.65F - k * 0.05F) / Math.max(0.12F, Mth.cos(z * Mth.DEG_TO_RAD));
+                int abajo = 60 - k * 4 << 24 | 0x8A4634, arriba = 56 - k * 4 << 24 | 0x8A4634;
+                vertice(b, m, a, giro - ga, abajo);
+                vertice(b, m, a, giro + ga, abajo);
+                vertice(b, m, z, giro + gz, arriba);
+                vertice(b, m, z, giro - gz, arriba);
+            }
+        }
+        Random azar = new Random(61);
+        for (int i = 0; i < 150; i++) {
+            float late = 0.6F + 0.4F * Mth.sin(t * 0.09F * (0.6F + azar.nextFloat()) + i * 1.7F), alto = -5 + azar.nextFloat() * azar.nextFloat() * 9;
+            mancha(b, m, direccion(alto, azar.nextFloat() * 360), 0.25F + azar.nextFloat() * 0.45F, (int) (150 * late) << 24 | (azar.nextInt(4) == 0 ? 0xFFD27A : 0xF0702A));
+        }
+        for (int i = 0; i < 12; i++) mancha(b, m, direccion(-7, i * 30), 22, 0x10C04A1C);
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 

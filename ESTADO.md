@@ -47,7 +47,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.45.0) | Círculo 5: escenas y conversaciones | Opus |
 | Sí (0.46.0) | Círculo 5: jefe | Opus |
 | Sí | Círculo 6: repartirlo en piezas | Sonnet |
-| | Círculo 6: escenario y recorrido, primera parte (zonas 1 a 4, con la mejora de arma) | Opus |
+| Sí (0.47.0) | Círculo 6: escenario y recorrido, primera parte (zonas 1 a 4, con la mejora de arma) | Opus |
 | | Círculo 6: escenario y recorrido, segunda parte (zonas 5 a 8) | Opus |
 | | Círculo 6: enemigos y peleas | Opus |
 | | Círculo 6: jefes menores | Opus |
@@ -94,8 +94,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Un enemigo que baje más de nueve bloques bajo su sala se da por caído y la pelea se acaba: no hundir más a los jefes. En las pruebas, `Combate.proteger(j, 0)` también tras devolver a alguien, o cuenta como si esquivara.
 - Guiones: `peleas35.txt`, `peleas35b.txt`, `escenas35a.txt`, `escenas35b.txt` y `cierre35.txt`. `/bajar` solo llega a 30 bloques: acercarse antes.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
-- Círculo 6: diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Será `circulos/sexto/` y `circulo/Sexto.java` (nivel 16). Al crearlo: su línea en `circulo/Circulos.java` (el 5 ya lleva al 16).
-- Del 6 es nuevo en Java: la mejora de arma (primera parte), peleas que cambian según un valor guardado (el `vinculo` de `Progreso`; `Condicion` ya lo conoce) y la escena de la zona 5, que se juega en dos pantallas distintas y lleva pieza propia.
+- Círculo 6 (nivel 16): diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Hecha la primera parte: `circulos/sexto/` (`tramo1` a `tramo4`, ocho zonas de archivo para las cuatro del guion) y `circulo/Sexto.java`.
+  Ahora sale por `tribunal`: la segunda parte sigue desde ahí (z 548, y -4; suelo del mundo en `altura 110`), cambia esa `salida` por `llegar` y pone la suya. Lleva al 17, que no existe.
+- La mejora de arma del 6 es `java guia` (`circulo/Guia.java`), con `filas` (`circulo/Filas.java`): ver `circulos/LEEME.md`, «Del sexto círculo». Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas.
+- Las peleas del 6 aún no están: `tribunal` (radio 23) es para un jefe menor. `filas` y `Rostros` dejan la sala como estaba al acabar o reiniciar. Los decorados `nervios` y `vidrieras` valen para cualquier sala rectangular con techo de 24 o más.
+- Guiones: `nivel16a.txt` a `nivel16c.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
+- Del 6 falta en Java: peleas que cambian según un valor guardado (el `vinculo` de `Progreso`; `Condicion` ya lo conoce) y la escena de la zona 5, que se juega en dos pantallas distintas y lleva pieza propia.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
@@ -163,6 +167,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   juntarse y a hacer cosas a la vez (medio segundo de margen).
 - El jefe del quinto círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que ninguna de las dos tareas de cada parte canse, que dé tiempo a coordinarse con retraso de red,
   que los plazos sean justos con dos PC de verdad y que las escenas de botones salgan bien. Que el movimiento de la cámara no maree, y que lo que cambia en la sala no dé tirones.
+- El sexto círculo, primera mitad: que guiar con el Farol sea cómodo (a qué paso siguen y cuánto esperan a oscuras), que dé tiempo a cruzar lo que arde mientras el hermano lo ahoga con retraso de red,
+  que lo guiado se vea fluido en las dos pantallas, y que las salas más grandes no cuesten fluidez.
 - El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

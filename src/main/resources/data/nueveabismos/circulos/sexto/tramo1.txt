@@ -1,0 +1,36 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. La explanada de ceniza, la escalinata y el pórtico de las estatuas.
+sala explanada
+  en 0 0 0
+  forma irregular 26 24
+  tema ceniza
+  muro 0
+  hondo 2
+  altar -9 -5
+  adorno vereda
+  adorno verjado
+  esparce tumba 5 1
+  esparce predicador 2 1
+  esparce ruina 2 1
+  adorno sepulcral
+
+sala portico
+  en 0 8 72
+  forma rectangular 16 20
+  tema catedral
+  muro 24
+  techo
+  pilares 0
+  losa duda_uno 9 11
+  losa duda_dos -9 11
+  adorno nervios
+  adorno santoral
+  adorno fachada
+
+union explanada portico sendero
+  ancho 9
+  baranda
+union portico nave pasillo
+  ancho 7
+  alto 7
+  puerta porton reja principio

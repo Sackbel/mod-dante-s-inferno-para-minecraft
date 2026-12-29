@@ -35,6 +35,8 @@ public final class Ganchos {
         default int queda() { return 0; }
         /** La campana que hay que tocar ahora, o null. Lo usan las pruebas. */
         default net.minecraft.core.BlockPos toca(Circulo c) { return null; }
+        /** El arma que ha de llevar en la mano para que acabe, o null si da igual. Lo usan las pruebas. */
+        default com.nueveabismos.combate.Arma empuna(Hermano h) { return null; }
         /** Lo que ha de leer ahora ese hermano, o null si basta con la pista del archivo. */
         default String aviso(Circulo c, Hermano h) { return null; }
         /** Si se los lleva a otra parte, dónde los deja; se dice en el archivo con «sala x z» al final. */

@@ -325,6 +325,7 @@ public final class Obra {
                 case "carne" -> tipo = Puerta.Tipo.CARNE;
                 case "oro" -> tipo = Puerta.Tipo.ORO;
                 case "muro" -> tipo = Puerta.Tipo.MURO;
+                case "sello" -> tipo = Puerta.Tipo.SELLO;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
                 case "abierta" -> abierta = true;

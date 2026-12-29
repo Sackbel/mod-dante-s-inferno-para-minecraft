@@ -6,7 +6,7 @@ import java.util.TreeMap;
 /** Qué círculos hay y qué número de nivel tiene cada uno. El primero es el 11; el 99 es inventado, para probar. */
 public final class Circulos {
     public static final int BASE = 10, FERIA = 99;
-    private static final Map<Integer, String> NIVELES = new TreeMap<>(Map.of(BASE + 1, "primero", BASE + 2, "segundo", BASE + 3, "tercero", BASE + 4, "cuarto", BASE + 5, "quinto", FERIA, "feria"));
+    private static final Map<Integer, String> NIVELES = new TreeMap<>(Map.of(BASE + 1, "primero", BASE + 2, "segundo", BASE + 3, "tercero", BASE + 4, "cuarto", BASE + 5, "quinto", BASE + 6, "sexto", FERIA, "feria"));
 
     static {
         Reglas.apuntar();
@@ -26,6 +26,7 @@ public final class Circulos {
         Quinto.apuntar();
         JefesQuinto.apuntar();
         EscenasQuinto.apuntar();
+        Sexto.apuntar();
     }
 
     private Circulos() {}

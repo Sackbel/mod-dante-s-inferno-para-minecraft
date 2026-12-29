@@ -1,0 +1,38 @@
+# Nivel 16, primera mitad: el Farol guiando (el jugador 1 lo lleva), las hileras, el molde roto, y otra vez fuera y los púlpitos.
+1: /nivel 16
+espera 60
+1: /zona 1
+espera 100
+1: pulsa key.hotbar.2 3
+1: /sala nave -13 -11 0
+2: /sala nave -8 -10 -30
+espera 50
+1: /sala nave -8 -6 -60
+2: /sala nave -2 -7 60
+espera 60
+foto c1
+1: /zona 2
+espera 90
+1: /sala ardientes 11 -27 0
+2: /sala ardientes 5 -29 -30
+espera 60
+foto c2
+1: /zona 3
+espera 80
+1: /sala pulpitos 0 -13 0
+2: /sala pulpitos 5 -12 0
+espera 40
+foto c3
+1: /zona 6
+espera 70
+1: /mecanica guia
+1: /sala cereria 11 -8 -20
+2: /sala cereria 7 -10 -30
+espera 50
+foto c4
+1: /zona 0
+espera 200
+1: /sala portico 0 -17 0
+2: /sala explanada 0 -16 0
+espera 60
+foto c5

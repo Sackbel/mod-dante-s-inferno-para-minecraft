@@ -1,0 +1,60 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. La sacristía y los bajos: Daniel a la izquierda, por la bodega; David a la derecha, por la leñera. Se juntan en el crucero.
+sala sacristia
+  en 0 2 318
+  forma rectangular 15 12
+  tema sacristia
+  muro 9
+  techo
+  pilares 0
+  adorno cajoneria
+
+sala bodega
+  en 32 -4 372
+  forma rectangular 11 17
+  tema bajos
+  muro 8
+  techo
+  pilares 6
+  compuerta criba -10 0 10 0 5
+  esparce trastos 4 1
+  esparce cirios 2 1
+
+sala lenera
+  en -32 -4 372
+  forma rectangular 11 17
+  tema bajos
+  muro 8
+  techo
+  pilares 6
+  brasero tizon 0 12 5
+  adorno lena
+  esparce trastos 3 1
+
+sala crucero
+  en 0 -4 424
+  forma cruz 18 16
+  tema bajos
+  muro 12
+  techo
+  pilares 0
+  altar 12 0
+  esparce cirios 3 1
+  esparce reos 2 1
+
+union sacristia bodega pasillo
+  por 32 318
+  tema bajos
+union sacristia lenera pasillo
+  por -32 318
+  tema bajos
+  puerta tapia muro medio
+union bodega crucero pasillo
+  por 32 424
+  tema bajos
+  puerta sello_bodega sello principio
+union lenera crucero pasillo
+  por -32 424
+  tema bajos
+  puerta cancela reja principio
+union crucero cereria puente oculto

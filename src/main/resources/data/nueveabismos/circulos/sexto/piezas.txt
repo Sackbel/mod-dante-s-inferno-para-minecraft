@@ -1,0 +1,47 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+pieza tumba
+  letra p polished_deepslate
+  letra e chiseled_deepslate
+  letra r na:rescoldo
+  letra l na:llama
+  letra t polished_blackstone_slab
+  capa epe|prp|prp|prp|epe
+  capa ...|.l.|.l.|.l.|t.t
+
+pieza reos
+  letra r na:pulpito[facing=north,tipo=3]
+  letra a na:anima[facing=north,tipo=2]
+  capa r|a
+
+pieza predicador
+  letra p na:pulpito[facing=north,tipo=1]
+  letra c na:cirio[facing=north,tipo=1]
+  capa cp
+
+pieza cirios
+  letra a na:cirio[facing=north,tipo=0]
+  letra b na:cirio[facing=east,tipo=1]
+  letra d na:cirio[facing=north,tipo=2]
+  capa ab|.d
+
+pieza ruina
+  letra p polished_basalt
+  letra m deepslate_brick_wall
+  letra s deepslate_brick_slab
+  capa ps|sm
+  capa p.|..
+  capa m.|..
+
+pieza trastos
+  letra b barrel
+  letra p na:papeles
+  letra a na:pulpito[facing=west,tipo=2]
+  capa ba
+  capa p.
+
+pieza colada
+  letra c na:cera
+  letra v na:cirio[facing=north,tipo=3]
+  letra s smooth_sandstone_slab
+  capa cs|sc
+  capa v.|..

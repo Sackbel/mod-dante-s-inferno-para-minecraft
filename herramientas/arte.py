@@ -1334,3 +1334,57 @@ def manos_barro(cual):
     return f
 for i in range(3): textura(f'manos_{i}',manos_barro(i)); bloque(f'manos_{i}',{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/manos_{i}'}},False)
 dump({'variants':{'':[{'model':f'nueveabismos:block/manos_{i}'} for i in range(3)]}},A+'blockstates/manos.json')
+
+# --- 0.47.0: primera mitad del sexto círculo ----------------------------------------------------
+def rescoldo(im):
+    """Rejilla de hierro sobre brasas."""
+    noise(im,0,0,16,16,(150,50,20),26)
+    for _ in range(16): px(im,random.randint(0,15),random.randint(0,15),(255,random.randint(150,205),70))
+    for k in(0,5,10,15):
+        for i in range(16):
+            for x,y in((k,i),(i,k)): px(im,x,y,(40+random.randint(-5,5),35,37))
+textura('rescoldo',rescoldo); bloque('rescoldo',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/rescoldo'}})
+# la llama es la de siempre, sin nada debajo que se queme y sin dar luz de verdad: van y vienen muchas a la vez
+def hoja_llama(a,z): return girado(brilla({'from':[0.8,0,8] if z else [8,0,.8],'to':[15.2,20,8] if z else [8,20,15.2],'shade':False,'faces':{k:{'uv':[0,0,16,16],'texture':'#t'} for k in(('north','south') if z else ('east','west'))}},15),'y',a)
+bloque('llama',{'ambientocclusion':False,'render_type':'minecraft:cutout','textures':{'t':'minecraft:block/fire_0','u':'minecraft:block/fire_1','particle':'minecraft:block/fire_0'},'elements':[hoja_llama(45,True),hoja_llama(45,False)]})
+def sello(im):
+    noise(im,0,0,16,16,(40,44,54),5)
+    for x in range(16):
+        for y in range(16):
+            r=math.hypot(x-7.5,y-7.5)
+            if 6<=r<7.1 or (abs(x-7.5)<1 and 2<y<13) or (abs(y-5.5)<1 and 4<x<11): px(im,x,y,(116+random.randint(-14,14),222,218))
+            elif 5<=r<8: px(im,x,y,(44,88,98))
+textura('sello',sello); bloque('sello',{'textures':{'t':'nueveabismos:block/sello','particle':'nueveabismos:block/sello'},'elements':[brilla({'from':[0,0,0],'to':[16,16,16],'faces':{k:{'uv':[0,0,16,16],'texture':'#t','cullface':k} for k in('north','south','east','west','up','down')}},8)]})
+def cera(chorros):
+    def f(im):
+        for x in range(16):
+            for y in range(16): k=5*math.sin(x*math.pi/4)*math.cos(y*math.pi/8)+random.randint(-3,3); px(im,x,y,(214+k,194+k,150+k))
+        for x,h in chorros:
+            for y in range(h): px(im,x,y,(236,220,182)); px(im,(x+1)%16,y,(184,160,114))
+            px(im,x,h,(246,234,204))
+    return f
+textura('ceron',cera(((2,9),(6,5),(10,12),(13,6)))); bloque('cera',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/ceron'}})
+def blanda(im):
+    for x in range(16):
+        for y in range(16): k=10*math.sin((x+3*math.sin(y*math.pi/8))*math.pi/4)+random.randint(-3,3); px(im,x,y,(208+k,164+k,88+k))
+textura('cerablanda',blanda); bloque('cerablanda',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/cerablanda'}})
+textura('pabilo',lambda im:noise(im,0,0,16,16,(255,206,104),16)); textura('hollin',lambda im:noise(im,0,0,16,16,(48,42,40),8))
+def cirio(x,z,g,h,arde=True): return [brilla(c([x-g,0,z-g],[x+g,h,z+g],'t'),5 if arde else 0),c([x-g-.7,0,z-g-.7],[x+g+.7,1.6,z+g+.7],'t'),c([x-g-.4,h-5,z-g-.4],[x-g+1.4,h-.6,z-g+1.4],'t'),c([x-.4,h,z-.4],[x+.4,h+1.4,z+.4],'h')]+([brilla(c([x-.9,h+1.4,z-.9],[x+.9,h+5,z+.9],'f'),15)] if arde else [])
+derretido=[brilla(c([1,0,2],[15,1.6,14],'t'),4),brilla(c([3,1.6,4],[13,3.6,12],'t'),4)]+cirio(8,8,2.6,8)[:1]+cirio(8,8,2.6,8)[3:]+[c([4,3.6,5],[6,6,7],'t')]
+estampa('cirio',{'t':'ceron','h':'hollin','f':'pabilo'},[cirio(8,8,3,24),cirio(4.6,5,2.2,20)+cirio(11.4,6.4,2,13)+cirio(7,11.8,1.8,8),derretido,cirio(8,8,2.8,17,False)])
+textura('santo',lambda im:marmol(im)); textura('santo_manto',pano((104,98,104),10))
+textura('sotana',pano((44,36,42),7)); textura('roble_negro',madera)
+def santo(extra,cabeza=0):
+    return [c([2,0,2],[14,3,14],'m'),c([3.6,3,4.6],[12.4,14,11.6],'n'),c([4.2,14,5],[11.8,23,11],'n'),c([3.4,20,5.4],[12.6,23.6,10.6],'n'),
+      girado(c([5.4,23.4,5],[10.6,29.6,10.4],'s'),'x',cabeza,(8,23.4,8)),girado(c([4.8,25,6.4],[11.2,30.4,11],'n'),'x',cabeza,(8,23.4,8))]+extra
+manga=lambda x,y0,y1,z0,z1:c([x,y0,z0],[x+2.4,y1,z1],'n')
+tapada=santo([manga(2.6,18,21,3.4,8),manga(11,18,21,3.4,8),c([4.6,20,3],[7.8,28.4,5],'s'),c([8.2,20,3],[11.4,28.4,5],'s')],-22.5)
+reza=santo([manga(3,15,18,3,8),manga(10.6,15,18,3,8),c([7,14,2],[9,20.4,4.6],'s')])
+libro=santo([manga(2.8,14,17,3,8),manga(10.8,14,17,3,8),girado(c([4.6,15.4,1],[11.4,16.4,5.4],'m'),'x',22.5,(8,16,3)),girado(c([5,16.4,1.4],[11,16.8,5],'p'),'x',22.5,(8,16,3))])
+senala=santo([manga(2.8,11,19.6,6,9.6),c([11,18,-3],[13.4,20.6,8],'n'),c([11.6,18.6,-6],[12.8,20,-3],'s')])
+estampa('estatua',{'m':'santo','n':'santo_manto','s':'santo','p':'papel'},[tapada,reza,libro,senala])
+cuerpo_p=[c([6,0,6],[10,6,10],'m'),c([2,6,2],[14,8,14],'m'),c([1,8,1],[15,16,2.6],'m'),c([1,8,2.6],[2.6,16,15],'m'),c([13.4,8,2.6],[15,16,15],'m'),c([3,15.6,-1.4],[13,17,2.6],'m'),c([4,17,-.8],[12,17.6,2.2],'p')]
+predica=cuerpo_p+[c([4,8,5],[12,20,11],'t'),c([3.4,18,5.4],[12.6,22,10.6],'t'),c([5,22,5],[11,28.6,11],'t'),c([5.8,22.6,4.7],[10.2,27.4,5.1],'h'),girado(c([1,19,4],[3.6,29,7],'t'),'z',22.5,(3,19,6)),girado(c([12.4,19,4],[15,29,7],'t'),'z',-22.5,(13,19,6))]
+atril=[c([4,0,4],[12,2,12],'m'),c([7,2,7],[9,13,9],'m'),girado(c([2.6,13,4],[13.4,14.4,12],'m'),'x',-22.5,(8,13,8)),girado(c([3.4,14.4,4.6],[12.6,15.2,11.4],'p'),'x',-22.5,(8,13,8))]
+reclina=[c([2,0,2],[14,3,13],'m'),c([2,3,2],[14,12,4],'m'),c([1.4,12,.6],[14.6,13.2,5],'m'),c([3,3,7],[13,4.8,13],'t')]
+estampa('pulpito',{'m':'roble_negro','t':'sotana','p':'papel','h':'hollin'},[cuerpo_p,predica,atril,reclina])

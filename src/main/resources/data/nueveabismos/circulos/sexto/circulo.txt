@@ -1,0 +1,6 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Sexto círculo: una catedral de sepulcros que arden. El pórtico, las naves, los púlpitos, la sacristía, los bajos (cada uno por su lado), la cerería y el tribunal de cera.
+incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt zonas.txt
+altura 110
+ambiente herejia
+siguiente 17

@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.46.0
+
+- **El jefe del quinto círculo,** con aspecto, animaciones y ataques propios, tres fases que cambian las reglas y no solo el daño, entrada, final con escena de botones y cierre del círculo.
+- **No se gana por separado:** cada hermano tiene su parte en cada fase, y casi siempre están en sitios distintos.
+- Con esto, el quinto círculo está entero.
+
 ## 0.45.0
 
 - **Las escenas del quinto círculo,** con decisiones nuevas que se recuerdan, y conversaciones por el camino y en las peleas que cambian según lo elegido antes.

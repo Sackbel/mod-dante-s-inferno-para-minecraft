@@ -349,6 +349,8 @@ public final class Circulo extends Mapa {
             case TABLERO -> SoundEvents.WOOD_PLACE;
             case ORO -> SoundEvents.NETHERITE_BLOCK_BREAK;
             case MURO, COLUMNA -> SoundEvents.DEEPSLATE_BREAK;
+            case CERA -> SoundEvents.HONEY_BLOCK_BREAK;
+            case SELLO -> SoundEvents.BEACON_DEACTIVATE;
             case AGUA -> SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
@@ -815,6 +817,10 @@ public final class Circulo extends Mapa {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.meta(this, h);
     }
+    com.nueveabismos.combate.Arma armaDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        return a == null ? null : a.empuna(h);
+    }
     BlockPos campanaDeJava(Hermano h) {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.toca(this);
@@ -824,6 +830,7 @@ public final class Circulo extends Mapa {
         return a == null ? null : a.pide(this);
     }
     int palancaQueda() { return principal.accion == null ? 0 : principal.accion.queda(); }
+    public BlockPos campanaDe(String nombre) { return obra.campanas.get(nombre); }
     /** Dónde está esa palanca, y si ya no se puede tirar de ella. */
     public BlockPos palancaDe(String nombre) { return obra.palancas.get(nombre); }
     public boolean palancaTirada(String nombre) { return !com.nueveabismos.combate.Combate.tirable(mundo.getBlockState(palancaDe(nombre).offset(origen))); }

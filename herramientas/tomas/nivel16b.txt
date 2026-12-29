@@ -1,0 +1,31 @@
+# Nivel 16, primera mitad: sacristía, bajos, cerería y tribunal.
+1: /nivel 16
+espera 120
+1: /zona 4
+espera 90
+1: /sala sacristia 0 -9 0
+2: /sala sacristia -7 5 -130
+espera 50
+foto b1
+1: /sala lenera 0 -13 0
+2: /sala bodega 0 -13 0
+espera 60
+foto b2
+1: /zona 5
+espera 80
+1: /sala crucero 0 -12 0
+2: /sala crucero 0 11 0
+espera 50
+foto b3
+1: /zona 6
+espera 90
+1: /sala cereria 0 -21 0
+2: /sala cereria 13 -9 0
+espera 50
+foto b4
+1: /zona 7
+espera 90
+1: /sala tribunal 0 -20 0
+2: /sala tribunal -9 4 -30
+espera 50
+foto b5

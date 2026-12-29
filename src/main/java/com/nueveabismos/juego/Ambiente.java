@@ -19,7 +19,9 @@ public enum Ambiente {
     /** En el pantano, bajo una tormenta seca; y debajo del agua. */
     PANTANO, HUNDIDO,
     /** Bajo el pantano, entre barro que se mueve. */
-    SENTINA;
+    SENTINA,
+    /** Entre sepulcros que arden, bajo una bóveda que no se acaba; y donde todo es cera. */
+    HEREJIA, CERERIA;
 
     private static final Ambiente[] TODOS = values();
 

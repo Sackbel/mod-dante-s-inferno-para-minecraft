@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -121,6 +121,11 @@ Las dos peleas especiales, `java viejos` (en `banco`) y `java manojo` (en `fosa`
 El jefe, `java barquero` (`circulo/BarqueroQuinto.java`): en la sala `quilla`, con sus tres `mastil_*`, y debajo la sala `hondon`, a la que no llega ningún camino. Asoma por los huecos del adorno `volcada`.
 Un enemigo que baje más de nueve bloques bajo la sala se da por caído al abismo (`Circulo.seCae`).
 `java calma` (sin datos): resume en una sola decisión lo que cada uno contestó en la escena de antes (`circulo/EscenasQuinto.java`).
+Del sexto círculo: `java guia sala x z sala x z [sala x z]... [filas]` (el Farol guía ánimas hasta un sello: lo primero es el sello y lo demás, dónde espera cada una; siguen los pasos de la luz si va en la mano o en
+el suelo, a menos de 7 bloques y sin correr, y a oscuras se vuelven; sirve también en la parte del sepulturero de un `separados`. Detrás, `abrir` con la puerta de tipo `sello`; `circulo/Guia.java`),
+`java filas sala x z [campana]` (hileras de rescoldo que arden por turnos; la campana las ahoga un rato; las pinta el adorno `filas`, con la sala de 25 o más de largo; en una pelea, sin datos; con `filas` al final de `guia`,
+las dos a la vez, y el fuego espanta a las ánimas; `circulo/Filas.java`) y `java rostros sala x z` (las `na:estatua` de la sala se vuelven según quién pase; `circulo/Rostros.java`). Puertas `sello` para una unión y `cera` para una `compuerta`.
+Bloques: `na:rescoldo`, `na:llama` (solo se ve: ni quema ni alumbra), `na:sello`, `na:cera`, `na:cerablanda` (frena) y, con `tipo`, `na:cirio`, `na:estatua` y `na:pulpito`. Para verlo: `nivel16a.txt` a `c`.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

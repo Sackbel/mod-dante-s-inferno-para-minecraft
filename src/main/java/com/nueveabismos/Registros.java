@@ -367,6 +367,20 @@ public final class Registros {
     public static final DeferredBlock<Estampa> FURIOSO = BLOQUES.registerBlock("furioso", p -> new Estampa(p, 24, 24, 12, 14),
             pieza(MapColor.COLOR_CYAN).noCollission().noOcclusion());
 
+    /** Atrezo del sexto círculo. El rescoldo arde a ratos y la llama solo se ve; el sello lo abren las ánimas. */
+    public static final DeferredBlock<Block> RESCOLDO = BLOQUES.registerBlock("rescoldo", Block::new, pieza(MapColor.FIRE).lightLevel(e -> 5).sound(SoundType.DEEPSLATE_TILES));
+    public static final DeferredBlock<Block> LLAMA = BLOQUES.registerBlock("llama", Block::new, pieza(MapColor.FIRE).noCollission().noOcclusion());
+    public static final DeferredBlock<Block> SELLO = BLOQUES.registerBlock("sello", Block::new, pieza(MapColor.COLOR_CYAN).lightLevel(e -> 9).sound(SoundType.AMETHYST));
+    public static final DeferredBlock<Block> CERA = BLOQUES.registerBlock("cera", Block::new, pieza(MapColor.SAND).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<Block> CERABLANDA = BLOQUES.registerBlock("cerablanda", Block::new, pieza(MapColor.SAND).speedFactor(0.6F).sound(SoundType.HONEY_BLOCK));
+    /** Cirios grandes: uno solo, tres juntos, uno derretido y uno apagado. */
+    public static final DeferredBlock<Estampa> CIRIO = BLOQUES.registerBlock("cirio", p -> new Estampa(p, 24, 24, 10, 20),
+            pieza(MapColor.SAND).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 3 ? 0 : 13));
+    /** Santos sin cara: uno que se la tapa, uno que reza, uno con un libro y uno que señala. */
+    public static final DeferredBlock<Estampa> ESTATUA = BLOQUES.registerBlock("estatua", p -> new Estampa(p, 24), pieza(MapColor.STONE).noOcclusion());
+    /** Un púlpito vacío, otro con quien predica, un atril y un reclinatorio. */
+    public static final DeferredBlock<Estampa> PULPITO = BLOQUES.registerBlock("pulpito", p -> new Estampa(p, 24, 24, 18, 12), pieza(MapColor.WOOD).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

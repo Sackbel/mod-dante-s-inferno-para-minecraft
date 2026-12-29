@@ -1,0 +1,55 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema ceniza
+  suelo tuff*3 gravel*2 cobbled_deepslate*2 light_gray_concrete_powder
+  hondo cobbled_deepslate*2 tuff
+  muro tuff_bricks*3 deepslate_bricks
+  pilar polished_tuff
+  remate tuff_brick_wall
+  techo deepslate_tiles
+  luz lantern
+  escalon tuff_brick_slab
+  baranda tuff_brick_wall
+
+tema catedral
+  suelo polished_deepslate*4 deepslate_tiles*3 polished_blackstone
+  hondo deepslate_bricks*2 cobbled_deepslate
+  muro deepslate_bricks*5 polished_blackstone_bricks*3 cracked_deepslate_bricks*2
+  pilar polished_basalt
+  remate chiseled_deepslate
+  techo deepslate_tiles*3 cracked_deepslate_tiles
+  luz lantern
+  escalon deepslate_tile_slab
+  baranda deepslate_brick_wall
+
+tema sacristia
+  suelo dark_oak_planks*3 stripped_dark_oak_wood
+  hondo deepslate_bricks
+  muro tuff_bricks*4 polished_tuff*2 chiseled_tuff_bricks
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo dark_oak_planks*3 stripped_dark_oak_wood
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema bajos
+  suelo cobbled_deepslate*3 tuff_bricks*2 gravel
+  hondo cobbled_deepslate*2 tuff
+  muro cobbled_deepslate*3 tuff_bricks*3 na:osario
+  pilar polished_tuff
+  remate tuff_brick_wall
+  techo cobbled_deepslate*3 deepslate_tiles
+  luz lantern
+  escalon tuff_brick_slab
+  baranda tuff_brick_wall
+
+tema cera
+  suelo na:cera*4 smooth_sandstone*2 stripped_oak_wood
+  hondo na:cera cobbled_deepslate
+  muro na:cera*4 tuff_bricks*2 smooth_sandstone
+  pilar na:cera
+  remate na:cera
+  techo dark_oak_planks*2 na:cera*2
+  luz ochre_froglight
+  escalon smooth_sandstone_slab
+  baranda sandstone_wall

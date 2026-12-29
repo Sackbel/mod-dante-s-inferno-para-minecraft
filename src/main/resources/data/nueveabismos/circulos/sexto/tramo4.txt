@@ -1,0 +1,30 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. La cerería, con los moldes y las cubas, y el tribunal.
+sala cereria
+  en 0 -4 484
+  forma rectangular 20 23
+  tema cera
+  muro 15
+  techo
+  pilares 0
+  compuerta molde_uno 12 -2 14 -2 4 cera
+  compuerta molde_dos -14 8 -12 8 4 cera
+  adorno cubas
+  esparce colada 5 1
+  esparce cirios 4 1
+
+sala tribunal
+  en 0 -4 548
+  forma redonda 23 23
+  tema cera
+  muro 19
+  techo
+  pilares 0
+  altar -13 -9
+  adorno estrado
+
+union cereria tribunal pasillo
+  tema cera
+  ancho 7
+  alto 6
+  puerta sello_cera sello principio

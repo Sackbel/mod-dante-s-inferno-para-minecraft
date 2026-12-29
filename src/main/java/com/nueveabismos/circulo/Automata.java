@@ -115,6 +115,8 @@ public final class Automata {
                 Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);
             }
             case JAVA -> {
+                var arma = c.armaDeJava(Hermano.de(j));
+                if (arma != null) empunar(j, arma);
                 Vec3 m = c.metaDeJava(Hermano.de(j));
                 BlockPos tira = c.palancaDeJava(Hermano.de(j));
                 BlockPos toca = c.campanaDeJava(Hermano.de(j));
@@ -130,6 +132,10 @@ public final class Automata {
             case SALIDA -> llevar(j, o.donde());
             default -> { }
         }
+    }
+
+    private static void empunar(ServerPlayer j, com.nueveabismos.combate.Arma a) {
+        if (com.nueveabismos.combate.Arma.de(j) != a) j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, a.objeto().getDefaultInstance());
     }
 
     private void llevar(ServerPlayer j, BlockPos p) {

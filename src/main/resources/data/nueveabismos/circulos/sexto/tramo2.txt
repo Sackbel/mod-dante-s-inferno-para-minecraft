@@ -1,0 +1,49 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 2. La nave de los sepulcros, la que arde por hileras y los púlpitos.
+sala nave
+  en 0 8 130
+  forma rectangular 22 26
+  tema catedral
+  muro 26
+  techo
+  pilares 0
+  altar 14 -18
+  adorno nervios
+  adorno vidrieras
+  adorno sepulcros_ardiendo
+
+sala ardientes
+  en 0 8 206
+  forma rectangular 22 35
+  tema catedral
+  muro 26
+  techo
+  pilares 0
+  campana apagafuegos 12 1
+  adorno filas
+  adorno nervios
+  adorno vidrieras
+
+sala pulpitos
+  en 0 8 272
+  forma ochavada 19 19
+  tema catedral
+  muro 20
+  techo
+  pilares 0
+  altar -12 -5
+  palanca tramoya 12 9 6
+  brasero cimborrio -13 8 7
+  adorno coro_de_pulpitos
+
+union nave ardientes pasillo
+  ancho 7
+  alto 7
+  puerta sello_nave sello principio
+union ardientes pulpitos pasillo
+  ancho 7
+  alto 7
+  puerta sello_fuego sello principio
+union pulpitos sacristia pasillo
+  tema sacristia
+  puerta clausura reja principio

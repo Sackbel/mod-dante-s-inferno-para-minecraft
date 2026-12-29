@@ -1,0 +1,125 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+
+# ---- 1. El pórtico ----
+zona explanada segundas
+  punto explanada 0 -16 0
+  titulo sexto.explanada
+  llegar explanada 0 14 6
+    pista sexto.explanada
+  llegar portico 0 -16 5
+    pista sexto.escalinata
+  punto portico 0 -16 0
+  java rostros portico 0 5
+    pista sexto.portico
+  pisar duda_uno duda_dos
+    pista sexto.duda
+  abrir porton
+  llegar nave 0 -22 4
+    pista sexto.porton
+
+# ---- 2. Los sepulcros ----
+zona nave segundas
+  punto nave 0 -22 0
+  titulo sexto.nave
+  java guia nave 0 24 nave -13 -8
+    pista sexto.sello
+  abrir sello_nave
+  llegar ardientes 0 -31 4
+    pista sexto.sello_abierto
+
+# ---- 3. Las hileras ----
+zona hileras segundas
+  punto ardientes 0 -31 0
+  titulo sexto.hileras
+  java guia ardientes 0 33 ardientes 13 -30 ardientes -13 -30 filas
+    pista sexto.sello
+  abrir sello_fuego
+  java filas ardientes 0 31 apagafuegos
+    pista sexto.cruzar
+  llegar pulpitos 0 -14 4
+    pista sexto.sello_abierto
+
+# ---- 4. Los púlpitos ----
+zona pulpitos segundas
+  punto pulpitos 0 -14 0
+  titulo sexto.pulpitos
+  tarea golpe pulpitos 0 0 sexto.callar 5
+    pista sexto.callar
+  separados
+    sepulturero
+      tirar tramoya
+        pista sexto.tramoya
+    campanero
+      prender cimborrio
+        pista sexto.cimborrio
+  abrir clausura
+  llegar sacristia 0 -8 4
+    pista sexto.clausura
+
+# ---- 5. La sacristía y los bajos ----
+zona sacristia segundas
+  punto sacristia 0 -8 0
+  ambiente archivo
+  titulo sexto.sacristia
+  tarea accion sacristia 0 4 sexto.registrar 4
+    pista sexto.registrar
+  separados
+    sepulturero
+      llegar bodega 0 -13 4
+        pista sexto.bodega
+      punto bodega 0 -13 0
+    campanero
+      derribar tapia
+        pista sexto.tapia
+      llegar lenera 0 -13 4
+        pista sexto.lenera
+      punto lenera 0 -13 0
+      prender tizon
+        pista sexto.tizon
+      abrir criba
+  separados
+    sepulturero
+      java guia bodega 0 15 bodega 6 -9
+        pista sexto.sello
+      abrir sello_bodega cancela
+      llegar crucero 13 0 4
+        pista sexto.crucero
+    campanero
+      llegar crucero -13 0 4
+        pista sexto.cancela
+
+# ---- 6. El paso a oscuras ----
+zona crucero segundas
+  punto crucero 0 0 0
+  ambiente archivo
+  titulo sexto.crucero
+  java velado oculto cereria 0 -20
+    pista sepulturero sexto.oculto
+    pista campanero sexto.oculto.otro
+  abrir oculto
+
+# ---- 7. La cerería ----
+zona cereria segundas
+  punto cereria 0 -20 0
+  ambiente cereria
+  titulo sexto.cereria
+  tarea golpe cereria 13 -4 sexto.molde 5
+    pista sexto.molde
+  abrir molde_uno
+  tarea golpe cereria -13 6 sexto.molde 5
+    pista sexto.molde_dos
+  abrir molde_dos
+  java guia cereria 0 21 cereria 13 -2 cereria -13 8
+    pista sexto.sello
+  abrir sello_cera
+  llegar tribunal 0 -20 4
+    pista sexto.sello_abierto
+
+# ---- 8. El tribunal ----
+zona tribunal segundas
+  punto tribunal 0 -20 0
+  ambiente cereria
+  titulo sexto.tribunal
+  llegar tribunal 0 -4 6
+    pista sexto.tribunal
+  salida tribunal 0 2

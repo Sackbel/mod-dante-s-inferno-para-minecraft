@@ -1,0 +1,29 @@
+# Nivel 16, primera mitad: fuera, el pórtico, la nave y las hileras.
+1: /nivel 16
+espera 150
+1: /sala explanada 0 -16 0
+2: /sala explanada 12 2 -60
+espera 50
+foto a1
+1: /sala portico 0 -17 0
+2: /sala portico 3 -2 70
+espera 60
+foto a2
+1: /zona 1
+espera 80
+1: /sala nave 0 -23 0
+2: /sala nave -9 -8 90
+espera 50
+foto a3
+1: /zona 2
+espera 90
+1: /sala ardientes 0 -32 0
+2: /sala ardientes 13 -28 -20
+espera 60
+foto a4
+1: /zona 3
+espera 80
+1: /sala pulpitos 0 -15 0
+2: /sala pulpitos 8 -8 45
+espera 50
+foto a5
