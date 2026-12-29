@@ -36,6 +36,7 @@ final class Diques {
         Ganchos.adorno("fosa_manos", Diques::fosa);
         Ganchos.adorno("cuadernas", Diques::costillas);
         Ganchos.adorno("volcada", Diques::volcada);
+        Ganchos.adorno("pasaje", Diques::pasaje);
     }
 
     private static BlockState piedra(int x, int y, int z) {
@@ -458,6 +459,8 @@ final class Diques {
         // por los costados se le ven las cuadernas, más altas hacia popa y alguna partida
         BlockState[] madera = {b(Blocks.STRIPPED_DARK_OAK_WOOD), b(Blocks.DARK_OAK_WOOD)};
         for (int z = -20; z <= 24; z += 6) for (int l = -1; l <= 1; l += 2) {
+            // por aquí le falta un pedazo
+            if (z == -2 || z == 4) continue;
             double ancho = s.ancho * Math.sqrt(1 - sq(z / (double) s.largo)) - 1.5;
             int x = s.x + l * (int) ancho, alto = azar(z, l, 404, 4) == 0 ? 5 : 9 + (z + 20) / 6;
             if (!o.libreDePaso(x, s.y, s.z + z, 2)) continue;
@@ -465,12 +468,58 @@ final class Diques {
             trazo(o, x + l * 2, s.y + alto * 0.6, s.z + z, x - l * 2, s.y + alto * 1.3, s.z + z, 0.8, madera);
             if (alto > 5 && z % 4 == 0) for (int k = 0; k < 4; k++) hueco(o, x - l, s.y + alto - k, s.z + z, k == 3 ? colgado() : b(Blocks.CHAIN));
         }
-        // la pala del timón, de pie a popa, y a los lados una cadena de eslabones como puertas
-        for (int y = 1; y <= 9; y++) for (int z = 0; z <= 4 - y / 4; z++) o.bloque(s.x, s.y + y, s.z + s.largo - 5 + z, b(y % 4 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.STRIPPED_DARK_OAK_WOOD));
+        bocados(o, s);
+        // a los lados, una cadena de eslabones como puertas
         for (int l = -1; l <= 1; l += 2) for (int i = 0; i < 5; i++) {
-            int x = s.x + l * (s.ancho + 2 + i * 3), y = s.y + 1 - i;
+            int x = s.x + l * (s.ancho + 2 + i * 3), y = s.y + 1 - i, cz = s.z + 13 * l;
             for (int a = -1; a <= 1; a++) for (int k = -2; k <= 2; k++) if (Math.abs(a) == 1 || Math.abs(k) == 2)
-                o.bloque(x + (i % 2 == 0 ? 0 : a), y + k, s.z + 6 * l + (i % 2 == 0 ? a : 0), b(Blocks.POLISHED_DEEPSLATE));
+                o.bloque(x + (i % 2 == 0 ? 0 : a), y + k, cz + (i % 2 == 0 ? a : 0), b(Blocks.POLISHED_DEEPSLATE));
+        }
+    }
+
+    /** Donde al casco le falta un pedazo: a los dos lados y a popa. Alrededor, las tablas que quedan de punta. */
+    private static void bocados(Obra o, Sala s) {
+        for (double[] p : new double[][] {{24, 2}, {-24, 2}, {0, 30}}) for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+            int px = s.x + (int) p[0] + x, pz = s.z + (int) p[1] + z;
+            double d = Math.hypot(x, z);
+            if (!s.dentro(px, pz)) continue;
+            if (d < 4.7) for (int y = -8; y <= 5; y++) o.lienzo.quitar(px, s.y + y, pz);
+            else if (d < 5.7) {
+                o.bloque(px, s.y + 1, pz, b(Blocks.DARK_OAK_FENCE));
+                if (azar(px, pz, 405, 4) == 0) o.bloque(px, s.y + 2, pz, b(Blocks.DARK_OAK_FENCE));
+            }
+        }
+    }
+
+    /** Lo que hay debajo: las piernas del que lleva la barca puesta y, delante, los pasajeros que nunca llegaron, sentados. Falta uno. */
+    private static void pasaje(Obra o, Sala s) {
+        BlockState[] piel = {b(Blocks.PRISMARINE), b(Blocks.PRISMARINE), b(Blocks.MOSSY_COBBLESTONE)}, madera = {b(Blocks.STRIPPED_DARK_OAK_WOOD), b(Blocks.DARK_OAK_WOOD)};
+        for (int l = -1; l <= 1; l += 2) {
+            trazo(o, s.x + l * 6, s.y + 1, s.z + 9, s.x + l * 5, s.y + s.muro + 1, s.z + 9, 2.2, piel);
+            for (int k = 0; k < 4; k++) trazo(o, s.x + l * 6 - 1.5 + k, s.y + 1, s.z + 6, s.x + l * 6 - 1.5 + k, s.y + 1, s.z + 4, 0.7, piel);
+        }
+        // la barca de los que ya pasaron
+        for (int z = -2; z <= 8; z++) {
+            int m = z > 6 ? 2 : 3;
+            for (int l = -1; l <= 1; l += 2) for (int y = 1; y <= (z % 4 == 0 ? 3 : 2); y++) if (Tema.azar(z, y, l, 406, 7) > 0) o.bloque(s.x + l * m, s.y + y, s.z + z, madera[y % 2]);
+            if (z % 2 != 0 || z > 6) continue;
+            for (int x = -2; x <= 2; x++) if (x != 0) {
+                o.bloque(s.x + x, s.y + 1, s.z + z, b(Blocks.DARK_OAK_SLAB));
+                // en el primer banco hay un hueco, con el agua de otro color
+                boolean libre = z == -2 && x == 1;
+                if (libre) o.bloque(s.x + x, s.y, s.z + z, b(Blocks.SEA_LANTERN));
+                else if (Math.abs(x) == 1 || azar(x, z, 407, 3) > 0) o.bloque(s.x + x, s.y + 2, s.z + z, Registros.ANIMA.get().de(Direction.NORTH, azar(x, z, 408, 4)));
+            }
+        }
+        o.bloque(s.x, s.y + 3, s.z + 8, b(Blocks.LANTERN));
+        for (int y = 1; y <= 2; y++) o.bloque(s.x, s.y + y, s.z + 8, madera[0]);
+        for (int x = -s.ancho + 1; x < s.ancho; x++) for (int z = -s.largo + 1; z < s.largo; z++) {
+            int px = s.x + x, pz = s.z + z, q = azar(px, pz, 409, 26);
+            if (s.borde(px, pz) > -1 || Math.hypot(x, z + 6) < 3 || !o.hay(px, s.y + 1, pz).isAir()) continue;
+            if (q < 4) for (int y = 1; y <= 1 + azar(pz, px, 410, 4); y++) hueco(o, px, s.y + y, pz, b(Registros.ALGA.get()));
+            else if (q == 5) o.bloque(px, s.y + 1, pz, Registros.MONEDAS.get().de(Quinto.cualquiera(px, pz), azar(px, pz, 411, 2)));
+            else if (q == 6) furioso(o, px, s.y + 1, pz, 2);
+            else if (q == 7) o.bloque(px, s.y, pz, b(Blocks.SEA_LANTERN));
         }
     }
 }

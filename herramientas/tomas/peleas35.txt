@@ -1,0 +1,48 @@
+# Nivel 15: la última pelea: el contrapeso, el mástil y el fondo.
+1: /nivel 15
+espera 120
+1: /inmunes
+2: /inmunes
+1: /salta 40
+1: /pelea quilla
+espera 260
+1: /salta 0
+espera 90
+1: /sala quilla -15 -4 -100
+2: /sala quilla 13 -3 -60
+1: mira -100 -4
+2: mira -60 -8
+espera 60
+foto p1
+espera 40
+foto p2
+1: /bajar
+2: /bajar
+espera 150
+2: /sala quilla 4 -2 0
+1: /sala quilla -4 0 0
+1: mira 40 -6
+2: mira -40 -6
+espera 40
+foto p3
+1: /derriba mastil_uno
+espera 14
+foto p4
+espera 40
+foto p5
+1: /bajar
+2: /bajar
+espera 60
+1: /sala quilla 3 14 0
+2: /sala quilla -3 14 0
+1: mira 0 -8
+2: mira 0 -8
+espera 105
+foto p6
+espera 18
+foto p7
+espera 22
+foto p8
+espera 40
+2: mira 20 -14
+foto p9

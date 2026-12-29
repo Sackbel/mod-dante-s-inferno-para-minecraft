@@ -45,7 +45,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.43.0) | Círculo 5: sigilo y huida (idea del usuario) | Opus |
 | Sí (0.44.0) | Círculo 5: jefes menores | Opus |
 | Sí (0.45.0) | Círculo 5: escenas y conversaciones | Opus |
-| | Círculo 5: jefe | Opus |
+| Sí (0.46.0) | Círculo 5: jefe | Opus |
 | | Añadir aquí las piezas del círculo 6, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
@@ -80,8 +80,11 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Los Furiosos del sigilo pasan a ser `utileria` al llegar, y la huida los recoge (`Circulo.adoptar`). Una escena entre la una y la otra se los llevaría: no pasa nada, la huida saca los suyos.
 - La pista de una acción de Java puede cambiar sola con `Accion.aviso`.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
-- Escenas del 5 en `circulo/EscenasQuinto.java`; decisiones, al final de `guion/circulo-5.md`. Para el jefe, leer ahí el primer punto y la clase
-  `Mano`. Su sitio es `quilla`; su cierre va tras él, como `CierreCuarto`, y ninguna cuenta depende de este círculo.
+- Escenas del 5 en `circulo/EscenasQuinto.java`; decisiones, al final de `guion/circulo-5.md`.
+- El quinto círculo está entero y lleva al nivel 16, que aún no existe. Jefe: `circulo/BarqueroQuinto`, `EscenasBarquero` y `CierreQuinto`; el cierre siguiente puede pedir a los de antes con `CierreCuarto.deLosDosPrimeros`,
+  `delTercero` y `delCuarto`, y sus cuentas parten de `CierreQuinto` (once, siempre). Para copiar: `marea`, `hundir` e `irse`, que cambian la sala y los sitios en plena pelea.
+- Un enemigo que baje más de nueve bloques bajo su sala se da por caído y la pelea se acaba: no hundir más a los jefes. En las pruebas, `Combate.proteger(j, 0)` también tras devolver a alguien, o cuenta como si esquivara.
+- Guiones: `peleas35.txt`, `peleas35b.txt`, `escenas35a.txt`, `escenas35b.txt` y `cierre35.txt`. `/bajar` solo llega a 30 bloques: acercarse antes.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
@@ -148,5 +151,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   agobiar, que dé tiempo a apartar lo que cierra el paso y a la tarea del final, y cuánto dura.
 - Los dos combates especiales del quinto círculo: vida, tiempos de cada regla, que se entiendan a la primera y que repartirse el daño salga natural con dos armas tan distintas; con retraso de red, que dé tiempo a
   juntarse y a hacer cosas a la vez (medio segundo de margen).
+- El jefe del quinto círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que ninguna de las dos tareas de cada parte canse, que dé tiempo a coordinarse con retraso de red,
+  que los plazos sean justos con dos PC de verdad y que las escenas de botones salgan bien. Que el movimiento de la cámara no maree, y que lo que cambia en la sala no dé tirones.
+- El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

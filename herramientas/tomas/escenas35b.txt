@@ -1,0 +1,52 @@
+# Nivel 15: el final de la última pelea.
+1: /nivel 15
+espera 120
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /salta 40
+1: /pelea quilla
+espera 260
+1: /salta 0
+espera 60
+1: /sala quilla 0 6 0
+2: /sala quilla 2 6 0
+1: /bajar
+espera 110
+1: /bajar
+espera 110
+1: /sala quilla 0 6 0
+1: /bajar
+espera 60
+espera 38
+foto f01
+espera 38
+foto f02
+espera 38
+foto f03
+espera 38
+foto f04
+espera 38
+foto f05
+espera 38
+foto f06
+espera 38
+foto f07
+espera 38
+foto f08
+espera 38
+foto f09
+espera 38
+foto f10
+espera 38
+foto f11
+espera 38
+foto f12
+espera 38
+foto f13
+espera 38
+foto f14
+espera 38
+foto f15
+espera 38
+foto f16

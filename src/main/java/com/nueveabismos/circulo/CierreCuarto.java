@@ -64,13 +64,13 @@ final class CierreCuarto {
     }
 
     /** Con los de las tres páginas anteriores. */
-    private int suma() { return vuelven + (nina ? 30 : nueve ? 38 : 35) - (faltaba ? 1 : 0); }
+    int suma() { return vuelven + (nina ? 30 : nueve ? 38 : 35) - (faltaba ? 1 : 0); }
 
-    private static Vec3 q(double x, double y, double z) {
+    static Vec3 q(double x, double y, double z) {
         var o = Hondovalle.sitio();
         return new Vec3(o.getX() + x, o.getY() + y, o.getZ() + z);
     }
-    private static Plano vista(double... d) { return Plano.entre(q(d[0], d[1], d[2]), q(d[3], d[4], d[5]), q(d[6], d[7], d[8]), q(d[9], d[10], d[11])); }
+    static Plano vista(double... d) { return Plano.entre(q(d[0], d[1], d[2]), q(d[3], d[4], d[5]), q(d[6], d[7], d[8]), q(d[9], d[10], d[11])); }
 
     Escena escena() {
         List<Paso> l = new ArrayList<>();
@@ -121,9 +121,41 @@ final class CierreCuarto {
         Atrezo.mover(pagina, r.transform(new Vector3f(-1.5F, -0.75F, 0)).add(x, y, 0), r, new Vector3f(3, 1.5F, 0.02F), ticks);
     }
 
-    private Vecino vecino(Quien quien, double x, double z, float giro, Postura p) {
+    Vecino vecino(Quien quien, double x, double z, float giro, Postura p) {
         Vec3 v = q(x, 1, z);
         return c.utileria(Compania.vecino(c, quien, v, v.add(Vec3.directionFromRotation(0, giro)), p));
+    }
+
+    // los de cada página, como quedaron: también para los cierres que vienen después
+
+    List<Vecino> deLosDosPrimeros() {
+        List<Vecino> l = new ArrayList<>();
+        double[][] a = CierreTercero.ANTES;
+        for (int i = 0; i < a.length; i++) l.add(vecino(i % 3 == 1 ? Quien.HOMBRE : Quien.MUJER, a[i][0], a[i][1], 180 + i * 23 % 40 - 20, Postura.TUMBADO));
+        Vecino mencia = vecino(Quien.MENCIA, 0.1, 102, 180, faltaba ? Postura.EN_VELA : Postura.TUMBADO);
+        if (faltaba) mencia.bailar(q(0.1, 1, 102), 0, 0);
+        l.add(mencia);
+        return l;
+    }
+
+    List<Vecino> delTercero() {
+        List<Vecino> l = new ArrayList<>();
+        double[][] a = CierreTercero.AHORA;
+        for (int i = 0; i < a.length; i++) l.add(vecino(i % 3 == 1 ? Quien.MUJER : i % 2 == 0 ? Quien.HOMBRE : Quien.MUJER, a[i][0], a[i][1], 180 + i * 29 % 50 - 25, CierreTercero.vuelve(i, nina, nueve) ? Postura.TUMBADO : Postura.EN_VELA));
+        l.add(vecino(Quien.SANCHA, CierreTercero.SANCHA[0], CierreTercero.SANCHA[1], 180, nina ? Postura.EN_VELA : Postura.TUMBADO));
+        Vecino ines = vecino(Quien.INES, CierreTercero.INES[0], CierreTercero.INES[1], 180, nueve ? Postura.EN_VELA : Postura.TUMBADO);
+        ines.vela(false);
+        l.add(ines);
+        return l;
+    }
+
+    /** Los de esta página cuando ya ha pasado. */
+    List<Vecino> delCuarto() {
+        List<Vecino> l = new ArrayList<>();
+        int caen = paga ? AHORA.length : vuelven;
+        for (int i = 0; i < AHORA.length; i++) l.add(vecino(i % 2 == 0 ? Quien.HOMBRE : Quien.MUJER, AHORA[i][0], AHORA[i][1], 180 + i * 31 % 50 - 25, i < caen ? Postura.TUMBADO : Postura.EN_VELA));
+        l.add(vecino(Quien.GIL, GIL[0], GIL[1], 180, paga ? Postura.TUMBADO : Postura.EN_VELA));
+        return l;
     }
 
     private void anochece(List<Paso> l) {
@@ -133,19 +165,9 @@ final class CierreCuarto {
             m.colocar(SEPULTURERO, q(-2.4, 1, 88), q(0, 1, 104));
             m.colocar(CAMPANERO, q(-3.6, 1, 88), q(0, 1, 104));
         }).al(24, m -> {
-            double[][] a = CierreTercero.ANTES;
-            for (int i = 0; i < a.length; i++) todos.add(vecino(i % 3 == 1 ? Quien.HOMBRE : Quien.MUJER, a[i][0], a[i][1], 180 + i * 23 % 40 - 20, Postura.TUMBADO));
-            Vecino mencia = vecino(Quien.MENCIA, 0.1, 102, 180, faltaba ? Postura.EN_VELA : Postura.TUMBADO);
-            if (faltaba) mencia.bailar(q(0.1, 1, 102), 0, 0);
-            todos.add(mencia);
+            todos.addAll(deLosDosPrimeros());
         }).al(32, m -> {
-            // los del tercero, como quedaron
-            double[][] a = CierreTercero.AHORA;
-            for (int i = 0; i < a.length; i++) todos.add(vecino(i % 3 == 1 ? Quien.MUJER : i % 2 == 0 ? Quien.HOMBRE : Quien.MUJER, a[i][0], a[i][1], 180 + i * 29 % 50 - 25, CierreTercero.vuelve(i, nina, nueve) ? Postura.TUMBADO : Postura.EN_VELA));
-            todos.add(vecino(Quien.SANCHA, CierreTercero.SANCHA[0], CierreTercero.SANCHA[1], 180, nina ? Postura.EN_VELA : Postura.TUMBADO));
-            Vecino ines = vecino(Quien.INES, CierreTercero.INES[0], CierreTercero.INES[1], 180, nueve ? Postura.EN_VELA : Postura.TUMBADO);
-            ines.vela(false);
-            todos.add(ines);
+            todos.addAll(delTercero());
         }).al(38, m -> {
             for (int i = 0; i < AHORA.length; i++) nuevos.add(vecino(i % 2 == 0 ? Quien.HOMBRE : Quien.MUJER, AHORA[i][0], AHORA[i][1], 180 + i * 31 % 50 - 25, Postura.EN_VELA));
             gil = vecino(Quien.GIL, GIL[0], GIL[1], 180, Postura.EN_VELA);

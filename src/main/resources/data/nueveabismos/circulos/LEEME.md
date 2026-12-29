@@ -107,8 +107,8 @@ Del quinto círculo: `viaje sala` en una zona (no es una orden, como `compania`)
 (`circulo/Paisaje.java` mueve lo de alrededor; la sala va sola, sin uniones, con los adornos `barca` y `mar`). `java travesia sala remar escollo fuga...`: lo que hay que hacer por el camino,
 en ese orden y repetible. `java zarpar sala sala x z`: a negro y a otra sala igual, cada uno en su sitio (`Efecto.Clase.NEGRO`). `java manos sala x z`: como `cienaga`, en charcos de `na:aguanegra`.
 `na:aguanegra` y `na:corriente` (la que corre) no sostienen: sin fondo debajo devuelven al punto; con un suelo a un bloque, se vadean. También `na:junco`, `na:alga` y `na:furioso` (`tipo` 0 a 3).
-Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una unión, `puerta nombre muro medio`; en una sala, `compuerta nombre x z x z alto muro` o `columna nombre x z giro alto [argolla]`,
-que cae hacia el giro (0 a +Z, 90 a −X, −90 a +X) y deja suelo donde no lo había. En las zonas, `derribar nombre` (con argolla hacen falta los dos: cuando la base cede, Daniel tira con la Segadora; separados, solo
+Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una unión, `puerta nombre muro medio`; en una sala, `compuerta nombre x z x z alto muro` o `columna nombre x z giro alto [argolla] [encima]`,
+que cae hacia el giro (0 a +Z, 90 a −X, −90 a +X) y deja suelo donde no lo había; con `encima`, cae sobre suelo firme y queda un bloque más alta. En las zonas, `derribar nombre` (con argolla hacen falta los dos: cuando la base cede, Daniel tira con la Segadora; separados, solo
 sirve sin argolla y para el campanero). Al empezar una zona posterior ya está en el suelo. `Obra.embalsar(nombre, celdas)`, desde un adorno: agua honda que `abrir nombre` vacía a la vista. Una acción de Java se entera
 de esos golpes con `Accion.mazazo`. El adorno `cercado` pone al borde una valla del estilo del tema y deja libres los caminos. `na:manos`: barro con manos, de adorno.
 `java sigilo sala x z desde x z [x z]...` (pasar entre parejas de `furioso` que riñen, medidas desde la sala `desde`, de la primera a la última según se avanza: cada tanto se callan y miran hacia
@@ -118,6 +118,8 @@ Lo que una acción quiera que se lea en cada momento, con `Accion.aviso`: sale e
 Solo de pelea: `java rina cada` (dos `furioso` se pelean entre sí: si se meten los dos hermanos, los tumban; `circulo/Rina.java`). En una sala en marcha, las oleadas suben por la borda.
 Las dos peleas especiales, `java viejos` (en `banco`) y `java manojo` (en `fosa`), están en `circulo/JefesQuinto.java`. Van tras otra pelea en la misma sala, con un `punto` en medio; para verlas,
 `/pelea viejos` y `/pelea manojo`: esa orden admite también el nombre de una regla de Java.
+El jefe, `java barquero` (`circulo/BarqueroQuinto.java`): en la sala `quilla`, con sus tres `mastil_*`, y debajo la sala `hondon`, a la que no llega ningún camino. Asoma por los huecos del adorno `volcada`.
+Un enemigo que baje más de nueve bloques bajo la sala se da por caído al abismo (`Circulo.seCae`).
 `java calma` (sin datos): resume en una sola decisión lo que cada uno contestó en la escena de antes (`circulo/EscenasQuinto.java`).
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 

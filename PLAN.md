@@ -224,7 +224,7 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.34.0 y la 0.35.0),
 
 ## Fase 9: quinto círculo
 
-Entregas: escenario y recorrido en dos partes (hechas en la 0.40.0 y la 0.41.0), enemigos y peleas (hecha en la 0.42.0), sigilo y huida (hecha en la 0.43.0), jefes menores (hecho en la 0.44.0), escenas y conversaciones (hechas en la 0.45.0), y jefe.
+Entregas: escenario y recorrido en dos partes (hechas en la 0.40.0 y la 0.41.0), enemigos y peleas (hecha en la 0.42.0), sigilo y huida (hecha en la 0.43.0), jefes menores (hecho en la 0.44.0), escenas y conversaciones (hechas en la 0.45.0), y jefe (hecho en la 0.46.0).
 
 ## Reglas cooperativas
 

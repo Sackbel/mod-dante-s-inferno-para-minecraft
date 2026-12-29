@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.45.0
+
+- **Las escenas del quinto círculo,** con decisiones nuevas que se recuerdan, y conversaciones por el camino y en las peleas que cambian según lo elegido antes.
+- **Una parte en la que cada uno elige cómo contesta,** y otra en la que cada pantalla cuenta algo distinto a la vez.
+- Todavía sin jefe en este círculo: llega en la próxima versión.
+
 ## 0.44.0
 
 - **Dos combates especiales nuevos en el quinto círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.

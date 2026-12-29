@@ -43,6 +43,10 @@ public final class Automata {
         return l;
     }
 
+    /** De dónde tira la Segadora para tumbar ese mástil, y lo que le queda a la base del que está cediendo. */
+    public static BlockPos argolla(Circulo c, String cual) { return c.obra().puertas.get(cual).columna.argolla; }
+    public static int cedeElMastil(Circulo c) { return c.palancaDeJava(Hermano.SEPULTURERO) == null ? 0 : c.palancaQueda(); }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 

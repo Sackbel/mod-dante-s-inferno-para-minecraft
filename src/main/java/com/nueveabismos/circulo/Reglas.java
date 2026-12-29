@@ -60,6 +60,8 @@ final class Reglas {
             }
             @Override public void campana(Circulo c, BlockPos p) { todas.forEach(a -> a.campana(c, p)); }
             @Override public void palanca(Circulo c, BlockPos p) { todas.forEach(a -> a.palanca(c, p)); }
+            @Override public void mazazo(Circulo c, BlockPos p) { todas.forEach(a -> a.mazazo(c, p)); }
+            @Override public int queda() { return todas.stream().mapToInt(Ganchos.Accion::queda).max().orElse(0); }
             @Override public BlockPos pide(Circulo c) { return todas.stream().map(a -> a.pide(c)).filter(java.util.Objects::nonNull).findFirst().orElse(null); }
             @Override public void acabar(Circulo c) { todas.forEach(a -> a.acabar(c)); }
         };

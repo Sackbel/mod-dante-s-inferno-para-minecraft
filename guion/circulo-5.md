@@ -135,6 +135,15 @@ Al hundir su barca aparece lo que había debajo: la barca es el sombrero de un g
 - Mientras el Caballero habla con David tras la reja, Daniel saca de una nasa a un ahogado de la fosa de los doce, que recuerda a uno que silbaba. Dice que no lo conocía, y no lo cuenta nunca.
 - `quinto.caballero/campanero`: `confesar` (solo si no lo hizo en el 3), `contar`, `callar` o `mentir`. Si lo cuenta, `quinto.sitio/sepulturero`: `confesar` (o `contar`, si ya confesó en el 4) o `callar`.
   Daniel no dice qué ponía el papel ni nombra a nadie: eso es del 6.
-- Falta en el cierre: las 11 almas de la quinta página. Ninguna decisión de este círculo cambia cuántas vuelven.
+- Las 11 almas de la quinta página vuelven siempre: ninguna decisión de este círculo cambia cuántas. Las cuentas del cierre siguen las del cuarto (`CierreCuarto.suma`).
+
+## El jefe (hecho en la 0.46.0)
+
+- **Fase 1:** se apoya en una borda y el casco se vence. Si un hermano hace contrapeso al otro lado, tiene que agarrarse y no se cubre; si no, a los siete segundos vuelca. Cambia de borda, y con ella los papeles.
+- **Fase 2:** el agua cubre las tablas, con manos dentro. David parte la base del mástil que él tenga delante y Daniel se lo echa encima. El mástil caído es suelo seco.
+- **Fase 3:** mete el brazo por debajo del casco. La primera mano no se esquiva; las demás, sí. Al que agarra lo tiene doce segundos en el fondo, ante la barca de los que ya pasaron, con un asiento vacío. Allí le habla
+  solo a él: a Daniel, «Ese asiento lo dejaste frío» y «La otra vez ibas más callado»; a David, «Ese era tu sitio. Vino otro» y «Silbaba. Preguntó si faltaba mucho». El otro le pega hasta que suelta.
+- Lleva dos monedas en los ojos y la marca del sombrero. Al final, David dice que deliraba; Urraca, que no.
+- **Cierre:** la página es un trozo de vela. Nuño y Bermudo se sientan y se duermen a la vez: otro empate.
 
 ---

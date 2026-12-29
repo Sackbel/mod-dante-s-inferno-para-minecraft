@@ -1,0 +1,28 @@
+# Nivel 15: la última pelea, de cerca: en la borda, y el mástil que le cae encima. En una pelea «mira» no gira: el giro va en /sala.
+1: /nivel 15
+espera 120
+1: /inmunes
+2: /inmunes
+1: /salta 40
+1: /pelea quilla
+espera 260
+1: /salta 0
+espera 70
+1: /sala quilla 11 -7 -52
+2: /sala quilla -14 4 -90
+espera 25
+foto q1
+1: /sala quilla 16 5 -100
+espera 25
+foto q2
+1: /bajar
+espera 150
+1: /sala quilla 6 -6 -60
+2: /sala quilla 7 10 -115
+espera 50
+foto q3
+1: /derriba mastil_uno
+espera 24
+foto q4
+espera 30
+foto q5

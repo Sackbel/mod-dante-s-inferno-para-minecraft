@@ -47,6 +47,7 @@ final class JefesQuinto {
     static void apuntar() {
         Ganchos.accion("viejos", Tablas::new);
         Ganchos.accion("manojo", Oleaje::new);
+        Ganchos.accion("barquero", BarqueroQuinto::new);
     }
 
     private static double lejos(Entity e, Vec3 p) { return e.position().subtract(p).horizontalDistance(); }

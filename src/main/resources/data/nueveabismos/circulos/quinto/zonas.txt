@@ -333,6 +333,13 @@ zona quilla segundas
     oleada dura ancla atizador*2 furioso*13
   llegar quilla 0 -23 5
     pista quinto.varadero
-  llegar quilla 0 10 6
+  punto quilla 0 -23 0
+  llegar quilla 0 -14 6
     pista quinto.quilla
-  salida quilla 0 16
+  punto quilla 0 -14 0
+  pelea quilla
+    java barquero
+    java avisa 240 grito.9.urraca grito.10.barquero grito.11.urraca
+    oleada barquero@0,8
+  cita quinto.cierre quilla 0 0
+  salida quilla 0 8

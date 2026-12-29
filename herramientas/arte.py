@@ -516,6 +516,8 @@ es['entity.nueveabismos.coloso']='El Coloso de Monedas'; en['entity.nueveabismos
 # --- 0.44.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.viejos':'Los Viejos del Banco','entity.nueveabismos.manojo':'La Marea de Manos'})
 en.update({'entity.nueveabismos.viejos':'The Old Men of the Bench','entity.nueveabismos.manojo':'The Tide of Hands'})
+# --- 0.46.0 ----------------------------------------------------------------------------------
+es['entity.nueveabismos.barquero']='El Barquero Hundido'; en['entity.nueveabismos.barquero']='The Sunken Ferryman'
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):

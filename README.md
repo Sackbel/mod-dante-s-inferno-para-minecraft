@@ -7,11 +7,11 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.45.0 (fase 9, quinto círculo: escenas y conversaciones)
+## Contenido de la versión 0.46.0 (fase 9, quinto círculo: jefe)
 
-- **Las escenas del quinto círculo,** con decisiones nuevas que se recuerdan, y conversaciones por el camino y en las peleas que cambian según lo elegido antes.
-- **Una parte en la que cada uno elige cómo contesta,** y otra en la que cada pantalla cuenta algo distinto a la vez.
-- Todavía sin jefe en este círculo: llega en la próxima versión.
+- **El jefe del quinto círculo,** con aspecto, animaciones y ataques propios, tres fases que cambian las reglas y no solo el daño, entrada, final con escena de botones y cierre del círculo.
+- **No se gana por separado:** cada hermano tiene su parte en cada fase, y casi siempre están en sitios distintos.
+- Con esto, el quinto círculo está entero.
 
 ## Controles
 
@@ -63,7 +63,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.45.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.46.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

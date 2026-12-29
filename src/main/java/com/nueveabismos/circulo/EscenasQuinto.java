@@ -63,6 +63,7 @@ final class EscenasQuinto {
 
     static void apuntar() {
         Ganchos.escena("quinto.llegada", EscenasQuinto::llegada);
+        Ganchos.escena(CierreQuinto.ID, c -> new CierreQuinto(c).escena());
         Ganchos.escena(PEAJE, EscenasQuinto::peaje);
         Ganchos.escena("quinto.casa", EscenasQuinto::casa);
         Ganchos.escena(APUESTA, EscenasQuinto::apuesta);

@@ -27,6 +27,7 @@ import org.joml.Vector3f;
 
 /**
  * Una columna que el Badajo echa abajo. Cae hacia donde dice el archivo y, donde no había suelo, lo deja: por eso «abierta» es tumbada.
+ * «encima»: cae sobre suelo firme y se queda en él, un bloque más alta.
  * Con argolla no basta el Badajo: mientras la base cede, Daniel tiene que tirar de ella.
  */
 final class Columna {
@@ -38,8 +39,10 @@ final class Columna {
     /** Cómo está de pie, el suelo que deja al caer y lo que había ahí antes. */
     final Map<Long, BlockState> pie = new LinkedHashMap<>(), tendida = new LinkedHashMap<>(), antes = new LinkedHashMap<>();
     private final Tema tema;
+    private final boolean encima;
 
-    Columna(Tema tema, int x, int y, int z, int giro, int alto, boolean conArgolla) {
+    Columna(Tema tema, int x, int y, int z, int giro, int alto, boolean conArgolla, boolean encima) {
+        this.encima = encima;
         this.tema = tema;
         this.alto = alto;
         base = new BlockPos(x, y + 1, z);
@@ -66,6 +69,13 @@ final class Columna {
         int y = base.getY() - 1;
         for (int k = 2; k <= alto + 1; k++) for (int a = -1; a <= 1; a++) {
             int x = base.getX() + dx * k + dz * a, z = base.getZ() + dz * k + dx * a;
+            if (encima) {
+                long p = BlockPos.asLong(x, y + 1, z);
+                if (Lienzo.alto(l.en(x, y, z)) != 1 || Lienzo.alto(l.en(p)) > 0) continue;
+                antes.put(p, l.en(p));
+                tendida.put(p, tema.en(Rol.PILAR, x, y + 1, z));
+                continue;
+            }
             if (Lienzo.alto(l.en(x, y, z)) > 0) continue;
             for (int h = 0; h <= 1; h++) {
                 long p = BlockPos.asLong(x, y - h, z);
@@ -115,7 +125,7 @@ final class Columna {
             }
             if (reloj == GOLPE) golpear(n);
             // encaja en el hueco, para que se ande a ras de suelo
-            if (reloj == GOLPE + 1 && !c.tendida.isEmpty()) girar(90, ASIENTA, -2.95F);
+            if (reloj == GOLPE + 1 && !c.tendida.isEmpty()) girar(90, ASIENTA, c.encima ? -1.95F : -2.95F);
             return reloj++ >= DURA;
         }
 

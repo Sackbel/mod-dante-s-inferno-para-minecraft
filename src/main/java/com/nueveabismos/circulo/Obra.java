@@ -507,15 +507,16 @@ public final class Obra {
                 }
                 apuntarPuerta(n, c);
             }
-            // columna nombre x z giro alto [argolla]
+            // columna nombre x z giro alto [argolla] [encima]
             case "columna" -> {
                 int[] p = sitio(s, n, 2);
                 int giro = n.numero(4, "giro"), alto = n.numero(5, "alto");
-                n.hasta(n.tiene("argolla") ? 7 : 6);
+                boolean encima = n.tiene("encima");
+                n.hasta(6 + (n.tiene("argolla") ? 1 : 0) + (encima ? 1 : 0));
                 if (giro != 0 && Math.abs(giro) != 90 && giro != 180) throw n.fallo("una columna cae hacia 0, 90, -90 o 180");
                 if (alto < 4 || alto > 24) throw n.fallo("una columna mide de 4 a 24");
                 Puerta c = new Puerta(n.palabra(1, "nombre"), Puerta.Tipo.COLUMNA, false);
-                c.columna = new Columna(s.tema, p[0], s.y, p[1], giro, alto, n.tiene("argolla"));
+                c.columna = new Columna(s.tema, p[0], s.y, p[1], giro, alto, n.tiene("argolla"), encima);
                 c.celdas.addAll(c.columna.pie.keySet());
                 for (int k = 0; k <= alto + 1; k += 2) ocupado.add(new int[] {p[0] + c.columna.dx * k, s.y, p[1] + c.columna.dz * k, 2});
                 apuntarPuerta(n, c);

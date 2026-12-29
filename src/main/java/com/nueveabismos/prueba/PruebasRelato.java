@@ -43,7 +43,7 @@ public final class PruebasRelato {
             SEGUNDO = Circulos.BASE + 2, CAPILLA = 1, GALERIA = 2, APOSENTOS = 4, ESCALERA = 5, OJO = 7,
             TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9, LOMO = 11,
             CUARTO = Circulos.BASE + 4, ADUANA = 0, MERCADO = 1, MINAS = 3, EMPENOS = 6, ACUEDUCTO = 7, PASARELA = 9, BOVEDA = 10, TESORO = 11,
-            QUINTO = Circulos.BASE + 5, ORILLA = 0, FONDO = 3, BANCO = 6, BRAZO = 7, PARTIDOS = 8;
+            QUINTO = Circulos.BASE + 5, ORILLA = 0, FONDO = 3, BANCO = 6, BRAZO = 7, PARTIDOS = 8, QUILLA = 12;
 
     private PruebasRelato() {}
 
@@ -1200,4 +1200,128 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato24") public static void tras24(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato25") public static void antes25(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato25") public static void tras25(ServerLevel n) { limpiar(n); }
+
+    private static void hastaRendirAlBarquero(Juego j) {
+        j.p.anotar(Map.of(), 0, "quinto.barquero");
+        rendir(j, "quilla", com.nueveabismos.entidad.Barquero.class, "quinto.barquero.fin");
+    }
+
+    @GameTest(template = "vacio", batch = "relato26", timeoutTicks = 1600)
+    public static void elFinalDelQuintoEchaBienLasCuentas(GameTestHelper prueba) {
+        jugar(prueba, QUINTO, QUILLA, primero -> {
+            String[] gil = {"pagar", "quitar", Paso.DESACUERDO}, ines = {"ines", "nueve", Paso.DESACUERDO}, apuesta = {"primero", "segundo", "ninguno"}, calma = {"dos", "uno", "ninguno"};
+            int[] suma = {53, 58, 52};
+            for (int k = 0; k < 3; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, QUINTO, QUILLA);
+                j.p.anotar(Map.of("cuarto.gil", gil[k], "tercero.ines", ines[k], "segundo.mencia", k == 2 ? "baile" : "verdad", "quinto.apuesta", apuesta[k], "quinto.calma", calma[k], "quinto.peaje", k == 0 ? "preguntar" : "dejarlo",
+                        "quinto.caballero/campanero", k == 2 ? Paso.CALLAR : Paso.CONTAR, "quinto.sitio/sepulturero", k == 0 ? Paso.CONFESAR : Paso.CALLAR), 0, null);
+                for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("quilla")); i++) j.a.tick();
+                for (int i = 0; i < 500 && !Escenas.activa(); i++) {
+                    j.daniel.moveTo(j.c.en("quilla", -1, 0, -14));
+                    j.david.moveTo(j.c.en("quilla", 1, 0, -14));
+                    for (EnemigoAbismo e : j.c.enemigos()) if (e.surgiendo()) e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    j.c.tick();
+                }
+                prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("quinto.barquero"), "se presenta");
+                j.a.salta = false;
+                boolean botones = false;
+                while (Escenas.activa()) {
+                    botones |= Escenas.marcha().cuadro(Hermano.CAMPANERO).vista().toString().contains("sombrero.10.barquero");
+                    j.a.tick();
+                }
+                prueba.assertTrue(botones == (k == 0), "lo de los botones, solo si Daniel preguntó");
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertFalse(e.isNoAi(), "y al acabar, pelea");
+                EnemigoAbismo jefe = enemigosVivos(j).stream().filter(e -> e instanceof com.nueveabismos.entidad.Barquero).findFirst().orElseThrow();
+                double centro = j.c.en("quilla", 0, 0, 0).x;
+                for (int i = 0; i < 200 && (Math.abs(jefe.getX() - centro) < 20 || jefe.oculto()); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) x.setHealth(x.getMaxHealth());
+                    jefe.tick();
+                    j.c.tick();
+                }
+                prueba.assertTrue(Math.abs(jefe.getX() - centro) > 20, "y se va a la borda, que es donde empieza: " + jefe.position().subtract(j.c.en("quilla", 0, 0, 0)));
+                j.a.salta = true;
+                hastaRendirAlBarquero(j);
+                for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+                prueba.assertFalse(Escenas.activa(), "se acaba");
+                for (int i = 0; i < 60; i++) if (!Escenas.activa()) j.a.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.fail("no queda nadie de la pelea: " + e);
+                if (!Escenas.activa()) j.hasta("quinto.cierre");
+                prueba.assertValueEqual(Escenas.marcha().escena.id(), "quinto.cierre", "y después, el cierre");
+                j.a.salta = false;
+                int t = 0;
+                String dicho = "";
+                while (Escenas.activa()) {
+                    String v = Escenas.marcha().cuadro(Hermano.CAMPANERO).vista().toString();
+                    for (String q : new String[] {"n" + suma[k] + ".david", "5.daniel", "6.daniel", "7.daniel", "10.daniel", "12.david", "14.david", "16.daniel", "19.daniel", "22.david"}) if (v.contains("lona." + q) && !dicho.contains(" " + q)) dicho += " " + q;
+                    j.a.tick();
+                    t = Math.max(t, (int) j.vecinos().stream().filter(x -> x.postura() == Vecino.Postura.TUMBADO).count());
+                }
+                prueba.assertValueEqual(t, suma[k], "los que han vuelto con " + gil[k] + " y " + ines[k]);
+                prueba.assertValueEqual(dicho, " n" + suma[k] + ".david" + new String[] {" 5.daniel 10.daniel 16.daniel", " 6.daniel 12.david 19.daniel", " 7.daniel 14.david 22.david"}[k], "y lo que se dicen depende de lo que han hecho");
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "quilla") == 0, "y no queda ninguno: " + objetos(j, "quilla"));
+            }
+        });
+    }
+
+    private static int enSuHombro(Juego j) {
+        int n = 0;
+        Vec3 o = j.c.en("quilla", 0, 0, 28);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(o.add(-6, 3, -5)), BlockPos.containing(o.add(6, 12, 3)))) if (j.prueba.getLevel().getBlockState(p).is(net.minecraft.world.level.block.Blocks.BARRIER)) n++;
+        return n;
+    }
+
+    @GameTest(template = "vacio", batch = "relato27", timeoutTicks = 1600)
+    public static void cortarOFallarElFinalDelQuintoNoDejaNada(GameTestHelper prueba) {
+        jugar(prueba, QUINTO, QUILLA, j -> {
+            var luz = j.c.ambiente();
+            for (int paso : new int[] {1, 3, 5, 8, 9, 11, 13}) {
+                hastaRendirAlBarquero(j);
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                for (int i = 0; i < 6; i++) acertar(j, 1);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.c.ambiente() == luz && objetos(j, "quilla") == 0 && enSuHombro(j) == 0, "nada al cortar en " + paso + ": " + objetos(j, "quilla") + " " + enSuHombro(j));
+            }
+            for (int fallo = 1; fallo <= 6; fallo++) {
+                if (!j.c.peleando()) hastaRendirAlBarquero(j);
+                else rendir(j, "quilla", com.nueveabismos.entidad.Barquero.class, "quinto.barquero.fin");
+                // los de antes, bien; este, no
+                for (int i = 0, bien = 1, n = -1; Escenas.activa(); i++) {
+                    boolean pide = !Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() || !Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty();
+                    if (pide && Escenas.marcha().numero() != n) {
+                        n = Escenas.marcha().numero();
+                        if (bien++ >= (fallo == 1 ? 1 : 2)) break;
+                    }
+                    acertar(j, i);
+                }
+                for (int i = 0; i < 400 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertFalse(e.isNoAi(), "y vuelve a pelear");
+                prueba.assertTrue(j.c.peleando() && enSuHombro(j) == 0 && objetos(j, "quilla") == 0, "no se da por ganada, y no queda nada montado: " + objetos(j, "quilla"));
+                double suelo = j.c.en("quilla", 0, 0, 0).y;
+                for (ServerPlayer x : List.of(j.daniel, j.david)) prueba.assertTrue(x.getY() < suelo + 2, "con los dos en cubierta: " + (x.getY() - suelo));
+            }
+            rendir(j, "quilla", com.nueveabismos.entidad.Barquero.class, "quinto.barquero.fin");
+            for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+            j.hasta("quinto.cierre");
+            j.a.salta = false;
+            for (int i = 0; i < 200; i++) j.a.tick();
+            Escenas.cortar();
+            j.c.reiniciarZona();
+            prueba.assertTrue(j.vecinos().isEmpty() && j.c.ambiente() == luz, "ni del cierre");
+        });
+    }
+
+    @BeforeBatch(batch = "relato26") public static void antes26(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato26") public static void tras26(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato27") public static void antes27(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato27") public static void tras27(ServerLevel n) { limpiar(n); }
 }

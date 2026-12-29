@@ -115,7 +115,7 @@ tema casco
   hondo dark_oak_wood*3 stripped_dark_oak_wood
   muro dark_oak_planks
   pilar stripped_dark_oak_log
-  remate dark_oak_slab
+  remate stripped_dark_oak_wood
   techo dark_oak_planks
   luz lantern
   escalon dark_oak_slab
