@@ -65,6 +65,7 @@ final class EscenasSexto {
         Ganchos.escena(LUZ, EscenasSexto::medio);
         Ganchos.escena(REZO, EscenasSexto::rezo);
         Confesionario.apuntar();
+        Ganchos.escena(CierreSexto.ID, c -> new CierreSexto(c).escena());
     }
 
     // --- Ayudas ----------------------------------------------------------------------------------------------

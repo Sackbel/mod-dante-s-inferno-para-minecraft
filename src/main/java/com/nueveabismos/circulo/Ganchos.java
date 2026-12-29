@@ -27,6 +27,8 @@ public final class Ganchos {
         default void campana(Circulo c, net.minecraft.core.BlockPos p) {}
         /** La Segadora tira de una palanca mientras dura. */
         default void palanca(Circulo c, net.minecraft.core.BlockPos p) {}
+        /** Una flecha de ceniza se clava en algo mientras dura. */
+        default void flecha(Circulo c, net.minecraft.core.BlockPos p) {}
         /** El Badajo golpea fuerte algo agrietado mientras dura. */
         default void mazazo(Circulo c, net.minecraft.core.BlockPos p) {}
         /** La palanca de la que hay que tirar ahora, o null. Lo usan las pruebas. */
@@ -41,6 +43,8 @@ public final class Ganchos {
         default String aviso(Circulo c, Hermano h) { return null; }
         /** Si se los lleva a otra parte, dónde los deja; se dice en el archivo con «sala x z» al final. */
         default boolean lleva() { return false; }
+        /** Ella misma o, si son varias juntas, la que sea de esa clase. Lo usan las pruebas. */
+        default <A extends Accion> A busca(Class<A> cual) { return cual.isInstance(this) ? cual.cast(this) : null; }
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
         default void acabar(Circulo c) {}
     }

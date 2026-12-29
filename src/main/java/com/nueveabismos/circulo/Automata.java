@@ -47,6 +47,13 @@ public final class Automata {
     public static BlockPos argolla(Circulo c, String cual) { return c.obra().puertas.get(cual).columna.argolla; }
     public static int cedeElMastil(Circulo c) { return c.palancaDeJava(Hermano.SEPULTURERO) == null ? 0 : c.palancaQueda(); }
 
+    /** En la última pelea del sexto: qué brasero toca, dónde está cada uno, adónde hay que llevar el ánima, por dónde va, y a quién ha maldecido. */
+    public static int brasero(Circulo c) { return c.mecanica(PapaSexto.class).elegido(); }
+    public static BlockPos brasero(Circulo c, int i) { return c.obra().braseros.get(PapaSexto.BRASEROS[i]); }
+    public static Vec3 alPie(Circulo c, int i) { return PapaSexto.pie(c, i); }
+    public static Vec3 anima(Circulo c) { return c.mecanica(PapaSexto.class).anima(); }
+    public static Hermano maldito(Circulo c) { return c.mecanica(PapaSexto.class).maldito(); }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 

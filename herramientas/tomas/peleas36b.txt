@@ -1,0 +1,29 @@
+# Los gestos del de la última pelea del nivel 16, en el nivel de prueba.
+1: /nivel 0
+espera 100
+1: /inmunes
+2: /inmunes
+mira 26 -20
+espera 10
+1: /gesto papa nada
+2: /gesto papa conjurar
+espera 24
+foto g1
+1: /gesto papa ataque
+2: /gesto papa ataque_doble
+espera 24
+foto g2
+1: /gesto papa ataque_imparable
+2: /gesto papa ataque_largo
+espera 21
+foto g3
+espera 14
+foto g4
+1: /gesto papa disputar
+2: /gesto papa cambiar
+espera 28
+foto g5
+1: /gesto papa aturdido
+2: /gesto papa escribir
+espera 9
+foto g6

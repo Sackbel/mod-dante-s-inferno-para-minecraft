@@ -31,6 +31,7 @@ import com.nueveabismos.entidad.Voz;
 import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Barquero;
+import com.nueveabismos.entidad.Papa;
 import com.nueveabismos.entidad.Coloso;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.Garganta;
@@ -244,6 +245,10 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Barquero>> BARQUERO =
             ENTIDADES.register("barquero", () -> EntityType.Builder.of(Barquero::new, MobCategory.MONSTER)
                     .sized(5, 7).eyeHeight(6).clientTrackingRange(10).updateInterval(1).build("barquero"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Papa>> PAPA =
+            ENTIDADES.register("papa", () -> EntityType.Builder.of(Papa::new, MobCategory.MONSTER)
+                    .sized(2.2F, 5.2F).eyeHeight(4.5F).clientTrackingRange(10).fireImmune().build("papa"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Juez>> JUEZ =
             ENTIDADES.register("juez", () -> EntityType.Builder.of(Juez::new, MobCategory.MONSTER)
@@ -574,7 +579,7 @@ public final class Registros {
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
                 || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == VOZ.get()
-                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get();
+                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -640,6 +645,7 @@ public final class Registros {
             e.put(GARGANTA.get(), Garganta.crearAtributos().build());
             e.put(COLOSO.get(), Coloso.crearAtributos().build());
             e.put(BARQUERO.get(), Barquero.crearAtributos().build());
+            e.put(PAPA.get(), Papa.crearAtributos().build());
             e.put(JUEZ.get(), Juez.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });

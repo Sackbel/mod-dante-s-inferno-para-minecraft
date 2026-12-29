@@ -53,7 +53,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.50.0) | Círculo 6: jefes menores | Opus |
 | Sí (0.51.0) | Círculo 6: escenas y conversaciones | Opus |
 | Sí (0.52.0) | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
-| | Círculo 6: jefe | Opus |
+| Sí (0.53.0) | Círculo 6: jefe | Opus |
 | | Añadir aquí las piezas del círculo 7, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
@@ -96,7 +96,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
 - Círculo 6 (nivel 16): diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/sexto/` (`tramo1` a `tramo8`, dieciséis zonas de archivo para las ocho del guion), `circulo/Sexto.java` y
   `Presbiterio.java` (adornos de la segunda mitad). Acaba en `altar_mayor` y lleva al 17, que no existe.
-- Peleas del 6: diecinueve, en `sexto/zonas.txt`; solo falta el jefe. Dónde van y qué queda libre: al final de `guion/circulo-6.md`.
+- El sexto círculo está entero: veinte peleas, en `sexto/zonas.txt`. Jefe: `circulo/PapaSexto`, `EscenasPapa` y `CierreSexto` (sus cuentas, al final de `guion/circulo-6.md`). El cierre siguiente parte de `CierreSexto.suma()` y
+  pide a los de antes `CierreCuarto` y `CierreQuinto.delQuinto()`; hará falta un `delSexto()`. En la plaza casi no caben más: calcular los sitios libres, a 2 bloques o más de los demás y a menos de 10.6 del pozo.
+- Guiones: `peleas36.txt`, `peleas36b.txt` (gestos, en `/nivel 0`: así no se cuela ninguna escena), `escenas36a.txt`, `escenas36b.txt` y `cierre36.txt`.
+- En un modelo nuevo, el cuarto dato de `hs` en `hermanos.html` es solo del boceto y el quinto (fijo) sí se exporta: contarlo al poner la postura del arma.
 - Jefes menores del 6 en `circulo/JefesSexto.java`, `Inquisidor` y `Voz`. Para que algo lo vea u oiga uno solo: `Paquetes.enviar(j, new Efecto(...))` y `playNotifySound` (`Coral.entonar`).
   Guiones: `peleas26.txt` (golpes), `peleas26b.txt` y `peleas26c.txt` (hasta el final) y `peleas26d.txt` y `peleas26e.txt` (reglas). `rematarEscena` ya sabe mantener un botón.
 - Escenas del 6 en `circulo/EscenasSexto.java`; decisiones, al final de `guion/circulo-6.md`. Guiones: `escenas16a.txt` a `e`.
@@ -187,6 +190,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   que lo que solo ve y oye uno no le llegue al otro, y cómo se ve a quien se queda atrapado en la segunda fase del primero (aquí solo lo cubren las pruebas).
 - Las escenas del sexto círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y las dos escenas con una pantalla distinta para cada uno, en dos PC de verdad.
 - La escena grande del sexto círculo: en dos PC de verdad, que no haya esperas largas, que dé tiempo a leer y a elegir, y si dura lo justo.
-- El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
+- El jefe del sexto círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que con retraso de red dé tiempo a hacer lo mismo a la vez (1,4 segundos de margen), que en la segunda
+  parte ninguno espere mucho al otro, que en la tercera los dos papeles sean igual de entretenidos y que las escenas de botones salgan bien en dos PC de verdad.
+- Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

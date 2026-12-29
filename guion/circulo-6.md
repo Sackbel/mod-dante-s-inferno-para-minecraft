@@ -148,4 +148,13 @@ prólogo.
 - Con `dos` se juntan los contratos (`lamina5`), firmados por NADIE a caballo de los dos papeles: **desde aquí los hermanos saben que Nadie es un nombre.** Con cualquier otra, no lo saben.
 - Con `dos` o `david`, tras `tocar difuntos` se dice `campanada.*`; si no, `toque.*`. En `sexto.luz`, si David sabe lo de la haba, entiende su fecha tachada. `sexto.rezo` no necesita variante.
 
+## El Papa de Ceniza y el cierre (hechos en la 0.53.0)
+
+- **Pelea** (`circulo/PapaSexto.java`): 1, prohíbe golpear, correr o cubrirse; quien peca solo se quema, y si pecan los dos a la vez (1,4 s de margen) se le atraganta. 2, es humo: David enciende el brasero que brilla y Daniel
+  lleva el ánima hasta él. 3, absuelve y maldice por turnos de 15 s: solo el maldito le hace daño, y el absuelto lo ampara si va pegado.
+- **Entrada:** dice lo mismo que Beltrán en el entierro de Urraca. Lleva «trece en la cabeza» (la página). Cambia con `sexto.verdad`. «Nadie os escuchaba» es literal.
+- **Final:** sus últimas palabras son «Id con Dios», y Daniel acaba la frase de Beltrán: «que se enfría la cena».
+- **Cierre** (`circulo/CierreSexto.java`, `sexto.cierre`): 13 almas si perdonaron a Beltrán; si no, 12, y él se queda de pie. La suma va de 59 a 74. Con `dejar` o `desacuerdo`, el cuervo no lo cuenta: en el 8 puede volver a entrar en la cuenta.
+- Lo que queda dicho: con `sexto.verdad` = `dos`, los dos buscan ya a Nadie por su nombre. Con `daniel` o `david`, el que habló le recuerda al otro que sigue callado.
+
 ---

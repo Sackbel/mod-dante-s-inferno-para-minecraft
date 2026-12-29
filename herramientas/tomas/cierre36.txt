@@ -1,0 +1,43 @@
+# Nivel 16: la escena que lo cierra.
+1: /nivel 16
+espera 120
+1: /solas
+1: /salta 60
+1: /pelea altar_mayor
+espera 60
+1: /salta 0
+1: /decide cuarto.gil pagar
+1: /decide sexto.beltran perdonar
+1: /decide sexto.verdad dos
+1: /escena sexto.cierre
+espera 120
+foto c01
+espera 60
+foto c01b
+1: /salta 9
+espera 40
+1: /salta 0
+espera 60
+foto c02
+espera 60
+foto c03
+espera 60
+foto c04
+espera 60
+foto c05
+espera 60
+foto c06
+espera 60
+foto c07
+espera 60
+foto c08
+espera 60
+foto c09
+espera 60
+foto c10
+espera 60
+foto c11
+espera 60
+foto c12
+espera 60
+foto c13

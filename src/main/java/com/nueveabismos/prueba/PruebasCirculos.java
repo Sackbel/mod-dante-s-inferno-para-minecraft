@@ -36,6 +36,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Barquero;
+import com.nueveabismos.entidad.Papa;
 import com.nueveabismos.entidad.Coloso;
 import com.nueveabismos.entidad.Garganta;
 import com.nueveabismos.entidad.Juez;
@@ -299,12 +300,13 @@ public final class PruebasCirculos {
         p.anotar(java.util.Map.of(), 0, "tercero.gargantas");
         p.anotar(java.util.Map.of(), 0, "cuarto.coloso");
         p.anotar(java.util.Map.of(), 0, "quinto.barquero");
+        p.anotar(java.util.Map.of(), 0, "sexto.papa");
         Circulo c = circulo(prueba, Circulos.BASE + cual, id, p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla", "tribunal").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla", "tribunal", "altar_mayor").contains(sala) ? 0 : 1), "y hay con quién");
         // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
         for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
@@ -3987,4 +3989,216 @@ public final class PruebasCirculos {
             prueba.assertTrue(!c.peleando() && todas.stream().noneMatch(Voz::isAlive), "y caen juntos");
         });
     }
+
+    // --- El jefe del sexto ------------------------------------------------------------------------------
+
+    private static final int ALTAR = 15;
+    private static Papa papa(Circulo c) { return c.enemigos().stream().filter(e -> e instanceof Papa).map(e -> (Papa) e).findFirst().orElseThrow(); }
+    private static void pide(ServerPlayer j, com.nueveabismos.combate.Paquetes.Tipo t) { Combate.recibir(j, new com.nueveabismos.combate.Paquetes.Accion(t, 0, 0)); }
+
+    private static void aFase(GameTestHelper prueba, Circulo c, Papa p, int fase, ServerPlayer el, ServerPlayer otro) {
+        while (p.fase() < fase) {
+            p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            p.setHealth(1);
+            c.tick();
+            hasta(c, 80, el, otro, () -> {}, () -> p.accion() != EnemigoAbismo.Accion.CAMBIAR);
+        }
+        prueba.assertValueEqual(p.fase(), fase, "cambia de fase");
+    }
+
+    @GameTest(template = "vacio", batch = "circulo110", timeoutTicks = 900)
+    public static void loProhibidoSoloSeRompePecandoLosDosALaVez(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 6, "sexto", ALTAR, "altar_mayor", el, otro);
+            levantar(c);
+            Papa p = papa(c);
+            empuna(el, Arma.SEGADORA);
+            empuna(otro, Arma.BADAJO);
+            // sin que pegue: aquí se mira lo que hace la prohibición
+            Runnable cerca = () -> {
+                if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                en(el, p.position().add(-4, 0, -3));
+                en(otro, p.position().add(4, 0, -3));
+            };
+            java.util.function.BiConsumer<ServerPlayer, Integer> peca = (j, que) -> {
+                if (que == 0) pide(j, com.nueveabismos.combate.Paquetes.Tipo.LIGERO);
+                else if (que == 1) j.setSprinting(true);
+                else pide(j, com.nueveabismos.combate.Paquetes.Tipo.BLOQUEO_INICIO);
+            };
+            Runnable quietos = () -> { for (ServerPlayer j : List.of(el, otro)) { pide(j, com.nueveabismos.combate.Paquetes.Tipo.BLOQUEO_FIN); Combate.detener(j); j.setSprinting(false); } };
+            for (int que = 0; que < 3; que++) {
+                prueba.assertTrue(hasta(c, 700, el, otro, cerca, () -> p.cubierto(el)), "prohíbe algo, la " + que);
+                hasta(c, 20, el, otro, cerca, () -> false);
+                prueba.assertTrue(herir(p, el, 20) < 7, "y mientras vale, se cubre");
+                Vec3 o = p.position();
+                // uno solo: se quema y no muere
+                peca.accept(el, que);
+                boolean dolio = false;
+                for (int i = 0; i < 40 && !dolio; i++) {
+                    cerca.run();
+                    el.setHealth(3);
+                    avanzar(c, 1);
+                    dolio = el.getHealth() < 3;
+                }
+                prueba.assertTrue(dolio && !Caidos.caido(el) && p.cubierto(el), "pecar solo quema, y no sirve, la " + que + ": " + el.getHealth());
+                quietos.run();
+                hasta(c, 36, el, otro, cerca, () -> false);
+                // fuera de su círculo no vale
+                peca.accept(el, que);
+                peca.accept(otro, que);
+                hasta(c, 6, el, otro, () -> { en(el, o.add(-12, 0, -3)); en(otro, o.add(12, 0, -3)); }, () -> false);
+                prueba.assertTrue(p.cubierto(el), "ni fuera del círculo, la " + que);
+                quietos.run();
+                hasta(c, 34, el, otro, cerca, () -> false);
+                // con el retraso que haya entre los dos
+                peca.accept(el, que);
+                hasta(c, 18, el, otro, cerca, () -> false);
+                peca.accept(otro, que);
+                prueba.assertTrue(hasta(c, 4, el, otro, cerca, p::abierto), "los dos a la vez, sí, la " + que);
+                prueba.assertTrue(!p.cubierto(el) && herir(p, el, 20) >= 19 && el.getHealth() == el.getMaxHealth(), "y nadie se quema");
+                quietos.run();
+            }
+            // a la que nadie desobedece, sale ganando
+            prueba.assertTrue(hasta(c, 700, el, otro, cerca, () -> p.cubierto(el)), "vuelve a prohibir");
+            float vida = p.getHealth();
+            boolean dolio = false;
+            for (int i = 0; i < 300 && !dolio; i++) {
+                cerca.run();
+                otro.setHealth(4);
+                enPie(el);
+                avanzar(c, 1);
+                dolio = otro.getHealth() < 4;
+            }
+            prueba.assertTrue(dolio && !Caidos.caido(otro) && p.getHealth() > vida && !p.cubierto(el), "obedecer también cuesta: " + otro.getHealth());
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo111", timeoutTicks = 900)
+    public static void elHumoSoloTieneCuerpoConLumbreYUnAnima(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 6, "sexto", ALTAR, "altar_mayor", el, otro);
+            levantar(c);
+            Papa p = papa(c);
+            empuna(el, Arma.FAROL);
+            empuna(otro, Arma.ARCO);
+            Runnable solos = () -> { for (EnemigoAbismo e : List.copyOf(c.enemigos())) if (e != p) e.discard(); };
+            aFase(prueba, c, p, 2, el, otro);
+            Vec3 lejos = c.en("altar_mayor", 0, 0, -26);
+            Runnable aparte = () -> { solos.run(); en(el, lejos); en(otro, lejos); };
+            prueba.assertTrue(hasta(c, 60, el, otro, aparte, p::oculto), "se deshace");
+            prueba.assertTrue(herir(p, el, 50) == 0, "y al humo no se le hiere");
+            hasta(c, 3, el, otro, aparte, () -> false);
+            for (int vez = 0; vez < 5; vez++) {
+                int i = Automata.brasero(c), mal = (i + 1) % 4;
+                BlockPos b = Automata.brasero(c, i), otroB = Automata.brasero(c, mal);
+                java.util.function.Predicate<BlockPos> arde = q -> c.mundo().getBlockState(q.offset(c.origen())).getValue(com.nueveabismos.juego.Brasero.ENCENDIDO);
+                c.flecha(otroB);
+                prueba.assertFalse(arde.test(otroB), "ese no era");
+                c.flecha(b);
+                prueba.assertTrue(arde.test(b), "se enciende el que brilla");
+                if (vez == 0) {
+                    prueba.assertTrue(hasta(c, 600, el, otro, aparte, () -> !arde.test(b)), "y al rato se apaga");
+                    prueba.assertTrue(p.deshecho(), "sin ánima no hay cuerpo");
+                    // el humo, encima de ella, la espanta
+                    Vec3 casa = Automata.anima(c);
+                    en(el, casa.add(4, 0, 0));
+                    p.setPos(lejos);
+                    for (int k = 0; k < 30; k++) { solos.run(); enPie(el, otro); en(otro, lejos); avanzar(c, 1); }
+                    prueba.assertTrue(Automata.anima(c).distanceTo(casa) > 1, "sigue al Farol: " + Automata.anima(c).distanceTo(casa));
+                    p.setPos(Automata.anima(c));
+                    avanzar(c, 1);
+                    prueba.assertTrue(Automata.anima(c).distanceTo(casa) < 0.5, "y si la alcanza el humo, vuelve a empezar");
+                    c.flecha(b);
+                }
+                float vida = p.getHealth();
+                Vec3 meta = Automata.alPie(c, i);
+                Vec3[] va = {Automata.anima(c)};
+                p.setPos(lejos);
+                prueba.assertTrue(hasta(c, 400, el, otro, () -> {
+                    solos.run();
+                    en(otro, lejos);
+                    Vec3 v = meta.subtract(va[0]);
+                    if (v.length() > 0.3) va[0] = va[0].add(v.normalize().scale(Math.min(v.length(), 0.18)));
+                    en(el, va[0]);
+                }, () -> !p.deshecho()), "con las dos cosas, vuelve a tener cuerpo, la " + vez + ": " + Automata.anima(c).subtract(meta));
+                prueba.assertTrue(p.getHealth() < vida && !arde.test(b) && p.abierto(), "y le cuesta");
+                hasta(c, 30, el, otro, aparte, () -> !p.surgiendo());
+                prueba.assertTrue(herir(p, el, 20) >= 19, "y se le puede herir");
+                hasta(c, 1200, el, otro, () -> { aparte.run(); if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA); }, p::oculto);
+                prueba.assertTrue(p.oculto(), "hasta que se deshace otra vez");
+            }
+            // ahoga, pero no mata
+            for (int i = 0; i < 45; i++) {
+                solos.run();
+                el.setHealth(3);
+                en(otro, lejos);
+                en(el, p.position());
+                avanzar(c, 1);
+            }
+            prueba.assertTrue(!Caidos.caido(el) && el.getHealth() <= 3, "el humo no mata: " + el.getHealth());
+            aFase(prueba, c, p, 3, el, otro);
+            prueba.assertTrue(!p.deshecho() && figuras(c, "altar_mayor") == 0, "y al pasar de fase no queda ánima: " + figuras(c, "altar_mayor"));
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo112", timeoutTicks = 900)
+    public static void elAbsueltoAmparaAlMalditoYElMalditoLoHiere(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            List<ServerPlayer> todos = new java.util.ArrayList<>(List.of(el, otro));
+            Circulo c = enPelea(prueba, 6, "sexto", ALTAR, "altar_mayor", el, otro);
+            levantar(c);
+            Papa p = papa(c);
+            aFase(prueba, c, p, 3, el, otro);
+            Runnable lejos = () -> {
+                if (p.accion() != EnemigoAbismo.Accion.NINGUNA) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                en(el, c.en("altar_mayor", -10, 0, -20));
+                en(otro, c.en("altar_mayor", 10, 0, -20));
+            };
+            Hermano[] orden = {Hermano.SEPULTURERO, Hermano.CAMPANERO, Hermano.SEPULTURERO};
+            for (Hermano h : orden) {
+                ServerPlayer malo = h == Hermano.SEPULTURERO ? el : otro, bueno = malo == el ? otro : el;
+                prueba.assertTrue(hasta(c, 340, el, otro, lejos, () -> Automata.maldito(c) == h), "le toca a " + h);
+                lejos.run();
+                prueba.assertTrue(p.pena(malo) == 2 && p.pena(bueno) == 0, "a uno el doble y a otro nada");
+                prueba.assertTrue(p.cubierto(bueno) && !p.cubierto(malo) && herir(p, bueno, 20) < 10 && herir(p, malo, 20) >= 19, "y solo el maldito le hace daño");
+                bueno.setHealth(bueno.getMaxHealth());
+                bueno.invulnerableTime = 0;
+                p.castigar(bueno, 8);
+                prueba.assertTrue(bueno.getHealth() == bueno.getMaxHealth(), "al absuelto no le duele");
+                malo.setHealth(malo.getMaxHealth());
+                malo.invulnerableTime = 0;
+                p.castigar(malo, 14);
+                prueba.assertTrue(malo.getHealth() > 0 && !Caidos.caido(malo), "ni entero cae el maldito de un golpe: " + malo.getHealth());
+                en(bueno, malo.position().add(2, 0, 0));
+                prueba.assertTrue(p.pena(malo) == Papa.AMPARADO, "con su hermano al lado, la mitad");
+            }
+            // con uno en el suelo no juzga a nadie
+            el.invulnerableTime = 0;
+            el.hurt(el.damageSources().generic(), 1000);
+            prueba.assertTrue(Caidos.caido(el), "cae uno");
+            avanzar(c, 2);
+            prueba.assertTrue(p.pena(otro) == 1 && !p.cubierto(otro), "si cae uno, el otro puede defenderse");
+            Caidos.ponerEnPie(el);
+            enPie(el, otro);
+            hasta(c, 60, el, otro, lejos, () -> Automata.maldito(c) != null);
+            prueba.assertTrue(Automata.maldito(c) != null, "y al levantarse, sigue juzgando");
+            hasta(c, 60, el, otro, lejos, () -> p.accion() == EnemigoAbismo.Accion.NINGUNA);
+            p.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.RENDIDO && p.pena(el) == 1 && p.pena(otro) == 1, "se rinde: " + p.accion());
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && figuras(c, "altar_mayor") == 0, "al reiniciar no queda nada");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo110") public static void previo110(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo110") public static void posterior110(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo111") public static void previo111(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo111") public static void posterior111(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo112") public static void previo112(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo112") public static void posterior112(ServerLevel n) { limpiar(n); }
 }

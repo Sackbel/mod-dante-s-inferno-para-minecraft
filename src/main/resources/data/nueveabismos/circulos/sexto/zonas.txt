@@ -401,4 +401,10 @@ zona altar_mayor segundas
   titulo sexto.altar_mayor
   llegar altar_mayor 0 -8 6
     pista sexto.altar_mayor
+  punto altar_mayor 0 -8 0
+  pelea altar_mayor
+    java papa
+    java avisa 240 clamor.7.urraca clamor.8.papa clamor.9.urraca
+    oleada papa@0,8
+  cita sexto.cierre altar_mayor 0 0
   salida altar_mayor 0 2

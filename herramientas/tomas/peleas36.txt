@@ -1,0 +1,29 @@
+# Nivel 16: la última pelea: lo prohibido, el humo y el juicio.
+1: /nivel 16
+espera 120
+1: /inmunes
+2: /inmunes
+1: /salta 40
+1: /pelea altar_mayor
+espera 260
+1: /salta 0
+espera 40
+1: /sala altar_mayor 5 2 0
+2: /sala altar_mayor -5 1 0
+1: mira 40 -14
+2: mira -40 -14
+espera 62
+foto p1
+espera 60
+foto p2
+1: /bajar
+espera 110
+1: /sala altar_mayor 4 -14 0
+2: /sala altar_mayor -11 -2 0
+1: mira -140 -10
+2: mira 20 -6
+espera 40
+foto p3
+1: /bajar
+espera 130
+foto p4

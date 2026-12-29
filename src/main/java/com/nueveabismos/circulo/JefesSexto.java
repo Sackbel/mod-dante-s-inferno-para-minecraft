@@ -51,6 +51,7 @@ final class JefesSexto {
     static void apuntar() {
         Ganchos.accion("inquisidor", Interrogatorio::new);
         Ganchos.accion("voces", Coral::new);
+        Ganchos.accion("papa", PapaSexto::new);
     }
 
     private static double lejos(Entity e, Vec3 p) { return e.position().subtract(p).horizontalDistance(); }

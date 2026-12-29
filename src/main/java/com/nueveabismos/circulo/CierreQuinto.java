@@ -55,7 +55,7 @@ final class CierreQuinto {
     }
 
     /** Con los de las cuatro páginas anteriores. */
-    private int suma() { return VUELVEN + antes.suma(); }
+    int suma() { return VUELVEN + antes.suma(); }
 
     Escena escena() {
         List<Paso> l = new ArrayList<>();
@@ -154,6 +154,16 @@ final class CierreQuinto {
         banco.forEach(v -> v.postura(p));
         sonarles(m, p == Postura.SENTADO ? SoundEvents.WOOL_STEP : SoundEvents.WOOL_FALL, 1.2F, 0.6F);
     }
+
+    /** Los de esta página cuando ya ha pasado: aquí duermen todos. */
+    List<Vecino> delQuinto() {
+        List<Vecino> l = new ArrayList<>();
+        for (int i = 0; i < AHORA.length; i++) l.add(antes.vecino(i % 2 == 0 ? Quien.MUJER : Quien.HOMBRE, AHORA[i][0], AHORA[i][1], 180 + i * 37 % 50 - 25, Postura.TUMBADO));
+        for (int i = 0; i < 2; i++) l.add(antes.vecino(i == 0 ? Quien.VIEJO1 : Quien.VIEJO2, BANCO[i][0], BANCO[i][1], i == 0 ? 165 : 195, Postura.TUMBADO));
+        return l;
+    }
+
+    CierreCuarto antes() { return antes; }
 
     private static Predicate<Memoria> fue(String id, String... que) {
         return d -> {

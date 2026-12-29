@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.52.0
+
+- **La escena grande del sexto círculo,** que se juega entre los dos, cada uno en su pantalla. Lo que responda cada hermano cambia cómo acaba y se recuerda más adelante.
+- **Algunas conversaciones de después cambian** según lo que haya pasado en ella.
+- Todavía sin el jefe de este círculo: llega en la próxima versión.
+
 ## 0.51.0
 
 - **Las escenas del recorrido del sexto círculo,** con decisiones nuevas que se recuerdan, y conversaciones por el camino y en las peleas que cambian según lo elegido antes.

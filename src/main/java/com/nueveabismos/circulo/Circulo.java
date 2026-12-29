@@ -387,7 +387,7 @@ public final class Circulo extends Mapa {
         levantarCerca(zonaActual().punto);
     }
 
-    private void brasero(BlockPos p, boolean arde) {
+    void brasero(BlockPos p, boolean arde) {
         bloque(p.getX(), p.getY(), p.getZ(), Registros.BRASERO.get().defaultBlockState().setValue(Brasero.ENCENDIDO, arde));
     }
 
@@ -608,6 +608,7 @@ public final class Circulo extends Mapa {
 
     @Override
     public void flecha(BlockPos p) {
+        for (Hilo h : hilos()) if (h.accion != null) h.accion.flecha(this, p);
         for (Hilo h : hilos()) {
             Orden o = h.actual();
             if (o == null || o.tipo() != Orden.Tipo.PRENDER) continue;
@@ -830,6 +831,7 @@ public final class Circulo extends Mapa {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.pide(this);
     }
+    <A extends Ganchos.Accion> A mecanica(Class<A> cual) { return principal.accion == null ? null : principal.accion.busca(cual); }
     int palancaQueda() { return principal.accion == null ? 0 : principal.accion.queda(); }
     public BlockPos campanaDe(String nombre) { return obra.campanas.get(nombre); }
     /** Dónde está esa palanca, y si ya no se puede tirar de ella. */

@@ -1,0 +1,51 @@
+# Nivel 16: el final de la última pelea.
+1: /nivel 16
+espera 120
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /salta 40
+1: /pelea altar_mayor
+espera 260
+1: /salta 0
+espera 60
+1: /sala altar_mayor 0 6 0
+2: /sala altar_mayor 2 6 0
+1: /bajar
+espera 110
+1: /bajar
+espera 150
+1: /sala altar_mayor 0 6 0
+1: /bajar
+espera 60
+toma 14
+foto f01
+toma 14
+foto f02
+toma 14
+foto f03
+toma 14
+foto f04
+toma 14
+foto f05
+toma 14
+foto f06
+toma 14
+foto f07
+toma 14
+foto f08
+toma 14
+foto f09
+toma 14
+foto f10
+toma 14
+foto f11
+toma 14
+foto f12
+toma 14
+foto f13
+toma 14
+foto f14
+toma 14
+espera 60
+foto f15

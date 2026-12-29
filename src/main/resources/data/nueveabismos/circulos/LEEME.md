@@ -134,6 +134,8 @@ Bloques con `tipo`: `na:nicho`, `na:confesionario`, `na:tubo` (órgano) y `na:cr
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 Solo de pelea: `java culpa cada` (a un hermano le cae encima; si el otro se le arrima un par de segundos, tumba a los enemigos de alrededor, y si no, le duele; `circulo/Culpa.java`). `java filas`, sin datos, también vale dentro de una pelea en `ardientes`.
 Las dos peleas especiales, `java inquisidor` (en `tribunal`: pone y quita sus cuatro cirios, a 8 y 7 del centro) y `java voces` (en `coro`: cuatro `voz`, la primera es la de verdad), están en `circulo/JefesSexto.java`. Para verlas, `/pelea inquisidor` y `/pelea voces`.
+El jefe, `java papa` (`circulo/PapaSexto.java`): en la sala `altar_mayor`, con sus cuatro braseros `ascua_*` (los enciende y apaga él: no usarlos en otra orden). Su entrada y su final suben a las gradas del adorno `retablo`.
+Para verlo: `/pelea altar_mayor`, `tomas/peleas36.txt`, `peleas36b.txt` (gestos), `escenas36a.txt` (entrada), `escenas36b.txt` (final) y `cierre36.txt`. Una acción de Java se entera de las flechas de ceniza con `Accion.flecha`, y las pruebas llegan a ella con `Circulo.mecanica(Clase)`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

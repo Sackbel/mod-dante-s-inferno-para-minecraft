@@ -1,0 +1,30 @@
+# Nivel 16: la entrada de la última pelea.
+1: /nivel 16
+espera 150
+1: /solas
+1: /pelea altar_mayor
+espera 110
+foto e01
+espera 60
+foto e02
+espera 26
+foto e03
+espera 26
+foto e04
+espera 26
+foto e05
+espera 60
+foto e06
+espera 60
+foto e07
+espera 60
+foto e08
+espera 60
+foto e09
+espera 60
+foto e10
+espera 60
+foto e11
+espera 60
+foto e12
+espera 60
