@@ -321,6 +321,7 @@ public final class Recorrido {
             // lo más alto a lo que se sube de un paso y, si no, a donde se caiga
             for (int k = (int) Math.floor(pies + ESCALON); k >= suelos.bajo(vx, vz); k--) {
                 double a = alto(vx, k, vz);
+                if (a == 0 && lienzo.honda(vx, k, vz)) break;
                 if (a == 0) continue;
                 double cima = k + a;
                 if (cima > pies + ESCALON) break;

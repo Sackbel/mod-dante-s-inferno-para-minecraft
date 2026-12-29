@@ -9,6 +9,8 @@ import com.nueveabismos.circulo.Acarreo;
 import com.nueveabismos.circulo.Avenida;
 import com.nueveabismos.circulo.Prensas;
 import com.nueveabismos.circulo.Tren;
+import com.nueveabismos.circulo.Embarque;
+import com.nueveabismos.circulo.Travesia;
 import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
 import com.nueveabismos.circulo.Puja;
@@ -2586,4 +2588,150 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo61") public static void posterior61(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo62") public static void previo62(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo62") public static void posterior62(ServerLevel n) { limpiar(n); }
+
+    // --- El quinto círculo -----------------------------------------------------------------------------
+
+    private static void remar(Circulo c, ServerPlayer... quienes) {
+        for (ServerPlayer j : quienes) {
+            var f = c.faena(Hermano.de(j));
+            if (f != null) f.alPulsar().accept(j);
+        }
+    }
+
+    @GameTest(template = "vacio", batch = "circulo90", timeoutTicks = 600)
+    public static void enLaBarcaSeRemaALaVezYFallarNoMata(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 1)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Travesia t = new Travesia();
+            t.empezar(c, List.of("barca", "remar", "escollo", "remar"));
+            t.tick(c, todos);
+            // uno solo, por mucho que reme, no avanza
+            for (int i = 0; i < 80; i++) { remar(c, el); t.tick(c, todos); }
+            prueba.assertValueEqual(t.juntas(), 0, "uno solo no la mueve");
+            // con el retraso de la red de por medio, vale; más tarde, no
+            for (int i = 0; i < Travesia.VENTANA + 4; i++) t.tick(c, todos);
+            remar(c, el);
+            for (int i = 0; i < Travesia.VENTANA + 4; i++) t.tick(c, todos);
+            remar(c, otro);
+            prueba.assertValueEqual(t.juntas(), 0, "a destiempo no cuenta");
+            for (int i = 0; i < Travesia.VENTANA + 4; i++) t.tick(c, todos);
+            for (int k = 1; k <= Travesia.PALADAS; k++) {
+                remar(c, el);
+                for (int i = 0; i < Travesia.VENTANA - 2; i++) t.tick(c, todos);
+                remar(c, otro);
+                prueba.assertValueEqual(t.juntas(), k, "las dos a la vez");
+                for (int i = 0; i < 10; i++) t.tick(c, todos);
+            }
+            for (int i = 0; t.lance() != Travesia.Lance.ESCOLLO && i < 60; i++) t.tick(c, todos);
+            // si nadie lo aparta, da, duele y abre una vía de agua
+            enPie(el, otro);
+            float sano = el.getHealth();
+            for (int i = 0; t.choques() == 0 && i < 600; i++) t.tick(c, todos);
+            prueba.assertTrue(t.choques() == 1 && el.getHealth() < sano && otro.getHealth() < sano, "el peñasco da");
+            prueba.assertTrue(t.lance() == Travesia.Lance.FUGA, "y entra agua");
+            for (int i = 0; i < 3000; i++) t.tick(c, todos);
+            prueba.assertTrue(el.isAlive() && el.getHealth() >= 3.9F && otro.getHealth() >= 3.9F, "por mucho que tarden: " + el.getHealth());
+            boolean fin = false;
+            for (int i = 0; !fin && i < 900; i++) { remar(c, el, otro); fin = t.tick(c, todos); }
+            prueba.assertTrue(fin && t.choques() == 1, "se tapa y se sigue");
+            t.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "sin nada pendiente");
+            c.reiniciarZona();
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo91", timeoutTicks = 600)
+    public static void elPenascoLoApartanEntreLosDosYSeTurnan(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 1)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Travesia t = new Travesia();
+            t.empezar(c, List.of("barca", "escollo", "escollo"));
+            float sano = el.getHealth();
+            com.nueveabismos.escena.Paso.Boton primero = null;
+            for (int i = 0; c.faena(Hermano.SEPULTURERO) == null && i < 400; i++) t.tick(c, todos);
+            primero = c.faena(Hermano.SEPULTURERO).boton();
+            prueba.assertTrue(primero != c.faena(Hermano.CAMPANERO).boton(), "cada uno, lo suyo");
+            for (int k = 0; k < Travesia.GOLPES; k++) remar(c, el);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && t.lance() == Travesia.Lance.ESCOLLO, "falta el hermano");
+            for (int k = 0; k < Travesia.GOLPES; k++) remar(c, otro);
+            t.tick(c, todos);
+            for (int i = 0; c.faena(Hermano.SEPULTURERO) == null && i < 400; i++) t.tick(c, todos);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO).boton() != primero, "y la próxima vez, al revés");
+            for (int k = 0; k < Travesia.GOLPES; k++) remar(c, el, otro);
+            boolean fin = false;
+            for (int i = 0; !fin && i < 100; i++) fin = t.tick(c, todos);
+            prueba.assertTrue(fin && t.choques() == 0 && el.getHealth() == sano, "sin un rasguño");
+            t.acabar(c);
+            c.reiniciarZona();
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo92", timeoutTicks = 600)
+    public static void loQuePasaDeLargoSeRecogeYElAguaHondaDevuelve(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 1)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            var caja = new net.minecraft.world.phys.AABB(BlockPos.containing(c.en("barca", 0, 0, 0))).inflate(130, 20, 130);
+            java.util.function.IntSupplier cuantas = () -> prueba.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, caja, e -> !e.isRemoved()).size();
+            for (ServerPlayer j : todos) en(j, c.puntoDeControl(0));
+            int mas = 0;
+            for (int i = 0; i < 1200; i++) {
+                c.tick();
+                if (i % 100 == 0) mas = Math.max(mas, cuantas.getAsInt());
+            }
+            prueba.assertTrue(mas > 40 && mas <= 130, "pasan cosas, y no se amontonan: " + mas);
+            c.reiniciarZona();
+            prueba.assertValueEqual(cuantas.getAsInt(), 0, "al reiniciar no queda ninguna");
+            // por la borda se vuelve; en el charco del vado, no
+            en(el, c.en("barca", 12, -3, 0));
+            prueba.assertTrue(c.fuera(el), "quien cae al agua honda vuelve");
+            en(el, c.en("barca", 0, 0, -5));
+            prueba.assertFalse(c.fuera(el), "a bordo, no");
+            // al zarpar, cada uno sigue donde estaba
+            Embarque z = new Embarque();
+            z.empezar(c, List.of("amarrada", "barca", "0", "-5"));
+            en(el, c.en("amarrada", 3, 0, 2));
+            prueba.assertFalse(z.tick(c, todos), "falta uno");
+            en(otro, c.en("amarrada", -4, 0, -6));
+            boolean fin = false;
+            for (int i = 0; !fin && i < Embarque.NEGRO; i++) fin = z.tick(c, todos);
+            prueba.assertTrue(fin && el.position().distanceTo(c.en("barca", 3, 0, 2)) < 0.1 && otro.position().distanceTo(c.en("barca", -4, 0, -6)) < 0.1, "en el mismo sitio de la otra");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo93", timeoutTicks = 600)
+    public static void enElVadoAgarranYElHermanoSaca(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 0)), List.of(el, otro));
+            c.levantarCerca("vado");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Cienaga m = Travesia.manos();
+            m.empezar(c, List.of("vado", "0", "18"));
+            BlockPos charco = null;
+            for (int x = -8; x <= 8 && charco == null; x++) {
+                BlockPos p = lugar(c, "vado", x, -1, 0);
+                if (prueba.getLevel().getBlockState(p).is(Registros.AGUANEGRA.get())) charco = p;
+            }
+            prueba.assertTrue(charco != null, "hay charcos");
+            en(el, charco.getBottomCenter());
+            en(otro, c.en("vado", 0, 0, -18));
+            prueba.assertFalse(c.fuera(el), "ahí se hace pie");
+            for (int i = 0; i <= Cienaga.AGUANTA; i++) m.tick(c, todos);
+            prueba.assertTrue(m.preso(Hermano.SEPULTURERO), "lo agarran");
+            for (int i = 0; i < 3; i++) remar(c, otro);
+            prueba.assertFalse(m.preso(Hermano.SEPULTURERO), "y su hermano lo saca");
+            m.acabar(c);
+        });
+    }
+
+    @BeforeBatch(batch = "circulo90") public static void previo90(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo90") public static void posterior90(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo91") public static void previo91(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo91") public static void posterior91(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo92") public static void previo92(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo92") public static void posterior92(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo93") public static void previo93(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo93") public static void posterior93(ServerLevel n) { limpiar(n); }
 }

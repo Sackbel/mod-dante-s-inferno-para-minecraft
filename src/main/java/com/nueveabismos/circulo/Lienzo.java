@@ -34,6 +34,15 @@ final class Lienzo {
         return v.isEmpty() ? 0 : v.max(Direction.Axis.Y);
     }
 
+    /** Agua negra sin fondo que pisar: quien cae en ella se hunde, aunque muy abajo haya otra cosa. */
+    boolean honda(int x, int y, int z) {
+        if (!agua(en(x, y, z))) return false;
+        while (agua(en(x, y, z))) y--;
+        return alto(en(x, y, z)) == 0;
+    }
+
+    private static boolean agua(BlockState s) { return s.is(com.nueveabismos.Registros.AGUANEGRA.get()) || s.is(com.nueveabismos.Registros.CORRIENTE.get()); }
+
     /** Une vallas, muretes y cristaleras con lo que tienen al lado. */
     void unir() {
         LongArrayList sueltos = new LongArrayList();

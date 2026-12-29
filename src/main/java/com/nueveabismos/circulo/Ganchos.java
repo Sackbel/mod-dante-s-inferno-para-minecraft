@@ -43,9 +43,11 @@ public final class Ganchos {
 
     private Ganchos() {}
 
-    public static void escena(String nombre, Function<Circulo, Escena> e) { ESCENAS.put(nombre, e); }
-    public static void accion(String nombre, Supplier<Accion> a) { ACCIONES.put(nombre, a); }
-    public static void adorno(String nombre, Adorno a) { ADORNOS.put(nombre, a); }
+    public static void escena(String nombre, Function<Circulo, Escena> e) { nuevo(ESCENAS.put(nombre, e), nombre); }
+    public static void accion(String nombre, Supplier<Accion> a) { nuevo(ACCIONES.put(nombre, a), nombre); }
+    public static void adorno(String nombre, Adorno a) { nuevo(ADORNOS.put(nombre, a), nombre); }
+    /** Dos círculos con un nombre igual se pisarían sin que se notara. */
+    private static void nuevo(Object antes, String nombre) { if (antes != null) throw new IllegalStateException("ya hay otro «" + nombre + "»"); }
 
     static Function<Circulo, Escena> escena(Nodo n, String nombre) { return Obra.buscar(ESCENAS, n, nombre, "la escena"); }
     static Supplier<Accion> accion(Nodo n, String nombre) { return Obra.buscar(ACCIONES, n, nombre, "la acción de Java"); }

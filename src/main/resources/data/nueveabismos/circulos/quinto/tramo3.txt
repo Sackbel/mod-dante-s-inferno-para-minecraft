@@ -1,0 +1,69 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. Donde atraca, el pozo del islote y, debajo, el pueblo. La plaza va la primera: su adorno lo levanta entero.
+sala plaza
+  en 0 -42 530
+  forma redonda 11 11
+  tema sumergido
+  muro 0
+  adorno pueblo_hundido
+
+sala casa
+  en -6 -42 454
+  forma rectangular 5 5
+  tema sumergido
+  muro 0
+
+sala atrio
+  en -7 -38 610
+  forma rectangular 8 4
+  tema sumergido
+  muro 0
+
+sala torre
+  en -4 -38 623
+  forma rectangular 4 4
+  tema sumergido
+  muro 0
+  adorno campana_ahogada
+
+sala camposanto
+  en 16 -38 627
+  forma rectangular 11 14
+  tema sumergido
+  muro 0
+  altar 5 -9
+
+sala nave
+  en -14 -38 633
+  forma rectangular 5 12
+  tema sumergido
+  muro 0
+
+sala varada
+  en 0 0 480
+  forma rectangular 7 17
+  tema tablazon
+  muro 0
+  hondo 0
+  adorno barca
+
+sala isla
+  en 0 0 526
+  forma ochavada 19 18
+  tema islote
+  muro 5
+  roto 3
+  hondo 3
+  pilares 9
+  altar -12 -4
+  adorno brocal
+  esparce cascotes 3 1
+  esparce devueltos 2 1
+  adorno mar
+  adorno pantano
+
+union varada isla sendero
+  ancho 5
+  baranda
+union isla plaza caida 5 6
+  puerta trampilla

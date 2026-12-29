@@ -58,6 +58,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.MINA, new Luz(0x7C6C70, 0x64545A, 1.6F, 0x1E1512, 16, 100, 0x080506, 0x130D0D, 0x3A2410, 0, 4, 0, 0));
         LUCES.put(Ambiente.EMPENOS, new Luz(0x947A60, 0x766452, 1.5F, 0x1A1210, 22, 104, 0x080506, 0x140D0A, 0x3A2410, 0, 4, 0, 0));
         LUCES.put(Ambiente.CECA, new Luz(0xA0704E, 0x7C6054, 1.6F, 0x2A140C, 18, 100, 0x0A0504, 0x1C0D08, 0x6A3010, 0, 4, 0, 0));
+        LUCES.put(Ambiente.PANTANO, new Luz(0xA2B0AA, 0x545F66, 1.4F, 0x2C393C, 18, 100, 0x070B0F, 0x1B2A30, 0x4C2A26, 0, 2, 0, 0));
+        LUCES.put(Ambiente.HUNDIDO, new Luz(0x68A69C, 0x3E6266, 1.45F, 0x12363A, 10, 82, 0x3E9088, 0x1A5054, 0x12363A, 0, 90, 0, 0));
         LUCES.put(Ambiente.TESORO, new Luz(0xB08C54, 0x7C6644, 1.5F, 0x2E2010, 30, 120, 0x0A0704, 0x1E1408, 0x8A5C18, 0, 4, 0, 0));
     }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
@@ -180,6 +182,8 @@ final class Cielo extends DimensionSpecialEffects {
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         if (actual == Ambiente.HURACAN || actual == Ambiente.PALACIO) tormenta(m, ticks + parcial);
         if (actual == Ambiente.GRASA || actual == Ambiente.COMILONA) nubarrones(m, ticks + parcial);
+        if (actual == Ambiente.PANTANO) borrasca(m, ticks + parcial);
+        if (actual == Ambiente.HUNDIDO) superficie(m, ticks + parcial);
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -259,6 +263,58 @@ final class Cielo extends DimensionSpecialEffects {
             float alto = 14 + azar.nextFloat() * 66, giro = azar.nextFloat() * 360 + t * 0.02F * (0.5F + azar.nextFloat()), talla = 7 + azar.nextFloat() * 13;
             int color = azar.nextBoolean() ? 0x7A6034 : 0x5E3A2C;
             for (int k = 3; k > 0; k--) mancha(b, m, direccion(Math.min(84, alto + Mth.sin(t * 0.01F + i) * 1.5F), giro % 360), talla * k / 3, 9 << 24 | color);
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Nubes negras muy bajas y rayos que caen lejos sin que llegue a llover nunca. */
+    private static void borrasca(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int vez = (int) (t / 170);
+        float ciclo = t % 170, luz = ciclo < 5 ? 1 - ciclo / 5 : ciclo > 8 && ciclo < 16 ? (16 - ciclo) / 8 : 0, donde = vez * 137 % 360;
+        Random azar = new Random(71);
+        for (int i = 0; i < 64; i++) {
+            float alto = 10 + azar.nextFloat() * 66, giro = azar.nextFloat() * 360 + t * 0.03F * (0.4F + azar.nextFloat()), talla = 7 + azar.nextFloat() * 14;
+            float cerca = luz * Math.max(0, Mth.cos((giro - donde) * Mth.DEG_TO_RAD));
+            int color = mezcla(azar.nextInt(4) == 0 ? 0x6A2C26 : 0x35505A, 0xC8E0E8, cerca);
+            for (int k = 3; k > 0; k--) mancha(b, m, direccion(Math.min(84, alto), giro % 360), talla * k / 3, 8 + (int) (cerca * 26) << 24 | color);
+        }
+        if (luz > 0) {
+            // el rayo: quiebros hacia abajo, y alguna rama
+            Random r = new Random(vez * 31L + 7);
+            for (int rama = 0; rama < 3; rama++) {
+                float alto = 40 - rama * 11, giro = donde + (rama == 0 ? 0 : r.nextFloat() * 8 - 4);
+                while (alto > (rama == 0 ? -4 : 6)) {
+                    float baja = alto - 2 - r.nextFloat() * 3, gira = giro + r.nextFloat() * 5 - 2.5F, g = (rama == 0 ? 0.34F : 0.16F) * (0.4F + luz);
+                    int c = (int) (230 * luz) << 24 | 0xDDF0FF;
+                    vertice(b, m, alto, giro - g, c);
+                    vertice(b, m, alto, giro + g, c);
+                    vertice(b, m, baja, gira + g, c);
+                    vertice(b, m, baja, gira - g, c);
+                    alto = baja;
+                    giro = gira;
+                }
+            }
+            for (int i = 3; i > 0; i--) mancha(b, m, direccion(12, donde), i * i * 2.4F, (int) (luz * 26) << 24 | 0xB8D8E8);
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** La superficie vista desde abajo: una claridad que se mueve, y los rayos de luz que bajan de ella. */
+    private static void superficie(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(83);
+        for (int i = 0; i < 46; i++) {
+            float alto = 46 + azar.nextFloat() * 40, giro = azar.nextFloat() * 360, late = 0.5F + 0.5F * Mth.sin(t * 0.03F * (0.6F + azar.nextFloat()) + i * 1.9F);
+            mancha(b, m, direccion(alto + 2 * Mth.sin(t * 0.013F + i), giro), 2 + azar.nextFloat() * 6, (int) (7 + 24 * late) << 24 | 0x9CE8D8);
+        }
+        for (int i = 0; i < 9; i++) {
+            float giro = i * 40 + 6 * Mth.sin(t * 0.004F + i * 2), g = 2 + i % 3 * 1.6F;
+            int alfa = (int) (16 + 10 * Mth.sin(t * 0.02F + i * 1.3F)), arriba = alfa << 24 | 0x8AD8CC, abajo = 0x8AD8CC;
+            vertice(b, m, 60, giro - g * 0.6F, arriba);
+            vertice(b, m, 60, giro + g * 0.6F, arriba);
+            vertice(b, m, 2, giro + 8 + g, abajo);
+            vertice(b, m, 2, giro + 8 - g, abajo);
         }
         BufferUploader.drawWithShader(b.buildOrThrow());
     }

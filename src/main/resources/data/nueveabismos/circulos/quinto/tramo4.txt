@@ -1,0 +1,51 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. De la iglesia a la superficie, y el banco.
+sala cripta
+  en -14 -38 676
+  forma cruz 17 16
+  tema cripta
+  muro 10
+  techo
+  pilares 0
+  palanca lauda 12 0 4
+  brasero lampara -13 0 6
+  adorno sepulcros
+  adorno filtraciones
+
+sala aljibe
+  en -14 -20 746
+  forma redonda 17 17
+  tema cisterna
+  muro 15
+  techo
+  pilares 0
+  losa peso_uno 11 0
+  losa peso_dos -11 0
+  adorno aljibe
+  adorno filtraciones
+
+sala banco
+  en 0 0 834
+  forma redonda 26 26
+  tema glorieta
+  muro 5
+  roto 3
+  hondo 4
+  pilares 0
+  altar 0 -17
+  adorno escano
+  esparce bancada 4 1
+  esparce rina 5 1
+  esparce cascotes 3 1
+  adorno mar
+  adorno pantano
+
+union nave cripta pasillo
+  tema cripta
+  puerta abside roca principio
+union cripta aljibe pasillo
+  puerta cripta_sale principio
+union aljibe banco pasillo
+  por -14 776
+  por 0 794
+  puerta aljibe_sale principio

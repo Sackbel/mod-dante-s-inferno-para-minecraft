@@ -57,7 +57,14 @@ public final class Hondovalle {
     static final int[] SIMA = {110, 104, 7};
     static final int SIMA_ALTA = 185, SIMA_BAJA = -58;
 
+    /** Donde se levanta cuando no es en el mundo: el lienzo de un círculo. */
+    public interface Destino {
+        void poner(int x, int y, int z, BlockState s);
+        BlockState hay(int x, int y, int z);
+    }
+
     private final ServerLevel mundo;
+    private Destino destino;
     private final BlockPos origen;
     private final RandomSource azar = RandomSource.create(1212);
     private final Map<Long, Integer> alturas = new HashMap<>();
@@ -78,10 +85,35 @@ public final class Hondovalle {
         return p;
     }
 
+    /** Lo mismo, bloque a bloque, en otra parte. Las vallas las une quien lo recibe. */
+    public static Hondovalle copiar(Destino d) {
+        Hondovalle p = new Hondovalle(null, BlockPos.ZERO);
+        p.destino = d;
+        p.casco();
+        p.fosa(false);
+        p.tumba(0);
+        p.entrada(false);
+        p.hogarAbierto(true);
+        return p;
+    }
+
+    private BlockState hay(int x, int y, int z) { return destino != null ? destino.hay(x, y, z) : mundo.getBlockState(origen.offset(x, y, z)); }
+
     /** Desde dónde se mide. */
     public static BlockPos sitio() { return Partida.origen(Progreso.PROLOGO); }
 
     void construir() {
+        casco();
+        cuarto();
+        sima();
+        for (BlockPos p : uniones) {
+            BlockState antes = mundo.getBlockState(p), s = Block.updateFromNeighbourShapes(antes, mundo, p);
+            if (s != antes && !s.isAir()) mundo.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        bioma();
+    }
+
+    private void casco() {
         terreno();
         iglesia();
         cementerio();
@@ -104,19 +136,12 @@ public final class Hondovalle {
         humilladero();
         hogar();
         campo();
-        cuarto();
-        sima();
-        for (BlockPos p : uniones) {
-            BlockState antes = mundo.getBlockState(p), s = Block.updateFromNeighbourShapes(antes, mundo, p);
-            if (s != antes && !s.isAir()) mundo.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
-        bioma();
     }
 
     // --- Terreno ---------------------------------------------------------------------------------
 
     /** Distancia al suelo por el que se anda: 0 o menos, dentro. */
-    static double fuera(double x, double z) {
+    public static double fuera(double x, double z) {
         double d = Math.hypot(x - PX, z - PZ) - PLAZA;
         for (int i = 0; i + 1 < CALLE.length; i++) {
             double ax = CALLE[i][0], az = CALLE[i][1], bx = CALLE[i + 1][0] - ax, bz = CALLE[i + 1][1] - az;
@@ -131,7 +156,7 @@ public final class Hondovalle {
     private static int loma(double z) { return Mth.clamp(CERRO - Mth.floor((z - 28) / 5), 0, CERRO); }
 
     /** Altura del suelo en esa columna; se anda un bloque por encima. */
-    int alto(int x, int z) {
+    public int alto(int x, int z) {
         return alturas.computeIfAbsent((long) x << 32 | z & 0xFFFFFFFFL, k -> {
             double d = fuera(x, z);
             // el borde sube con lo más alto que tenga al lado, para que nadie salte la valla desde la cuesta
@@ -210,7 +235,7 @@ public final class Hondovalle {
             int a = t[0] + x, b = t[1] + z;
             if (Math.hypot(x, z * 1.2) > t[2] || fuera(a, b) < 9) continue;
             int h = alto(a, b);
-            if (!mundo.getBlockState(origen.offset(a, h + 1, b)).canBeReplaced()) continue;
+            if (!hay(a, h + 1, b).canBeReplaced()) continue;
             bloque(a, h, b, Blocks.FARMLAND.defaultBlockState());
             bloque(a, h + 1, b, Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7));
         }
@@ -226,13 +251,12 @@ public final class Hondovalle {
     }
 
     private void arbol(int x, int y, int z, boolean alto) {
-        if (!mundo.getBlockState(origen.offset(x, y - 1, z)).is(Blocks.GRASS_BLOCK)) return;
+        if (!hay(x, y - 1, z).is(Blocks.GRASS_BLOCK)) return;
         int t = alto ? 7 : 4 + azar.nextInt(2), r = alto ? 3 : 2;
         for (int i = 0; i < t; i++) bloque(x, y + i, z, Blocks.OAK_LOG.defaultBlockState());
         for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) for (int c = -r; c <= r; c++) {
             if (a * a + b * b * 1.6 + c * c > r * r + 0.8 || azar.nextInt(9) == 0) continue;
-            BlockPos p = origen.offset(x + a, y + t + b, z + c);
-            if (mundo.getBlockState(p).canBeReplaced()) mundo.setBlock(p, hojas(azar.nextInt(5) == 0 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (hay(x + a, y + t + b, z + c).canBeReplaced()) bloque(x + a, y + t + b, z + c, hojas(azar.nextInt(5) == 0 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES));
         }
     }
 
@@ -629,6 +653,10 @@ public final class Hondovalle {
     }
 
     void bloque(int x, int y, int z, BlockState s) {
+        if (destino != null) {
+            destino.poner(x, y, z, s);
+            return;
+        }
         BlockPos p = origen.offset(x, y, z);
         mundo.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         if (s.getBlock() instanceof WallBlock || s.getBlock() instanceof CrossCollisionBlock) uniones.add(p);

@@ -509,6 +509,10 @@ public final class Efectos {
                 Camara.ladear(e.giro(), e.ticks() / 20F);
                 yield null;
             }
+            case NEGRO -> {
+                Interfaz.oscurecer(e.ticks());
+                yield null;
+            }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case OLA -> new Ola(new Vec3(p.x, suelo(p), p.z), e.ticks(), f, e.giro() > 0);
             case CHARCO -> new Charco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);

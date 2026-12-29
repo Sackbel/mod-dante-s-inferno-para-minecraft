@@ -15,7 +15,9 @@ public enum Ambiente {
     /** Entre oro negro, y bajo tierra. */
     ORO, MINA,
     /** Entre vitrinas, junto al metal fundido y donde acaba todo lo que se paga. */
-    EMPENOS, CECA, TESORO;
+    EMPENOS, CECA, TESORO,
+    /** En el pantano, bajo una tormenta seca; y debajo del agua. */
+    PANTANO, HUNDIDO;
 
     private static final Ambiente[] TODOS = values();
 

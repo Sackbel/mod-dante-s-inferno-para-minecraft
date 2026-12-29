@@ -1,0 +1,38 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+pieza bultos
+  letra b barrel
+  letra a na:ataud[facing=north,tipo=2]
+  letra c na:cajones
+  capa bc|a.
+  capa .b|..
+
+pieza estacas
+  letra l stripped_dark_oak_log
+  letra f dark_oak_fence
+  letra j na:junco
+  capa ljf
+  capa f.f
+  capa f..
+
+pieza devueltos
+  letra a na:ataud[facing=north,tipo=2]
+  letra b na:ataud[facing=east,tipo=3]
+  letra j na:junco
+  capa aj|.b
+
+pieza rina
+  letra f na:furioso[facing=north,tipo=0]
+  capa f
+
+pieza bancada
+  letra t spruce_slab[type=top]
+  letra f dark_oak_fence
+  capa f.f
+  capa ttt
+
+pieza cascotes
+  letra m mossy_cobblestone
+  letra l mossy_cobblestone_wall
+  letra s mossy_stone_brick_slab
+  capa ml.|smm
+  capa ...|.l.

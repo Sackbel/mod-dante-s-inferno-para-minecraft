@@ -1,0 +1,26 @@
+# Nivel 15, el fondo y la subida: islote, plaza, casa, calle, iglesia, cripta, cisterna y banco.
+1: /nivel 15
+espera 150
+1: /zona 2
+espera 60
+1: /sala isla 0 -14 0
+2: /sala varada 0 -12 0
+espera 60
+foto b1
+1: /zona 4
+espera 80
+1: /sala plaza 0 -8 0
+2: /sala plaza 0 9 0
+2: mira 0 -8
+espera 60
+foto b2
+1: /sala atrio 0 -3 0
+2: /sala nave 0 -10 0
+espera 60
+foto b3
+1: /zona 6
+espera 80
+1: /sala banco 0 -12 0
+2: /sala banco 14 4 60
+espera 50
+foto b4

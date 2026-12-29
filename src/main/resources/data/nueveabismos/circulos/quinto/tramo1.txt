@@ -1,0 +1,51 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. La orilla, el vado con manos dentro y el embarcadero.
+sala orilla
+  en 0 0 0
+  forma irregular 26 24
+  tema fango
+  muro 0
+  hondo 2
+  altar -9 -6
+  adorno ribera
+  esparce devueltos 2 1
+  esparce estacas 2 1
+  adorno mar
+  adorno pantano
+
+sala vado
+  en 0 -2 60
+  forma rectangular 14 20
+  tema fango
+  muro 0
+  hondo 2
+  adorno charcos_negros
+  adorno pantano
+
+sala embarcadero
+  en 0 0 112
+  forma rectangular 13 14
+  tema tablazon
+  muro 0
+  hondo 0
+  losa marea 8 8
+  campana llamada -5 8
+  adorno embarcadero
+  adorno mar
+  adorno pantano
+
+sala amarrada
+  en 0 0 152
+  forma rectangular 7 17
+  tema tablazon
+  muro 0
+  hondo 0
+  adorno barca
+
+union orilla vado sendero
+  ancho 7
+  baranda
+union vado embarcadero sendero
+  ancho 7
+  baranda
+union embarcadero amarrada puente pasarela

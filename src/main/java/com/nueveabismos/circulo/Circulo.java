@@ -119,6 +119,7 @@ public final class Circulo extends Mapa {
     private final Map<UUID, Double> pisado = new HashMap<>();
     private Hilo principal;
     private final Compania compania = new Compania();
+    private final Paisaje paisaje = new Paisaje();
     /** Lo que saca una escena, y la luz que pone: dura lo que ella. */
     private final List<Entity> utileria = new ArrayList<>();
     private Ambiente luz;
@@ -159,6 +160,8 @@ public final class Circulo extends Mapa {
         return e;
     }
     public Compania compania() { return compania; }
+    Paisaje paisaje() { return paisaje; }
+    Sala sala(String nombre) { return obra.salas.get(nombre); }
     /** La luz de la escena en marcha; null, la de la zona. */
     public void luz(Ambiente a) { luz = a; }
     /** Antes de llevar a los dos a otra parte: que haya suelo. */
@@ -235,6 +238,7 @@ public final class Circulo extends Mapa {
         double y = j.getY() - origen.getY(), ultimo = pisado.getOrDefault(j.getUUID(), j.getY()) - origen.getY();
         int bajo = suelos.bajo(j.getBlockX() - origen.getX(), j.getBlockZ() - origen.getZ());
         boolean si = bajo == Integer.MAX_VALUE ? y < ultimo - CAIDA : y < bajo - 5;
+        si |= obra.lienzo.honda(j.getBlockX() - origen.getX(), j.getBlockY() - origen.getY(), j.getBlockZ() - origen.getZ());
         // al volver arriba o abajo se empieza a contar de nuevo
         if (si) pisado.remove(j.getUUID());
         return si;
@@ -332,6 +336,7 @@ public final class Circulo extends Mapa {
         limpiarPelea();
         recoger();
         compania.quitar();
+        paisaje.quitar();
         forzada = false;
         principal = new Hilo(zonaActual().ordenes, null);
         tendidos.clear();
@@ -353,6 +358,7 @@ public final class Circulo extends Mapa {
     @Override
     protected void avanzarZona(List<ServerPlayer> todos) {
         seguirObra(todos);
+        paisaje.tick(this, zonaActual().viaje);
         puentes();
         if (reloj % 10 == 0) charlas(todos);
         if (!juntos(todos)) return;
@@ -593,6 +599,7 @@ public final class Circulo extends Mapa {
     @Override protected void durantePelea(List<ServerPlayer> todos) {
         seguirObra(todos);
         compania.apartar(this, todos);
+        paisaje.tick(this, zonaActual().viaje);
         if (principal.accion != null) principal.accion.tick(this, todos);
     }
 

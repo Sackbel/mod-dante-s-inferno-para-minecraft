@@ -1,0 +1,6 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Quinto círculo: un pantano negro. La orilla, la barca, el pueblo del fondo (el del prólogo, dado la vuelta) y el banco. El agua está en y = -2.
+incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt zonas.txt
+altura 160
+ambiente pantano
+siguiente 16

@@ -24,6 +24,8 @@ final class Zona {
     final List<Charla> charlas = new ArrayList<>();
 
     Compania compania;
+    /** La sala que va en marcha durante toda la zona, o null. */
+    Sala viaje;
 
     private Zona(Nodo nodo, BlockPos punto, int giro, boolean segundas, com.nueveabismos.juego.Ambiente ambiente, List<Orden> ordenes) {
         this.ambiente = ambiente;
@@ -45,6 +47,13 @@ final class Zona {
             ambiente = Obra.ambiente(h);
             pasos.remove(h);
         }
+        Sala viaje = null;
+        for (Nodo h : List.copyOf(pasos)) if (h.clave().equals("viaje")) {
+            // viaje sala
+            h.sinHijos().hasta(2);
+            viaje = o.sala(h, 1);
+            pasos.remove(h);
+        }
         Compania compania = null;
         for (Nodo h : List.copyOf(pasos)) if (h.clave().equals("compania")) {
             // compania quien escena
@@ -58,6 +67,7 @@ final class Zona {
         if (l.size() < 2 || l.get(0).tipo() != Orden.Tipo.PUNTO) throw n.fallo("una zona empieza por «punto» y sigue con lo que hay que hacer");
         Zona z = new Zona(n, l.get(0).donde(), l.get(0).n(), n.tiene("segundas"), ambiente, l.subList(1, l.size()));
         z.compania = compania;
+        z.viaje = viaje;
         z.farol = n.tiene("farol");
         for (Nodo c : charlas) {
             // charla sala x z radio frases...

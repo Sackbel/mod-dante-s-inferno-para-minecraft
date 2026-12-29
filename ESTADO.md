@@ -39,7 +39,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.38.0) | Círculo 4: escenas y conversaciones | Opus |
 | Sí (0.39.0) | Círculo 4: jefe | Opus |
 | Sí | Círculo 5: repartirlo en piezas | Sonnet |
-| | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
+| Sí (0.40.0) | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
 | | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
 | | Círculo 5: enemigos y peleas | Opus |
 | | Círculo 5: sigilo y huida (idea del usuario) | Opus |
@@ -53,7 +53,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 ## Notas para la siguiente
 
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
-- El cuarto círculo está entero. Ya lleva al nivel 15, que aún no existe: mientras tanto se vuelve al principio y la partida recuerda por dónde iba.
+- El cuarto círculo está entero y lleva al nivel 15, que se juega hasta donde está hecho; de ahí, al 16, que aún no existe.
 - Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.
 - Enemigos del 4 en `entidad/`: `Acunado`, `Tasador`, `Arca` y las monedas del suelo, `Calderilla` (`Calderilla.soltar(mundo, sitio, 1 a 3)`; sirve para el jefe). Regla `java puja cada`, en `circulo/Puja.java`.
@@ -68,9 +68,14 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
 - Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`, `peleas14.txt`, `peleas14b.txt`, `peleas24.txt`, `peleas24b.txt`, `escenas14a.txt` a `e`, `peleas34.txt`, `escenas34a.txt`, `escenas34b.txt` y `cierre34.txt`. En ellos el jugador 1 es Daniel; en una pelea, `mira` no gira la cámara: colocarlos ya de frente. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
-- Círculo 5: diseño en `guion/circulo-5.md` (destripa); 8 zonas. Será `circulos/quinto/` y `circulo/Quinto.java` (nivel 15). Al crearlo: su línea en `circulo/Circulos.java`.
-- Del 5 hay cosas nuevas en Java: un viaje en marcha con peleas (primera parte; mirar `Tren`), la mejora de arma (segunda), y sigilo y huida (pieza propia).
-- El escenario del 5 nace contando con el sigilo y la huida: leer «Sigilo y huida» en su guion antes de levantar la primera parte.
+- Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Hecha la primera mitad: `circulos/quinto/` (`tramo1` a `tramo4`, 7 zonas) y `circulo/Quinto.java`, `Paisaje`, `Travesia`, `Embarque`
+  y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
+- Segunda parte: `tramo5.txt` en adelante. La última sala está en 0 0 834: quitar su `salida` de `zonas.txt`, poner la salida al fondo y seguir desde z = 870. El agua está en y = -2
+  (adornos `mar` y `pantano`). Falta ahí la mejora de arma, que ha de derribar muros y columnas.
+- Peleas del 5: las salas grandes de cada tramo ya tienen sitio, también la que va en marcha (entre `travesia` y `travesia`). Hay cuatro altares.
+- Sigilo y huida: los sitios donde esconderse ya están (`COBIJOS` y `CORROS`, en la clase del sitio más grande), y la ruta de vuelta es larga y sin callejones. Ahora se va y se vuelve sin nadie: las zonas 4 y 5.
+- Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
+- Guiones: `nivel15a.txt` (superficie y viaje) y `nivel15b.txt` (el resto) y `nivel15c.txt` (el viaje, desde un lado).
 
 ## Ideas del usuario
 
@@ -122,5 +127,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El jefe del cuarto círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que dé tiempo a coordinarse con retraso de red, que lo que solo ve uno
   no lo vea el otro y que las escenas de botones salgan bien en dos PC de verdad.
 - El cierre del cuarto círculo junta a más gente que ninguno en pantalla: ver que no baje la fluidez.
+- El quinto círculo, primera mitad: con retraso de red, que se pueda llevar el viaje entre los dos sin que el margen sea ni muy justo ni muy largo, que lo que pasa alrededor se vea fluido en las dos pantallas y no maree,
+  que se crucen los charcos sin agobio y que el cambio de sitio a oscuras no se note. Que el sitio más grande y el viaje no cuesten fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

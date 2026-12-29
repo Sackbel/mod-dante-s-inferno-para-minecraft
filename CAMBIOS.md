@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.39.0
+
+- **El jefe del cuarto círculo,** con aspecto, animaciones y ataques propios.
+- **Tres fases con reglas distintas.** En todas hay trabajo para los dos a la vez, y en una conviene hablar de lo que ve cada uno.
+- **Entrada y final con escena de botones.** Si se falla, se vuelve a la pelea y se sigue por donde se iba.
+- **El cierre del círculo,** que recuerda lo decidido en este y en los anteriores.
+- El cuarto círculo ya se puede jugar entero, de principio a fin.
+
 ## 0.38.1
 
 - Al actualizar el mod, quien haya llegado al final de lo que había sigue por la parte nueva.

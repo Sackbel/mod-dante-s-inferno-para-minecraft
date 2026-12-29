@@ -322,6 +322,17 @@ public final class Registros {
     public static final DeferredBlock<com.nueveabismos.juego.Palanca> PALANCA = BLOQUES.registerBlock("palanca", com.nueveabismos.juego.Palanca::new,
             pieza(MapColor.METAL).noOcclusion().lightLevel(e -> e.getValue(com.nueveabismos.juego.Palanca.TIRADA) ? 3 : 12));
 
+    /** Atrezo del quinto círculo: agua negra, quieta o corriendo hacia -Z; no sostiene a nadie. */
+    public static final DeferredBlock<Block> AGUANEGRA = BLOQUES.registerBlock("aguanegra", com.nueveabismos.juego.Liquido::new,
+            pieza(MapColor.COLOR_BLACK).noCollission().noOcclusion().speedFactor(0.6F).sound(SoundType.MUD));
+    public static final DeferredBlock<Block> CORRIENTE = BLOQUES.registerBlock("corriente", com.nueveabismos.juego.Liquido::new,
+            pieza(MapColor.COLOR_BLACK).noCollission().noOcclusion().sound(SoundType.MUD));
+    public static final DeferredBlock<Block> JUNCO = BLOQUES.registerBlock("junco", Block::new, pieza(MapColor.PLANT).noCollission().noOcclusion());
+    public static final DeferredBlock<Block> ALGA = BLOQUES.registerBlock("alga", Block::new, pieza(MapColor.PLANT).noCollission().noOcclusion());
+    /** Los que siguen peleándose: dos a brazo partido, uno con los puños en alto, unas manos que asoman y uno hundido que grita. */
+    public static final DeferredBlock<Estampa> FURIOSO = BLOQUES.registerBlock("furioso", p -> new Estampa(p, 24, 24, 12, 14),
+            pieza(MapColor.COLOR_CYAN).noCollission().noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

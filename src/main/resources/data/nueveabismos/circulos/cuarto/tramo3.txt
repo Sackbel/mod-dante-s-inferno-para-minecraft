@@ -37,7 +37,7 @@ sala cargadero
   palanca grua 6 8 1
   palanca tolva -13 13 3
   adorno entibado
-  adorno grua
+  adorno grua_mina
   esparce monton 2 1
   esparce puntales 3 1
 

@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -100,6 +100,12 @@ Las dos peleas especiales, `java tuerto` y `java yelmo`, están en `circulo/Jefe
 El jefe, `java coloso` (`circulo/ColosoCuarto.java`): sus tres reglas usan las palancas `techo_uno` a `techo_cuatro` de la sala `tesoro`.
 `java deuda` (sin datos): cobra una sola vez lo acordado en la escena de antes (`circulo/EscenasCuarto.java`).
 Solo de pelea: `java puja cada` (sale un lote y se lo lleva quien junte más gente encima: los dos hermanos ganan siempre; `circulo/Puja.java`). Las monedas del suelo son `entidad/Calderilla.java`.
+
+Del quinto círculo: `viaje sala` en una zona (no es una orden, como `compania`): esa sala parece ir en marcha hacia +Z durante toda la zona, también en las peleas
+(`circulo/Paisaje.java` mueve lo de alrededor; la sala va sola, sin uniones, con los adornos `barca` y `mar`). `java travesia sala remar escollo fuga...`: lo que hay que hacer por el camino,
+en ese orden y repetible. `java zarpar sala sala x z`: a negro y a otra sala igual, cada uno en su sitio (`Efecto.Clase.NEGRO`). `java manos sala x z`: como `cienaga`, en charcos de `na:aguanegra`.
+`na:aguanegra` y `na:corriente` (la que corre) no sostienen: sin fondo debajo devuelven al punto; con un suelo a un bloque, se vadean. También `na:junco`, `na:alga` y `na:furioso` (`tipo` 0 a 3).
+Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

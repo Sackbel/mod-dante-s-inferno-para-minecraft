@@ -63,6 +63,8 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         PRECIO(true), ESCUPIDO,
         /** El suelo se vence hacia un lado del mundo ({@code giro}: 1 hacia +x, -1 hacia -x). No se dibuja: se inclina la cámara. */
         LADEO(true),
+        /** La pantalla se va a negro y vuelve en esos ticks: para llevarlos a otra parte sin que se note. */
+        NEGRO(true),
         /** Un anillo de monedas que crece a ras de suelo ({@code fuerza}: lo que avanza por tick; {@code giro}: 1 si hiere). */
         OLA(true);
 

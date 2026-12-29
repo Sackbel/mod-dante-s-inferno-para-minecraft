@@ -77,6 +77,17 @@ final class Interfaz {
         return Hermano.NINGUNO;
     }
 
+    private static int negro, negroEntero;
+
+    /** Se va a negro en la primera cuarta parte y vuelve en la última. */
+    static void oscurecer(int ticks) { negro = negroEntero = ticks; }
+
+    static void dibujarNegro(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.DeltaTracker t) {
+        if (negro <= 0) return;
+        float va = 1 - (negro - t.getGameTimeDeltaPartialTick(false)) / negroEntero, k = Math.clamp(Math.min(va, 1 - va) * 4, 0, 1);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * k) << 24);
+    }
+
     static Dificultad dificultad() { return dificultad; }
 
     static boolean enPartida() {
@@ -87,7 +98,7 @@ final class Interfaz {
     static void limpiar() {
         Caidos.CLIENTE.clear();
         publicada = junto = false;
-        espera = guardado = 0;
+        espera = guardado = negro = 0;
         dificultad = Dificultad.DESCENSO;
     }
 
@@ -102,6 +113,7 @@ final class Interfaz {
         Minecraft mc = Minecraft.getInstance();
         Hud.tick(mc.player);
         if (espera > 0) espera--;
+        if (negro > 0) negro--;
         if (guardado > 0) guardado--;
         Caidos.CLIENTE.replaceAll((id, p) -> p.quedan() > 0 && p.progreso() == 0
                 ? new Paquetes.Caido(p.entidad(), p.quedan() - 1, 0) : p);

@@ -1,0 +1,115 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+
+# ---- 1. La orilla ----
+zona orilla segundas
+  punto orilla 0 -16 0
+  titulo quinto.orilla
+  llegar vado 0 -18 4
+    pista quinto.orilla
+  punto vado 0 -18 0
+  java manos vado 0 18
+    pista quinto.vado
+  llegar embarcadero 0 -9 5
+    pista quinto.embarcadero
+  punto embarcadero 0 -9 0
+  tocar llamada mientras marea
+    pista sepulturero quinto.marea
+    pista campanero quinto.llamada
+  abrir pasarela
+  llegar amarrada 0 -4 6
+    pista quinto.subir
+  tarea accion amarrada 0 7 quinto.soltar 3
+    pista quinto.soltar
+  java zarpar amarrada barca 0 -5
+
+# ---- 2. La barca ----
+zona barca segundas
+  viaje barca
+  punto barca 0 -5 0
+  titulo quinto.barca
+  java travesia barca remar escollo
+    pista quinto.travesia
+  pausa 60
+  java travesia barca fuga remar escollo
+    pista quinto.travesia
+  pausa 60
+  java travesia barca escollo fuga remar
+    pista quinto.travesia
+  java zarpar barca varada 0 -5
+
+# ---- 3. El islote ----
+zona islote segundas
+  punto varada 0 -5 0
+  titulo quinto.islote
+  llegar isla 0 -8 5
+    pista quinto.isla
+  punto isla 0 -10 0
+  tarea golpe isla 5 11 quinto.trampilla 5
+    pista quinto.trampilla
+  abrir trampilla
+  llegar plaza
+    pista quinto.pozo
+
+# ---- 4. El fondo ----
+zona pueblo segundas
+  punto plaza 0 -7 180
+  ambiente hundido
+  titulo quinto.pueblo
+  llegar casa 0 0 5
+    pista quinto.casa
+  tarea accion casa 2 -3 quinto.soga 4
+    pista quinto.soga
+
+# ---- 5. De vuelta por la calle ----
+zona calle segundas
+  punto casa 0 2 0
+  ambiente hundido
+  titulo quinto.calle
+  llegar plaza
+    pista quinto.plaza
+  punto plaza 0 6 0
+  llegar atrio 0 0 6
+    pista quinto.iglesia
+  punto atrio 0 0 0
+  tarea accion torre 0 -2 quinto.atar 4
+    pista quinto.atar
+  tocar ahogada
+    pista quinto.ahogada
+  abrir abside
+  llegar nave 0 8 4
+    pista quinto.nave
+
+# ---- 6. Bajo la iglesia ----
+zona cripta segundas
+  punto nave 0 8 0
+  ambiente hundido
+  titulo quinto.cripta
+  llegar cripta 0 -12 4
+    pista quinto.abside
+  punto cripta 0 -12 0
+  separados
+    sepulturero
+      tirar lauda
+        pista quinto.lauda
+    campanero
+      prender lampara
+        pista quinto.lampara
+  abrir cripta_sale
+  llegar aljibe 0 -13 4
+    pista quinto.aljibe
+  punto aljibe 0 -13 0
+  pisar peso_uno peso_dos
+    pista quinto.pesos
+  abrir aljibe_sale
+  llegar banco 0 -21 5
+    pista quinto.arriba
+
+# ---- 7. El banco ----
+zona banco segundas
+  punto banco 0 -21 0
+  titulo quinto.banco
+  llegar banco 0 6 6
+    pista quinto.banco
+  tarea golpe banco 0 10 quinto.despertar 4
+    pista quinto.despertar
+  salida banco 0 4

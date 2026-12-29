@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * «java cienaga sala x z»: hay que cruzar los dos hasta allí sin quedarse demasiado en el barro hondo. A quien se hunde lo saca su hermano de unos
  * tirones; solo también se puede, pero cuesta mucho más. Dentro de una pelea va sin datos: dura lo que ella.
  */
-public final class Cienaga implements Ganchos.Accion {
+public class Cienaga implements Ganchos.Accion {
     /** Ticks seguidos en el barro hasta quedarse clavado, y los que tarda en volver a agarrar tras salir. */
     public static final int AGUANTA = 60;
     static final int LIBRE = 90, TIRONES = 3, SOLO = 12;
@@ -41,6 +41,10 @@ public final class Cienaga implements Ganchos.Accion {
         for (Hermano h : List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO)) pies.put(h, new Pie());
     }
 
+    /** En qué se hunden, y cómo se llama lo que lo cuenta: así sirve para otras aguas. */
+    protected net.minecraft.world.level.block.Block agua() { return Registros.CIENAGA.get(); }
+    protected String textos() { return "regla.cienaga"; }
+
     public boolean preso(Hermano h) { return pies.get(h).preso; }
 
     @Override
@@ -53,7 +57,7 @@ public final class Cienaga implements Ganchos.Accion {
     }
 
     private void pisar(Circulo c, ServerPlayer j, Pie p, List<ServerPlayer> todos) {
-        boolean dentro = c.mundo().getBlockState(j.blockPosition()).is(Registros.CIENAGA.get());
+        boolean dentro = c.mundo().getBlockState(j.blockPosition()).is(agua());
         if (p.libre > 0) p.libre--;
         if (p.preso) {
             // si cae o vuelve al punto de control, ya no está ahí
@@ -78,14 +82,14 @@ public final class Cienaga implements Ganchos.Accion {
         Hermano suyo = Hermano.de(j);
         salpicar(c, j, 24);
         Reglas.sonar(c, j.position(), SoundEvents.MUD_BREAK, 1.6F, 0.5F);
-        c.dar(suyo, new Faena(j.position(), 3, Boton.ACCION, Component.translatable("faena.nueveabismos.regla.cienaga"), false, q -> tirar(c, j, p, false)));
+        c.dar(suyo, new Faena(j.position(), 3, Boton.ACCION, Component.translatable("faena.nueveabismos." + textos()), false, q -> tirar(c, j, p, false)));
         for (ServerPlayer o : todos) {
-            if (o == j) Reglas.decir(j, "regla.cienaga");
+            if (o == j) Reglas.decir(j, textos());
             else {
-                Reglas.decir(o, "regla.cienaga.otro");
+                Reglas.decir(o, textos() + ".otro");
                 // si él también está clavado, cada uno a lo suyo
                 if (!pies.get(Hermano.de(o)).preso)
-                    c.dar(Hermano.de(o), new Faena(j.position(), 4, Boton.ACCION, Component.translatable("faena.nueveabismos.regla.cienaga.otro"), true, q -> tirar(c, j, p, true)));
+                    c.dar(Hermano.de(o), new Faena(j.position(), 4, Boton.ACCION, Component.translatable("faena.nueveabismos." + textos() + ".otro"), true, q -> tirar(c, j, p, true)));
             }
         }
     }
@@ -112,8 +116,8 @@ public final class Cienaga implements Ganchos.Accion {
         for (var e : pies.entrySet()) if (e.getKey() != suyo && !e.getValue().preso) c.dar(e.getKey(), null);
     }
 
-    private static void salpicar(Circulo c, ServerPlayer j, int cuanto) {
-        c.mundo().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Registros.CIENAGA.get().defaultBlockState()), j.getX(), j.getY() + 0.95, j.getZ(), cuanto, 0.4, 0.1, 0.4, 0.1);
+    private void salpicar(Circulo c, ServerPlayer j, int cuanto) {
+        c.mundo().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, agua().defaultBlockState()), j.getX(), j.getY() + 0.95, j.getZ(), cuanto, 0.4, 0.1, 0.4, 0.1);
     }
 
     @Override

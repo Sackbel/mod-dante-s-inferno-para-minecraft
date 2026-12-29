@@ -44,7 +44,7 @@ final class Cuarto {
         Ganchos.adorno("fragua", Cuarto::fragua);
         Ganchos.adorno("entibado", Cuarto::entibado);
         Ganchos.adorno("carriles", Cuarto::carriles);
-        Ganchos.adorno("grua", Cuarto::grua);
+        Ganchos.adorno("grua_mina", Cuarto::grua);
         Ganchos.adorno("filon", Cuarto::filon);
         Ganchos.adorno("calderilla", Cuarto::calderilla);
         Hondura.apuntar();

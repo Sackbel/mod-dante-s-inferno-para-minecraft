@@ -1,0 +1,78 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema fango
+  suelo soul_soil*5 packed_mud*2 muddy_mangrove_roots*2 coarse_dirt
+  hondo soul_soil*3 muddy_mangrove_roots
+  muro muddy_mangrove_roots*3 mud*2 mangrove_roots
+  pilar dark_oak_log
+  remate mangrove_roots
+  techo dark_oak_planks
+  luz lantern
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema tablazon
+  suelo dark_oak_planks*4 spruce_planks*3 stripped_dark_oak_wood
+  hondo stripped_dark_oak_wood*2 dark_oak_planks
+  muro dark_oak_planks
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo dark_oak_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema islote
+  suelo mossy_cobblestone*3 soul_soil*3 mossy_stone_bricks*2 gravel
+  hondo soul_soil*2 cobbled_deepslate
+  muro mossy_stone_bricks*4 stone_bricks*2 muddy_mangrove_roots*2 cracked_stone_bricks
+  pilar mossy_stone_bricks
+  remate mossy_stone_brick_wall
+  techo dark_oak_planks
+  luz lantern
+  escalon mossy_stone_brick_slab
+  baranda mossy_stone_brick_wall
+
+# el pueblo lo pone Java encima: de aquí solo se ve el tubo por el que se cae
+tema sumergido
+  suelo soul_soil*4 gravel packed_mud*2
+  hondo soul_soil
+  muro mossy_stone_bricks*3 prismarine
+  pilar dark_oak_log
+  remate mossy_stone_brick_wall
+  techo dark_oak_planks
+  luz soul_lantern
+  escalon mossy_stone_brick_slab
+  baranda mossy_stone_brick_wall
+
+tema cripta
+  suelo polished_andesite*2 mossy_stone_bricks*3 cracked_stone_bricks*2 prismarine_bricks
+  hondo stone_bricks cobbled_deepslate
+  muro mossy_stone_bricks*4 stone_bricks*2 prismarine_bricks*2 chiseled_stone_bricks
+  pilar polished_andesite
+  remate chiseled_stone_bricks
+  techo stone_bricks*3 mossy_stone_bricks*2
+  luz soul_lantern
+  escalon mossy_stone_brick_slab
+  baranda mossy_stone_brick_wall
+
+tema cisterna
+  suelo prismarine_bricks*3 mossy_stone_bricks*2 dark_prismarine
+  hondo prismarine_bricks cobbled_deepslate
+  muro prismarine_bricks*3 mossy_stone_bricks*3 dark_prismarine*2 prismarine
+  pilar dark_prismarine
+  remate dark_prismarine
+  techo dark_prismarine*2 mossy_stone_bricks
+  luz sea_lantern
+  escalon prismarine_brick_slab
+  baranda prismarine_wall
+
+tema glorieta
+  suelo mossy_cobblestone*3 cobblestone*2 gravel*2 soul_soil*2 andesite
+  hondo soul_soil*2 cobbled_deepslate
+  muro mossy_stone_bricks*3 cobbled_deepslate*2 muddy_mangrove_roots*2
+  pilar polished_deepslate
+  remate polished_deepslate_wall
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mossy_cobblestone_slab
+  baranda polished_deepslate_wall

@@ -1243,3 +1243,48 @@ recuerdo=[urna+[mini([2,1.6,2],[14,2.6,14],'g'),mini([5,2.6,5.6],[11,7.4,11],'c'
  urna+[mini([2,1.6,2],[8,2.6,14],'g'),mini([8,1.6,2],[14,2.2,14],'w',10)]+figurita(5.6,5,5.6)+figurita(8.6,7.6,3.4)+[mini([3,2.6,10.4],[4,7,11.4],'s'),mini([2,6.6,9.4],[5.4,9.8,12.4],'g')],
  urna+[mini([2,1.6,2],[14,2.6,14],'c'),mini([3.6,2.6,7.2],[4.8,11.6,8.8],'s'),mini([11.2,2.6,7.2],[12.4,11.6,8.8],'s'),mini([3,11.6,7],[13,12.8,9],'s'),mini([6.4,8.6,6.4],[9.6,11.4,9.6],'b'),mini([5.6,7,5.6],[10.4,8.6,10.4],'b'),mini([7.5,6,7.5],[8.5,7,8.5],'b')]+figurita(4.6,4,3.4)]
 estampa('recuerdo',{'o':'oro_viejo','g':'prado','s':'silla','c':'cal','l':'llama','k':'saco','w':'agua_quieta','b':'campana'},recuerdo)
+
+# --- 0.40.0: primera mitad del quinto círculo ---------------------------------------------------
+def agua_negra(desvio=0):
+    """Lisa, con vetas largas que casan por los cuatro lados."""
+    im=Image.new('RGBA',(16,16))
+    for x in range(16):
+        for y in range(16):
+            v=(y+desvio)%16; w=2*math.pi/16
+            k=6*math.sin(w*(x*2+v))+5*math.sin(w*(v*3-x))+4*math.sin(w*(x*3+v*2)); b=1 if (x*7+v*11)%37==0 else 0
+            px(im,x,y,(12+k*.5+b*20,24+k+b*34,28+k+b*34))
+    return im
+def lamina(nombre): bloque(nombre,{'textures':{'all':f'nueveabismos:block/{nombre}','particle':f'nueveabismos:block/{nombre}'},'elements':[{'from':[0,0,0],'to':[16,14,16],'faces':{k:dict({'uv':[0,0,16,16],'texture':'#all'},**({} if k=='up' else {'cullface':k})) for k in('up','north','south','east','west')}}]})
+agua_negra().save(A+'textures/block/aguanegra.png'); lamina('aguanegra')
+# la misma, corriendo tres puntos por tick hacia -Z: lo que avanza la barca
+tira=Image.new('RGBA',(16,256))
+for i in range(16): tira.paste(agua_negra(i*3),(0,i*16))
+tira.save(A+'textures/block/corriente.png'); dump({'animation':{'frametime':1}},A+'textures/block/corriente.png.mcmeta'); lamina('corriente')
+def matojo(c,punta,alto):
+    def f(im):
+        for x0 in range(1,15,2):
+            x=x0; h=alto-random.randint(0,6) if alto<16 else 16
+            for y in range(15,15-h,-1):
+                if y<0: break
+                px(im,x%16,y,[k+random.randint(-9,9) for k in c])
+                if random.random()<.16: x+=random.choice((-1,1))
+            if punta and h>9:
+                for y in range(max(0,15-h),max(0,15-h)+4): px(im,x%16,y,punta)
+    return f
+textura('junco',matojo((66,70,44),(58,38,26),16)); textura('alga',matojo((44,66,52),None,16))
+for k in('junco','alga'): bloque(k,{'parent':'minecraft:block/cross','render_type':'minecraft:cutout','textures':{'cross':f'nueveabismos:block/{k}'}})
+textura('ahogado',pano((62,80,76),13)); textura('ahogado_piel',lambda im:noise(im,0,0,16,16,(92,112,100),10))
+def ira(im):
+    noise(im,0,0,16,16,(100,120,108),7)
+    for x in(4,5,10,11): px(im,x,8,(214,52,34)); px(im,x,7,(40,30,30))
+    noise(im,5,11,6,3,(34,16,18),4)
+    for x in(6,8): px(im,x,11,(206,200,176))
+textura('ahogado_cara',ira)
+def cuerpo(x,z,agacha=0): return [c([x-3.4,0,z-2],[x-.4,10-agacha,z+2],'t'),c([x+.4,0,z-2],[x+3.4,10-agacha,z+2],'t'),c([x-4,10-agacha,z-2.6],[x+4,22-agacha,z+2.6],'t'),c([x-3,22-agacha,z-3],[x+3,28.4-agacha,z+3],'p','c')]
+def garra(x,z,h,a=0,eje='z'): return [girado(c([x-1.2,-2,z-1.2],[x+1.2,h,z+1.2],'p'),eje,a,(x,0,z)),girado(c([x-1.8,h,z-1.4],[x+1.8,h+2.6,z+1.4],'p'),eje,a,(x,0,z))]+[girado(c([x+d,h+2.6,z-.5],[x+d+.8,h+5,z+.5],'p'),eje,a,(x,0,z)) for d in(-1.8,-.4,1)]
+pelea=cuerpo(8,2)+[girado(e,'y',0) if False else e for e in [c([4.6,0,11],[7.6,9,15],'t'),c([8.4,0,11],[11.4,9,15],'t'),c([4,9,10.4],[12,21,15.6],'t'),c([5,21,10],[11,27.4,16],'p')]]+[c([2.4,17,3],[4.8,19.6,13],'p'),c([11.2,17,3],[13.6,19.6,13],'p'),c([4.8,18.6,4],[6.8,21,12],'p'),c([9.2,18.6,4],[11.2,21,12],'p'),brilla(c([5.8,24.4,16],[7,25.4,16.3],'r'),12),brilla(c([9,24.4,16],[10.2,25.4,16.3],'r'),12)]
+punos=cuerpo(8,8)+[girado(c([1.6,19,6.6],[4,31,9.4],'p'),'z',22.5,(3,19,8)),girado(c([12,19,6.6],[14.4,31,9.4],'p'),'z',-22.5,(13,19,8)),brilla(c([5.8,25.2,4.6],[7,26.4,5],'r'),12),brilla(c([9,25.2,4.6],[10.2,26.4,5],'r'),12)]
+manos=garra(4,4,8,-22.5)+garra(11,6,11)+garra(7,12,7,22.5,'x')+garra(13,13,5,22.5)
+gritan=[c([3.6,-2,5],[12.4,6,11],'t'),girado(c([5,6,4.6],[11,12.6,10.6],'p','c'),'x',22.5,(8,6,8)),girado(c([.6,1,5],[3.2,13,7.6],'p'),'z',22.5,(2,2,6)),girado(c([12.8,1,5],[15.4,13,7.6],'p'),'x',-22.5,(14,2,6))]
+textura('ascua',lambda im:noise(im,0,0,16,16,(224,60,36),12))
+estampa('furioso',{'t':'ahogado','p':'ahogado_piel','c':'ahogado_cara','r':'ascua'},[pelea,punos,manos,gritan])

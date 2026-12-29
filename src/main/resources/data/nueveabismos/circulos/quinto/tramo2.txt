@@ -1,0 +1,10 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 2. La barca en marcha. Está sola y quieta: lo que se mueve es lo de alrededor.
+sala barca
+  en 0 0 330
+  forma rectangular 7 17
+  tema tablazon
+  muro 0
+  hondo 0
+  adorno barca
+  adorno mar
