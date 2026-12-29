@@ -35,6 +35,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Un círculo descrito en archivos: lo pasa del {@link Lienzo} al mundo y hace que se cumplan las órdenes de cada zona. */
 public final class Circulo extends Mapa {
+    /** Los que ya estaban hechos conservan su tope; del quinto en adelante caben más. */
+    private static final Set<String> DE_OCHO = Set.of("primero", "segundo", "tercero", "cuarto", "feria");
     /** Trozos de mundo que se levantan de golpe junto al punto de control, y tiempo por tick para el resto. */
     private static final int CERCA = 5;
     private static final long POR_TICK = 6_000_000;
@@ -122,6 +124,9 @@ public final class Circulo extends Mapa {
     private Ambiente luz;
     /** Solo para las pruebas: la pelea se juega aunque lo decidido diga que no. */
     private boolean forzada;
+
+    @Override
+    public int topeVivos() { return DE_OCHO.contains(obra.id) ? TOPE_VIVOS : TOPE_VIVOS_HONDOS; }
 
     public Circulo(ServerLevel mundo, BlockPos origen, Progreso progreso, Supplier<List<ServerPlayer>> jugadores, Obra obra) {
         super(mundo, origen.atY(obra.altura), progreso, jugadores);

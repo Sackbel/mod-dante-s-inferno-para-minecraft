@@ -14,7 +14,7 @@ No jugará hasta que el mod esté terminado: no pedirle que pruebe versiones. Lo
 - Antes de programar, explicar qué se va a hacer y pedir confirmación, salvo que ya haya dado permiso.
 - **Permiso permanente del usuario (28-12-2026):** siempre que algo esté terminado, subirlo todo a `main` cuando convenga, sin pedirle autorización.
 - Juego 100 % lineal y 100 % cooperativo. Todo funciona con dos jugadores, con retraso de red y si uno se desconecta.
-- Fluido con gráficos integrados: como mucho 8 enemigos vivos y 2 pesados; nada de crear objetos al dibujar cada fotograma.
+- Fluido con gráficos integrados: como mucho 16 enemigos vivos del círculo 5 en adelante (8 en los cuatro primeros) y 2 pesados; nada de crear objetos al dibujar cada fotograma.
 - Todo el arte y los textos son originales.
 
 ## Gastar poco

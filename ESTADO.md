@@ -63,11 +63,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 Lo que ha pedido para los círculos que faltan. Al repartir cada círculo en piezas, mirar esta lista, colocar lo que encaje y apuntar en qué círculo quedó.
 
+- **Más enemigos a la vez** (29-12-2026; hecho). Hasta 16 vivos del círculo 5 en adelante (`Mapa.topeVivos`): diseñar sus oleadas para llenarlo y medir la fluidez.
+  Del 1 al 4 siguen en 8.
 - **Sigilo y huida** (29-12-2026; círculo sin asignar). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
   primero un tramo en sigilo; después los persiguen muchos enemigos y tienen que escapar abriéndose paso, matando a algunos, hasta llegar a una zona
   segura o a un objeto que acabe con toda la oleada.
   - Muy optimizado para gráficos integrados. Dice que su PC mueve Minecraft con sombreados a 30-40 fps y cree que lo aguantará.
-  - La huida tiene que sentirse multitudinaria. Se puede pasar del límite de 8 enemigos vivos solo en este tramo, con enemigos ligeros, si la fluidez medida lo permite; si no, reponerlos sin pausa o añadir figuras que solo se ven.
+  - La huida tiene que sentirse multitudinaria. Se puede pasar del límite de enemigos vivos solo en este tramo, con enemigos ligeros, si la fluidez medida lo permite; si no, reponerlos sin pausa o añadir figuras que solo se ven.
 
 ## Por comprobar al final
 

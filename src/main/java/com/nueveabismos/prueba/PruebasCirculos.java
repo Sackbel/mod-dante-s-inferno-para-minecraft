@@ -121,7 +121,7 @@ public final class PruebasCirculos {
                 a.tick();
             }
             prueba.assertTrue(p.nivel() != n, "se sale de " + id);
-            prueba.assertTrue((a.enemigos > 0 || !c.conPeleas()) && a.vivos <= Mapa.TOPE_VIVOS, "con sus peleas: " + a.enemigos + ", " + a.vivos + " a la vez");
+            prueba.assertTrue((a.enemigos > 0 || !c.conPeleas()) && a.vivos <= c.topeVivos(), "con sus peleas: " + a.enemigos + ", " + a.vivos + " a la vez");
         }));
     }
 

@@ -54,7 +54,7 @@ public abstract class Mapa {
     protected final RandomSource azar = RandomSource.create(9);
     protected final List<EnemigoAbismo> enemigos = new ArrayList<>();
     /** Enemigos vivos a la vez, para que siempre vaya fluido y se entienda la pelea. Los demás esperan bajo tierra. */
-    public static final int TOPE_VIVOS = 8, TOPE_PESADOS = 2;
+    public static final int TOPE_VIVOS = 8, TOPE_VIVOS_HONDOS = 16, TOPE_PESADOS = 2;
     private static final int ENTRE_ENEMIGOS = 5, RESPIRO = 20, RESPIRO_LARGO = 55;
     private record Pendiente(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde, boolean sellado) {}
     private final List<Pendiente> bajoTierra = new ArrayList<>();
@@ -83,6 +83,8 @@ public abstract class Mapa {
     protected abstract void avanzarZona(List<ServerPlayer> todos);
     /** Crea la oleada pedida, o devuelve false si ya no quedan. */
     protected abstract boolean oleada(int numero);
+    /** Cuántos puede haber en pie a la vez en este nivel. */
+    public int topeVivos() { return TOPE_VIVOS; }
     /** Las duras no se encadenan: se espera a que caigan todos y hay un respiro antes. */
     protected boolean oleadaDura(int numero) { return false; }
     protected abstract void peleaGanada(List<ServerPlayer> todos);
@@ -283,7 +285,7 @@ public abstract class Mapa {
     protected final void aparecer(EntityType<? extends EnemigoAbismo> tipo, Vec3 donde, boolean sellado) { bajoTierra.add(new Pendiente(tipo, donde, sellado)); }
 
     private void sacarAlguno() {
-        if (bajoTierra.isEmpty() || enemigos.size() >= TOPE_VIVOS) return;
+        if (bajoTierra.isEmpty() || enemigos.size() >= topeVivos()) return;
         boolean otroPesado = enemigos.stream().filter(EnemigoAbismo::esPesado).count() < TOPE_PESADOS;
         for (Pendiente q : bajoTierra) {
             EnemigoAbismo e = q.tipo.create(mundo);
