@@ -444,8 +444,8 @@ en.update({
  'dialogo.nueveabismos.solo.2.daniel':'Both of us or neither.',
 })
 # --- 0.20.0 ----------------------------------------------------------------------------------
-es.update({'entity.nueveabismos.partera':'La Partera de Lápidas','entity.nueveabismos.alguacil':'El Alguacil Sin Rostro','entity.nueveabismos.juez':'El Juez de las Mil Balanzas','entity.nueveabismos.pretendiente':'El Pretendiente','entity.nueveabismos.novia':'Las Tres Novias','entity.nueveabismos.reina':'La Reina del Huracán','entity.nueveabismos.consorte':'Su Consorte'})
-en.update({'entity.nueveabismos.partera':'The Midwife of Headstones','entity.nueveabismos.alguacil':'The Faceless Bailiff','entity.nueveabismos.juez':'The Judge of a Thousand Scales','entity.nueveabismos.pretendiente':'The Suitor','entity.nueveabismos.novia':'The Three Brides','entity.nueveabismos.reina':'The Hurricane Queen','entity.nueveabismos.consorte':'Her Consort'})
+es.update({'entity.nueveabismos.partera':'La Partera de Lápidas','entity.nueveabismos.alguacil':'El Alguacil Sin Rostro','entity.nueveabismos.juez':'El Juez de las Mil Balanzas','entity.nueveabismos.pretendiente':'El Pretendiente','entity.nueveabismos.novia':'Las Tres Novias','entity.nueveabismos.maestresala':'El Maestresala','entity.nueveabismos.tenia':'La Tenia Coronada','entity.nueveabismos.reina':'La Reina del Huracán','entity.nueveabismos.consorte':'Su Consorte'})
+en.update({'entity.nueveabismos.partera':'The Midwife of Headstones','entity.nueveabismos.alguacil':'The Faceless Bailiff','entity.nueveabismos.juez':'The Judge of a Thousand Scales','entity.nueveabismos.pretendiente':'The Suitor','entity.nueveabismos.novia':'The Three Brides','entity.nueveabismos.maestresala':'The Steward','entity.nueveabismos.tenia':'The Crowned Tapeworm','entity.nueveabismos.reina':'The Hurricane Queen','entity.nueveabismos.consorte':'Her Consort'})
 # --- 0.19.0: consejos y reglas de las peleas --------------------------------------------------
 es.update({'pista.nueveabismos.leccion.golpe':'[%s] golpea y encadena. Mantenlo y suéltalo para un golpe pesado',
 'pista.nueveabismos.leccion.parry':'Pulsa [%s] cuando se cierre el anillo dorado: paras el golpe. Mantenlo para cubrirte',
@@ -1020,6 +1020,16 @@ def muela(im):
         for y in range(14,16): px(im,x,y,(196,172,112))
 textura('muela',muela)
 bloque('muela',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/muela'}})
+def bruñido(im):
+    for y in range(16):
+        for x in range(16):
+            k=[0,-18,-6,14,46,62,30,6,-4,-12,-20,-8,10,24,2,-16][x]-y*2+(x*7+y*5)%5
+            px(im,x,y,[max(0,min(255,v+k)) for v in(178,184,194)])
+textura('campana_plata',bruñido)
+# con la que se tapa una fuente
+bloque('campana_plata',{'ambientocclusion':False,'textures':{'t':'nueveabismos:block/campana_plata','o':'minecraft:block/gold_block','particle':'nueveabismos:block/campana_plata'},
+ 'elements':[caras([.5,0,2],[15.5,1,14],'o'),caras([2,0,.5],[14,1,15.5],'o'),caras([1,1,3],[15,6,13],'t'),caras([3,1,1],[13,6,15],'t'),caras([2,6,3.6],[14,9,12.4],'t'),caras([3.6,6,2],[12.4,9,14],'t'),
+  caras([3.6,9,5],[12.4,11,11],'t'),caras([5,9,3.6],[11,11,12.4],'t'),caras([5.4,11,5.4],[10.6,12,10.6],'t'),caras([7.2,12,7.2],[8.8,13,8.8],'o'),caras([6.4,13,6.4],[9.6,15,9.6],'o')]})
 def liquido(c,burbuja,alfa):
     def f(im):
         for x in range(16):

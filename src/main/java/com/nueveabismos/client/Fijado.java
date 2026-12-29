@@ -1,5 +1,6 @@
 package com.nueveabismos.client;
 
+import com.nueveabismos.entidad.EnemigoAbismo;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
@@ -49,7 +50,7 @@ public final class Fijado {
 
     private static List<LivingEntity> candidatos(LocalPlayer j, Predicate<LivingEntity> filtro) {
         return j.level().getEntitiesOfClass(LivingEntity.class, j.getBoundingBox().inflate(ALCANCE),
-                o -> o instanceof Enemy && o.isAlive() && j.distanceTo(o) <= ALCANCE && filtro.test(o) && j.hasLineOfSight(o));
+                o -> o instanceof Enemy && o.isAlive() && !(o instanceof EnemigoAbismo a && a.oculto()) && j.distanceTo(o) <= ALCANCE && filtro.test(o) && j.hasLineOfSight(o));
     }
 
     private static float rumboHacia(LocalPlayer j, LivingEntity o) {
@@ -64,7 +65,8 @@ public final class Fijado {
         if (!objetivo.isAlive() || objetivo.isRemoved()) {
             fijar(candidatos(j, o -> o != objetivo && j.distanceTo(o) < 10).stream()
                     .min(Comparator.comparingDouble(j::distanceToSqr)).orElse(null));
-        } else {
+        } else if (objetivo instanceof EnemigoAbismo a && a.oculto()) soltar();
+        else {
             sinVerlo = j.hasLineOfSight(objetivo) ? 0 : sinVerlo + 1;
             if (sinVerlo > 40 || j.distanceTo(objetivo) > SOLTAR || j.level() != objetivo.level()) soltar();
         }

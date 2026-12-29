@@ -1,5 +1,4 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «PELEA» marca dónde van los jefes menores que faltan.
 # «ESCENA» marca las citas del guion.
 
 # ---- 1. La lluvia ----
@@ -135,7 +134,10 @@ zona mantel segundas
   abrir platos_sale
   llegar fuente
   punto fuente 0 -15 0
-  # PELEA fuente: jefe menor
+  cerrar platos_sale
+  pelea fuente
+    java maestresala
+    oleada maestresala@0,5
   abrir fuente_sale
   llegar sobremesa
 
@@ -307,7 +309,10 @@ zona laberinto segundas
   abrir compuertas_sale
   llegar nido 0 -19 5
   punto nido 0 -19 0
-  # PELEA nido: jefe menor
+  cerrar compuertas_sale
+  pelea nido
+    java tenia
+    oleada tenia@-6,5 tenia@6,5
   abrir nido_sale
   llegar corazon
 

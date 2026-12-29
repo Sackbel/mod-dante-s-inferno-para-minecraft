@@ -479,6 +479,11 @@ public final class Efectos {
                 }
                 yield new Plato(p, e.ticks(), f, e.giro());
             }
+            case HEDOR -> {
+                if (e.ticks() > 0) yield new Hedor(p, e.ticks());
+                for (Trazo t : TRAZOS) if (t instanceof Hedor) t.cesar();
+                yield null;
+            }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -1049,6 +1054,27 @@ public final class Efectos {
             p.aro(Pincel.ONDA, px, py + 0.01F, pz, radio - 0.3F, 0, radio, 0, 0, Mth.TWO_PI, 4, 0xE8E0D0, a, false);
             float cierra = radio * (1 - k);
             p.aro(Pincel.ONDA, px, py + 0.02F, pz, cierra, 0, cierra + 0.25F, 0, 0, Mth.TWO_PI, 4, 0xE8E0D0, a * 0.8F, false);
+        }
+    }
+
+    /** Un vapor verde que solo ve quien lo huele. */
+    private static final class Hedor extends Trazo {
+        Hedor(Vec3 c, int vida) { super(c.x, c.y, c.z, vida); }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t) * p.visible(px, py, pz, 2);
+            for (int h = 0; h < 5; h++) {
+                float g = h * Mth.TWO_PI / 5 + t * 0.01F, x0 = px + Mth.cos(g) * 1.3F, z0 = pz + Mth.sin(g) * 1.3F;
+                for (int i = 0; i < 10; i++) {
+                    float f = i / 9F, onda = t * 0.12F - i * 0.7F + h;
+                    PUNTOS[i * 3] = x0 + Mth.sin(onda) * 0.28F * f;
+                    PUNTOS[i * 3 + 1] = py + 0.3F + f * 3.6F;
+                    PUNTOS[i * 3 + 2] = z0 + Mth.cos(onda) * 0.28F * f;
+                }
+                cinta(p, PUNTOS, 10, 0.16F, 0x7E9A2C, a * 0.8F, false);
+                cinta(p, PUNTOS, 10, 0.07F, 0xC8E060, a * 0.8F, true);
+            }
         }
     }
 

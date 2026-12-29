@@ -49,12 +49,12 @@ public class Rastrero extends EnemigoAbismo {
     /** Si alguien lo tiene agarrado. Vale en los dos lados: el freno viaja con los atributos del jugador. */
     public static boolean sujeto(Player j) { return j.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(AGARRE); }
 
-    static void sujetar(ServerPlayer j) {
+    public static void sujetar(ServerPlayer j) {
         for (var x : List.of(j.getAttribute(Attributes.MOVEMENT_SPEED), j.getAttribute(Attributes.JUMP_STRENGTH)))
             x.addOrUpdateTransientModifier(new AttributeModifier(AGARRE, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    static void soltar(ServerPlayer j) {
+    public static void soltar(ServerPlayer j) {
         j.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(AGARRE);
         j.getAttribute(Attributes.JUMP_STRENGTH).removeModifier(AGARRE);
     }

@@ -12,9 +12,11 @@ import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Boca;
 import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
+import com.nueveabismos.entidad.Tenia;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.Inseparable;
+import com.nueveabismos.entidad.Maestresala;
 import com.nueveabismos.entidad.Novia;
 import com.nueveabismos.entidad.Reina;
 import com.nueveabismos.entidad.Partera;
@@ -130,6 +132,14 @@ public final class Registros {
             ENTIDADES.register("novia", () -> EntityType.Builder.of(Novia::new, MobCategory.MONSTER)
                     .sized(0.95F, 2.7F).eyeHeight(2.4F).clientTrackingRange(8).build("novia"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Maestresala>> MAESTRESALA =
+            ENTIDADES.register("maestresala", () -> EntityType.Builder.of(Maestresala::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.2F).eyeHeight(2.7F).clientTrackingRange(8).build("maestresala"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Tenia>> TENIA =
+            ENTIDADES.register("tenia", () -> EntityType.Builder.of(Tenia::new, MobCategory.MONSTER)
+                    .sized(1.4F, 4.2F).eyeHeight(3.4F).clientTrackingRange(8).build("tenia"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Reina>> REINA =
             ENTIDADES.register("reina", () -> EntityType.Builder.of(Reina::new, MobCategory.MONSTER)
                     .sized(1.1F, 3.3F).eyeHeight(2.95F).clientTrackingRange(8).build("reina"));
@@ -234,6 +244,8 @@ public final class Registros {
     /** Por dentro: pared, tubos y dientes; la saliva, que solo estorba, y el ácido, que quema. */
     public static final DeferredBlock<Block> MUCOSA = BLOQUES.registerBlock("mucosa", Block::new, pieza(MapColor.CRIMSON_HYPHAE).lightLevel(e -> 2).sound(SoundType.SLIME_BLOCK));
     public static final DeferredBlock<Block> TRIPA = BLOQUES.registerBlock("tripa", Block::new, pieza(MapColor.COLOR_PINK).lightLevel(e -> 2).sound(SoundType.SLIME_BLOCK));
+    /** Con la que se tapa una fuente. Solo se ve de atrezo. */
+    public static final DeferredBlock<Block> CAMPANA_PLATA = BLOQUES.registerBlock("campana_plata", Block::new, pieza(MapColor.METAL).noCollission().noOcclusion());
     public static final DeferredBlock<Block> MUELA = BLOQUES.registerBlock("muela", Block::new, pieza(MapColor.SAND).sound(SoundType.BONE_BLOCK));
     public static final DeferredBlock<Block> SALIVA = BLOQUES.registerBlock("saliva", com.nueveabismos.juego.Liquido::new,
             pieza(MapColor.SAND).noCollission().noOcclusion().speedFactor(0.7F).sound(SoundType.HONEY_BLOCK));
@@ -360,6 +372,7 @@ public final class Registros {
                 || t == AMANTE.get() || t == CELOSA.get() || t == LECHO.get()
                 || t == BOCA.get() || t == TRINCHANTE.get() || t == CEBADO.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
+                || t == MAESTRESALA.get() || t == TENIA.get()
                 || t == REINA.get() || t == CONSORTE.get();
     }
 
@@ -404,6 +417,8 @@ public final class Registros {
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());
             e.put(PRETENDIENTE.get(), Pretendiente.crearAtributos().build());
             e.put(NOVIAS.get(), Novia.crearAtributos().build());
+            e.put(MAESTRESALA.get(), Maestresala.crearAtributos().build());
+            e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());
             e.put(CONSORTE.get(), Inseparable.crearAtributos().build());
             e.put(JUEZ.get(), Juez.crearAtributos().build());

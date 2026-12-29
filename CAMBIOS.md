@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.30.0
+
+- **Dieciséis peleas en el tercer círculo,** repartidas por todo el recorrido y cada vez más exigentes.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios. Cada uno obliga a pelear de otra manera, y alguno necesita a los dos hermanos.
+- **El propio sitio también pelea:** los peligros del recorrido aparecen ahora en mitad de algunos combates, y se pueden usar en contra de los enemigos.
+- Todavía sin jefes ni escenas en este círculo: llegan en las próximas versiones.
+
 ## 0.29.0
 
 - **El tercer círculo ya se puede recorrer entero:** veinte salas nuevas, con sitios muy distintos entre sí y de la primera mitad.

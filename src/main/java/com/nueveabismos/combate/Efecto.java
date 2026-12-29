@@ -54,7 +54,9 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** La cadena de un garfio ({@code fuerza}: la entidad del enganchado, o -1 si solo llega hasta ese punto y vuelve). */
         CADENA(true),
         /** Quien se hincha hasta reventar ({@code fuerza}: hasta dónde llegará), lo que deja al hacerlo y una arcada hacia donde mira. */
-        HINCHADO(true), REVENTON, VOMITO;
+        HINCHADO(true), REVENTON, VOMITO,
+        /** Algo huele a podrido: se le manda solo a quien lo huele. */
+        HEDOR(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

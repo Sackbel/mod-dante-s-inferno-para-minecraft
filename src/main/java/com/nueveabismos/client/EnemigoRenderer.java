@@ -20,6 +20,7 @@ final class EnemigoRenderer<T extends EnemigoAbismo, M extends EnemigoModelo<T>>
 
     @Override
     public void render(T e, float giro, float parcial, PoseStack pose, MultiBufferSource buffer, int luz) {
+        if (e.oculto()) return;
         model.lejos = entityRenderDispatcher.distanceToSqr(e) > DETALLE;
         hundido = hundido(e, parcial);
         // Minecraft volcaría y teñiría de rojo al que muere; aquí tiene su propia caída
@@ -53,7 +54,7 @@ final class EnemigoRenderer<T extends EnemigoAbismo, M extends EnemigoModelo<T>>
         pose.scale(k, k, k);
     }
 
-    @Override protected float getShadowRadius(T e) { return super.getShadowRadius(e) * Math.max(0, 1 - hundido); }
+    @Override protected float getShadowRadius(T e) { return e.oculto() ? 0 : super.getShadowRadius(e) * Math.max(0, 1 - hundido); }
 
     @Override public ResourceLocation getTextureLocation(T e) { return model.textura; }
 }

@@ -131,6 +131,9 @@ public abstract class EnemigoAbismo extends Monster {
     public Dificultad dificultad() { return dificultad; }
 
     protected abstract float aguanteMaximo();
+    protected int ticksAturdido() { return TICKS_ATURDIDO; }
+    /** No se le ve ni se le puede fijar: está bajo tierra o bajo otra cosa. También lo sabe el cliente. */
+    public boolean oculto() { return false; }
     /** Tick en el que golpea el ataque; antes de él se muestra el aviso. */
     public abstract int ticksAviso(Accion ataque);
     protected abstract int ticksAtaque(Accion ataque);
@@ -279,7 +282,7 @@ public abstract class EnemigoAbismo extends Monster {
                 if (tiempo >= TICKS_ENRAIZADO) iniciar(Accion.NINGUNA);
             }
             case ATURDIDO -> {
-                if (tiempo >= TICKS_ATURDIDO) {
+                if (tiempo >= ticksAturdido()) {
                     entityData.set(AGUANTE, 1F);
                     iniciar(Accion.NINGUNA);
                 }
