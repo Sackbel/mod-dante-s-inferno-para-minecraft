@@ -14,7 +14,9 @@ import com.nueveabismos.circulo.Travesia;
 import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
 import com.nueveabismos.circulo.Puja;
+import com.nueveabismos.circulo.Estampida;
 import com.nueveabismos.circulo.Rina;
+import com.nueveabismos.circulo.Sigilo;
 import com.nueveabismos.entidad.Acunado;
 import com.nueveabismos.circulo.Cienaga;
 import com.nueveabismos.circulo.Cuchilla;
@@ -2767,6 +2769,140 @@ public final class PruebasCirculos {
         });
     }
 
+    private static final List<String> SIGILO = List.of("casa 0 0 plaza 3 -12 8 -21 9 -29 4 -37 3 -45 -5 -62".split(" ")),
+            ESTAMPIDA = List.of("torre 0 -2 ahogada plaza -6,-68 -6,-60 4,-42 10,-22 0,0 -6,20 -8,32! -10,40 -3,58! -8,70 -8,79 -4,87 -4,91".split(" "));
+
+    @GameTest(template = "vacio", batch = "huida1", timeoutTicks = 600)
+    public static void enSilencioSoloSalvaTenerAlgoDelante(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 3)), List.of(el, otro));
+            for (String s : List.of("plaza", "casa")) c.levantarCerca(s);
+            List<ServerPlayer> todos = List.of(el, otro);
+            Vec3 lejos = c.en("plaza", 0, 0, 10);
+            Sigilo s = new Sigilo();
+            s.empezar(c, SIGILO);
+            prueba.assertTrue(s.parejas() == 6 && s.parejas() * 2 <= c.topeVivos(), "seis parejas riñendo");
+            for (int i = 0; i < 6; i++) for (Furioso f : s.pareja(i)) prueba.assertTrue(f.getY() == lejos.y && prueba.getLevel().noCollision(f), "en la calle, no en un tejado: " + f.position().subtract(lejos) + prueba.getLevel().getBlockState(f.blockPosition()) + prueba.getLevel().getBlockState(f.blockPosition().below()));
+            en(otro, lejos);
+            List<Vec3> refugios = Automata.refugios(c);
+            prueba.assertValueEqual(refugios.size(), 6, "refugios");
+            for (int n = 0; n < refugios.size(); n++) {
+                Vec3 r = refugios.get(n);
+                prueba.assertTrue(prueba.getLevel().getBlockState(BlockPos.containing(r)).isAir() && !prueba.getLevel().getBlockState(BlockPos.containing(r).below()).isAir(), "se cabe en el refugio " + n);
+                en(el, r);
+                prueba.assertValueEqual(s.parejas(), 6, "antes del refugio " + n + ", nadie se ha enterado");
+                for (int i = 0; !s.callados() && i < 400; i++) s.tick(c, todos);
+                prueba.assertTrue(s.pareja(0).get(0).oteando(), "se callan todos");
+                for (int i = 0; s.callados() && i < 400; i++) {
+                    s.tick(c, todos);
+                    prueba.assertTrue(s.visto(Hermano.SEPULTURERO) == 0, "en el refugio " + n + " no lo ven: " + el.position().subtract(c.en("plaza", 0, 0, 0)) + " " + java.util.stream.IntStream.range(0, s.parejas()).mapToObj(k -> s.pareja(k)).flatMap(List::stream).filter(f -> f.distanceTo(el) < 18 && f.hasLineOfSight(el)).map(f -> f.position().subtract(c.en("plaza", 0, 0, 0)).toString()).toList());
+                }
+            }
+            prueba.assertFalse(s.pareja(0).get(0).oteando(), "y vuelven a reñir");
+            // de pie y sin correr se pasa a su lado mientras riñen; corriendo, no
+            Vec3 cerca = s.pareja(2).get(0).position().add(0, 0, 4);
+            en(el, cerca);
+            for (int i = 0; i < 40; i++) s.tick(c, todos);
+            prueba.assertTrue(s.visto(Hermano.SEPULTURERO) == 0 && s.sueltos().isEmpty(), "andando no se enteran");
+            el.setSprinting(true);
+            for (int i = 0; i < Sigilo.TARDA / 2; i++) s.tick(c, todos);
+            prueba.assertTrue(s.visto(Hermano.SEPULTURERO) > 0.3F && s.sueltos().isEmpty(), "corriendo sí, pero da tiempo a parar");
+            el.setSprinting(false);
+            en(el, lejos);
+            for (int i = 0; i < Sigilo.OLVIDA; i++) s.tick(c, todos);
+            prueba.assertValueEqual(s.visto(Hermano.SEPULTURERO), 0F, "y se les olvida");
+            // uno cada uno: caen sin ruido
+            List<Furioso> dos = s.pareja(0);
+            herir(dos.get(0), el, 1);
+            for (int i = 0; i < Sigilo.VENTANA - 5; i++) s.tick(c, todos);
+            herir(dos.get(1), otro, 1);
+            s.tick(c, todos);
+            prueba.assertTrue(!dos.get(0).isAlive() && !dos.get(1).isAlive() && s.parejas() == 5 && s.sueltos().isEmpty(), "entre los dos, limpio");
+            // uno solo: se vuelven contra él, y el ruido trae a otros
+            dos = s.pareja(0);
+            en(el, dos.get(0).position().add(0, 0, 3));
+            herir(dos.get(0), el, 1);
+            for (int i = 0; i <= Sigilo.VENTANA + 1; i++) s.tick(c, todos);
+            prueba.assertTrue(s.sueltos().containsAll(dos) && dos.get(1).rival() == null && dos.get(1).getTarget() == el, "uno solo los despierta");
+            en(el, c.en("plaza", -8, 0, 0));
+            for (int i = 0; i <= Sigilo.ACUDEN; i++) s.tick(c, todos);
+            prueba.assertValueEqual(s.sueltos().size(), 4, "y acuden más");
+            for (ServerPlayer j : todos) en(j, s.meta(c, Hermano.SEPULTURERO));
+            for (Furioso f : s.sueltos()) f.moveTo(el.position());
+            prueba.assertFalse(s.tick(c, todos), "con ellos encima no se acaba");
+            List.copyOf(s.sueltos()).forEach(net.minecraft.world.entity.Entity::discard);
+            prueba.assertTrue(s.tick(c, todos), "y sin ellos, sí");
+            s.acabar(c);
+            var caja = new AABB(c.en("plaza", 0, 0, -35), c.en("plaza", 0, 0, -35)).inflate(60);
+            prueba.assertValueEqual(prueba.getLevel().getEntitiesOfClass(Furioso.class, caja, f -> f.isAlive()).size(), 6, "los demás siguen a lo suyo");
+            c.reiniciarZona();
+            prueba.assertValueEqual(prueba.getLevel().getEntitiesOfClass(Furioso.class, caja, f -> f.isAlive()).size(), 0, "hasta que se reinicia");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "huida2", timeoutTicks = 600)
+    public static void laEstampidaNoSeAcabaHastaQueSuenaLaCampana(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 4)), List.of(el, otro));
+            for (String s : List.of("casa", "plaza", "torre")) c.levantarCerca(s);
+            List<ServerPlayer> todos = List.of(el, otro);
+            BlockPos campana = BlockPos.containing(c.en("torre", 0, 1, 0)).subtract(c.origen());
+            prueba.assertTrue(prueba.getLevel().getBlockState(c.origen().offset(campana)).is(Registros.CAMPANA.get()), "la campana está en su sitio");
+            for (int vez = 0; vez < 2; vez++) {
+                Estampida e = new Estampida();
+                e.empezar(c, ESTAMPIDA);
+                int adorno = e.quietos();
+                prueba.assertTrue(adorno > 25, "hay de quien echar mano: " + adorno);
+                prueba.assertTrue(e.trabas() == 2 && e.atranca().size() >= 9, "y la calle, atrancada: " + e.atranca().size());
+                for (ServerPlayer j : todos) en(j, c.puntoDeControl(0));
+                for (int i = 0; i < 400; i++) e.tick(c, todos);
+                prueba.assertValueEqual(e.horda().size(), Estampida.TOPE, "salen hasta el tope");
+                prueba.assertTrue(e.quietos() < adorno, "y son los que había de adorno");
+                for (Furioso f : e.horda()) prueba.assertTrue(f.position().distanceTo(el.position()) > 5 && prueba.getLevel().noCollision(f), "ni encima de nadie ni dentro de un muro");
+                for (int k = 0; k < 2; k++) {
+                    List<BlockPos> l = List.copyOf(e.atranca());
+                    double z = l.get(0).getZ() + c.origen().getZ();
+                    prueba.assertFalse(prueba.getLevel().getBlockState(c.origen().offset(l.get(0))).isAir(), "el paso está cerrado");
+                    for (ServerPlayer j : todos) en(j, e.meta(c, Hermano.SEPULTURERO));
+                    for (int i = 0; i < 250; i++) e.tick(c, todos);
+                    prueba.assertTrue(e.horda().stream().allMatch(f -> f.getZ() < z), "al otro lado no sale nadie");
+                    // basta con uno, y dos van más deprisa
+                    for (int i = 0; e.apartadas() == k && i < 200; i++) {
+                        remar(c, k == 0 ? new ServerPlayer[] {el} : new ServerPlayer[] {el, otro});
+                        e.tick(c, todos);
+                    }
+                    prueba.assertTrue(e.apartadas() == k + 1 && l.stream().allMatch(q -> prueba.getLevel().getBlockState(c.origen().offset(q)).isAir()), "se abre");
+                }
+                for (ServerPlayer j : todos) en(j, e.meta(c, Hermano.SEPULTURERO));
+                e.campana(c, campana);
+                e.tick(c, todos);
+                prueba.assertTrue(e.toca(c) == null && !e.atada(), "sin atar no vale");
+                if (vez == 0) {
+                    // si caen, al volver está todo como estaba
+                    e.acabar(c);
+                    Estampida otra = new Estampida();
+                    otra.empezar(c, ESTAMPIDA);
+                    prueba.assertValueEqual(otra.quietos(), adorno, "vuelven a su sitio");
+                    otra.acabar(c);
+                    prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "sin nada pendiente");
+                    c.reiniciarZona();
+                    continue;
+                }
+                for (int i = 0; i < 40; i++) { remar(c, el); e.tick(c, todos); }
+                prueba.assertFalse(e.atada(), "falta su hermano");
+                for (int i = 0; i < 40; i++) { remar(c, otro); e.tick(c, todos); }
+                prueba.assertTrue(e.atada() && !e.horda().isEmpty(), "atada, y siguen viniendo");
+                e.campana(c, campana);
+                boolean fin = false;
+                for (int i = 0; !fin && i < 200; i++) fin = e.tick(c, todos);
+                prueba.assertTrue(fin && e.quietos() == 0, "y al sonar no queda ninguno");
+                e.acabar(c);
+                var caja = new AABB(c.en("torre", 0, 0, -10), c.en("torre", 0, 0, -10)).inflate(60);
+                prueba.assertValueEqual(prueba.getLevel().getEntitiesOfClass(Furioso.class, caja, f -> f.isAlive()).size(), 0, "ni vivo");
+            }
+        });
+    }
+
     /** Las piezas sueltas de una columna que cae. */
     private static int figuras(Circulo c, String sala) {
         var caja = new net.minecraft.world.phys.AABB(BlockPos.containing(c.en(sala, 0, 0, 0))).inflate(40, 30, 40);
@@ -2876,10 +3012,10 @@ public final class PruebasCirculos {
         });
     }
 
-    @BeforeBatch(batch = "circulo94") public static void previo94(ServerLevel n) { limpiar(n); }
-    @AfterBatch(batch = "circulo94") public static void posterior94(ServerLevel n) { limpiar(n); }
-    @BeforeBatch(batch = "circulo95") public static void previo95(ServerLevel n) { limpiar(n); }
-    @AfterBatch(batch = "circulo95") public static void posterior95(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "huida1") public static void previoHuida1(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "huida1") public static void posteriorHuida1(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "huida2") public static void previoHuida2(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "huida2") public static void posteriorHuida2(ServerLevel n) { limpiar(n); }
 
     @BeforeBatch(batch = "circulo90") public static void previo90(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo90") public static void posterior90(ServerLevel n) { limpiar(n); }
@@ -2889,4 +3025,8 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo92") public static void posterior92(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo93") public static void previo93(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo93") public static void posterior93(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo94") public static void previo94(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo94") public static void posterior94(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo95") public static void previo95(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo95") public static void posterior95(ServerLevel n) { limpiar(n); }
 }

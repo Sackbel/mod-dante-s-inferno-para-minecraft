@@ -76,7 +76,7 @@ zona pueblo segundas
   punto plaza 0 -7 180
   ambiente hundido
   titulo quinto.pueblo
-  llegar casa 0 0 5
+  java sigilo casa 0 0 plaza 3 -12 8 -21 9 -29 4 -37 3 -45 -5 -62
     pista quinto.casa
   tarea accion casa 2 -3 quinto.soga 4
     pista quinto.soga
@@ -86,16 +86,8 @@ zona calle segundas
   punto casa 0 2 0
   ambiente hundido
   titulo quinto.calle
-  llegar plaza
-    pista quinto.plaza
-  punto plaza 0 6 0
-  llegar atrio 0 0 6
+  java estampida torre 0 -2 ahogada plaza -6,-68 -6,-60 4,-42 10,-22 0,0 -6,20 -8,32! -10,40 -3,58! -8,70 -8,79 -4,87 -4,91
     pista quinto.iglesia
-  punto atrio 0 0 0
-  tarea accion torre 0 -2 quinto.atar 4
-    pista quinto.atar
-  tocar ahogada
-    pista quinto.ahogada
   abrir abside
   llegar nave 0 8 4
     pista quinto.nave

@@ -42,7 +42,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.40.0) | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
 | Sí (0.41.0) | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
 | Sí (0.42.0) | Círculo 5: enemigos y peleas | Opus |
-| | Círculo 5: sigilo y huida (idea del usuario) | Opus |
+| Sí (0.43.0) | Círculo 5: sigilo y huida (idea del usuario) | Opus |
 | | Círculo 5: jefes menores | Opus |
 | | Círculo 5: escenas y conversaciones | Opus |
 | | Círculo 5: jefe | Opus |
@@ -70,15 +70,15 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
 - Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Escenario completo: `circulos/quinto/` (`tramo1` a `tramo8`, 13 zonas), `circulo/Quinto.java` y `Diques.java` (adornos), `Paisaje`, `Travesia`,
   `Embarque`, `Columna` y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
-- Enemigos del 5 en `entidad/`: `Furioso` (en `Registros`, `AHOGADO`: ya había un bloque `FURIOSO`), `Atizador` y `Ancla`. Para el sigilo: `Furioso.renir(otro)` los pone a pelearse entre ellos sin mirar a los
-  hermanos (`renir(null)` lo acaba) y `enfurecer(3)` los suelta. Regla `java rina cada`, en `circulo/Rina.java`.
-- Peleas del 5: trece, en `quinto/zonas.txt`. Sin nadie siguen las zonas 4 y 5 (son del sigilo). `quilla`, la última (radio 24 por 30), es para el jefe. La del `banco` va antes de llamar al asiento: ahí
+- Enemigos del 5 en `entidad/`: `Furioso` (en `Registros`, `AHOGADO`: ya había un bloque `FURIOSO`), `Atizador` y `Ancla`. Regla `java rina cada`, en `circulo/Rina.java`.
+- Peleas del 5: trece, en `quinto/zonas.txt`. Las zonas 4 y 5 no llevan ninguna: son `java sigilo` y `java estampida` (`circulo/Sigilo.java` y `Estampida.java`). `quilla`, la última (radio 24 por 30), es para el jefe. La del `banco` va antes de llamar al asiento: ahí
   va el primer jefe menor, y el segundo en `fosa`, tras su pelea. Hay ocho altares. En una prueba, `Circulo.darPorGanada(sala)` se salta la pelea con la que empiece una zona.
 - Una columna que cae hiere mucho a los enemigos que pilla debajo: colocar oleadas cerca de `abrazo`, `pila_norte` y `maestra`. Un `derribar` no corre a la vez que una `pelea`: para usarla en plena pelea,
   una acción de Java con `mazazo` y `Circulo.derribar`.
-- Sigilo y huida: los sitios donde esconderse ya están (`COBIJOS` y `CORROS`, en la clase del sitio más grande), y la ruta de vuelta es larga y sin callejones. Ahora se va y se vuelve sin nadie: las zonas 4 y 5.
+- Los Furiosos del sigilo pasan a ser `utileria` al llegar, y la huida los recoge (`Circulo.adoptar`). Una escena entre la una y la otra se los llevaría: no pasa nada, la huida saca los suyos.
+- Tras la huida, el pueblo queda vacío y en silencio: buen sitio para una conversación. La pista de una acción de Java puede cambiar sola con `Accion.aviso`.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
-- Guiones: `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
+- Guiones: `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
 
@@ -86,7 +86,7 @@ Lo que ha pedido para los círculos que faltan. Al repartir cada círculo en pie
 
 - **Más enemigos a la vez** (29-12-2026; hecho). Hasta 16 vivos del círculo 5 en adelante (`Mapa.topeVivos`): diseñar sus oleadas para llenarlo. No hace falta medir la fluidez aparte.
   Del 1 al 4 siguen en 8.
-- **Sigilo y huida** (29-12-2026; círculo 5, con pieza propia). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
+- **Sigilo y huida** (29-12-2026; hecho en el círculo 5, con hasta 24 vivos a la vez). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
   primero un tramo en sigilo; después los persiguen muchos enemigos y tienen que escapar abriéndose paso, matando a algunos, hasta llegar a una zona
   segura o a un objeto que acabe con toda la oleada.
   - Muy optimizado para gráficos integrados. Dice que su PC mueve Minecraft con sombreados a 30-40 fps y cree que lo aguantará.
@@ -136,5 +136,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   que lo que se vacía no dé tirones y que andar por el agua no se haga pesado.
 - Las peleas del quinto círculo: dificultad con dieciséis enemigos a la vez, que dé tiempo a atenderlos a todos, a cortarle el ritmo al de élite y a sujetar lo que lanza el pesado con retraso de red,
   que la regla nueva se entienda y se pueda ganar, y que en la sala en marcha se vea de dónde vienen.
+- El sigilo del quinto círculo: que se entienda a la primera cuándo se puede andar, que dé tiempo a esconderse con retraso de red y que, si los ven, se pueda salir del apuro.
+- La huida del quinto círculo: que veinticuatro enemigos a la vez no cuesten fluidez con gráficos integrados (aquí, entre 16 y 28 fotogramas por segundo, frente a 22 a 30 sin ellos), que apriete sin
+  agobiar, que dé tiempo a apartar lo que cierra el paso y a la tarea del final, y cuánto dura.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

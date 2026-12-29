@@ -32,6 +32,8 @@ Idea del usuario (ver `ESTADO.md`), colocada en el pueblo hundido. Pieza propia,
    normal solo si la fluidez medida lo permite; si no, reposición sin pausa y figuras que solo se ven.
 3. **Final.** La campana de la iglesia hundida: David la toca y la oleada entera se hunde.
 
+Hecho: se callan todos a la vez y miran hacia la plaza; la calle está atrancada en dos sitios al volver, y antes de tocar hay que atar la soga entre los dos.
+
 El escenario necesita: calles con sitios donde esconderse y una ruta de escape larga, sin callejones sin salida, hasta el campanario.
 
 ## Escenas

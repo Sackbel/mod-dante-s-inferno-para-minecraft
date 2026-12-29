@@ -31,6 +31,10 @@ public final class Ganchos {
         default void mazazo(Circulo c, net.minecraft.core.BlockPos p) {}
         /** La palanca de la que hay que tirar ahora, o null. Lo usan las pruebas. */
         default net.minecraft.core.BlockPos pide(Circulo c) { return null; }
+        /** La campana que hay que tocar ahora, o null. Lo usan las pruebas. */
+        default net.minecraft.core.BlockPos toca(Circulo c) { return null; }
+        /** Lo que ha de leer ahora ese hermano, o null si basta con la pista del archivo. */
+        default String aviso(Circulo c, Hermano h) { return null; }
         /** Si se los lleva a otra parte, dónde los deja; se dice en el archivo con «sala x z» al final. */
         default boolean lleva() { return false; }
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */

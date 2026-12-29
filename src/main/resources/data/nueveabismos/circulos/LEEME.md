@@ -111,6 +111,10 @@ Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una u
 que cae hacia el giro (0 a +Z, 90 a −X, −90 a +X) y deja suelo donde no lo había. En las zonas, `derribar nombre` (con argolla hacen falta los dos: cuando la base cede, Daniel tira con la Segadora; separados, solo
 sirve sin argolla y para el campanero). Al empezar una zona posterior ya está en el suelo. `Obra.embalsar(nombre, celdas)`, desde un adorno: agua honda que `abrir nombre` vacía a la vista. Una acción de Java se entera
 de esos golpes con `Accion.mazazo`. El adorno `cercado` pone al borde una valla del estilo del tema y deja libres los caminos. `na:manos`: barro con manos, de adorno.
+`java sigilo sala x z desde x z [x z]...` (pasar entre parejas de `furioso` que riñen, medidas desde la sala `desde`, de la primera a la última según se avanza: cada tanto se callan y miran hacia
+donde empezó el camino; hacen falta restos de dos de alto tras los que ponerse, a más de dos bloques y medio de cualquier pareja; `circulo/Sigilo.java`) y `java estampida sala x z campana desde x,z x,z! ...` (huir por esos
+puntos con una multitud detrás, hasta atar y tocar esa campana; «!»: paso atrancado; se levantan los `na:furioso` de adorno a los lados; `circulo/Estampida.java`). Los dos miden el suelo con `circulo/Ruta.java`.
+Lo que una acción quiera que se lea en cada momento, con `Accion.aviso`: sale en el acto y manda sobre la pista del archivo.
 Solo de pelea: `java rina cada` (dos `furioso` se pelean entre sí: si se meten los dos hermanos, los tumban; `circulo/Rina.java`). En una sala en marcha, las oleadas suben por la borda.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 

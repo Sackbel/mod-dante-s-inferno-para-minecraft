@@ -1,6 +1,7 @@
 package com.nueveabismos.circulo;
 
 import com.nueveabismos.Registros;
+import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.escena.Cita;
@@ -127,6 +128,7 @@ public final class Circulo extends Mapa {
     private final Map<Hermano, Float> giros = new EnumMap<>(Hermano.class);
     private final Map<UUID, Double> pisado = new HashMap<>();
     private Hilo principal;
+    private final Map<Hermano, String> avisos = new HashMap<>();
     private final Compania compania = new Compania();
     private final Paisaje paisaje = new Paisaje();
     /** Lo que saca una escena, y la luz que pone: dura lo que ella. */
@@ -168,6 +170,12 @@ public final class Circulo extends Mapa {
         utileria.add(e);
         return e;
     }
+    /** Lo de esa clase que había dejado puesto otra mecánica: pasa a ser de quien lo pide. */
+    <T extends Entity> List<T> adoptar(Class<T> clase) {
+        List<T> l = utileria.stream().filter(e -> clase.isInstance(e) && e.isAlive() && !e.isRemoved()).map(clase::cast).toList();
+        utileria.removeAll(l);
+        return l;
+    }
     public Compania compania() { return compania; }
     Paisaje paisaje() { return paisaje; }
     Sala sala(String nombre) { return obra.salas.get(nombre); }
@@ -178,6 +186,8 @@ public final class Circulo extends Mapa {
         Sala s = obra.salas.get(sala);
         levantarCerca(new BlockPos(s.x, s.y, s.z));
     }
+    /** Lo mismo, junto a un punto del círculo. */
+    void levantarEn(double x, double z) { levantar(ChunkPos.asLong(origen.getX() + Mth.floor(x) >> 4, origen.getZ() + Mth.floor(z) >> 4)); }
     /** Se lleva todo lo que ha puesto una escena. */
     void recoger() {
         utileria.forEach(Entity::discard);
@@ -389,6 +399,7 @@ public final class Circulo extends Mapa {
         var quien = zonaActual().compania;
         compania.seguir(this, quien != null && progreso.vista(quien.desde()) && principal.a == null ? quien.quien() : null, todos);
         principal.tick(todos);
+        avisar(todos);
         if (!principal.acabado() || zona() + 1 >= obra.zonas.size()) return;
         avanzar(zona() + 1, todos, null);
         // las puertas se quedan como estén: solo cambian si hay que volver a este punto
@@ -397,6 +408,17 @@ public final class Circulo extends Mapa {
         puntos.clear();
         giros.clear();
         levantarCerca(zonaActual().punto);
+    }
+
+    /** Lo que una mecánica quiere que se lea cambia en el acto, sin esperar a que toque repetir la pista. */
+    private void avisar(List<ServerPlayer> todos) {
+        for (ServerPlayer j : todos) {
+            Hermano h = Hermano.de(j);
+            Hilo q = principal.de(h);
+            String s = q == null || q.accion == null ? null : q.accion.aviso(this, h);
+            if (java.util.Objects.equals(s, avisos.put(h, s)) || s == null || Caidos.caido(j)) continue;
+            j.displayClientMessage(pista(j, todos), true);
+        }
     }
 
     /** Sigue lo que se está viniendo abajo, y el agua que se va. */
@@ -731,7 +753,8 @@ public final class Circulo extends Mapa {
         if (o == null) return h == principal ? null : texto("espera");
         if (o.tipo() == Orden.Tipo.LLEGAR && haLlegado(o, j)) return h.solo == null ? texto("espera") : null;
         if (o.tipo() == Orden.Tipo.TAREA && h.solo == null && h.veces.getOrDefault(Hermano.de(j), 0) >= o.n()) return texto("espera");
-        String p = o.pistas().get(Hermano.de(j));
+        String p = h.accion == null ? null : h.accion.aviso(this, Hermano.de(j));
+        if (p == null) p = o.pistas().get(Hermano.de(j));
         if (p == null) return o.tipo() == Orden.Tipo.SALIDA ? texto("salida") : null;
         return Component.translatable("pista.nueveabismos." + p, Component.keybind("key.nueveabismos.especial"));
     }
@@ -791,6 +814,10 @@ public final class Circulo extends Mapa {
     Vec3 metaDeJava(Hermano h) {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.meta(this, h);
+    }
+    BlockPos campanaDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        return a == null ? null : a.toca(this);
     }
     BlockPos palancaDeJava(Hermano h) {
         Ganchos.Accion a = principal.de(h).accion;

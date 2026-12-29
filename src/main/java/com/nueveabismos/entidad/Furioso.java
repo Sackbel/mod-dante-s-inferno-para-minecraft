@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -38,6 +39,9 @@ public class Furioso extends EnemigoAbismo {
     private int sinGolpe;
     private Furioso rival;
     private int buscando;
+    /** Hacia dónde mira cuando deja de reñir para escuchar. */
+    private Float oteo;
+    private boolean sinAlmas;
     /** Los hermanos que se han metido en la riña desde que empezó. */
     private final Set<Hermano> metidos = EnumSet.noneOf(Hermano.class);
 
@@ -71,7 +75,7 @@ public class Furioso extends EnemigoAbismo {
     @Override public int ticksAviso(Accion a) { return a == Accion.ATAQUE ? PUNETAZO : a == Accion.ATAQUE_DOBLE ? DOBLE[0] : PLACAJE; }
     @Override protected int ticksAtaque(Accion a) { return a == Accion.ATAQUE ? 32 : a == Accion.ATAQUE_DOBLE ? 40 : 38; }
     @Override protected int[] golpes(Accion a) { return a == Accion.ATAQUE_DOBLE ? DOBLE : super.golpes(a); }
-    @Override public int almas() { return Olvidado.ALMAS; }
+    @Override public int almas() { return sinAlmas ? 0 : Olvidado.ALMAS; }
     @Override protected Efecto.Clase alSurgir() { return Efecto.Clase.SALPICADURA; }
 
     @Override
@@ -163,6 +167,23 @@ public class Furioso extends EnemigoAbismo {
         if (otro == null && accion() == Accion.DISPUTAR) iniciar(Accion.NINGUNA);
     }
 
+    /** En plena riña se calla, se yergue y mira hacia ese giro. Con null, vuelve a lo suyo. */
+    public void otear(Float giro) {
+        if (rival == null && giro != null || java.util.Objects.equals(oteo, giro)) return;
+        oteo = giro;
+        if (giro != null && accion() == Accion.DISPUTAR) iniciar(Accion.NINGUNA);
+        buscando = 0;
+    }
+    public boolean oteando() { return oteo != null; }
+
+    /** Uno de muchos: con esa parte de su vida. {@code paga}: si da almas. */
+    public void enHorda(float vida, boolean paga) {
+        var a = getAttribute(Attributes.MAX_HEALTH);
+        a.setBaseValue(a.getBaseValue() * vida);
+        setHealth(getMaxHealth());
+        sinAlmas = !paga;
+    }
+
     @Override public float factorDano(Movimiento golpe, Player j) { return rival != null && !indefenso() ? DANO_ENZARZADO : 1; }
 
     @Override
@@ -184,6 +205,14 @@ public class Furioso extends EnemigoAbismo {
         @Override
         public void tick() {
             if (rival == null || isImmobile()) return;
+            if (oteo != null) {
+                getNavigation().stop();
+                setYRot(Mth.approachDegrees(getYRot(), oteo, 18));
+                yBodyRot = getYRot();
+                // la cabeza barre de lado a lado, cada uno a su aire
+                yHeadRot = getYRot() + Mth.sin((tickCount + getId() * 9) * 0.11F) * 40;
+                return;
+            }
             getLookControl().setLookAt(rival, 30, 30);
             // si no se alcanzan, riñen a voces desde donde estén
             if (distanceTo(rival) < 1.7 || ++buscando > PACIENCIA) {

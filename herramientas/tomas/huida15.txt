@@ -1,0 +1,31 @@
+# Nivel 15: el sigilo de la zona 3 (riñendo, avisando, mirando) y la huida de la zona 4 (multitud, paso atrancado y el final).
+1: /nivel 15
+espera 150
+1: /zona 3
+espera 60
+1: /sala plaza 6 -7 175
+2: /sala plaza 1 -8 -150
+espera 40
+foto s1
+espera 92
+foto s2
+espera 26
+foto s3
+1: /zona 4
+espera 90
+1: /sala plaza 7 -32 10
+2: /sala plaza 9 -26 170
+espera 75
+foto h1
+1: /zona 4
+espera 90
+1: /sala plaza -8 27 180
+2: /sala plaza -8 22 20
+espera 70
+foto h2
+1: /zona 4
+espera 90
+1: /sala torre 0 -2 180
+2: /sala torre -1 0 170
+espera 90
+foto h3

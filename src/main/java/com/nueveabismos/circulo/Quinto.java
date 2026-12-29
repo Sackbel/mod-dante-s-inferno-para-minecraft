@@ -33,6 +33,8 @@ final class Quinto {
         Ganchos.accion("manos", Manos::new);
         Ganchos.accion("travesia", Travesia::new);
         Ganchos.accion("zarpar", Embarque::new);
+        Ganchos.accion("sigilo", Sigilo::new);
+        Ganchos.accion("estampida", Estampida::new);
         Ganchos.adorno("pueblo_hundido", PuebloHundido::poner);
         Ganchos.adorno("campana_ahogada", Quinto::campana);
         Ganchos.adorno("mar", Quinto::mar);

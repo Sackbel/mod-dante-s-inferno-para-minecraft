@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.42.0
+
+- **Las peleas del quinto círculo:** trece, repartidas por las dos mitades, y las primeras pensadas para llegar a dieciséis enemigos a la vez.
+- **Tres enemigos nuevos,** uno ligero, uno de élite y uno pesado, con aspecto, animaciones y ataques propios. Se ayudan entre sí: conviene no dejar a ninguno sin atender.
+- **Una regla de pelea nueva** que solo sale bien si se meten los dos hermanos.
+- Todavía sin el tramo de sigilo y huida, jefes menores, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.41.0
 
 - **El quinto círculo ya se puede recorrer entero:** quince salas nuevas en seis zonas, con cielo, luz y atrezo propios.

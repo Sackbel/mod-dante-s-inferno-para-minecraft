@@ -155,7 +155,7 @@ final class PuebloHundido {
         int y = pueblo.alto(x, z);
         for (int i = 1; i <= 2; i++) {
             BlockState q = switch (cual % 4) {
-                case 0 -> i == 1 ? k == 0 ? b(Blocks.BARREL) : b(Blocks.DARK_OAK_PLANKS) : a == 0 ? b(Blocks.SPRUCE_PLANKS) : b(Blocks.DARK_OAK_FENCE);
+                case 0 -> i == 1 ? k == 0 ? b(Blocks.BARREL) : b(Blocks.DARK_OAK_PLANKS) : a == 0 ? b(Blocks.SPRUCE_PLANKS) : b(Blocks.STRIPPED_DARK_OAK_WOOD);
                 case 1 -> b(Registros.ATAUDES.get());
                 case 2 -> i == 1 ? b(Blocks.MOSSY_COBBLESTONE) : k == 0 ? b(Blocks.STRIPPED_DARK_OAK_LOG) : b(Blocks.CYAN_TERRACOTTA);
                 default -> k == 1 && i == 2 ? b(Blocks.BARREL) : b(Registros.CAJONES.get());

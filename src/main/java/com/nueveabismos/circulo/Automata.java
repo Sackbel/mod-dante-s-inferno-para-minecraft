@@ -32,6 +32,17 @@ public final class Automata {
     /** Cae una piedra ahí, ya mismo. */
     public static void piedra(Circulo c, Vec3 p) { Reglas.Desprendimiento.golpear(c, p); }
 
+    /** Detrás de cada resto de la calle por la que se va en sigilo, del lado contrario al que miran. */
+    public static List<Vec3> refugios(Circulo c) {
+        Sala p = c.sala("plaza");
+        List<Vec3> l = new java.util.ArrayList<>();
+        for (int[] q : PuebloHundido.COBIJOS) if (q[0] > PuebloHundido.PLAZA) {
+            int x = (int) Math.floor(PuebloHundido.calle(q[0]) + q[1] * 1.9);
+            l.add(c.en("plaza", PuebloHundido.x(p, x) - p.x, 0, PuebloHundido.z(p, q[0] - 2) - p.z));
+        }
+        return l;
+    }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 
@@ -102,6 +113,8 @@ public final class Automata {
             case JAVA -> {
                 Vec3 m = c.metaDeJava(Hermano.de(j));
                 BlockPos tira = c.palancaDeJava(Hermano.de(j));
+                BlockPos toca = c.campanaDeJava(Hermano.de(j));
+                if (toca != null && Hermano.de(j) == Hermano.CAMPANERO) c.campana(toca);
                 if (tira != null && Hermano.de(j) == Hermano.SEPULTURERO) c.palanca(tira);
                 if (m != null) {
                     j.moveTo(m.x, m.y, m.z, 0, 0);
