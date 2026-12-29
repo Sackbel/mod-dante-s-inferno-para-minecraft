@@ -183,8 +183,8 @@ public final class EscenaPrueba {
             v.yBodyRot = v.yHeadRot = 150;
             j.serverLevel().addFreshEntity(v);
             String que = StringArgumentType.getString(x, "que");
-            if (que.equals("nada")) v.setTarget(j);
-            else v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
+            v.setTarget(j);
+            if (!que.equals("nada")) v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
             MODELOS.put(j.getUUID(), v);
             return 1;
         }))));

@@ -8,7 +8,10 @@ import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
 import com.nueveabismos.almas.Almas;
 import com.nueveabismos.entidad.Acunado;
+import com.nueveabismos.entidad.Ancla;
 import com.nueveabismos.entidad.Arca;
+import com.nueveabismos.entidad.Atizador;
+import com.nueveabismos.entidad.Furioso;
 import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.Boca;
@@ -891,6 +894,108 @@ public final class PruebasPeleas {
             a[0].discard();
             fin(prueba, el);
         });
+    }
+
+    // --- Quinto círculo --------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "ira1", timeoutTicks = 4000)
+    public static void alQueNadieGolpeaLeCreceLaIra(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 12400);
+        Furioso[] f = new Furioso[2];
+        double[] antes = new double[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 0);
+            for (int i = 0; i < 2; i++) {
+                f[i] = solo(poner(prueba, Registros.AHOGADO.get(), o, i * 8 - 4, 18));
+                f[i].goalSelector.removeAllGoals(g -> true);
+                f[i].setTarget(el);
+            }
+            antes[0] = f[0].getAttributeValue(Attributes.MOVEMENT_SPEED);
+        }, Furioso.TICKS_IRA - 20, () -> {
+            prueba.assertTrue(f[0].ira() == 0, "aún está en calma");
+            herir(f[1], el, 1);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(f[0] != null && f[0].ira() == 1, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(f[1].ira() == 0, "el golpe la deja a cero");
+            prueba.assertTrue(f[0].getAttributeValue(Attributes.MOVEMENT_SPEED) > antes[0] * 1.1, "corre más");
+        }).thenWaitUntil(() -> prueba.assertTrue(f[0].ira() == Furioso.IRA_MAXIMA, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(f[0].getAttributeValue(Attributes.ATTACK_DAMAGE) > 5, "y pega más");
+            f[0].enfurecer(5);
+            prueba.assertValueEqual(f[0].ira(), Furioso.IRA_MAXIMA, "hay un tope");
+            herir(f[0], el, 1);
+            prueba.assertTrue(f[0].ira() == 0 && f[0].getAttributeValue(Attributes.MOVEMENT_SPEED) == antes[0], "un golpe y vuelve a ser el de antes");
+            fin(prueba, el);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "ira2", timeoutTicks = 4000)
+    public static void elTamborLosEnfureceYAlCortarloSeCalman(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.CAMPANERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 12800);
+        Atizador[] a = new Atizador[1];
+        Furioso[] f = new Furioso[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 0);
+            a[0] = solo(poner(prueba, Registros.ATIZADOR.get(), o, 0, 16));
+            f[0] = solo(poner(prueba, Registros.AHOGADO.get(), o, 5, 16));
+            a[0].goalSelector.removeAllGoals(g -> true);
+            f[0].goalSelector.removeAllGoals(g -> true);
+            a[0].setTarget(el);
+        }, 1, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(a[0] != null && a[0].redoblando() && f[0].ira() == 2, "aún no")).thenExecute(() -> {
+            a[0].frenarConCampana(40);
+            prueba.assertTrue(!a[0].redoblando() && a[0].accion() == Accion.TAMBALEO, "la campanada le rompe el compás");
+            prueba.assertValueEqual(f[0].ira(), 0, "y se les pasa");
+        }).thenWaitUntil(() -> prueba.assertTrue(a[0].redoblando() && f[0].ira() == 1, "aún no")).thenExecute(() -> {
+            a[0].perderAguante(1, true);
+            prueba.assertTrue(!a[0].redoblando() && f[0].ira() == 0, "un golpe fuerte, igual");
+        }).thenWaitUntil(() -> prueba.assertTrue(f[0].ira() == Furioso.IRA_MAXIMA, "si nadie lo corta, al máximo")).thenExecute(() -> {
+            f[0].discard();
+            fin(prueba, el);
+            a[0].discard();
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "ira3", timeoutTicks = 4000)
+    public static void elAnclaClavadaSeSujetaPisandola(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 13200);
+        Ancla[] a = new Ancla[1];
+        Olvidado[] enMedio = new Olvidado[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 6);
+            a[0] = solo(poner(prueba, Registros.ANCLA.get(), o, 0, 15));
+            a[0].setTarget(el);
+            a[0].goalSelector.removeAllGoals(g -> true);
+            a[0].iniciar(Accion.CARGA);
+        }, 1, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(a[0] != null && a[0].clavada() != null, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(a[0].clavada().distanceTo(el.position()) < 0.6, "cae donde estaba");
+            // se aparta a tiempo
+            ir(el, o, 8, 2);
+            Combate.proteger(el, 0);
+        }).thenWaitUntil(() -> prueba.assertTrue(a[0].tirando(), "aún no tira")).thenExecute(() -> {
+            prueba.assertValueEqual(el.getHealth(), el.getMaxHealth(), "a quien se aparta no le da");
+            enMedio[0] = solo(poner(prueba, Registros.OLVIDADO.get(), o, 0, 10));
+            enMedio[0].goalSelector.removeAllGoals(g -> true);
+            ir(el, o, 0.3, 8.6);
+        }).thenWaitUntil(() -> prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a la vuelta barre a quien pilla")).thenExecute(() ->
+            prueba.assertTrue(a[0].accion() == Accion.ATAQUE_LARGO, "al volver, no al tirar")).thenIdle(8).thenExecute(() -> {
+            prueba.assertTrue(enMedio[0].accion() == Accion.DERRIBADO, "también a los suyos: " + enMedio[0].accion());
+            enMedio[0].discard();
+        }).thenWaitUntil(() -> prueba.assertTrue(a[0].clavada() == null && a[0].accion() == Accion.NINGUNA, "vuelve a su mano")).thenExecute(() -> {
+            ir(el, o, 0, 6);
+            a[0].iniciar(Accion.CARGA);
+        }).thenWaitUntil(() -> prueba.assertTrue(a[0].tirando(), "otra vez")).thenExecute(() -> {
+            Vec3 p = a[0].clavada();
+            ir(el, o, p.x - o.getX(), p.z - o.getZ());
+        }).thenIdle(Ancla.TIRAR + 2).thenExecute(() -> prueba.assertTrue(a[0].tirando(), "con un hermano encima no la arranca: " + a[0].accion()))
+                .thenIdle(Ancla.RINDE - Ancla.TIRAR + 4).thenExecute(() -> {
+                    prueba.assertTrue(a[0].sePuedeRematar(), "y acaba por rendirse: " + a[0].accion());
+                    a[0].discard();
+                    fin(prueba, el);
+                });
     }
 
     private static long pesados(Mapa n) { return n.enemigos().stream().filter(EnemigoAbismo::esPesado).count(); }

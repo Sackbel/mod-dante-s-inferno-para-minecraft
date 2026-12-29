@@ -1,0 +1,18 @@
+# Peleas del nivel 15: en marcha, con un ancla clavada y con mucha gente.
+1: /nivel 15
+espera 150
+1: /pelea barca
+espera 170
+foto b1
+1: /pelea isla
+espera 150
+foto b2
+espera 25
+foto b3
+espera 25
+foto b4
+1: /pelea banco
+espera 200
+foto b5
+espera 60
+foto b6

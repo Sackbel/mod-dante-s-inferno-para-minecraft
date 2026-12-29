@@ -4,6 +4,11 @@
 zona orilla segundas
   punto orilla 0 -16 0
   titulo quinto.orilla
+  pelea orilla
+    java leccion 60 furioso
+    oleada furioso*3
+    oleada furioso*6
+    oleada dura furioso*8 olvidado*2
   llegar vado 0 -18 4
     pista quinto.orilla
   punto vado 0 -18 0
@@ -12,6 +17,11 @@ zona orilla segundas
   llegar embarcadero 0 -9 5
     pista quinto.embarcadero
   punto embarcadero 0 -9 0
+  pelea embarcadero
+    java leccion 60 atizador rojo
+    oleada atizador furioso*4
+    oleada furioso*7 rastrero*3
+    oleada dura atizador furioso*9
   tocar llamada mientras marea
     pista sepulturero quinto.marea
     pista campanero quinto.llamada
@@ -29,9 +39,15 @@ zona barca segundas
   titulo quinto.barca
   java travesia barca remar escollo
     pista quinto.travesia
+  pelea barca
+    oleada furioso*5
+    oleada dura furioso*8 rastrero*4
   pausa 60
   java travesia barca fuga remar escollo
     pista quinto.travesia
+  pelea barca
+    oleada atizador furioso*6
+    oleada dura atizador furioso*10 rastrero*2
   pausa 60
   java travesia barca escollo fuga remar
     pista quinto.travesia
@@ -44,6 +60,11 @@ zona islote segundas
   llegar isla 0 -8 5
     pista quinto.isla
   punto isla 0 -10 0
+  pelea isla
+    java leccion 60 ancla rojo
+    oleada ancla furioso*4
+    oleada furioso*8 olvidado*4
+    oleada dura ancla atizador furioso*8
   tarea golpe isla 5 11 quinto.trampilla 5
     pista quinto.trampilla
   abrir trampilla
@@ -87,6 +108,9 @@ zona cripta segundas
   llegar cripta 0 -12 4
     pista quinto.abside
   punto cripta 0 -12 0
+  pelea cripta
+    oleada furioso*5 rastrero*5
+    oleada dura atizador furioso*8 olvidado*4
   separados
     sepulturero
       tirar lauda
@@ -110,6 +134,12 @@ zona banco segundas
   titulo quinto.banco
   llegar banco 0 6 6
     pista quinto.banco
+  punto banco 0 -8 0
+  pelea banco
+    java rina 420
+    oleada furioso*8
+    oleada ancla furioso*8
+    oleada dura ancla atizador furioso*12
   tarea golpe banco 0 10 quinto.despertar 4
     pista quinto.despertar
 
@@ -128,6 +158,10 @@ zona discusion segundas
 zona partidos segundas
   punto horca 0 -12 0
   titulo quinto.partidos
+  pelea horca
+    java rina 460
+    oleada furioso*8 cantero*2
+    oleada dura atizador*2 furioso*10
   separados
     sepulturero
       llegar raigal -2 -6 5
@@ -169,9 +203,16 @@ zona partidos segundas
 zona noria segundas
   punto rompeolas 0 -2 0
   titulo quinto.noria
+  pelea rompeolas
+    java rina 480
+    oleada furioso*10
+    oleada dura ancla atizador furioso*12
   llegar noria 0 -10 5
     pista quinto.noria
   punto noria 0 -10 0
+  pelea noria
+    oleada atizador furioso*6 rastrero*3
+    oleada dura atizador*2 furioso*8 cantero*2
   tarea accion noria 0 -3 quinto.freno 6
     pista quinto.freno
   derribar tabique
@@ -187,6 +228,9 @@ zona noria segundas
 zona presa segundas
   punto presa 0 -6 0
   titulo quinto.presa
+  pelea presa
+    oleada ancla furioso*6
+    oleada dura ancla furioso*10 cantero*2
   separados
     sepulturero
       llegar pilon 0 -4 4
@@ -220,6 +264,12 @@ zona fosa segundas
   punto fosa 0 -20 0
   java manos fosa 0 -1
     pista quinto.manos
+  punto fosa 0 -1 0
+  pelea fosa
+    java rina 440
+    oleada furioso*10 rastrero*4
+    oleada ancla atizador furioso*10
+    oleada dura ancla*2 furioso*12
   derribar maestra
     pista sepulturero quinto.abrazo.tira
     pista campanero quinto.maestra
@@ -231,6 +281,9 @@ zona fosa segundas
 zona quilla segundas
   punto varadero 0 -10 0
   titulo quinto.quilla
+  pelea varadero
+    oleada atizador furioso*10
+    oleada dura ancla atizador*2 furioso*13
   llegar quilla 0 -23 5
     pista quinto.varadero
   llegar quilla 0 10 6

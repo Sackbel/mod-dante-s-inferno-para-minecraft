@@ -41,7 +41,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí | Círculo 5: repartirlo en piezas | Sonnet |
 | Sí (0.40.0) | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
 | Sí (0.41.0) | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
-| | Círculo 5: enemigos y peleas | Opus |
+| Sí (0.42.0) | Círculo 5: enemigos y peleas | Opus |
 | | Círculo 5: sigilo y huida (idea del usuario) | Opus |
 | | Círculo 5: jefes menores | Opus |
 | | Círculo 5: escenas y conversaciones | Opus |
@@ -70,13 +70,15 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
 - Círculo 5 (nivel 15): diseño en `guion/circulo-5.md` (destripa). Escenario completo: `circulos/quinto/` (`tramo1` a `tramo8`, 13 zonas), `circulo/Quinto.java` y `Diques.java` (adornos), `Paisaje`, `Travesia`,
   `Embarque`, `Columna` y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
-- Peleas del 5: tienen sitio las salas grandes de los tramos 1 a 4, también la que va en marcha (entre `travesia` y `travesia`), y en la segunda mitad `horca`, `rompeolas`, `noria`, `presa`, `fosa` y `varadero`;
-  separados, `raigal` y `nasas` para Daniel y `empalizada` y `locutorio` para David. `quilla`, la última (radio 24 por 30), es para el jefe. Hay ocho altares.
+- Enemigos del 5 en `entidad/`: `Furioso` (en `Registros`, `AHOGADO`: ya había un bloque `FURIOSO`), `Atizador` y `Ancla`. Para el sigilo: `Furioso.renir(otro)` los pone a pelearse entre ellos sin mirar a los
+  hermanos (`renir(null)` lo acaba) y `enfurecer(3)` los suelta. Regla `java rina cada`, en `circulo/Rina.java`.
+- Peleas del 5: trece, en `quinto/zonas.txt`. Sin nadie siguen las zonas 4 y 5 (son del sigilo). `quilla`, la última (radio 24 por 30), es para el jefe. La del `banco` va antes de llamar al asiento: ahí
+  va el primer jefe menor, y el segundo en `fosa`, tras su pelea. Hay ocho altares. En una prueba, `Circulo.darPorGanada(sala)` se salta la pelea con la que empiece una zona.
 - Una columna que cae hiere mucho a los enemigos que pilla debajo: colocar oleadas cerca de `abrazo`, `pila_norte` y `maestra`. Un `derribar` no corre a la vez que una `pelea`: para usarla en plena pelea,
   una acción de Java con `mazazo` y `Circulo.derribar`.
 - Sigilo y huida: los sitios donde esconderse ya están (`COBIJOS` y `CORROS`, en la clase del sitio más grande), y la ruta de vuelta es larga y sin callejones. Ahora se va y se vuelve sin nadie: las zonas 4 y 5.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
-- Guiones: `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
+- Guiones: `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
 
@@ -132,5 +134,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   que se crucen los charcos sin agobio y que el cambio de sitio a oscuras no se note. Que el sitio más grande y el viaje no cuesten fluidez.
 - El quinto círculo, segunda mitad: que se entienda qué se puede derribar y con qué golpes, que dé tiempo a tirar entre los dos con retraso de red (8 segundos), que la caída se vea fluida en las dos pantallas,
   que lo que se vacía no dé tirones y que andar por el agua no se haga pesado.
+- Las peleas del quinto círculo: dificultad con dieciséis enemigos a la vez, que dé tiempo a atenderlos a todos, a cortarle el ritmo al de élite y a sujetar lo que lanza el pesado con retraso de red,
+  que la regla nueva se entienda y se pueda ganar, y que en la sala en marcha se vea de dónde vienen.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

@@ -1,0 +1,21 @@
+# El ancla: en el aire, clavada mientras tira y de vuelta. La lanza hacia el jugador 1; el 2 lo ve de lado.
+1: /nivel 15
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala orilla 0 4 0
+2: /sala orilla 2 -4 0
+espera 40
+2: mira 0 8
+1: /gesto ancla carga
+1: /sala orilla 6 1 60
+1: mira 50 5
+espera 27
+foto c1
+1: /sala orilla 10 0 60
+espera 25
+foto c2
+espera 58
+foto c3
+espera 5
+foto c4

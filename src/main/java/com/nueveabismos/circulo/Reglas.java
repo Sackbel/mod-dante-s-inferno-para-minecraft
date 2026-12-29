@@ -39,6 +39,7 @@ final class Reglas {
         Ganchos.accion("tapar", Tapar::new);
         Ganchos.accion("cebo", Cebo::new);
         Ganchos.accion("puja", Puja::new);
+        Ganchos.accion("rina", Rina::new);
         ReglasPalacio.apuntar();
     }
 

@@ -75,7 +75,9 @@ Enemigos: `olvidado`, `rastrero` y `cantero` (ligeros), `escribano` (élite), `l
 hermanos; hacen falta los dos) y `lecho` (pesado: agarra); del tercero, `boca` (ligera: come caídos y crece, si no la interrumpe un golpe fuerte),
 `trinchante` (élite: arrastra con un garfio y lo parte el otro hermano) y `cebado` (pesado: por la espalda duele más; al morir se hincha y revienta, y se le puede empujar);
 del cuarto, `acunado` (ligero: al caer suelta monedas, y otro que las recoja crece), `tasador` (élite: pone precio a un hermano, y solo el otro lo hiere bien) y `arca` (pesado:
-cerrada no le duele; la abren un parry, los golpes fuertes o sus propios ataques, y se traga las monedas sueltas para curarse).
+cerrada no le duele; la abren un parry, los golpes fuertes o sus propios ataques, y se traga las monedas sueltas para curarse); del quinto, `furioso` (ligero: la ira le crece
+si no lo golpean, y cualquier golpe se la quita), `atizador` (élite: su tambor los enfurece; se lo corta un golpe fuerte o la campanada) y `ancla` (pesado: lanza el ancla y queda atado;
+si un hermano se planta encima no la arranca y se rinde. Al volver barre lo que haya entre los dos, también a los suyos: necesita sitio, de 5 a 12 bloques).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
@@ -109,6 +111,7 @@ Lo que el Badajo echa abajo con tres golpes fuertes, de `na:agrietado`: en una u
 que cae hacia el giro (0 a +Z, 90 a −X, −90 a +X) y deja suelo donde no lo había. En las zonas, `derribar nombre` (con argolla hacen falta los dos: cuando la base cede, Daniel tira con la Segadora; separados, solo
 sirve sin argolla y para el campanero). Al empezar una zona posterior ya está en el suelo. `Obra.embalsar(nombre, celdas)`, desde un adorno: agua honda que `abrir nombre` vacía a la vista. Una acción de Java se entera
 de esos golpes con `Accion.mazazo`. El adorno `cercado` pone al borde una valla del estilo del tema y deja libres los caminos. `na:manos`: barro con manos, de adorno.
+Solo de pelea: `java rina cada` (dos `furioso` se pelean entre sí: si se meten los dos hermanos, los tumban; `circulo/Rina.java`). En una sala en marcha, las oleadas suben por la borda.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

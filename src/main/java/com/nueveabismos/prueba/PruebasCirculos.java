@@ -14,6 +14,7 @@ import com.nueveabismos.circulo.Travesia;
 import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
 import com.nueveabismos.circulo.Puja;
+import com.nueveabismos.circulo.Rina;
 import com.nueveabismos.entidad.Acunado;
 import com.nueveabismos.circulo.Cienaga;
 import com.nueveabismos.circulo.Cuchilla;
@@ -47,6 +48,7 @@ import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.entidad.Alguacil;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.EnemigoAbismo;
+import com.nueveabismos.entidad.Furioso;
 import com.nueveabismos.entidad.Lapidario;
 import com.nueveabismos.entidad.Maestresala;
 import com.nueveabismos.entidad.Novia;
@@ -398,9 +400,9 @@ public final class PruebasCirculos {
 
     @GameTest(template = "vacio")
     public static void cadaConsejoTieneSuTexto(GameTestHelper prueba) {
-        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho", "boca", "trinchante", "cebado", "acunado", "tasador", "arca"))
+        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho", "boca", "trinchante", "cebado", "acunado", "tasador", "arca", "furioso", "atizador", "ancla"))
             prueba.assertTrue(Lectura.hay("pista.nueveabismos.leccion." + k), "falta el consejo " + k);
-        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga", "precio", "precio.otro", "puja", "puja.pierden", "puja.bien", "puja.mal", "acarreo", "prensas")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
+        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga", "precio", "precio.otro", "puja", "puja.pierden", "puja.bien", "puja.mal", "acarreo", "prensas", "ancla", "ancla.encima", "ancla.otro", "rina", "rina.aguanta", "rina.otro", "rina.bien", "rina.solo", "rina.mal")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
         prueba.succeed();
     }
 
@@ -974,6 +976,8 @@ public final class PruebasCirculos {
                 prueba.assertTrue(novio != null, "pide la mano de uno");
                 Vec3 q = p.position();
                 float antes = novio.getHealth();
+                // a los jugadores de prueba no les pasan los ticks: un golpe de antes de la pedida los dejaría a salvo del siguiente
+                novio.invulnerableTime = 0;
                 for (int i = 0; i < 140 && p.novio() == novio; i++) {
                     en(novio, q.add(5, 0, 0));
                     en(h, vez == 0 && i > 20 ? q.add(2.5, 0, 0) : q.add(-5, 0, 4));
@@ -2576,6 +2580,8 @@ public final class PruebasCirculos {
     @BeforeBatch(batch = "circulo67") public static void previo67(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo67") public static void posterior67(ServerLevel n) { limpiar(n); }
 
+    @BeforeBatch(batch = "circulo65b") public static void previo65b(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo65b") public static void posterior65b(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo65") public static void previo65(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo65") public static void posterior65(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo63") public static void previo63(ServerLevel n) { limpiar(n); }
@@ -2590,6 +2596,41 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo62") public static void posterior62(ServerLevel n) { limpiar(n); }
 
     // --- El quinto círculo -----------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "circulo65b", timeoutTicks = 400)
+    public static void losQueRinenCaenSiSeMetenLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 5, "quinto", 6, "banco", el, otro);
+            c.enemigos().forEach(e -> e.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            for (int vez = 0; vez < 3; vez++) {
+                Rina r = new Rina();
+                r.empezar(c, List.of("300"));
+                for (int i = 0; i < 400 && r.uno() == null; i++) r.tick(c, List.of(el, otro));
+                Furioso a = r.uno(), b = r.dos();
+                prueba.assertTrue(a != null && a != b && a.rival() == b && b.rival() == a, "dos se enzarzan");
+                prueba.assertTrue(a.elegirAtaque(1) == null && a.factorDano(com.nueveabismos.combate.Movimiento.PESADO, el) == Furioso.DANO_ENZARZADO, "y no miran a nadie más");
+                if (vez == 0) {
+                    herir(a, el, 2);
+                    for (int i = 0; i < Rina.VENTANA / 2; i++) r.tick(c, List.of(el, otro));
+                    prueba.assertTrue(a.rival() == b, "uno solo no basta");
+                    herir(b, otro, 2);
+                    r.tick(c, List.of(el, otro));
+                    prueba.assertTrue(a.sePuedeRematar() && b.sePuedeRematar(), "los dos, los tumban");
+                } else {
+                    if (vez == 1) herir(a, otro, 2);
+                    for (int i = 0; i <= Rina.DURA; i++) if (r.uno() == a) r.tick(c, List.of(el, otro));
+                    prueba.assertTrue(a.ira() == Furioso.IRA_MAXIMA && b.ira() == Furioso.IRA_MAXIMA, "si no, salen furiosos");
+                    if (vez == 1) prueba.assertTrue(a.getTarget() == otro && b.getTarget() == otro, "y a por quien se metió solo");
+                }
+                prueba.assertTrue(r.uno() == null && a.rival() == null && b.rival() == null, "se acabó la riña");
+                r.acabar(c);
+                for (Furioso f : List.of(a, b)) {
+                    f.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    f.enfriar();
+                }
+            }
+        });
+    }
 
     private static void remar(Circulo c, ServerPlayer... quienes) {
         for (ServerPlayer j : quienes) {
@@ -2752,6 +2793,7 @@ public final class PruebasCirculos {
         };
         var pasos = prueba.startSequence().thenIdle(LISTO).thenExecute(() -> {
             c[0] = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 9)), List.of(el, otro));
+            c[0].darPorGanada("noria");
             c[0].levantarCerca("noria");
             for (ServerPlayer j : List.of(el, otro)) en(j, c[0].en("noria", 0, 0, -10));
             avanzar(c[0], 5);
@@ -2784,6 +2826,7 @@ public final class PruebasCirculos {
     public static void laColumnaCaeEntreLosDosYElEmbalseSeVacia(GameTestHelper prueba) {
         juntos(prueba, (el, otro) -> {
             Circulo c = circulo(prueba, Circulos.BASE + 5, "quinto", Progreso.leer(datos(Circulos.BASE + 5, 10)), List.of(el, otro));
+            c.darPorGanada("presa");
             c.levantarCerca("presa");
             c.levantarCerca("pilon");
             BlockPos argolla = lugar(c, "presa", 5, 4, 9).subtract(c.origen());
@@ -2806,6 +2849,7 @@ public final class PruebasCirculos {
             prueba.assertTrue(figuras(c, "presa") > 0 && !c.abierta("pila_norte"), "está cayendo");
             // caerse los dos a media caída la devuelve a su sitio
             c.reiniciarZona();
+            c.darPorGanada("presa");
             prueba.assertTrue(figuras(c, "presa") == 0 && prueba.getLevel().getBlockState(argolla.offset(c.origen())).is(Registros.PALANCA.get()), "vuelve entera");
             hasta(c, 20, el, otro, sitios, () -> false);
             mazazos(c, "presa", 5, 6, Circulo.MAZAZOS);

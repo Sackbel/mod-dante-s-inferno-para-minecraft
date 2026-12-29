@@ -503,6 +503,11 @@ es.update({'entity.nueveabismos.acunado':'Acuñado','entity.nueveabismos.tasador
 'item.nueveabismos.huevo_acunado':'Generar Acuñado','item.nueveabismos.huevo_tasador':'Generar Tasador','item.nueveabismos.huevo_arca':'Generar Arca'})
 en.update({'entity.nueveabismos.acunado':'Coined One','entity.nueveabismos.tasador':'Appraiser','entity.nueveabismos.arca':'Walking Chest','entity.nueveabismos.calderilla':'Coins',
 'item.nueveabismos.huevo_acunado':'Spawn Coined One','item.nueveabismos.huevo_tasador':'Spawn Appraiser','item.nueveabismos.huevo_arca':'Spawn Walking Chest'})
+# --- 0.42.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.furioso':'Ahogado Furioso','entity.nueveabismos.atizador':'Atizador','entity.nueveabismos.ancla':'Ancla',
+'item.nueveabismos.huevo_furioso':'Generar Ahogado Furioso','item.nueveabismos.huevo_atizador':'Generar Atizador','item.nueveabismos.huevo_ancla':'Generar Ancla'})
+en.update({'entity.nueveabismos.furioso':'Furious Drowned','entity.nueveabismos.atizador':'Stoker','entity.nueveabismos.ancla':'Anchor',
+'item.nueveabismos.huevo_furioso':'Spawn Furious Drowned','item.nueveabismos.huevo_atizador':'Spawn Stoker','item.nueveabismos.huevo_ancla':'Spawn Anchor'})
 # --- 0.37.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.tuerto':'Gil el Tuerto','entity.nueveabismos.yelmo':'El Caballero del Yelmo Cerrado'})
 en.update({'entity.nueveabismos.tuerto':'One-Eyed Gil','entity.nueveabismos.yelmo':'The Knight of the Closed Helm'})

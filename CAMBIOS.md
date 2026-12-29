@@ -2,6 +2,15 @@
 
 La última está en el [README](README.md).
 
+## 0.41.0
+
+- **El quinto círculo ya se puede recorrer entero:** quince salas nuevas en seis zonas, con cielo, luz y atrezo propios.
+- **Mejora del Badajo:** sus golpes fuertes echan abajo lo que esté agrietado. A veces basta con uno; otras hacen falta los dos hermanos a la vez.
+- **El escenario cambia** según lo que se derriba: se abren pasos nuevos donde no los había.
+- Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
+Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
+
 ## 0.40.0
 
 - **La primera mitad del quinto círculo se puede recorrer:** dieciséis salas nuevas en siete zonas, con cielo, luz y atrezo propios.

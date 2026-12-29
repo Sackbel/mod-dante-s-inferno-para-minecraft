@@ -22,6 +22,8 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
     public enum Clase {
         // De un instante
         SANGRE, CHOQUE, ANIMAS, ESTALLIDO, LUZ, CURA, FUEGO, INCENDIO, ANIMA_ROTA, FLECHA_ROTA, EXPLOSION, EXPLOSION_MARCADA,
+        /** Agua que salta; un golpe de tambor que se oye hasta ahí; y lo que hierve un Furioso ({@code fuerza}: cuánta ira; 0, se le pasa). */
+        SALPICADURA, REDOBLE, IRA,
         CAMPANADA, TANIDO, PISOTON, TIERRA, RAICES, PLEGARIA, HALO_ROTO, LAMENTO, PIEDRA_ROTA, NOMBRE_ROTO,
         /** {@code ticks}: arco del golpe, en grados. */
         MAZAZO,

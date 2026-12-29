@@ -701,6 +701,8 @@ public final class Circulo extends Mapa {
             for (ServerPlayer j : jugadores.get()) cerca = Math.min(cerca, centro(p).distanceTo(j.position()));
             for (BlockPos u : usados) junto = Math.min(junto, Math.sqrt(u.distSqr(p)));
             double n = Math.min(junto, 4) * 2 - (cerca < 6 ? (6 - cerca) * 6 : cerca > 14 ? cerca - 14 : 0);
+            // a una sala en marcha se sube por la borda
+            if (zonaActual().viaje == s) n -= (s.ancho - Math.abs(p.getX() - s.x)) * 1.5;
             if (n > nota) {
                 nota = n;
                 mejor = p;
@@ -775,6 +777,13 @@ public final class Circulo extends Mapa {
         principal.empezada = principal.hecha = false;
         principal.i = pelea(zona(), sala);
         forzada = true;
+    }
+
+    /** Lo que venga después de esa pelea de la zona actual, como si ya la hubieran ganado. */
+    public void darPorGanada(String sala) {
+        saltarAPelea(sala);
+        principal.i++;
+        forzada = false;
     }
 
     /** Lo que tiene que hacer ahora ese hermano, o null si ya ha acabado lo suyo. */

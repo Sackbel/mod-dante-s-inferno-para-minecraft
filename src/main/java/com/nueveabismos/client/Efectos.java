@@ -297,6 +297,26 @@ public final class Efectos {
                 nube(Mota.ESQUIRLA, 8 * f, p.add(0, 0.1, 0), 0.35F * f, 0.05F, 0.06F, 0.2F, 1.1F);
                 trazo(new Trazo.Aro(new Vec3(p.x, suelo(p), p.z), 18, Pincel.ONDA, 4, 0.2F, 1.5F * f, 0.7F, 0, VERDE, 0.7F, true));
             }
+            case SALPICADURA -> {
+                Vec3 s = new Vec3(p.x, suelo(p), p.z);
+                nube(Mota.AGUA, 22 * f, s.add(0, 0.2, 0), 0.4F * f, 0.1F, 0.08F, 0.24F, 1.2F);
+                nube(Mota.ALIENTO, 3 * f, s.add(0, 0.3, 0), 0.4F * f, 0.1F, 0.04F, 0.03F, 1.8F);
+                trazo(new Trazo.Aro(s, 14, Pincel.ONDA, 4, 0.2F, 1.5F * f, 0.6F, 0, 0x8FB0AC, 0.6F, false));
+            }
+            case REDOBLE -> {
+                Vec3 s = new Vec3(p.x, suelo(p), p.z);
+                for (int i = 0; i < 2; i++) trazo(new Trazo.Aro(s, 13, Pincel.ONDA, 6, 0.6F, f, 1.3F, 0, 0xFF5A32, 0.8F - 0.3F * i, true).tras(i * 3));
+                trazo(new Trazo.Aro(p.add(0, 1.4, 0), 9, Pincel.ONDA, 4, 0.5F, 2.4F, 0.5F, 0, 0xFF5A32, 0.9F, true));
+            }
+            case IRA -> {
+                if (f < 0.5F) {
+                    nube(Mota.ALIENTO, 9, medio, 0.35F, 0.5F, 0.03F, 0.05F, 2.2F);
+                    return;
+                }
+                nube(Mota.BRASA, 5 * f, medio, 0.35F, 0.5F, 0.03F, 0.04F, 1.1F);
+                nube(Mota.ALIENTO, 3 * f, medio.add(0, 0.5, 0), 0.3F, 0.3F, 0.02F, 0.05F, 1.8F);
+                if (f > 1.5F) trazo(new Trazo.Fogonazo(medio, 6, 0.35F * f, 0xFF5A32));
+            }
             case RAICES -> {
                 nube(Mota.RAIZ, 7 * f, p.add(0, 0.2, 0), 0.35F, 0.15F, 0.05F, 0.10F, 1);
                 nube(Mota.LLAMA_ALMA, 2 * f, p.add(0, 0.3, 0), 0.35F, 0.2F, 0.01F, 0.02F, 0.8F);

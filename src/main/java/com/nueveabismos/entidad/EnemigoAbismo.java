@@ -219,8 +219,14 @@ public abstract class EnemigoAbismo extends Monster {
     /** Entra en la pelea saliendo de la tierra. */
     public void surgir() {
         iniciar(Accion.SURGIR);
-        Efecto.sobre(this, Efecto.Clase.TIERRA, getBbWidth() / 0.7F);
+        Efecto.sobre(this, alSurgir(), getBbWidth() / 0.7F);
     }
+
+    /** Lo que levanta al salir: tierra, o agua si es un ahogado. */
+    protected Efecto.Clase alSurgir() { return Efecto.Clase.TIERRA; }
+
+    /** El tambor de un Atizador: deja de esperar su turno. */
+    void azuzar() { if (!indefenso() && !surgiendo()) esperaAtaque = Math.min(esperaAtaque, 6); }
 
     @Override
     public boolean isInvulnerableTo(DamageSource fuente) {
