@@ -14,7 +14,8 @@ El usuario no elige skills ni piezas: lo lleva todo esta. Siempre manda el mismo
 4. Antes de publicar, actualizar `ESTADO.md`: marcar la pieza, dejar en «Notas para la siguiente» lo que ahorre volver a investigar (como mucho
    10 líneas, borrando lo que ya no sirva) y pasar a «Por comprobar al final» lo que aquí no se pueda comprobar. Sin destripes.
 5. Publicar con la skill `publicar`. Se sube a `main` sin preguntar: hay permiso permanente, y los chats nuevos parten de ahí.
-6. Acabar siempre con este cierre, y nada más sobre los pasos siguientes:
+6. Si la pieza quedó publicada en `main` y el usuario pidió que los chats se abran solos, crear el chat siguiente con `create_session` (repositorio `sackbel/mod-dante-s-inferno-para-minecraft`, modelo de la siguiente fila de la cola, prompt exacto: `Siguiente. Tienes permiso para todo, incluido subirlo a main.`). Si la pieza no quedó publicada, no crear nada: decirlo y dejar la pieza sin marcar.
+7. Acabar siempre con este cierre, y nada más sobre los pasos siguientes:
 
    > **Abre un chat nuevo**, elige **<modelo de la próxima pieza>** y pega: `<el mensaje de ESTADO.md>`
 
