@@ -41,6 +41,8 @@ final class Gancho {
 
     /** Raíz a la que se engancharía ahora mismo, o null. */
     static BlockPos cercana() { return cercana; }
+    /** Lo que alcanzaría es una palanca, y no una raíz. */
+    static boolean palanca() { return cercana != null && Combate.tirable(Minecraft.getInstance().level.getBlockState(cercana)); }
 
     static void recibir(Paquetes.Gancho p) {
         Minecraft mc = Minecraft.getInstance();
@@ -86,21 +88,29 @@ final class Gancho {
 
     private static BlockPos buscar(LocalPlayer j) {
         if (Arma.de(j) != Arma.SEGADORA) return null;
-        int r = (int) Combate.ALCANCE_RAIZ;
+        int r = (int) Combate.ALCANCE_PALANCA;
         BlockPos actual = CUERDAS.get(j.getId()), mejor = null;
         double nota = Double.MAX_VALUE;
-        for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-r, 1, -r), j.blockPosition().offset(r, r, r))) {
-            if (!j.level().getBlockState(p).is(Registros.RAIZ.get()) || p.equals(actual)) continue;
+        for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-r, -5, -r), j.blockPosition().offset(r, r, r))) {
+            var s = j.level().getBlockState(p);
+            boolean palanca = Combate.tirable(s);
+            if (!palanca && (!s.is(Registros.RAIZ.get()) || p.getY() <= j.getBlockY()) || p.equals(actual)) continue;
             Vec3 d = p.getCenter().subtract(j.getEyePosition());
             float giro = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
             float desvio = Math.abs(Mth.wrapDegrees(giro - Camara.giro(j)));
-            if (d.length() > Combate.ALCANCE_RAIZ || desvio > CONO) continue;
+            if (d.length() > (palanca ? Combate.ALCANCE_PALANCA : Combate.ALCANCE_RAIZ) || desvio > CONO || palanca && !seVe(j, p)) continue;
             if (d.length() + desvio * 0.1 < nota) {
                 nota = d.length() + desvio * 0.1;
                 mejor = p.immutable();
             }
         }
         return mejor;
+    }
+
+    /** De los ojos a la argolla, sin pared por medio. */
+    private static boolean seVe(LocalPlayer j, BlockPos p) {
+        var h = j.level().clip(new net.minecraft.world.level.ClipContext(j.getEyePosition(), p.getCenter().add(0, 0.8, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, j));
+        return h.getType() == net.minecraft.world.phys.HitResult.Type.MISS || h.getBlockPos().distSqr(p) <= 2;
     }
 
     /** Cuerda de raíces desde la mano hasta el anclaje. */

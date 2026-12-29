@@ -122,6 +122,8 @@ final class Rodaje {
                 if (EscenaCliente.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS)) return;
                 pulsada.setDown(true);
                 KeyMapping.click(pulsada.getKey());
+                // y las de combate, también
+                if (p[1].startsWith("key.nueveabismos.")) Controles.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS);
                 suelta = p.length > 2 ? Integer.parseInt(p[2]) : 2;
             }
             case "foto" -> {

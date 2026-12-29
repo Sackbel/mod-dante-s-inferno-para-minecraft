@@ -1,0 +1,27 @@
+# Nivel 14, zonas 1 a 3.
+1: /nivel 14
+espera 160
+mira 0 -4
+foto a1
+1: /sala aduana 0 -22 0
+2: /sala aduana -6 4 10
+espera 80
+2: mira 20 -12
+espera 10
+foto a2
+1: /sala deposito 0 -18 0
+2: /sala calle 0 -27 0
+espera 90
+foto a3
+1: /zona 2
+espera 60
+1: /sala subasta 0 -22 0
+2: /sala subasta 0 5 180
+espera 80
+1: mira 0 -14
+espera 10
+foto a4
+1: /sala trastienda 0 -13 0
+2: /sala azotea 0 -7 0
+espera 80
+foto a5

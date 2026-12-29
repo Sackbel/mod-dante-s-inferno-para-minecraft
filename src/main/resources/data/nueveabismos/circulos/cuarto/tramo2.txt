@@ -1,0 +1,64 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 2. El mercado de almas: la calle, el ruedo y dos maneras de salir de él.
+sala calle
+  en 0 3 196
+  forma rectangular 14 30
+  tema mercado
+  muro 12
+  roto 4
+  hondo 4
+  pilares 0
+  adorno puestos
+  adorno tendales
+  adorno ciudad
+  adorno calderilla
+
+sala subasta
+  en 0 1 268
+  forma redonda 26 26
+  tema ruedo
+  muro 11
+  hondo 5
+  pilares 0
+  tarima -2 -2 2 2 1
+  altar 0 -11
+  adorno gradas
+  adorno mano
+  adorno ciudad
+
+# por arriba va el uno
+sala azotea
+  en 36 6 322
+  forma ochavada 12 11
+  tema tejas
+  muro 4
+  roto 2
+  hondo 3
+  adorno tejado
+  pon saca 7 3
+
+# y por la trastienda el otro
+sala trastienda
+  en -30 -1 322
+  forma rectangular 9 15
+  tema deposito
+  muro 10
+  techo
+  brasero candil 0 11 6
+  adorno jaulas
+  pon bultos -6 -6
+  pon bultos 6 2 1
+  pon saca -6 6 2
+  pon cartel 5 -5
+  adorno calderilla
+
+union deposito calle pasillo
+  puerta deposito_sale principio
+union calle subasta sendero
+  ancho 7
+  baranda
+  puerta calle_sale principio
+union subasta azotea raices
+union subasta trastienda pasillo
+  por -30 292
+  puerta ruedo_sale principio

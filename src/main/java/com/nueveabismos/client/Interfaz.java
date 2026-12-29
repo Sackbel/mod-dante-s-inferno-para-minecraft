@@ -177,7 +177,7 @@ final class Interfaz {
         } else if (AnimacionJugador.movimiento(j) == Movimiento.BALANCEO) {
             centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Controles.ESQUIVAR.getTranslatedKeyMessage()), h / 2 + 34, HUESO);
         } else if (Gancho.cercana() != null && Fijado.objetivo() == null) {
-            centrado(g, mc, Component.translatable("hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
+            centrado(g, mc, Component.translatable(Gancho.palanca() ? "hud.nueveabismos.tirar" : "hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
         }
     }
 

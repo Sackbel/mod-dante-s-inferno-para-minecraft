@@ -11,7 +11,9 @@ public enum Ambiente {
     /** Bajo la lluvia de grasa, y a la mesa. */
     GRASA, COMILONA,
     /** Por dentro, y donde se digiere. */
-    TRIPAS, BILIS;
+    TRIPAS, BILIS,
+    /** Entre oro negro, y bajo tierra. */
+    ORO, MINA;
 
     private static final Ambiente[] TODOS = values();
 

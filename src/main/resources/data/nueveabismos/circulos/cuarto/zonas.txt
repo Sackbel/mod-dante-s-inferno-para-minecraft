@@ -1,0 +1,129 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Primera mitad del círculo. «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
+# «ESCENA» marca las citas del guion. Al añadir la segunda mitad, «salida» se cambia por «llegar» a la sala siguiente.
+
+# ---- 1. La aduana ----
+zona aduana segundas
+  punto muelle 0 -17 0
+  titulo cuarto.aduana
+  llegar aduana 0 -20 6
+    pista cuarto.muelle
+  punto aduana 0 -21 0
+  # ESCENA el aduanero. PELEA aduana
+  tarea accion aduana 0 6 cuarto.declarar 4
+    pista cuarto.declarar
+  pisar platillo_uno platillo_dos
+    pista cuarto.pesa
+  abrir aduana_sale
+  llegar deposito
+  punto deposito 0 -17 0
+  # PELEA deposito
+  tarea accion deposito 0 17 cuarto.sello 4
+    pista cuarto.sello
+  abrir deposito_sale
+  llegar calle
+
+# ---- 2. El mercado ----
+zona mercado segundas
+  punto calle 0 -25 0
+  titulo cuarto.mercado
+  llegar calle 0 25 5
+    pista cuarto.calle
+  # PELEA calle
+  abrir calle_sale
+  llegar subasta 0 -21 5
+  punto subasta 0 -21 0
+  # PELEA subasta. ESCENA la puja
+  tarea golpe subasta 0 0 cuarto.puja 4
+    pista cuarto.puja
+  abrir ruedo_sale
+
+# ---- 3. Por arriba y por abajo ----
+zona tejados segundas
+  punto subasta 0 7 0
+  titulo cuarto.tejados
+  separados
+    sepulturero
+      llegar azotea
+        pista raiz
+      punto azotea 0 -5 0
+      tarea golpe azotea -5 3 cuarto.polea 5
+        pista cuarto.polea
+      abrir trastienda_sale
+      llegar brocal 8 -9 5
+        pista cuarto.pozo
+    campanero
+      llegar trastienda
+        pista cuarto.trastienda
+      punto trastienda 0 -11 0
+      prender candil
+        pista cuarto.candil
+      abrir azotea_sale
+      llegar brocal -8 -9 5
+        pista cuarto.pozo
+
+# ---- 4. Las minas ----
+zona minas segundas
+  punto brocal 0 -11 0
+  ambiente mina
+  titulo cuarto.minas
+  cerrar azotea_sale trastienda_sale
+  # PELEA brocal. ESCENA la Segadora en el yunque
+  separados
+    sepulturero
+      tarea accion brocal -7 -4 cuarto.templar 5
+        pista cuarto.templar
+    campanero
+      tarea golpe brocal -7 0 cuarto.forjar 6
+        pista cuarto.forjar
+  abrir brocal_sale
+  llegar galeria 0 -19 4
+  punto galeria 0 -19 0
+  # PELEA galeria, con «java acarreo»
+  java acarreo galeria 0 18
+    pista sepulturero cuarto.carriles
+    pista campanero cuarto.carriles.otro
+  abrir galeria_sale
+  llegar cargadero 0 -15 4
+
+# ---- 5. El cargadero ----
+zona cargadero segundas
+  punto cargadero 0 -15 0
+  ambiente mina
+  titulo cuarto.cargadero
+  tirar grua
+    pista sepulturero cuarto.grua
+    pista campanero cuarto.grua.otro
+  abrir tablero
+  llegar cargadero 0 10 6
+    pista cuarto.sima
+  punto cargadero 0 9 0
+  # PELEA cargadero
+  separados
+    sepulturero
+      tirar tolva
+        pista cuarto.tolva
+    campanero
+      tarea golpe cargadero 8 13 cuarto.calzos 6
+        pista cuarto.calzos
+  abrir cargadero_sale
+  llegar apeadero
+
+# ---- 6. El tren y el filón ----
+zona tren segundas
+  punto apeadero 0 -8 0
+  ambiente mina
+  titulo cuarto.tren
+  tarea accion apeadero 0 3 cuarto.subir 1
+    pista cuarto.subir
+  java tren apeadero fondo 0 -16
+  punto fondo 0 -16 0
+  # PELEA fondo
+  separados
+    sepulturero
+      tirar noria
+        pista cuarto.noria
+    campanero
+      prender horno
+        pista cuarto.horno
+  salida fondo 0 12

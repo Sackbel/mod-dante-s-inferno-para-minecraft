@@ -103,8 +103,11 @@ public abstract class Mapa {
     /** Una campana suena o una flecha de ceniza se clava en esa posición, relativa al origen. */
     public void campana(BlockPos p) {}
     public void flecha(BlockPos p) {}
+    /** La Segadora ha tirado de esa palanca. */
+    public void palanca(BlockPos p) {}
 
     final void sonar(BlockPos absoluta) { campana(absoluta.subtract(origen)); }
+    final void tirar(BlockPos absoluta) { palanca(absoluta.subtract(origen)); }
     final void flechazo(BlockPos absoluta) { flecha(absoluta.subtract(origen)); }
 
     /** Se ha caído del nivel y hay que devolverlo a su punto de control. */

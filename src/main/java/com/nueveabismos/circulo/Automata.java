@@ -87,15 +87,19 @@ public final class Automata {
                 BlockPos p = c.obra().braseros.get(o.nombre());
                 c.flecha(p != null ? p : BlockPos.of(c.obra().puertas.get(o.nombre()).celdas.getLong(0)));
             }
+            case TIRAR -> { if (Hermano.de(j) == Hermano.SEPULTURERO) c.palanca(c.obra().palancas.get(o.nombre())); }
             case CITA -> {
                 llevar(j, o.donde());
                 Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);
             }
             case JAVA -> {
                 Vec3 m = c.metaDeJava(Hermano.de(j));
-                if (m == null) return;
-                j.moveTo(m.x, m.y, m.z, 0, 0);
-                j.setOnGround(true);
+                BlockPos tira = c.palancaDeJava(Hermano.de(j));
+                if (tira != null && Hermano.de(j) == Hermano.SEPULTURERO) c.palanca(tira);
+                if (m != null) {
+                    j.moveTo(m.x, m.y, m.z, 0, 0);
+                    j.setOnGround(true);
+                }
                 var f = c.faena(Hermano.de(j));
                 if (f != null && f.alcanza(j)) f.alPulsar().accept(j);
             }

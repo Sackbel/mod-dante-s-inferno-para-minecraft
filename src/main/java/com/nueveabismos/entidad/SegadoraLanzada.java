@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -38,6 +39,8 @@ public class SegadoraLanzada extends Entity {
     private Vec3 recibida;
     private ServerPlayer dueno;
     private LivingEntity victima;
+    /** Va derecha a ella, sin herir a nadie ni chocar por el camino. */
+    private BlockPos palanca;
     /** Mejora: los demás enemigos que alcanzan sus raíces. */
     private final List<EnemigoAbismo> sujetos = new ArrayList<>();
     private final Set<Integer> golpeados = new HashSet<>();
@@ -54,6 +57,11 @@ public class SegadoraLanzada extends Entity {
         Vec3 p = j.getEyePosition().add(direccion.scale(0.6)).add(0, -0.3, 0);
         moveTo(p.x, p.y, p.z, j.getYRot(), 0);
         setDeltaMovement(direccion.scale(VELOCIDAD));
+    }
+
+    public void dirigir(ServerPlayer j, BlockPos p) {
+        lanzar(j, p.getCenter().add(0, 0.8, 0).subtract(j.getEyePosition()).normalize());
+        palanca = p;
     }
 
     public byte estado() { return entityData.get(ESTADO); }
@@ -111,6 +119,17 @@ public class SegadoraLanzada extends Entity {
     }
 
     private void volar() {
+        if (palanca != null) {
+            Vec3 falta = palanca.getCenter().add(0, 0.8, 0).subtract(position());
+            if (falta.length() > VELOCIDAD * 1.4) {
+                setPos(position().add(falta.normalize().scale(VELOCIDAD * 1.4)));
+                return;
+            }
+            setPos(position().add(falta));
+            com.nueveabismos.juego.Partida.tirar(dueno, palanca);
+            regresar();
+            return;
+        }
         Vec3 desde = position(), hasta = desde.add(getDeltaMovement());
         BlockHitResult pared = level().clip(new ClipContext(desde, hasta, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (pared.getType() != HitResult.Type.MISS) hasta = pared.getLocation();

@@ -260,6 +260,26 @@ public final class Registros {
     public static final DeferredBlock<Estampa> DIGERIDO = BLOQUES.registerBlock("digerido", p -> new Estampa(p, 24, 24, 16, 14),
             pieza(MapColor.DIRT).noOcclusion());
 
+    /** Atrezo del cuarto círculo: piedra con las cuentas grabadas, la veta de la que sale, montones de monedas y lo que se vende. */
+    public static final DeferredBlock<Block> ORONEGRO = BLOQUES.registerBlock("oronegro", Block::new, pieza(MapColor.COLOR_BLACK).sound(SoundType.GILDED_BLACKSTONE));
+    public static final DeferredBlock<Block> MENA = BLOQUES.registerBlock("mena", Block::new, pieza(MapColor.COLOR_BLACK).lightLevel(e -> 4).sound(SoundType.GILDED_BLACKSTONE));
+    /** De un puñado a uno que llega a la cintura. */
+    public static final DeferredBlock<Estampa> MONEDAS = BLOQUES.registerBlock("monedas", p -> new Estampa(p, 1, 5, 10, 18),
+            pieza(MapColor.GOLD).noOcclusion().lightLevel(e -> 3).sound(SoundType.CHAIN));
+    /** Frascos con algo que mira, una jaula ocupada, sacos y un cartel de precio. */
+    public static final DeferredBlock<Estampa> GENERO = BLOQUES.registerBlock("genero", p -> new Estampa(p, 12, 18, 11, 24), pieza(MapColor.WOOD).noOcclusion());
+    /** Los que pujan, sentados: con la paleta en alto, gordo, callado y el asiento vacío. */
+    public static final DeferredBlock<Estampa> POSTOR = BLOQUES.registerBlock("postor", p -> new Estampa(p, 24), pieza(MapColor.COLOR_PURPLE).noOcclusion());
+    /** Vacía, con mena, con monedas y con quien no pagó. */
+    public static final DeferredBlock<Estampa> VAGONETA = BLOQUES.registerBlock("vagoneta", p -> new Estampa(p, 13, 17, 17, 19), pieza(MapColor.METAL).noOcclusion());
+    /** Pico en alto, pico en la veta, empujando y rendido. */
+    public static final DeferredBlock<Estampa> MINERO = BLOQUES.registerBlock("minero", p -> new Estampa(p, 24, 24, 24, 12), pieza(MapColor.COLOR_LIGHT_GRAY).noOcclusion());
+    /** Oro fundido. No sostiene a nadie: quien cae en él vuelve a su punto. */
+    public static final DeferredBlock<Block> COLADA = BLOQUES.registerBlock("colada", com.nueveabismos.juego.Liquido::new,
+            pieza(MapColor.GOLD).noCollission().noOcclusion().lightLevel(e -> 14).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<com.nueveabismos.juego.Palanca> PALANCA = BLOQUES.registerBlock("palanca", com.nueveabismos.juego.Palanca::new,
+            pieza(MapColor.METAL).noOcclusion().lightLevel(e -> e.getValue(com.nueveabismos.juego.Palanca.TIRADA) ? 3 : 12));
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

@@ -22,7 +22,7 @@ import net.minecraft.world.entity.EntityType;
  */
 record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, List<String> claves, int n, Boton boton,
              List<Oleada> oleadas, List<Orden> sepulturero, List<Orden> campanero, Map<Hermano, String> pistas, Condicion si) {
-    enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, CITA, JAVA, SEPARADOS, SALIDA }
+    enum Tipo { TITULO, HABLAR, ESCUCHAR, PAUSA, LLEGAR, ABRIR, CERRAR, PUNTO, PELEA, TAREA, PISAR, TOCAR, PRENDER, TIRAR, CITA, JAVA, SEPARADOS, SALIDA }
 
     /** {@code donde}: null si se busca sitio al salir. */
     record Grupo(EntityType<? extends EnemigoAbismo> tipo, int cuantos, BlockPos donde, boolean sellado) {}
@@ -161,6 +161,12 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
                 nombre = n.palabra(1, "brasero o zarza");
                 n.hasta(2);
                 if (!o.braseros.containsKey(nombre) && Obra.buscar(o.puertas, n, nombre, "el brasero o la zarza").tipo != Puerta.Tipo.ZARZA) throw n.fallo("«" + nombre + "» no arde");
+            }
+            case TIRAR -> {
+                nombre = n.palabra(1, "palanca");
+                n.hasta(2);
+                Obra.buscar(o.palancas, n, nombre, "la palanca");
+                if (solo == Hermano.CAMPANERO) throw n.fallo("solo la Segadora tira de las palancas");
             }
             // cita escena sala x z [sola]
             case CITA -> {

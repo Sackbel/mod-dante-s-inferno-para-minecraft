@@ -1,0 +1,49 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+pieza bultos
+  letra b barrel
+  letra s na:genero[facing=north,tipo=2]
+  letra c na:cajones
+  capa bc.|.cs
+  capa .b.|...
+
+pieza saca
+  letra s na:genero[facing=north,tipo=2]
+  letra m na:monedas[facing=north,tipo=1]
+  capa sm
+
+pieza cartel
+  letra p na:genero[facing=north,tipo=3]
+  capa p
+
+pieza monton
+  letra o raw_gold_block
+  letra m na:monedas[facing=north,tipo=1]
+  letra n na:monedas[facing=north,tipo=2]
+  capa .m.|nom|.nm
+  capa ...|.n.|...
+
+pieza carga
+  letra v na:vagoneta[facing=north,tipo=2]
+  capa v
+
+pieza volcada
+  letra v na:vagoneta[facing=east,tipo=0]
+  letra e na:mena
+  letra g gravel
+  capa .ge|v.g
+
+pieza puntales
+  letra l dark_oak_log[axis=x]
+  letra f dark_oak_fence
+  capa lll
+  capa .l.
+
+pieza cofre_roto
+  letra c crying_obsidian
+  letra g gold_block
+  letra m na:monedas[facing=north,tipo=2]
+  capa gcg|.m.
+
+pieza rendido
+  letra r na:minero[facing=north,tipo=3]
+  capa r

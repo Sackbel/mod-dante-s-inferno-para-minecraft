@@ -1,0 +1,89 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. Las minas. El pozo, los carriles, la grúa y el tren, que baja hasta el filón.
+sala brocal
+  en 0 0 370
+  forma ochavada 18 16
+  tema mina
+  muro 8
+  roto 3
+  hondo 4
+  altar 12 -6
+  adorno fragua
+  adorno castillete
+  adorno ciudad
+  esparce carga 2 1
+  esparce puntales 2 1
+
+sala galeria
+  en 0 -6 424
+  forma rectangular 18 22
+  tema mina
+  muro 11
+  techo
+  pilares 0
+  palanca freno 0 0 1
+  adorno entibado
+  adorno carriles
+
+sala cargadero
+  en 0 -8 484
+  forma rectangular 18 19
+  tema mina
+  muro 14
+  techo
+  pilares 0
+  vacio -18 -3 18 3
+  compuerta tablero -2 -4 2 4 1 tablero
+  palanca grua 6 8 1
+  palanca tolva -13 13 3
+  adorno entibado
+  adorno grua
+  esparce monton 2 1
+  esparce puntales 3 1
+
+sala fondo
+  en 0 -54 694
+  forma redonda 24 24
+  tema mina
+  muro 9
+  roto 4
+  hondo 5
+  pilares 0
+  altar 12 -8
+  palanca noria 14 8 5
+  brasero horno 4 17 6
+  adorno filon
+  esparce volcada 3 1
+  esparce cofre_roto 2 1
+  esparce rendido 5 1
+
+# va la última: su vía se abre paso por donde haga falta
+sala apeadero
+  en 0 -8 530
+  forma rectangular 13 13
+  tema mina
+  muro 11
+  techo
+  pilares 0
+  adorno entibado
+  pon volcada -9 5
+  pon monton 9 -5
+  esparce puntales 2 1
+  adorno via
+
+union azotea brocal sendero
+  por 36 350
+  por 18 356
+  ancho 5
+  baranda
+  puerta azotea_sale principio
+union trastienda brocal pasillo
+  por -30 348
+  por -18 356
+  puerta trastienda_sale principio
+union brocal galeria pasillo
+  puerta brocal_sale principio
+union galeria cargadero pasillo
+  puerta galeria_sale principio
+union cargadero apeadero pasillo
+  puerta cargadero_sale principio

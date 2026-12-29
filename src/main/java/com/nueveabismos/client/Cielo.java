@@ -54,6 +54,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.COMILONA, new Luz(0xA88C62, 0x7C6450, 1.4F, 0x33201A, 22, 108, 0x140A08, 0x331A14, 0xB4683A, 0, 6, 0, 0));
         LUCES.put(Ambiente.BILIS, new Luz(0x9A9A5C, 0x6A6E46, 1.3F, 0x2C3214, 14, 96, 0x101406, 0x20260C, 0x6A7A22, 0, 6, 0, 0));
         LUCES.put(Ambiente.TRIPAS, new Luz(0x9A6A5C, 0x74504A, 1.35F, 0x32120F, 14, 92, 0x140506, 0x260C0C, 0x7A2E22, 0, 6, 0, 0));
+        LUCES.put(Ambiente.ORO, new Luz(0xB08A5C, 0x4A3C3E, 1.25F, 0x3A2A20, 26, 116, 0x08060C, 0x241824, 0xD08A30, 0, 4, 0, 0));
+        LUCES.put(Ambiente.MINA, new Luz(0x7C6C70, 0x64545A, 1.6F, 0x1E1512, 16, 100, 0x080506, 0x130D0D, 0x3A2410, 0, 4, 0, 0));
     }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
     private static final int PASO = 60;
@@ -175,6 +177,7 @@ final class Cielo extends DimensionSpecialEffects {
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
         if (actual == Ambiente.HURACAN || actual == Ambiente.PALACIO) tormenta(m, ticks + parcial);
         if (actual == Ambiente.GRASA || actual == Ambiente.COMILONA) nubarrones(m, ticks + parcial);
+        if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);
@@ -254,6 +257,21 @@ final class Cielo extends DimensionSpecialEffects {
             int color = azar.nextBoolean() ? 0x7A6034 : 0x5E3A2C;
             for (int k = 3; k > 0; k--) mancha(b, m, direccion(Math.min(84, alto + Mth.sin(t * 0.01F + i) * 1.5F), giro % 360), talla * k / 3, 9 << 24 | color);
         }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Una ciudad que sube por la bóveda, de la que solo se ven las ventanas, y el resplandor de abajo. */
+    private static void ciudad(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(53);
+        for (int torre = 0; torre < 34; torre++) {
+            float giro = azar.nextFloat() * 360, ancho = 2 + azar.nextFloat() * 4, cima = 8 + azar.nextFloat() * azar.nextFloat() * 50;
+            for (int i = 0; i < 9; i++) {
+                float late = 0.6F + 0.4F * Mth.sin(t * 0.012F + torre * 3 + i * 1.7F);
+                mancha(b, m, direccion(1 + azar.nextFloat() * cima, giro + (azar.nextInt(3) - 1) * ancho * 0.5F), 0.22F + azar.nextFloat() * 0.2F, (int) (130 * late) << 24 | (azar.nextInt(5) == 0 ? 0xFFE6A0 : 0xE09A3C));
+            }
+        }
+        for (int i = 0; i < 12; i++) mancha(b, m, direccion(-8, i * 30), 22, 0x0EC07820);
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 

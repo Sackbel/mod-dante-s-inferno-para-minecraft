@@ -5,6 +5,9 @@ import java.util.function.Consumer;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.combate.Arma;
+import com.nueveabismos.circulo.Acarreo;
+import com.nueveabismos.circulo.Tren;
+import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
 import com.nueveabismos.circulo.Cienaga;
 import com.nueveabismos.circulo.Cuchilla;
@@ -1904,4 +1907,133 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo52") public static void posterior52(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo53") public static void previo53(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo53") public static void posterior53(ServerLevel n) { limpiar(n); }
+
+    // --- El cuarto círculo -----------------------------------------------------------------------------
+
+    private static BlockPos lugar(Circulo c, String sala, int x, int alto, int z) { return BlockPos.containing(c.en(sala, x, alto, z)); }
+
+    @GameTest(template = "vacio", batch = "circulo60", timeoutTicks = 400)
+    public static void laSegadoraTiraDeUnaPalancaLejana(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
+        Progreso p = Progreso.leer(datos(Circulos.BASE + 4, 4));
+        Circulo[] c = new Circulo[1];
+        BlockPos sitio = prueba.absolutePos(new BlockPos(2, 2, 12)), lejos = prueba.absolutePos(new BlockPos(2, 2, 40));
+        prueba.startSequence().thenIdle(LISTO).thenWaitUntil(() -> {
+            for (BlockPos q : List.of(el.blockPosition(), sitio)) prueba.assertTrue(prueba.getLevel().isPositionEntityTicking(q), "aún no");
+        }).thenExecute(() -> {
+            for (BlockPos q : List.of(sitio, lejos)) prueba.getLevel().setBlockAndUpdate(q, Registros.PALANCA.get().defaultBlockState());
+            c[0] = new Circulo(prueba.getLevel(), new BlockPos(24_000, 0, 0), p, () -> List.of(el, otro), Circulos.obra("cuarto"));
+            Partida.usar(null);
+            Combate.tirar(otro, sitio);
+            prueba.assertTrue(Combate.movimiento(otro) != Movimiento.LANZAR, "el Badajo no tira de nada");
+            Combate.tirar(el, lejos);
+            prueba.assertTrue(Combate.movimiento(el) != Movimiento.LANZAR, "tan lejos no llega");
+            Combate.tirar(el, sitio);
+            prueba.assertTrue(Combate.movimiento(el) == Movimiento.LANZAR, "lanza la Segadora");
+        }).thenIdle(60).thenExecute(() -> {
+            prueba.assertFalse(Combate.sinArma(el), "y ha vuelto a la mano");
+            // en su círculo, tirar abre lo que toca, y solo a quien le toca
+            for (ServerPlayer j : List.of(el, otro)) en(j, c[0].puntoDeControl(0));
+            c[0].construir();
+            c[0].tick();
+            c[0].palanca(lugar(c[0], "cargadero", 6, 0, 8).subtract(c[0].origen()));
+            c[0].tick();
+            prueba.assertTrue(prueba.getLevel().getBlockState(lugar(c[0], "cargadero", 6, 0, 8)).getValue(Palanca.TIRADA), "queda tirada");
+            prueba.assertTrue(c[0].abierta("tablero"), "y baja el tablero");
+            c[0].reiniciarZona();
+            prueba.assertFalse(prueba.getLevel().getBlockState(lugar(c[0], "cargadero", 6, 0, 8)).getValue(Palanca.TIRADA), "al reiniciar vuelve a su sitio");
+            for (BlockPos q : List.of(sitio, lejos)) prueba.getLevel().removeBlock(q, false);
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo61", timeoutTicks = 400)
+    public static void lasVagonetasArrollanYLaPalancaLasPara(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 4, "cuarto", Progreso.leer(datos(Circulos.BASE + 4, 3)), List.of(el, otro));
+            c.levantarCerca("galeria");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Acarreo a = new Acarreo();
+            a.empezar(c, List.of("galeria", "0", "18"));
+            en(el, c.en("galeria", 0, 0, -12));
+            en(otro, c.en("galeria", 0, 0, -8));
+            float antes = el.getHealth(), suyo = otro.getHealth();
+            for (int i = 0; i < Acarreo.AVISO; i++) a.tick(c, todos);
+            prueba.assertValueEqual(el.getHealth(), antes, "primero avisa");
+            for (int i = 0; i < Acarreo.CADA; i++) a.tick(c, todos);
+            prueba.assertTrue(el.getHealth() < antes, "en el carril, arrolla");
+            prueba.assertValueEqual(otro.getHealth(), suyo, "entre carriles no hay peligro");
+            a.palanca(c, lugar(c, "galeria", 0, 0, 0).subtract(c.origen()));
+            enPie(el, otro);
+            el.invulnerableTime = 0;
+            antes = el.getHealth();
+            for (int i = 0; i < Acarreo.PARADAS - 1; i++) a.tick(c, todos);
+            prueba.assertTrue(a.paradas() && el.getHealth() == antes, "con la palanca echada se puede cruzar");
+            a.tick(c, todos);
+            prueba.assertFalse(a.paradas(), "y luego salta sola");
+            for (ServerPlayer j : todos) en(j, a.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(a.tick(c, todos), "al otro lado, pasado");
+            a.acabar(c);
+        });
+    }
+
+    /** Hace lo que pide el tren, menos lo que se diga. */
+    private static void viajar(Circulo c, Tren t, ServerPlayer el, ServerPlayer otro, boolean tira, boolean empuja) {
+        for (ServerPlayer j : List.of(el, otro)) {
+            var f = c.faena(Hermano.de(j));
+            if (f != null && (empuja || f.boton() != com.nueveabismos.escena.Paso.Boton.GOLPE)) f.alPulsar().accept(j);
+        }
+        if (tira && t.pide(c) != null) t.palanca(c, t.pide(c));
+    }
+
+    @GameTest(template = "vacio", batch = "circulo62", timeoutTicks = 600)
+    public static void elTrenRetrocedeSiFallanYNoMata(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 4, "cuarto", Progreso.leer(datos(Circulos.BASE + 4, 5)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Tren t = new Tren();
+            t.empezar(c, List.of("apeadero", "fondo", "0", "-16"));
+            t.tick(c, todos);
+            prueba.assertTrue(el.isPassenger() && otro.isPassenger() && el.getVehicle() != otro.getVehicle(), "cada uno en la suya");
+            el.stopRiding();
+            prueba.assertTrue(el.isPassenger(), "en marcha no se baja nadie");
+            // sin agacharse, duele
+            enPie(el, otro);
+            float sano = el.getHealth();
+            int i = 0;
+            while (t.superadas() == 0 && i++ < 600) t.tick(c, todos);
+            prueba.assertTrue(el.getHealth() < sano, "la viga da");
+            // sin palanca, vía muerta: chocan, reculan y otra vez, sin caer nunca
+            for (int vez = 0; vez < 6; vez++) {
+                for (i = 0; !t.retrocede() && i < 900; i++) t.tick(c, todos);
+                prueba.assertTrue(t.retrocede() && t.superadas() == 1, "se choca y no se pasa");
+                for (i = 0; t.retrocede() && i < 900; i++) t.tick(c, todos);
+                prueba.assertFalse(t.retrocede(), "y se vuelve a intentar");
+            }
+            prueba.assertTrue(el.getHealth() >= 3.9F && otro.getHealth() >= 3.9F, "por mucho que fallen: " + el.getHealth());
+            for (i = 0; t.superadas() < 3 && i < 2000; i++) { viajar(c, t, el, otro, true, false); t.tick(c, todos); }
+            prueba.assertValueEqual(t.superadas(), 3, "con la palanca, se sigue");
+            for (i = 0; !t.retrocede() && i < 900; i++) { viajar(c, t, el, otro, true, false); t.tick(c, todos); }
+            prueba.assertTrue(t.retrocede() && t.superadas() == 3, "sin empujar, la reja no cede");
+            // uno se va y vuelve: tiene su vagoneta
+            var suya = otro.getVehicle();
+            suya.discard();
+            t.tick(c, todos);
+            prueba.assertTrue(otro.isPassenger() && otro.getVehicle() != suya, "si falta su vagoneta, sale otra");
+            boolean fin = false;
+            enPie(el, otro);
+            sano = el.getHealth();
+            for (i = 0; !fin && i < 4000; i++) { viajar(c, t, el, otro, true, true); fin = t.tick(c, todos); prueba.assertFalse(c.fuera(el) || c.fuera(otro), "no cuenta como caída"); }
+            prueba.assertTrue(fin && !el.isPassenger() && !otro.isPassenger(), "se llega y se bajan");
+            prueba.assertTrue(el.position().distanceTo(c.en("fondo", 0, 0, -16)) < 2 && el.getHealth() == sano, "abajo, y sin un rasguño");
+            t.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "sin nada pendiente");
+        });
+    }
+    @BeforeBatch(batch = "circulo60") public static void previo60(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo60") public static void posterior60(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo61") public static void previo61(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo61") public static void posterior61(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo62") public static void previo62(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo62") public static void posterior62(ServerLevel n) { limpiar(n); }
 }

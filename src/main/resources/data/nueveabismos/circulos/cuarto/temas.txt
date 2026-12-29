@@ -1,0 +1,77 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema muelle
+  suelo polished_blackstone_bricks*5 cracked_polished_blackstone_bricks*2 na:oronegro
+  hondo blackstone*3 basalt
+  muro na:oronegro*3 polished_blackstone_bricks*4
+  pilar polished_blackstone
+  remate gilded_blackstone
+  techo polished_blackstone
+  luz shroomlight
+  escalon polished_blackstone_brick_slab
+  baranda polished_blackstone_wall
+
+tema aduana
+  suelo polished_blackstone*4 polished_deepslate*3 gilded_blackstone
+  hondo blackstone*2 polished_blackstone_bricks
+  muro na:oronegro*5 polished_blackstone_bricks*3 chiseled_polished_blackstone
+  pilar gold_block
+  remate gilded_blackstone
+  techo polished_blackstone_bricks*4 gilded_blackstone
+  luz ochre_froglight
+  escalon polished_blackstone_slab
+  baranda polished_blackstone_wall
+
+tema deposito
+  suelo dark_oak_planks*5 spruce_planks polished_blackstone*2
+  hondo blackstone
+  muro polished_blackstone_bricks*4 na:cajones*3 na:oronegro
+  pilar stripped_dark_oak_log
+  remate gilded_blackstone
+  techo dark_oak_planks*3 polished_blackstone_bricks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema mercado
+  suelo polished_blackstone_bricks*4 brown_terracotta*2 packed_mud mud_bricks*2
+  hondo blackstone*2 basalt
+  muro polished_blackstone_bricks*4 na:oronegro*3 black_terracotta*2 ochre_froglight
+  pilar polished_basalt
+  remate gold_block
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda polished_blackstone_wall
+
+tema ruedo
+  suelo red_sandstone*3 smooth_red_sandstone*4 orange_terracotta
+  hondo blackstone*2 basalt
+  muro na:oronegro*4 polished_blackstone_bricks*2 purple_wool
+  pilar gold_block
+  remate gilded_blackstone
+  techo polished_blackstone
+  luz shroomlight
+  escalon polished_blackstone_slab
+  baranda polished_blackstone_wall
+
+tema tejas
+  suelo cut_copper*2 waxed_oxidized_cut_copper raw_gold_block polished_blackstone_bricks*4
+  hondo polished_blackstone_bricks
+  muro polished_blackstone_bricks*3 gilded_blackstone
+  pilar polished_blackstone
+  remate polished_blackstone_wall
+  techo dark_oak_planks
+  luz lantern
+  escalon polished_blackstone_slab
+  baranda polished_blackstone_wall
+
+tema mina
+  suelo blackstone*4 basalt*2 gravel*2 coarse_dirt
+  hondo basalt*2 blackstone
+  muro basalt*3 blackstone*4 na:mena deepslate*2
+  pilar dark_oak_log
+  remate blackstone_slab
+  techo blackstone*3 basalt*2 na:mena
+  luz lantern
+  escalon blackstone_slab
+  baranda dark_oak_fence

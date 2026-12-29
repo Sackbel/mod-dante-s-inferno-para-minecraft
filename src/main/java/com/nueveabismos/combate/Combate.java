@@ -76,7 +76,7 @@ public final class Combate {
     private static final int TICKS_CAMPANADA = 80, TICK_SEGUNDA_VUELTA = 14, TICK_REPLICA = 18;
     /** Parte del daño que llega con las mejoras de defensa. */
     private static final float DANO_HIERRO = 0.6F, DANO_AMPARO = 0.7F;
-    public static final double ALCANCE_RAIZ = 13;
+    public static final double ALCANCE_RAIZ = 13, ALCANCE_PALANCA = 16;
     /** Ticks que tiene el otro hermano para sumarse a un remate ya empezado. */
     public static final int VENTANA_REMATE_DOBLE = 16;
     private static final float DANO_REMATE_DOBLE = 1.6F, FURIA_COMBINACION = 24, DANO_BATEAR = 1.3F;
@@ -99,6 +99,8 @@ public final class Combate {
         /** Compañero al que está levantando y raíz de la que cuelga. */
         ServerPlayer levantado;
         BlockPos raiz;
+        /** De la que va a tirar la Segadora en cuanto salga de la mano. */
+        BlockPos palanca;
         /** El que está conjurando. */
         Arbol.Don hechizo;
         final int[] especialListo = new int[Arma.values().length];
@@ -491,7 +493,9 @@ public final class Combate {
     private static void soltarSegadora(ServerPlayer j, Estado e) {
         SegadoraLanzada s = Registros.SEGADORA_LANZADA.get().create(j.level());
         if (s == null) return;
-        s.lanzar(j, Vec3.directionFromRotation(e.angulo, j.getYRot()));
+        if (e.palanca != null) s.dirigir(j, e.palanca);
+        else s.lanzar(j, Vec3.directionFromRotation(e.angulo, j.getYRot()));
+        e.palanca = null;
         j.level().addFreshEntity(s);
         e.lanzada = s;
         sonar(j, SoundEvents.TRIDENT_THROW.value(), 1, 0.7F);
@@ -518,6 +522,10 @@ public final class Combate {
     // --- Balanceo y ayuda al compañero -----------------------------------------------------
 
     public static void enganchar(ServerPlayer j, BlockPos raiz) {
+        if (j.level().getBlockState(raiz).is(Registros.PALANCA.get())) {
+            tirar(j, raiz);
+            return;
+        }
         Estado e = estado(j);
         if (!j.isAlive() || Caidos.caido(j) || !armado(j) || Arma.de(j) != Arma.SEGADORA || sinArma(j)
                 || e.movimiento != Movimiento.BALANCEO && !libre(e, e.t(ahora(j)))
@@ -530,6 +538,18 @@ public final class Combate {
         sonar(j, SoundEvents.ROOTS_BREAK, 1, 0.7F);
         sonar(j, SoundEvents.TRIDENT_RETURN, 0.6F, 1.2F);
     }
+
+    /** La Segadora vuela derecha hasta una palanca, tira de ella y vuelve. */
+    public static void tirar(ServerPlayer j, BlockPos palanca) {
+        Estado e = estado(j);
+        if (!j.isAlive() || Caidos.caido(j) || !armado(j) || Arma.de(j) != Arma.SEGADORA || sinArma(j) || !libre(e, e.t(ahora(j)))
+                || palanca.getCenter().distanceTo(j.getEyePosition()) > ALCANCE_PALANCA + 3 || !tirable(j.level().getBlockState(palanca))) return;
+        e.pendiente = null;
+        iniciar(j, e, Movimiento.LANZAR, 0);
+        e.palanca = palanca;
+    }
+
+    public static boolean tirable(net.minecraft.world.level.block.state.BlockState s) { return s.is(Registros.PALANCA.get()) && !s.getValue(com.nueveabismos.juego.Palanca.TIRADA); }
 
     /** Deja al jugador en reposo, por ejemplo al caer o al volver al punto de control. */
     public static void detener(ServerPlayer j) {
@@ -566,6 +586,7 @@ public final class Combate {
             e.rematado = null;
         }
         e.ayudante = null;
+        e.palanca = null;
         if (e.levantado != null) Caidos.dejarDeLevantar(e.levantado);
         e.levantado = null;
         if (e.raiz != null && m != Movimiento.BALANCEO) {

@@ -137,7 +137,7 @@ final class Controles {
         PacketDistributor.sendToServer(new Paquetes.Accion(tipo, angulo, j.getYRot()));
     }
 
-    private static void pulsado(InputConstants.Key tecla, int accion) {
+    static void pulsado(InputConstants.Key tecla, int accion) {
         if (EscenaCliente.pulsado(tecla, accion)) return;
         Minecraft mc = Minecraft.getInstance();
         if (accion != GLFW.GLFW_PRESS) return;

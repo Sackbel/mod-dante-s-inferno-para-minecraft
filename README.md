@@ -7,13 +7,14 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.33.0 (fase 7, tercer círculo: jefe)
+## Contenido de la versión 0.34.0 (fase 8, cuarto círculo: primera mitad del escenario)
 
-- **El jefe del tercer círculo,** con aspecto, animaciones y ataques propios.
-- **Tres fases con reglas distintas.** Lo que hace un hermano le abre el camino al otro, y a los dos les toca cada papel.
-- **Entrada y final con escena de botones.** Si se falla, se vuelve a la pelea y se sigue por donde se iba.
-- **El cierre del círculo,** que recuerda lo que se ha decidido por el camino, también en los anteriores.
-- El tercer círculo ya se puede jugar entero, de principio a fin.
+- **La primera mitad del cuarto círculo se puede recorrer:** once salas nuevas en seis zonas, con cielo, luz y atrezo propios.
+- **La Segadora mejora:** Daniel puede tirar de palancas lejanas con la tecla del especial.
+- **Mecánicas nuevas:** un peligro que cruza una sala y que se puede detener un rato, caminos separados que se abren el uno al otro
+  y un viaje en marcha para los dos, con algo que hacer cada uno.
+- La cámara acompaña a los hermanos cuando algo los lleva.
+- Todavía sin la segunda mitad, peleas, escenas ni jefe: llegan en las próximas versiones.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -66,7 +67,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.33.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.34.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

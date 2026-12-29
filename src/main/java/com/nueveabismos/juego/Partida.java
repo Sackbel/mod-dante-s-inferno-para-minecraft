@@ -381,6 +381,12 @@ public final class Partida {
         if (nivel != null) nivel.flechazo(p);
     }
 
+    public static void tirar(ServerPlayer j, BlockPos p) {
+        j.level().playSound(null, p, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.6F, 0.6F);
+        j.level().playSound(null, p, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 2, 0.5F);
+        if (nivel != null) nivel.tirar(p);
+    }
+
     public static void faena(ServerPlayer j, com.nueveabismos.escena.Paso.Boton b) { if (nivel != null && !Escenas.activa()) nivel.faena(j, b); }
 
     // --- Campanas --------------------------------------------------------------------------

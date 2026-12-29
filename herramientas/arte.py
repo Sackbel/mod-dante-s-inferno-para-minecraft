@@ -495,6 +495,8 @@ en.update({'entity.nueveabismos.boca':'Crawling Maw','entity.nueveabismos.trinch
 'item.nueveabismos.huevo_boca':'Spawn Crawling Maw','item.nueveabismos.huevo_trinchante':'Spawn Carver','item.nueveabismos.huevo_cebado':'Spawn Glutted One'})
 # --- 0.33.0 ----------------------------------------------------------------------------------
 es['entity.nueveabismos.garganta']='La Bestia de Tres Gargantas'; en['entity.nueveabismos.garganta']='The Three-Throated Beast'
+# --- 0.34.0 ----------------------------------------------------------------------------------
+es['hud.nueveabismos.tirar']='[%s] Tirar de la palanca'; en['hud.nueveabismos.tirar']='[%s] Pull the lever'
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
@@ -1069,3 +1071,107 @@ al_muro=[c([2,0,9],[14,14,16]),c([4.4,8,6],[11.6,20,13],'s'),c([4.8,20,4],[11.2,
 hundido=[c([3,-2,4],[13,3,12]),c([4.2,2,5.4],[11.8,10,10.6],'s'),girado(c([4.8,10,5],[11.2,16.4,11],'t','f'),'x',22.5,(8,10,8)),girado(c([1.4,4,6],[4,18,8.6]),'x',-22.5,(3,5,8)),girado(c([12,4,6],[14.6,17,8.6]),'x',22.5,(13,5,8))]
 abrazados=[c([1,0,3],[8,9,12],'s'),c([8,0,5],[15,8,13],'s'),c([1.6,9,3],[7.6,15,9],'t','f'),c([8.6,8,5.6],[14.4,13.8,11.4],'t','f'),girado(c([2,5,1],[14,7.6,3.4]),'z',-22.5,(8,6,2)),c([4,0,-1],[12,2.4,4])]
 variantes('digerido',{'t':'deshecho','f':'deshecho_cara','s':'sayal'},[de_pie,al_muro,hundido,abrazados])
+
+# --- 0.34.0: atrezo del cuarto círculo -----------------------------------------------------------
+ORO,OROC,OROS=(206,156,58),(250,216,120),(128,88,30)
+def oronegro(im):
+    noise(im,0,0,16,16,(34,30,32),5)
+    for x in range(16): px(im,x,0,(58,50,46)); px(im,x,15,(18,16,18)); px(im,x,8,(20,18,20)); px(im,x,7,(50,44,42))
+    # cuentas grabadas, con el oro metido en la talla
+    for y0 in(2,10):
+        x=1
+        while x<14:
+            t=random.randint(0,4)
+            for y in range(4):
+                if t==4: continue
+                if t==0 or (t==1 and y in(0,3)) or (t==2 and y==1): px(im,x,y0+y,random.choice((ORO,OROS)))
+                if t==1 and y in(1,2): px(im,x+1,y0+y,OROS)
+                if t==3 and y==2: px(im,x,y0+y,ORO); px(im,x+1,y0+y,OROS)
+            x+=random.choice((2,2,3))
+textura('oronegro',oronegro)
+bloque('oronegro',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/oronegro'}})
+def calderilla(im):
+    noise(im,0,0,16,16,(120,82,28),14)
+    for _ in range(26):
+        x,y=random.randint(0,14),random.randint(0,14); c=random.choice((ORO,OROC,(226,180,84),(176,124,44)))
+        px(im,x,y,c); px(im,x+1,y,c); px(im,x,y+1,[k-46 for k in c]); px(im,x+1,y+1,[k-60 for k in c])
+textura('calderilla',calderilla)
+textura('oro_viejo',lambda im:noise(im,0,0,16,16,(188,140,52),14))
+textura('hierro_viejo',lambda im:noise(im,0,0,16,16,(62,56,56),10))
+textura('brocado',tela((70,24,58)))
+textura('saco',tela((132,104,66)))
+textura('frasco',lambda im:noise(im,0,0,16,16,(150,176,140),10))
+def careta(im):
+    noise(im,0,0,16,16,(214,166,70),10)
+    for x in(4,5,10,11): px(im,x,6,(24,16,12)); px(im,x,7,(24,16,12))
+    for x in range(5,11): px(im,x,11,(60,34,14))
+    for i in range(16): px(im,i,3,(150,104,38)); px(im,i,14,(150,104,38))
+textura('careta',careta)
+def precio(im):
+    noise(im,0,0,16,16,(222,208,168),5)
+    for i in range(16): px(im,i,0,OROS); px(im,i,15,OROS); px(im,0,i,OROS); px(im,15,i,OROS)
+    for y,w in((4,8),(7,10),(10,6)):
+        for x in range(3,3+w):
+            if random.random()<.8: px(im,x,y,(70,40,34))
+    for x in range(2,14): px(im,x,8,(168,30,30))
+textura('precio',precio)
+def mena(im):
+    noise(im,0,0,16,16,(46,40,42),9)
+    for _ in range(9):
+        x,y=random.randint(0,14),random.randint(0,14)
+        px(im,x,y,OROC); px(im,x+1,y,ORO); px(im,x,y+1,OROS)
+textura('mena',mena)
+bloque('mena',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/mena'}})
+def disco(x,y,z,r,t='o'): return c([x-r,y,z-r],[x+r,y+.8,z+r],t)
+# montones, de un puñado a uno que llega a la cintura
+monedas=[[c([3,0,4],[12,1.2,12],'m'),disco(3,.9,11,1.4),disco(12,.6,4,1.4),disco(8,1.2,8,1.6),disco(13,0,12,1.3)],
+ [c([1,0,1],[15,2.4,15],'m'),c([3,2.4,3],[13,4.4,12],'m'),c([5,4.4,5],[10,6,10],'m'),disco(12,4.4,6,1.5),disco(4,2.4,13,1.5)],
+ [c([0,0,0],[16,4,16],'m'),c([1.5,4,1],[14.5,8,14],'m'),c([4,8,3],[12,11,12],'m'),disco(8,11,7,1.8),girado(disco(13,8,12,1.8),'z',22.5,(13,8,12)),c([4,8,12],[5.6,13,13.6],'o'),c([3.2,13,11.2],[6.4,14.4,14.4],'o')],
+ [c([0,0,0],[16,9,16],'m'),c([1,9,1],[15,14,15],'m'),c([3,14,3],[13,18,13],'m'),c([5,18,5],[11,21,10],'m'),disco(8,21,7,1.8),girado(c([11,16,5],[12,24,6.4],'o'),'z',-22.5,(11,16,5))]]
+estampa('monedas',{'m':'calderilla','o':'oro_viejo'},monedas)
+barras=lambda y0,y1:[c([x,y0,z],[x+1,y1,z+1],'h') for x in(1,5,9.5,14) for z in(1,14)]+[c([x,y0,z],[x+1,y1,z+1],'h') for x in(1,14) for z in(5,9.5)]
+preso=[brilla(c([4.6,1.6,5],[11.4,9,12],'a'),4),brilla(c([5,8,3.6],[11,14.4,9.6],'k'),4),brilla(c([5.7,8.4,3.1],[10.3,13.4,3.7],'a','q'),9),c([2.6,3,3],[4.6,9,5],'a'),c([11.4,3,3],[13.4,9,5],'a')]
+genero=[[c([0,0,3],[16,1.6,13],'s')]+[e for x,h in((1,8),(6,10.6),(11.2,7)) for e in [c([x,1.6,6],[x+4,1.6+h,10],'v'),c([x+.5,1.6+h,6.5],[x+3.5,2.8+h,9.5],'s'),brilla(c([x+.8,3+h*.35,5.6],[x+2,4.2+h*.35,6],'b'),8),brilla(c([x+2.4,3+h*.35,5.6],[x+3.4,4.2+h*.35,6],'b'),8)]],
+ [c([.5,0,.5],[15.5,1.4,15.5],'h'),c([.5,16.6,.5],[15.5,18,15.5],'h'),c([6.6,18,6.6],[9.4,20,9.4],'h'),c([5,2,.2],[11,6,.7],'e')]+barras(1.4,16.6)+preso,
+ [c([1,0,3],[9,8,12],'s'),c([2,8,4.4],[8,10.4,10.6],'s'),c([2.6,10.4,5],[7.4,11.2,10],'m'),c([8.4,0,6],[15,6,14],'s'),c([9.6,6,7.4],[14,7.2,12.6],'m'),disco(11,0,3.4,1.4,'o'),disco(5,0,1.6,1.4,'o')],
+ [c([7.2,0,7.2],[8.8,20,8.8],'s'),c([5,0,5],[11,1.4,11],'s'),{'from':[2,12,6.6],'to':[14,22,7.2],'faces':{k:{'uv':[0,0,16,16],'texture':'#e'} for k in('north','south')}},disco(8,22,7.6,1.4,'o')]]
+estampa('genero',{'s':'silla','v':'frasco','b':'llama','h':'hierro_viejo','a':'anima','k':'anima_capucha','q':'anima_cara','e':'precio','m':'calderilla','o':'oro_viejo'},genero)
+# los que pujan: bien vestidos, con careta de oro
+# un modelo no puede pasar de 32 de alto: con sombrero y paleta, hay que encogerlos
+def bajar(e): return dict(e,**{k:[e[k][0],round(e[k][1]*.78,2),e[k][2]] for k in('from','to')})
+asiento=[c([1.6,0,2],[14.4,9,14],'s'),c([1.6,9,12.4],[14.4,26,14.6],'s'),c([2.6,16,11.9],[13.4,24,12.4],'b')]
+def postor(mano,gordo):
+    g=2 if gordo else 0
+    e=[c([3.6-g,9,4-g*.6],[12.4+g,20,12],'b'),c([3,9,-1],[7,12,5],'b'),c([9,9,-1],[13,12,5],'b'),c([3.4,0,-1.4],[6.6,9,1.8],'n'),c([9.4,0,-1.4],[12.6,9,1.8],'n'),
+       c([2.8-g,18,4.4],[13.2+g,21,11.6],'n'),c([5,21,4.8],[11,27.6,10.8],'n','q'),c([3.6,27.6,3.4],[12.4,28.8,12],'n'),c([5,28.8,5],[11,34,10.6],'n'),c([4.8,28.8,4.8],[11.2,30,10.8],'o'),c([6.6,13,3-g*.6],[9.4,15.6,4-g*.6],'o')]
+    if mano: e+=[c([12.4+g,18,5],[14.6+g,30,7.4],'b'),c([13+g,30,5.6],[14+g,35,6.6],'s'),c([10.6+g,35,5.8],[16.4+g,41,6.4],'e')]
+    else: e+=[c([11.6+g,11,1],[14+g,18,8],'b'),c([7,12,0],[12,15,3],'m')]
+    e.append(c([2-g,11,2],[4.2-g,18,8],'b')); return e
+estampa('postor',{'b':'brocado','n':'cuero','q':'careta','s':'silla','o':'oro_viejo','m':'calderilla','e':'precio'},[[bajar(e) for e in v] for v in(asiento+postor(1,0),asiento+postor(0,1),asiento+postor(0,0),asiento)])
+# vagoneta: cubeta de hierro sobre cuatro ruedas. Vacía, con mena, con monedas y con quien no pagó
+cubeta=[c([2,3,0],[14,4.4,16],'h'),c([1,4.4,-1],[2.4,12,17],'h'),c([13.6,4.4,-1],[15,12,17],'h'),c([2.4,4.4,-1],[13.6,12,.4],'h'),c([2.4,4.4,15.6],[13.6,12,17],'h'),
+  c([.4,11.4,-1.6],[2.6,12.8,17.6],'o'),c([13.4,11.4,-1.6],[15.6,12.8,17.6],'o'),c([2.6,11.4,-1.6],[13.4,12.8,.6],'o'),c([2.6,11.4,15.4],[13.4,12.8,17.6],'o'),c([7,5,-2.4],[9,8,-1],'o')]+[c([x,0,z],[x+1.4,4,z+4],'r') for x in(1.4,13.2) for z in(1.4,10.6)]
+farolillo=[brilla(c([6.6,13,-1.4],[9.4,16.4,.8],'l'),14),c([6.2,16.4,-1.8],[9.8,17.2,1.2],'h')]
+carga=lambda t:[c([2.4,9,.4],[13.6,12,15.6],t),c([4,12,2],[12,15,13],t),c([5.4,15,4],[10,17,10],t)]
+estampa('vagoneta',{'h':'hierro_viejo','o':'oro_viejo','r':'silla','l':'llama','g':'mena','m':'calderilla','a':'anima','k':'anima_capucha','q':'anima_cara'},[cubeta+farolillo,cubeta+carga('g'),cubeta+carga('m'),
+  cubeta+farolillo+[e for x,z,h in((3,2,0),(8.4,5,1.6),(4,10,.8)) for e in [c([x,6,z],[x+4.6,13+h,z+4.6],'a'),brilla(c([x+.4,13+h,z+.2],[x+4.2,17.4+h,z+4.2],'k'),4),brilla(c([x+.9,13.6+h,z-.3],[x+3.7,16.6+h,z+.3],'a','q'),8)]]])
+# palanca: se ve de lejos por la argolla, que brilla mientras nadie ha tirado de ella
+def palanca(tirada):
+    a=-45 if tirada else 22.5; o=(8,5,8); l=2 if tirada else 15
+    e=[c([3,0,3],[13,3,13],'h'),c([4.6,3,4],[6.2,8,12],'o'),c([9.8,3,4],[11.4,8,12],'o'),girado(c([7.2,3,7.2],[8.8,21,8.8],'h'),'x',a,o)]
+    for q in([5,21,7.2],[11,22.6,8.8]),([5,26.4,7.2],[11,28,8.8]),([5,22.6,7.2],[6.6,26.4,8.8]),([9.4,22.6,7.2],[11,26.4,8.8]): e.append(brilla(girado(c(*q,'b' if not tirada else 'o'),'x',a,o),l))
+    return e
+for n,t in(('palanca',False),('palanca_tirada',True)):
+    bloque(n,{'ambientocclusion':False,'textures':{'h':'nueveabismos:block/hierro_viejo','o':'nueveabismos:block/oro_viejo','b':'nueveabismos:block/llama','particle':'nueveabismos:block/hierro_viejo'},'elements':palanca(t)},False)
+dump({'variants':{'tirada=false':{'model':'nueveabismos:block/palanca'},'tirada=true':{'model':'nueveabismos:block/palanca_tirada'}}},A+'blockstates/palanca.json')
+# los que pican: encadenados por el tobillo
+def minero(pico):
+    e=[c([4.4,0,5],[7.2,10,9],'a'),c([8.8,0,7],[11.6,10,11],'a'),c([4,10,5],[12,20,10.6],'a'),brilla(c([5,20,3.6],[11,26.4,9.6],'k'),4),brilla(c([5.8,20.6,3.1],[10.2,25.4,3.7],'a','q'),9),c([3.8,0,4.4],[7.8,2,9.6],'h'),c([5,0,10],[6.4,1.2,16],'h')]
+    if pico==0: e+=[c([2,18,3],[4.4,28,6],'a'),c([11.6,18,3],[14,28,6],'a'),girado(c([7.2,25,-2],[8.8,27,14],'s'),'x',22.5,(8,26,6)),c([7,22,-4],[9,31.6,-2],'h')]
+    if pico==1: e+=[c([2,13,-2],[4.4,16,8],'a'),c([11.6,13,-2],[14,16,8],'a'),girado(c([7.2,11,-9],[8.8,13,5],'s'),'x',22.5,(8,12,0)),c([7,2,-10],[9,14,-8],'h')]
+    if pico==2: e+=[c([3,14,-5],[5.4,16.6,8],'a'),c([10.6,14,-5],[13,16.6,8],'a')]
+    return e
+rendido=[c([3,0,5],[13,4,14],'a'),c([4,4,6],[12,10,13],'a'),brilla(c([5,8,2.6],[11,14,8.6],'k'),4),brilla(c([5.8,8.4,2.1],[10.2,13,2.7],'a','q'),6),c([1,0,0],[3,1.6,14],'s'),c([-1.6,0,-1],[5.6,1.8,1],'h')]
+estampa('minero',{'a':'anima','k':'anima_capucha','q':'anima_cara','h':'hierro_viejo','s':'silla'},[minero(0),minero(1),minero(2),rendido])
+# oro fundido: se ve de lejos y se atraviesa
+textura('colada',liquido((236,158,44),(255,232,140),255)); charca('colada',14,15)

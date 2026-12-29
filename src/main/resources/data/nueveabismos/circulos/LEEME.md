@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -32,7 +32,7 @@ Atrezo del mod: `na:anima`, `na:lapida` y `na:ataud` (con `facing` y `tipo` de 0
 | `tarima x z x z alto` · `foso x z x z hondo` | Con escalones: siempre se sube |
 | `vacio x z x z` | Agujero al abismo |
 | `bloques x y z x y z suelo` | A mano: una parte del tema o bloques |
-| `altar x z` · `losa nombre x z` · `campana nombre x z` · `brasero nombre x z alto` · `raiz x z alto` | |
+| `altar x z` · `losa nombre x z` · `campana nombre x z` · `brasero nombre x z alto` · `raiz x z alto` · `palanca nombre x z [alto]` | |
 | `compuerta nombre x z x z alto [tipo] [abierta]` | Una puerta dentro de la sala: para muros que se mueven |
 | `adorno nombre` | Escrito en Java |
 
@@ -58,6 +58,7 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `pisar losa [losa]` | Con las dos a la vez |
 | `tocar campana [mientras losa] [tiende puente ticks]` | Al tocarla. El puente se puede volver a tender el resto de la zona |
 | `prender brasero-o-zarza` | Con una flecha |
+| `tirar palanca` | Cuando Daniel tira de ella de lejos con la Segadora (16 bloques, a la vista). En las pistas, `%s` es la tecla |
 | `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso |
 | `java nombre datos...` | Cuando lo diga la clase |
 | `compania quien escena` | No es una orden: durante toda la zona, y desde que se vio esa escena, ese vecino va con ellos. En las peleas y separados se aparta |
@@ -87,6 +88,10 @@ persigue hacia +Z; los sitios del final son nervios que la paran a golpes) y `ja
 bloque más alto; en una pelea, sin datos). Solo de pelea: `java cebo cada` (cae carne, y las `boca` van a comérsela), `java maestresala` y `java tenia`
 (las dos peleas especiales, `circulo/JefesTercero.java`; la segunda lleva dos `tenia` en su oleada: una vida y dos cuerpos), y `java gargantas` (el jefe, `circulo/BestiaTercero.java`: tres `garganta`, y usa también la sala `corazon`). Bloques: `na:mucosa`, `na:tripa`, `na:muela`, `na:saliva` y `na:acido`. Adornos de `circulo/Entranas.java` que valen para cualquier
 sala cerrada: `boveda`, `anillos`, `colmillos`, `tendones` y `babas`. La bóveda y las paredes ocupan sitio: en esas salas, `pon` en vez de `esparce`.
+
+Del cuarto círculo: `java acarreo sala x z` (vagonetas que cruzan por los carriles del adorno `carriles`; si en la sala hay una palanca, las para un rato; en una pelea, sin datos)
+y `java tren sala sala x z` (los lleva en marcha de una sala a otra; la vía la tiende el adorno `via` de la primera, que va la última del archivo, y su ruta está en `circulo/Tren.java`).
+Puerta `tablero` (tablones que aparecen) para una `compuerta`. Bloques: `na:oronegro`, `na:mena`, `na:colada` (no sostiene), y con `tipo`: `na:monedas`, `na:genero`, `na:postor`, `na:vagoneta` y `na:minero`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

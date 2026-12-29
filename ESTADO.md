@@ -32,7 +32,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.32.0) | Círculo 3: escenas y conversaciones | Opus |
 | Sí (0.33.0) | Círculo 3: jefe | Opus |
 | Sí | Círculo 4: repartirlo en piezas | Sonnet |
-| | Círculo 4: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
+| Sí (0.34.0) | Círculo 4: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
 | | Círculo 4: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
 | | Círculo 4: enemigos y peleas | Opus |
 | | Círculo 4: jefes menores | Opus |
@@ -44,17 +44,16 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
-- Círculo 4: diseño en `guion/circulo-4.md` (destripa); tiene 8 zonas. Será `circulos/cuarto/` y `circulo/Cuarto.java` (nivel 14). Al crearlo: su línea en `circulo/Circulos.java` y cambiar `siguiente 0` por 14 en `tercero/circulo.txt`.
-- Del 4 hay cosas nuevas en Java: la mejora de arma y lo que se mueve en las minas (primera parte), el avance a contrarreloj (segunda), enemigos que se influyen entre sí (peleas) y gastar almas en una decisión (jefes menores o escenas).
+- Primera mitad del 4 hecha (nivel 14): `circulos/cuarto/`, `circulo/Cuarto.java` (adornos), `Tren.java` y `Acarreo.java`. La segunda sigue desde «fondo» (centro 0 -54 694, radio 24): abrir la salida por +Z, con el círculo a altura 150 (queda sitio hasta y = -130). La `salida` pasa a la nueva última zona. Diseño: `guion/circulo-4.md` (destripa).
+- En `cuarto/zonas.txt`, «PELEA» y «ESCENA» marcan lo que falta. Palancas (`palanca`, `tirar`), `java acarreo` (vale como regla de pelea) y `java tren`, en `LEEME.md`. `na:colada` es oro fundido: se atraviesa, y quien cae vuelve a su punto. Lo que se ponga bajo los caminos no puede sostener a quien cae, o el comprobador lo da por atrapado. Los modelos de bloque no pasan de 32 de alto.
+- Del 4 falta en Java: el avance a contrarreloj (segunda parte), enemigos que se influyen entre sí (peleas) y gastar almas en una decisión (jefes menores o escenas).
 - Para copiar: `circulos/tercero/`, `circulo/Tercero.java`, `EscenasTercero`, `CierreTercero`, `JefesTercero`, `BestiaTercero` y `EscenasBestia`. Cómo se escribe y qué hay hecho: `circulos/LEEME.md`. Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`), o de `JefeVarios` si son varios cuerpos.
 - Decisiones guardadas que hay que recordar: `segundo.mencia`, `segundo.silla/sepulturero`, `segundo.reina`, `tercero.ines`, `tercero.hambre/campanero` y las del final de `guion/circulo-3.md`. Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
-- Una pista de pelea no debe pasar de unas 78 letras. No usar calabazas encendidas: fallan al levantar el mundo. Sentados, las armas tapan la cara a los hermanos: para hablar, de pie.
-- Tras fallar un botón, la escena se vuelve a crear por ese paso: cada paso con botones coloca todo lo que necesita, y la pelea llama a `c.recoger()`. Prueba modelo: `cortarOFallarElFinalDelTerceroNoDejaNada`.
+- Una pista de pelea no debe pasar de unas 78 letras. No usar calabazas encendidas: fallan al levantar el mundo. Sentados, las armas tapan la cara a los hermanos: para hablar, de pie. Tras fallar un botón, la escena se vuelve a crear por ese paso: cada paso con botones coloca todo lo que necesita, y la pelea llama a `c.recoger()`. Prueba modelo: `cortarOFallarElFinalDelTerceroNoDejaNada`.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
-- Para verlo: `/nivel 13`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`. No cortar `ver.py` con `timeout`.
-- En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`).
-- Si Maven Central responde 429, un `init.d` de Gradle que apunte a `maven-central.storage-download.googleapis.com/maven2/`.
+- Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` y `b`. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`.
+- En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
 
 ## Por comprobar al final
 
@@ -82,4 +81,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las escenas del tercer círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y la escena con una pantalla distinta para cada uno, en dos PC de verdad.
 - El jefe del tercer círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que los dos papeles sean igual de entretenidos, que dé tiempo a coordinarse con retraso de red y que las escenas de botones salgan bien en dos PC de verdad.
 - El cierre del tercer círculo junta a mucha gente en pantalla: ver que no baje la fluidez.
+- El cuarto círculo, primera mitad: con retraso de red, que dé tiempo a tirar de las palancas en marcha, que el viaje se vea fluido en las dos pantallas y no maree, que se puedan cruzar los carriles sin agobio y que la ciudad no cueste fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.

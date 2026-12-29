@@ -1,0 +1,44 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. Se llega por el río, y todo hay que declararlo.
+sala muelle
+  en 0 0 0
+  forma rectangular 13 22
+  tema muelle
+  muro 0
+  hondo 3
+  adorno muelle
+  adorno ciudad
+  pon bultos -9 4
+  pon bultos -9 -9 1
+  adorno calderilla
+
+sala aduana
+  en 0 2 66
+  forma rectangular 20 26
+  tema aduana
+  muro 16
+  techo
+  pilares 10
+  altar -8 -20
+  losa platillo_uno 9 13
+  losa platillo_dos -9 13
+  adorno pesa
+  adorno mostradores
+  adorno calderilla
+
+sala deposito
+  en -6 2 132
+  forma rectangular 19 22
+  tema deposito
+  muro 12
+  techo
+  adorno estanterias
+  esparce bultos 3 1
+  adorno calderilla
+
+union muelle aduana sendero
+  ancho 9
+  alto 7
+  baranda
+union aduana deposito pasillo
+  puerta aduana_sale principio

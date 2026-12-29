@@ -70,6 +70,7 @@ public final class Cliente {
             ItemBlockRenderTypes.setRenderLayer(Registros.RAIZ.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.ZARZA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.REJA.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(Registros.PALANCA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.PAPELES.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.PUENTE.get(), RenderType.translucent());
         }));

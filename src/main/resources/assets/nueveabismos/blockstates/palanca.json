@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "tirada=false": {
+   "model": "nueveabismos:block/palanca"
+  },
+  "tirada=true": {
+   "model": "nueveabismos:block/palanca_tirada"
+  }
+ }
+}

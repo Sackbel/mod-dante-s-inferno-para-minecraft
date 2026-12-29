@@ -1,0 +1,32 @@
+# Nivel 14: grúa, tren y filón. El jugador 1 es Daniel.
+1: /nivel 14
+espera 50
+1: /zona 4
+espera 90
+1: /sala cargadero 0 -6 0
+espera 20
+1: mira -20 0
+espera 8
+1: pulsa key.nueveabismos.especial 3
+espera 9
+foto b1
+espera 40
+foto b2
+1: /sala fondo 0 -14 60
+2: /sala fondo 0 -14 0
+espera 70
+foto b3
+1: /zona 5
+espera 60
+1: /sala apeadero 0 3 0
+2: /sala apeadero 0 3 0
+espera 15
+pulsa key.nueveabismos.rematar 3
+espera 60
+pulsa key.nueveabismos.esquiva 3
+espera 85
+1: pulsa key.nueveabismos.especial 3
+espera 9
+foto b4
+espera 40
+foto b5

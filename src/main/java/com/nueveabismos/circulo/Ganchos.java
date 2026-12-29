@@ -25,6 +25,12 @@ public final class Ganchos {
         default Vec3 meta(Circulo c, Hermano h) { return null; }
         /** Alguien golpea una campana mientras dura. */
         default void campana(Circulo c, net.minecraft.core.BlockPos p) {}
+        /** La Segadora tira de una palanca mientras dura. */
+        default void palanca(Circulo c, net.minecraft.core.BlockPos p) {}
+        /** La palanca de la que hay que tirar ahora, o null. Lo usan las pruebas. */
+        default net.minecraft.core.BlockPos pide(Circulo c) { return null; }
+        /** Si se los lleva a otra parte, dónde los deja; se dice en el archivo con «sala x z» al final. */
+        default boolean lleva() { return false; }
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
         default void acabar(Circulo c) {}
     }

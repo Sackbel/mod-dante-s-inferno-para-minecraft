@@ -21,6 +21,8 @@ public final class Camara {
     private static Vec3 retraso = Vec3.ZERO;
     private static long ultimoFotograma;
     private static int enemigosCerca;
+    /** Hacia dónde iba lo que lo lleva, para girar con ello; NaN si va a pie. */
+    private static float rumbo = Float.NaN, cuesta;
 
     /** Cámara independiente del cuerpo: solo en tercera persona y con el arma en la mano. */
     private static boolean libre;
@@ -49,7 +51,7 @@ public final class Camara {
 
     /** Al entrar o salir del modo libre, cámara y cuerpo se igualan para que la vista no salte. */
     static void actualizarModo(LocalPlayer j) {
-        boolean ahora = activa() && j.isAlive() && !j.isPassenger() && Controles.enPersonaje(j)
+        boolean ahora = activa() && j.isAlive() && Controles.enPersonaje(j)
                 && Minecraft.getInstance().getCameraEntity() == j;
         if (ahora && !libre) {
             giro = j.getYRot();
@@ -134,7 +136,20 @@ public final class Camara {
     private static void seguir(LocalPlayer j, float parcial, float dt) {
         boolean remate = AnimacionJugador.movimiento(j) == Movimiento.REMATE;
         boolean fijado = Fijado.objetivo() != null;
-        float d = remate ? 1.9F : enemigosCerca >= 3 ? 3.1F : fijado || enemigosCerca > 0 ? 2.65F : 2.3F;
+        // en marcha, la vista toma las curvas con él
+        float antes = rumbo;
+        rumbo = j.getVehicle() == null ? Float.NaN : j.getVehicle().getViewYRot(parcial);
+        // y se empina con las cuestas, para no meterse bajo la vía
+        float previa = cuesta;
+        cuesta = j.getVehicle() == null ? 0 : j.getVehicle().getViewXRot(parcial);
+        inclinacion = Mth.clamp(inclinacion + cuesta - previa, -75, 75);
+        if (!Float.isNaN(antes) && !Float.isNaN(rumbo)) {
+            float d = Mth.wrapDegrees(rumbo - antes);
+            giro += d;
+            j.setYRot(j.getYRot() + d);
+            j.yRotO += d;
+        }
+        float d = remate ? 1.9F : j.isPassenger() ? 3.6F : enemigosCerca >= 3 ? 3.1F : fijado || enemigosCerca > 0 ? 2.65F : 2.3F;
         float h = remate ? 1.0F : fijado ? 0.95F : 0.8F;
         float k = 1 - (float) Math.exp(-4 * dt);
         distancia += (d - distancia) * k;

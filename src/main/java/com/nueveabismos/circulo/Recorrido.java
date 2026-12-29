@@ -82,7 +82,7 @@ public final class Recorrido {
             switch (o.tipo()) {
                 case ABRIR -> abre.addAll(o.claves());
                 case CERRAR -> o.claves().forEach(abre::remove);
-                case PRENDER -> abre.add(o.nombre());
+                case PRENDER, TIRAR -> abre.add(o.nombre());
                 default -> { }
             }
             aplicar(o.sepulturero(), abre);
@@ -137,6 +137,15 @@ public final class Recorrido {
             case TOCAR -> { if (o.claves().get(1) != null) obra.poner(obra.puertas.get(o.claves().get(1)), true); }
             case PUNTO -> { for (Hermano h : quienes) vuelta.put(h, bajo(o.donde())); }
             case SEPARADOS -> separados(o);
+            // «java tren ... sala x z»: los lleva y los deja allí
+            case JAVA -> {
+                if (!Ganchos.accion(o.nodo(), o.nombre()).get().lleva()) return;
+                List<String> d = o.claves();
+                Sala s = obra.salas.get(d.get(d.size() - 3));
+                long p = BlockPos.asLong(s.x + Integer.parseInt(d.get(d.size() - 2)), s.y, s.z + Integer.parseInt(d.get(d.size() - 1)));
+                if (!pisable(p)) throw o.nodo().fallo("no los puede dejar ahí");
+                for (Hermano h : quienes) { aqui.put(h, p); vuelta.put(h, p); }
+            }
             default -> { }
         }
     }
@@ -185,6 +194,12 @@ public final class Recorrido {
                 LongOpenHashSet l = alrededor(b, TIRO, 24);
                 l.removeIf(p -> !seVe(p, b));
                 r.add(new Meta(Hermano.CAMPANERO, l, "un sitio desde el que tirar a «" + o.nombre() + "»", b));
+            }
+            case TIRAR -> {
+                BlockPos b = obra.palancas.get(o.nombre());
+                LongOpenHashSet l = alrededor(b, com.nueveabismos.combate.Combate.ALCANCE_PALANCA - 3, 6);
+                l.removeIf(p -> !seVe(p, b));
+                r.add(new Meta(Hermano.SEPULTURERO, l, "un sitio desde el que tirar de «" + o.nombre() + "»", b));
             }
             default -> { }
         }

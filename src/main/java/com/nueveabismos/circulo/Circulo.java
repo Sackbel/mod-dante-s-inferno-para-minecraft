@@ -174,6 +174,13 @@ public final class Circulo extends Mapa {
     public void cita(Cita c) { citar(c); }
     public void dar(Hermano h, Faena f) { faena(h, f); }
     public void hablar(String... frases) { voces.decir(q -> {}, frases); }
+    /** Desde ahora se vuelve a ese sitio al caer: lo pide lo que se los lleva lejos. */
+    void puntoEn(Vec3 p, float giro) {
+        for (Hermano x : List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO)) {
+            puntos.put(x, alLado(p, giro, x == Hermano.SEPULTURERO ? -0.9 : 0.9));
+            giros.put(x, giro);
+        }
+    }
     /** Trae enemigos de más a la pelea en marcha. */
     public void refuerzo(net.minecraft.world.entity.EntityType<? extends EnemigoAbismo> tipo, Vec3 local) { aparecer(tipo, local); }
 
@@ -291,6 +298,7 @@ public final class Circulo extends Mapa {
             case DIENTES -> SoundEvents.BONE_BLOCK_BREAK;
             case CARNE -> SoundEvents.SLIME_BLOCK_BREAK;
             case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
+            case TABLERO -> SoundEvents.WOOD_PLACE;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
     }
@@ -313,6 +321,7 @@ public final class Circulo extends Mapa {
         Set<String> abre = estados.get(zona());
         for (Puerta p : obra.puertas.values()) mover(p, abre.contains(p.id), false);
         obra.braseros.forEach((n, p) -> brasero(p, abre.contains(n)));
+        obra.palancas.forEach((n, p) -> tirada(p, abre.contains(n)));
         levantarCerca(zonaActual().punto);
     }
 
@@ -435,7 +444,10 @@ public final class Circulo extends Mapa {
             case ESCUCHAR -> voces.calladas();
             case PAUSA -> h.reloj > o.n();
             case LLEGAR -> !suyos.isEmpty() && suyos.stream().allMatch(j -> haLlegado(o, j));
-            case PELEA, CITA, TOCAR, PRENDER -> false;
+            case PELEA, CITA, TOCAR, PRENDER, TIRAR -> {
+                if (o.tipo() == Orden.Tipo.TIRAR && h.reloj % 8 == 1) destello(obra.palancas.get(o.nombre()));
+                yield false;
+            }
             case TAREA -> h.quienes().stream().allMatch(x -> h.veces.getOrDefault(x, 0) >= o.n());
             case PISAR -> {
                 boolean si = true;
@@ -494,6 +506,26 @@ public final class Circulo extends Mapa {
                 mover(z, true, true);
                 h.hecha = true;
             }
+        }
+    }
+
+    /** Mueve una palanca, o la devuelve a su sitio. */
+    void tirada(BlockPos p, boolean si) { bloque(p.getX(), p.getY(), p.getZ(), Registros.PALANCA.get().defaultBlockState().setValue(com.nueveabismos.juego.Palanca.TIRADA, si)); }
+
+    /** Chispas en la argolla: esa es la que hay que buscar. */
+    void destello(BlockPos p) {
+        Vec3 v = centro(p).add(0, 1.6, 0);
+        for (ServerPlayer j : jugadores.get()) if (Hermano.de(j) == Hermano.SEPULTURERO) mundo.sendParticles(j, net.minecraft.core.particles.ParticleTypes.WAX_ON, true, v.x, v.y, v.z, 5, 0.35, 0.35, 0.35, 3);
+    }
+
+    @Override
+    public void palanca(BlockPos p) {
+        for (Hilo h : hilos()) if (h.accion != null) h.accion.palanca(this, p);
+        for (Hilo h : hilos()) {
+            Orden o = h.actual();
+            if (o == null || o.tipo() != Orden.Tipo.TIRAR || !p.equals(obra.palancas.get(o.nombre()))) continue;
+            tirada(p, true);
+            h.hecha = true;
         }
     }
 
@@ -557,7 +589,7 @@ public final class Circulo extends Mapa {
         if (o.tipo() == Orden.Tipo.TAREA && h.solo == null && h.veces.getOrDefault(Hermano.de(j), 0) >= o.n()) return texto("espera");
         String p = o.pistas().get(Hermano.de(j));
         if (p == null) return o.tipo() == Orden.Tipo.SALIDA ? texto("salida") : null;
-        return p.equals("raiz") ? Component.translatable("pista.nueveabismos.raiz", Component.keybind("key.nueveabismos.especial")) : texto(p);
+        return Component.translatable("pista.nueveabismos." + p, Component.keybind("key.nueveabismos.especial"));
     }
 
     // --- Para las pruebas --------------------------------------------------------------------
@@ -608,6 +640,10 @@ public final class Circulo extends Mapa {
     Vec3 metaDeJava(Hermano h) {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.meta(this, h);
+    }
+    BlockPos palancaDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        return a == null ? null : a.pide(this);
     }
     Obra obra() { return obra; }
 }

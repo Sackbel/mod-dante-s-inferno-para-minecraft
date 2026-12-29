@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.33.0
+
+- **El jefe del tercer círculo,** con aspecto, animaciones y ataques propios.
+- **Tres fases con reglas distintas.** Lo que hace un hermano le abre el camino al otro, y a los dos les toca cada papel.
+- **Entrada y final con escena de botones.** Si se falla, se vuelve a la pelea y se sigue por donde se iba.
+- **El cierre del círculo,** que recuerda lo que se ha decidido por el camino, también en los anteriores.
+- El tercer círculo ya se puede jugar entero, de principio a fin.
+
 ## 0.32.0
 
 - **Siete escenas nuevas en el tercer círculo,** repartidas por el recorrido, y conversaciones por el camino y en mitad de las peleas.

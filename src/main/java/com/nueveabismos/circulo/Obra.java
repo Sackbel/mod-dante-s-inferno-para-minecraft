@@ -35,7 +35,7 @@ public final class Obra {
     final Map<String, Figura> figuras = new LinkedHashMap<>();
     final Map<String, Sala> salas = new LinkedHashMap<>();
     final Map<String, Puerta> puertas = new LinkedHashMap<>();
-    final Map<String, BlockPos> losas = new LinkedHashMap<>(), campanas = new LinkedHashMap<>(), braseros = new LinkedHashMap<>();
+    final Map<String, BlockPos> losas = new LinkedHashMap<>(), campanas = new LinkedHashMap<>(), braseros = new LinkedHashMap<>(), palancas = new LinkedHashMap<>();
     final List<BlockPos> altares = new ArrayList<>();
     final List<Union> uniones = new ArrayList<>();
     final List<Zona> zonas = new ArrayList<>();
@@ -460,6 +460,15 @@ public final class Obra {
                 for (int y = 1; y < h; y++) lienzo.poner(p[0], s.y + y, p[1], s.tema.en(Rol.PILAR, p[0], s.y + y, p[1]));
                 lienzo.poner(p[0], s.y + h, p[1], Registros.BRASERO.get().defaultBlockState());
                 nombrar(braseros, n, new BlockPos(p[0], s.y + h, p[1]));
+                ocupado.add(new int[] {p[0], s.y, p[1], 2});
+            }
+            case "palanca" -> {
+                int[] p = sitio(s, n, 2);
+                int h = n.numero(4, "alto", 1);
+                n.hasta(5);
+                for (int y = 1; y < h; y++) lienzo.poner(p[0], s.y + y, p[1], s.tema.en(Rol.PILAR, p[0], s.y + y, p[1]));
+                lienzo.poner(p[0], s.y + h, p[1], Registros.PALANCA.get().defaultBlockState());
+                nombrar(palancas, n, new BlockPos(p[0], s.y + h, p[1]));
                 ocupado.add(new int[] {p[0], s.y, p[1], 2});
             }
             case "raiz" -> {
