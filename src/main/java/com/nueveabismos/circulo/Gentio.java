@@ -99,7 +99,10 @@ final class Gentio {
     }
 
     /** Una figura con la luz del cielo, que se desliza de un sitio a otro en esos ticks. */
-    static Display.BlockDisplay figura(Circulo c, BlockState que, Vec3 en, float talla, int ticks) {
+    static Display.BlockDisplay figura(Circulo c, BlockState que, Vec3 en, float talla, int ticks) { return figura(c, que, en, Vec3.ZERO, talla, talla, talla, ticks); }
+
+    /** {@code aparte}: cuánto se separa del punto sobre el que gira. */
+    static Display.BlockDisplay figura(Circulo c, BlockState que, Vec3 en, Vec3 aparte, float ancho, float alto, float fondo, int ticks) {
         Display.BlockDisplay d = Registros.FERETRO.get().create(c.mundo());
         CompoundTag t = new CompoundTag(), forma = new CompoundTag(), brillo = new CompoundTag();
         t.put("block_state", NbtUtils.writeBlockState(que));
@@ -107,11 +110,11 @@ final class Gentio {
         brillo.putInt("block", 0);
         brillo.putInt("sky", 15);
         t.put("brightness", brillo);
-        t.putFloat("width", 2);
-        t.putFloat("height", 3);
-        forma.put("translation", Feretro.lista(-talla / 2, 0, -talla / 2));
+        t.putFloat("width", aparte == Vec3.ZERO ? 2 : 4);
+        t.putFloat("height", aparte == Vec3.ZERO ? 3 : 5);
+        forma.put("translation", Feretro.lista((float) aparte.x - ancho / 2, (float) aparte.y, (float) aparte.z - fondo / 2));
         forma.put("left_rotation", Feretro.lista(0, 0, 0, 1));
-        forma.put("scale", Feretro.lista(talla, talla, talla));
+        forma.put("scale", Feretro.lista(ancho, alto, fondo));
         forma.put("right_rotation", Feretro.lista(0, 0, 0, 1));
         t.put("transformation", forma);
         d.load(d.saveWithoutId(new CompoundTag()).merge(t));

@@ -4,6 +4,11 @@
 zona ribera segundas
   punto ribera 0 -14 0
   titulo septimo.ribera
+  pelea ribera
+    java leccion 60 mesnadero
+    oleada mesnadero*5
+    oleada mesnadero*7 rastrero*3
+    oleada dura mesnadero*9 cantero*2 predicador
   llegar ribera 0 14 6
     pista septimo.ribera
   llegar vado 0 -15 4
@@ -17,6 +22,11 @@ zona vado segundas
   abrir cuajo_vado
   llegar islote 0 0 6
     pista septimo.islote
+  punto islote 0 0 0
+  pelea islote
+    java pendon 480
+    oleada mesnadero*8 predicador
+    oleada dura mesnadero*10 predicador*2 lapidario
 
 # ---- 3. El hervidero ----
 zona hervidero segundas
@@ -30,6 +40,11 @@ zona hervidero segundas
   llegar arenal 0 -13 5
     pista septimo.arenal
   punto arenal 0 -13 0
+  pelea arenal
+    java leccion 60 centauro rojo
+    oleada centauro mesnadero*4
+    oleada centauro mesnadero*8
+    oleada dura centauro*2 mesnadero*9 predicador
   tarea golpe arenal 0 14 septimo.rastrillo 5
     pista septimo.rastrillo
   abrir rastrillo
@@ -42,6 +57,11 @@ zona calles segundas
   titulo septimo.calles
   java embestida calles 0 28
     pista septimo.calles
+  punto calles 0 27 180
+  pelea calles
+    java embestida
+    oleada mesnadero*8 rastrero*4
+    oleada dura mesnadero*11 predicador*2 rastrero*3
   llegar laberinto 0 -22 5
     pista septimo.laberinto
 
@@ -85,6 +105,11 @@ zona coso segundas
   titulo septimo.coso
   llegar coso 0 0 6
     pista septimo.coso
+  pelea coso
+    java llamado
+    oleada centauro mesnadero*7
+    oleada penitente mesnadero*8 cantero*2
+    oleada dura centauro*2 mesnadero*10 predicador*2
   tarea golpe coso 0 18 septimo.maleza 4
     pista septimo.maleza
   abrir salida_coso
@@ -96,6 +121,11 @@ zona linde segundas
   punto linde 0 -10 0
   ambiente bosque
   titulo septimo.linde
+  pelea linde
+    java leccion 60 arbol rojo
+    oleada arbol mesnadero*4
+    oleada mesnadero*7 rastrero*4
+    oleada dura arbol mesnadero*8 predicador*2
   llegar linde 0 9 5
     pista septimo.linde
   java ramas rama_uno rama_dos rama_tres
@@ -108,6 +138,11 @@ zona espesura segundas
   punto espesura 0 -21 0
   ambiente bosque
   titulo septimo.espesura
+  pelea espesura
+    java pendon 460
+    oleada arbol mesnadero*7
+    oleada penitente mesnadero*7 rastrero*5
+    oleada dura arbol*2 mesnadero*9 predicador*2
   tarea accion espesura -3 1 septimo.vendar 4
     pista septimo.vendar
   separados
@@ -131,6 +166,15 @@ zona umbral segundas
   titulo septimo.umbral
   llegar umbral 0 8 5
     pista septimo.umbral
+  # lo que hicieron con las ramas se paga, o se agradece
+  pelea umbral
+    si septimo.ramas respetadas
+    oleada mesnadero*9 predicador
+    oleada dura arbol mesnadero*9 penitente
+  pelea umbral
+    si septimo.ramas cortadas
+    oleada arbol mesnadero*8 rastrero*4
+    oleada dura arbol*2 mesnadero*10 penitente rastrero*3
   llegar apartado 0 -15 4
     pista septimo.apartado
 
@@ -151,6 +195,11 @@ zona tala segundas
   titulo septimo.tala
   llegar tala 0 0 6
     pista septimo.tala
+  pelea tala
+    java pendon 460
+    oleada centauro mesnadero*8
+    oleada arbol mesnadero*8 cantero*2
+    oleada dura centauro*2 arbol mesnadero*11
   tarea golpe tala -9 5 septimo.cadena 5
     pista septimo.cadena
   abrir porton_tala
@@ -165,6 +214,11 @@ zona serreria segundas
   llegar serreria 0 -4 5
     pista septimo.serreria
   punto serreria 0 -4 0
+  pelea serreria
+    # solo en la mitad de acá: del foso no sale nadie
+    oleada arbol@0,-18 mesnadero@-4,-22 mesnadero@4,-22 mesnadero@-5,-9 mesnadero@5,-9 mesnadero@-13,-6 mesnadero@13,-20 mesnadero@-6,3
+    oleada penitente@0,-18 mesnadero@-4,-22 mesnadero@4,-22 mesnadero@-5,-9 mesnadero@5,-9 mesnadero@-13,-6 mesnadero@13,-20 rastrero@-6,3 rastrero@6,3 rastrero@0,-24 rastrero@13,2
+    oleada dura arbol@-3,-15 arbol@3,-20 mesnadero@-4,-22 mesnadero@4,-22 mesnadero@-5,-9 mesnadero@5,-9 mesnadero@-13,-6 mesnadero@13,-20 mesnadero@-6,3 mesnadero@6,3 mesnadero@0,-24 mesnadero@13,2 predicador@-14,-25 predicador@14,-24
   java tronzador mastil_seco serreria 0 5
   abrir mastil_seco
   llegar serreria 0 23 4
@@ -194,6 +248,11 @@ zona vanguardia segundas
   llegar vanguardia 0 -14 5
     pista septimo.salir_trinchera
   punto vanguardia 0 -14 0
+  pelea vanguardia
+    java pendon 440
+    oleada centauro mesnadero*9
+    oleada centauro mesnadero*9 predicador*2
+    oleada dura centauro*2 mesnadero*12 cantero*2
   prender almenara_real
     pista campanero septimo.almenara_real
     pista sepulturero septimo.almenara_espera
@@ -209,6 +268,11 @@ zona carga segundas
   java saetas carga 0 30 estacada_uno estacada_dos estacada_tres
     pista septimo.carga
   abrir estacada_uno estacada_dos estacada_tres
+  punto carga 0 28 180
+  pelea carga
+    java saetas
+    oleada mesnadero*12
+    oleada dura centauro*2 mesnadero*11 penitente
   llegar choque 0 -20 4
     pista septimo.al_choque
 
@@ -219,6 +283,11 @@ zona choque segundas
   titulo septimo.choque
   llegar choque 0 0 6
     pista septimo.choque
+  pelea choque
+    java pendon 420
+    oleada centauro mesnadero*10 predicador
+    oleada penitente*2 mesnadero*10
+    oleada dura centauro*2 penitente mesnadero*12 lapidario
   derribar brecha
     pista campanero septimo.brecha
     pista sepulturero septimo.brecha_espera
@@ -232,6 +301,10 @@ zona palenque segundas
   titulo septimo.palenque
   llegar palenque 0 -3 6
     pista septimo.palenque
+  pelea palenque
+    java llamado
+    oleada centauro*2 mesnadero*6
+    oleada dura centauro*3 mesnadero*10 predicador*2
   derribar poste_uno
     pista campanero septimo.poste
     pista sepulturero septimo.poste_tira
@@ -259,6 +332,11 @@ zona tropel segundas
   titulo septimo.tropel
   java retirada tropel 0 32
     pista septimo.tropel
+  punto tropel 0 32 180
+  pelea tropel
+    java retirada
+    oleada mesnadero*12 rastrero*3
+    oleada dura penitente*2 mesnadero*12 predicador
   llegar fila 0 -20 4
     pista septimo.a_la_fila
 
@@ -269,6 +347,10 @@ zona fila segundas
   titulo septimo.fila
   llegar fila 0 -2 6
     pista septimo.fila
+  pelea fila
+    # del lado de acá: detrás están los que forman
+    oleada centauro@0,-18 mesnadero@-14,-14 mesnadero@14,-14 mesnadero@-20,-6 mesnadero@20,-6 mesnadero@-16,1 mesnadero@16,0 mesnadero@-8,-18 mesnadero@8,-18 mesnadero@-20,-10
+    oleada dura centauro@-17,-14 centauro@18,-15 penitente@0,-19 mesnadero@-14,-14 mesnadero@14,-14 mesnadero@-20,-6 mesnadero@20,-6 mesnadero@-16,1 mesnadero@16,0 mesnadero@-8,-18 mesnadero@8,-18 mesnadero@-20,-10 mesnadero@21,-12 mesnadero@-11,-6 mesnadero@10,-6
   separados
     sepulturero
       llegar fila 1 3 3
@@ -290,6 +372,11 @@ zona despojos segundas
   titulo septimo.despojos
   llegar despojos 0 0 6
     pista septimo.despojos
+  pelea despojos
+    java pendon 440
+    oleada arbol mesnadero*9 rastrero*4
+    oleada centauro*2 mesnadero*9 predicador*2
+    oleada dura arbol*2 centauro mesnadero*12 penitente
   tarea accion despojos 0 19 septimo.atasco 5
     pista septimo.atasco
   abrir atasco

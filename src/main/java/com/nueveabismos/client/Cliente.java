@@ -43,6 +43,9 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.PREDICADOR.get(), c -> new EnemigoRenderer<>(c, new PredicadorModelo(c.getResourceManager()), 0.5F));
             e.registerEntityRenderer(Registros.PENITENTE.get(), c -> new EnemigoRenderer<>(c, new PenitenteModelo(c.getResourceManager()), 0.7F));
             e.registerEntityRenderer(Registros.RELICARIO.get(), c -> new EnemigoRenderer<>(c, new RelicarioModelo(c.getResourceManager()), 1.1F));
+            e.registerEntityRenderer(Registros.MESNADERO.get(), c -> new EnemigoRenderer<>(c, new MesnaderoModelo(c.getResourceManager()), 0.5F));
+            e.registerEntityRenderer(Registros.CENTAURO.get(), c -> new EnemigoRenderer<>(c, new CentauroModelo(c.getResourceManager()), 1.2F));
+            e.registerEntityRenderer(Registros.ARBOL_VIVO.get(), c -> new EnemigoRenderer<>(c, new ArbolVivoModelo(c.getResourceManager()), 1.2F));
             e.registerEntityRenderer(Registros.ARCA.get(), c -> new EnemigoRenderer<>(c, new ArcaModelo(c.getResourceManager()), 1.1F));
             e.registerEntityRenderer(Registros.CALDERILLA.get(), c -> new DisplayRenderer.BlockDisplayRenderer(c) {});
             e.registerEntityRenderer(Registros.PARTERA.get(), c -> new EnemigoRenderer<>(c, new ParteraModelo(c.getResourceManager()), 0.9F));

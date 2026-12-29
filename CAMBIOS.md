@@ -2,6 +2,11 @@
 
 La última está en el [README](README.md).
 
+## 0.56.0
+
+- **El séptimo círculo se recorre entero:** ocho salas más en ocho zonas, las más grandes hasta ahora, con dos cielos nuevos y atrezo propio.
+- **Mecánicas nuevas para dos:** una en la que uno trabaja mientras el otro lo cubre, y otra que solo se cruza hombro con hombro, entre una multitud.
+
 ## 0.55.0
 
 - **Ocho salas más del séptimo círculo,** en seis zonas, con tres cielos nuevos, atrezo propio y un momento de calma. Falta el tramo de en medio, el más grande.
@@ -97,7 +102,6 @@ La última está en el [README](README.md).
 - **El escenario cambia** según lo que se derriba: se abren pasos nuevos donde no los había.
 - Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
 
-Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
 ## 0.40.0
 

@@ -79,7 +79,9 @@ cerrada no le duele; la abren un parry, los golpes fuertes o sus propios ataques
 si no lo golpean, y cualquier golpe se la quita), `atizador` (élite: su tambor los enfurece; se lo corta un golpe fuerte o la campanada) y `ancla` (pesado: lanza el ancla y queda atado;
 si un hermano se planta encima no la arranca y se rinde. Al volver barre lo que haya entre los dos, también a los suyos: necesita sitio, de 5 a 12 bloques);
 del sexto, `predicador` (ligero: su sermón cura a los demás; lo corta cualquier golpe; cuatro como mucho por oleada), `penitente` (élite: si acaba de azotarse, devuelve parte de lo que le pegan de
-cara; a la espalda, no) y `relicario` (pesado: tres reliquias que rompen los hermanos por turnos; vacío le duele más, hasta que recoge los huesos. También los hace brotar bajo los pies de los dos).
+cara; a la espalda, no) y `relicario` (pesado: tres reliquias que rompen los hermanos por turnos; vacío le duele más, hasta que recoge los huesos. También los hace brotar bajo los pies de los dos);
+del séptimo, `mesnadero` (ligero: un golpe fuerte lo pasa al bando de los hermanos un rato; si lo hieren, vuelve), `centauro` (élite: carga contra uno, y lo tumba el otro si le pega mientras corre; necesita sitio, nada de calles
+de cinco) y `arbol` (pesado: la corteza para la mitad; a ratos llora: si nadie lo toca se abre y le duele más, y si le pegan se cura y se revuelve).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
@@ -150,6 +152,7 @@ a golpes el sepulturero y el campanero, una cada uno; detrás, `abrir` con las m
 arrastra a quien va solo, y se abre si van a menos de 2,4 bloques o hay algo macizo delante; en cada oleada, un caballo que hay que esquivar; en una pelea, sin datos; `circulo/Retirada.java`). La gente es `circulo/Gentio.java`: figuras que solo se ven, 36 como mucho.
 Puerta `fila` (gente hombro con hombro) para una `compuerta` de un bloque de alto. Bloques con `tipo`: `na:batallador` y `na:montura`. Piezas `mantelete` (tapa por los lados) y `parapeto` (tapa por delante). Adorno `huestes`: las dos laderas con sus ejércitos, solo entre las salas de `Huestes.SALAS`.
 Todo en `circulo/Huestes.java`. Para verlo: `nivel17i.txt` a `l`.
+Solo de pelea: `java pendon cada` (sale un pendón que se cae: uno lo sostiene sin pegar y todos van a por él, y el otro lo defiende; si aguanta, tumba a los de alrededor y los cura; si no, se crecen; `circulo/Pendon.java`).
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

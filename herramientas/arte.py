@@ -513,6 +513,9 @@ es.update({'entity.nueveabismos.predicador':'Predicador Sin Rostro','entity.nuev
 'item.nueveabismos.huevo_predicador':'Generar Predicador Sin Rostro','item.nueveabismos.huevo_penitente':'Generar Penitente','item.nueveabismos.huevo_relicario':'Generar Relicario'})
 en.update({'entity.nueveabismos.predicador':'Faceless Preacher','entity.nueveabismos.penitente':'Penitent','entity.nueveabismos.relicario':'Reliquary',
 'item.nueveabismos.huevo_predicador':'Spawn Faceless Preacher','item.nueveabismos.huevo_penitente':'Spawn Penitent','item.nueveabismos.huevo_relicario':'Spawn Reliquary'})
+# --- 0.57.0: enemigos del séptimo círculo
+for k,a,b in(('mesnadero','Caído de Ambos Bandos','Fallen of Both Sides'),('centauro','Centauro de Lanza','Lance Centaur'),('arbol','Árbol Vivo','Living Tree')):
+    es.update({'entity.nueveabismos.'+k:a,'item.nueveabismos.huevo_'+k:'Generar '+a}); en.update({'entity.nueveabismos.'+k:b,'item.nueveabismos.huevo_'+k:'Spawn '+b})
 # --- 0.37.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.tuerto':'Gil el Tuerto','entity.nueveabismos.yelmo':'El Caballero del Yelmo Cerrado'})
 en.update({'entity.nueveabismos.tuerto':'One-Eyed Gil','entity.nueveabismos.yelmo':'The Knight of the Closed Helm'})

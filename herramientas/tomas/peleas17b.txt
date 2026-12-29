@@ -1,0 +1,21 @@
+# Peleas del nivel 17: con sitio para correr, entre árboles, en la serrería, con el pendón y con las reglas de la batalla.
+1: /nivel 17
+espera 150
+1: /pelea arenal
+espera 230
+foto b1
+1: /pelea espesura
+espera 200
+foto b2
+1: /pelea serreria
+espera 170
+foto b3
+1: /pelea choque
+espera 210
+foto b4
+1: /pelea fila
+espera 160
+foto b5
+1: /pelea despojos
+espera 230
+foto b6

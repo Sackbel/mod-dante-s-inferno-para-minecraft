@@ -1,0 +1,16 @@
+# El pendón del nivel 17: caído, y sostenido por uno de los dos. Y el pesado abierto, de cerca.
+1: /nivel 17
+espera 150
+1: /inmunes
+2: /inmunes
+1: /pelea choque
+espera 185
+foto c1
+1: /sala arenal 5 -6 0
+2: /sala arenal -6 -5 0
+espera 20
+mira 0 12
+1: /gesto arbol conjurar
+2: /gesto arbol conjurar
+espera 100
+foto c2

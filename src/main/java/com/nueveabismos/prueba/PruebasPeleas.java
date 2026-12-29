@@ -14,6 +14,9 @@ import com.nueveabismos.entidad.Atizador;
 import com.nueveabismos.entidad.Furioso;
 import com.nueveabismos.entidad.Penitente;
 import com.nueveabismos.entidad.Predicador;
+import com.nueveabismos.entidad.ArbolVivo;
+import com.nueveabismos.entidad.Centauro;
+import com.nueveabismos.entidad.Mesnadero;
 import com.nueveabismos.entidad.Relicario;
 import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Tasador;
@@ -1018,6 +1021,143 @@ public final class PruebasPeleas {
             prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien se aparta, no");
             // sin su hermano en pie, nadie se queda sin poder romperlas
             r[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    // --- Séptimo círculo -------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "na1", timeoutTicks = 4000)
+    public static void unGolpeFuerteLeCambiaElBandoHastaQueLeRecuerdanElSuyo(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 14800);
+        Mesnadero[] m = new Mesnadero[1];
+        EnemigoAbismo[] v = new EnemigoAbismo[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, -2);
+            m[0] = solo(poner(prueba, Registros.MESNADERO.get(), o, 0, 12));
+            v[0] = solo(poner(prueba, Registros.OLVIDADO.get(), o, 0, 16));
+            v[0].goalSelector.removeAllGoals(g -> true);
+        }, 5, () -> {
+            herir(m[0], el, 1);
+            m[0].perderAguante(4, false);
+            prueba.assertFalse(m[0].pasado(), "uno flojo no basta");
+            m[0].perderAguante(4, true);
+            prueba.assertTrue(m[0].pasado(), "uno fuerte, sí");
+            herir(m[0], el, 1);
+            prueba.assertTrue(m[0].pasado(), "el resto del mismo golpe no lo devuelve");
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(v[0] != null && v[0].getHealth() < v[0].getMaxHealth(), "aún no")).thenExecute(() -> {
+            prueba.assertTrue(m[0].pasado() && el.getHealth() == el.getMaxHealth(), "pega a los suyos y no al hermano");
+        }).thenIdle(30).thenExecute(() -> {
+            herir(m[0], el, 1);
+            prueba.assertFalse(m[0].pasado(), "si lo hieren, se acuerda");
+            m[0].perderAguante(4, true);
+            prueba.assertFalse(m[0].pasado(), "y tarda en volver a olvidarse");
+            m[0].discard();
+            v[0].discard();
+            // solo, no hay a quién pegar
+            m[0] = solo(poner(prueba, Registros.MESNADERO.get(), o, 0, 12));
+            herir(m[0], el, 1);
+            m[0].perderAguante(4, true);
+            prueba.assertFalse(m[0].pasado(), "sin nadie más, no cambia");
+            m[0].discard();
+            fin(prueba, el);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "na2", timeoutTicks = 4000)
+    public static void laCargaLaTumbaElHermanoAlQueNoApunta(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 15200);
+        Centauro[] c = new Centauro[1];
+        float[] vida = new float[1];
+        Runnable carga = () -> {
+            for (ServerPlayer j : List.of(el, otro)) {
+                Combate.proteger(j, 0);
+                j.setHealth(j.getMaxHealth());
+                j.invulnerableTime = 0;
+            }
+            c[0].moveTo(o.getX(), o.getY() + 1, o.getZ() + 22, 180, 0);
+            ir(el, o, 0, 6);
+            ir(otro, o, 8, 14);
+            c[0].setTarget(el);
+            c[0].iniciar(Accion.CARGA);
+        };
+        enMarcha(prueba, o, () -> {
+            c[0] = solo(poner(prueba, Registros.CENTAURO.get(), o, 0, 22));
+            c[0].goalSelector.removeAllGoals(g -> true);
+            carga.run();
+        }, 5, () -> {
+            prueba.assertTrue(c[0].cubierto(el) && !c[0].cubierto(otro), "de cara a quien apunta, casi no le entra");
+            herir(c[0], otro, 1);
+            prueba.assertTrue(c[0].accion() == Accion.CARGA, "al arrancar aún es pronto");
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(c[0] != null && c[0].corriendo(), "aún no")).thenExecute(() -> {
+            vida[0] = c[0].getHealth();
+            herir(c[0], el, 10);
+            prueba.assertTrue(c[0].corriendo() && vida[0] - c[0].getHealth() < 5, "su presa no lo para");
+            herir(c[0], otro, 1);
+            prueba.assertTrue(c[0].accion() == Accion.DERRIBADO, "el otro, sí: " + c[0].accion());
+            // sin nadie que lo tumbe, llega, hiere y pasa de largo
+            carga.run();
+        }).thenWaitUntil(() -> prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "aún no")).thenWaitUntil(() -> prueba.assertTrue(c[0].accion() != Accion.CARGA, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(c[0].getZ() < o.getZ() + 5, "pasa de largo: " + (c[0].getZ() - o.getZ()));
+            prueba.assertTrue(c[0].getZ() > o.getZ() - 4 && c[0].getY() > o.getY(), "y no se tira por el borde");
+            prueba.assertTrue(el.getHealth() > 0 && otro.getHealth() == otro.getMaxHealth(), "solo a quien estaba delante");
+            // con su presa sola, cualquiera vale
+            carga.run();
+            ir(otro, o, 60, 14);
+        }).thenIdle(24).thenExecute(() -> {
+            prueba.assertFalse(c[0].cubierto(el), "sin su hermano, no se cubre");
+            herir(c[0], el, 1);
+            prueba.assertTrue(c[0].accion() == Accion.DERRIBADO, "y lo tumba él");
+            c[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "na3", timeoutTicks = 4000)
+    public static void siLoDejanLlorarSeAbreYSiNoSeRevuelve(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 15600);
+        ArbolVivo[] a = new ArbolVivo[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -3, 2);
+            ir(otro, o, 11, 2);
+            a[0] = solo(poner(prueba, Registros.ARBOL_VIVO.get(), o, 0, 16));
+            a[0].goalSelector.removeAllGoals(g -> true);
+        }, 5, () -> {
+            float antes = a[0].getHealth();
+            herir(a[0], el, 20);
+            prueba.assertTrue(a[0].cubierto(el) && Math.abs(antes - a[0].getHealth() - 20 * ArbolVivo.CORTEZA) < 1.5F, "la corteza para la mitad: " + (antes - a[0].getHealth()));
+            a[0].iniciar(Accion.CONJURAR);
+            herir(a[0], el, ArbolVivo.ROCE / 2);
+            prueba.assertTrue(a[0].llorando(), "un roce se le perdona");
+            antes = a[0].getHealth();
+            herir(a[0], otro, ArbolVivo.ROCE);
+            prueba.assertTrue(!a[0].llorando() && a[0].accion() == Accion.ATAQUE_IMPARABLE && a[0].getHealth() > antes && !a[0].abierto(), "si le pegan, se cura y se revuelve");
+            a[0].iniciar(Accion.CONJURAR);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(a[0] != null && a[0].abierto(), "aún no")).thenExecute(() -> {
+            float antes = a[0].getHealth();
+            herir(a[0], el, 10);
+            prueba.assertTrue(!a[0].cubierto(el) && antes - a[0].getHealth() > 12, "abierto, le duele más");
+        }).thenWaitUntil(() -> prueba.assertTrue(!a[0].abierto(), "aún no")).thenExecute(() -> {
+            // las raíces van a donde estaba al señalarlas
+            for (ServerPlayer j : List.of(el, otro)) {
+                Combate.proteger(j, 0);
+                j.setHealth(j.getMaxHealth());
+                j.invulnerableTime = 0;
+            }
+            ir(el, o, 0, 7);
+            ir(otro, o, 6, 7);
+            a[0].setTarget(el);
+            a[0].iniciar(Accion.CARGA);
+        }).thenIdle(50).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien está en la línea lo alcanzan");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien está a un lado, no");
+            a[0].discard();
             fin(prueba, el, otro);
         });
     }

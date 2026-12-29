@@ -25,6 +25,7 @@ final class Septimo {
     static void apuntar() {
         Ganchos.accion("ceniza", Ceniza::new);
         Ganchos.accion("embestida", Embestida::new);
+        Ganchos.accion("pendon", Pendon::new);
         Ganchos.accion("ramas", Ramas::new);
         Ganchos.adorno("rio", Septimo::rio);
         Ganchos.adorno("playa", Septimo::playa);

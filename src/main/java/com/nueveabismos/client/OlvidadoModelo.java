@@ -177,6 +177,8 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
 
     private static final float[][] SUELAS = {{0, 1.15F, 1.6F}, {0, 1.15F, -3.6F}}, CUERPO = {{0, 0, 3.6F}, {0, -9, 3.6F}, {0, 1, 0}};
 
+    /** Por dónde toca el suelo tumbado; los más gruesos lo cambian. */
+    protected float[][] cuerpo = CUERPO;
     private final ModelPart cadera, cabeza, luz;
     private final ModelPart[] capa, solapas, jirones, pies, apoyos;
 
@@ -223,6 +225,9 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
         };
     }
 
+    /** Cómo muere, según esté ya por los suelos o no. */
+    protected AnimationDefinition caida(boolean tumbado) { return tumbado ? TENDIDO : MUERTE; }
+
     @Override
     public void setupAnim(T e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
         empezar();
@@ -233,7 +238,7 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
         animate(e.reposo, REPOSO, edad + desfase);
         boolean muerto = e.muerte.isStarted();
         Accion a = e.postura() == Accion.REMATADO ? Accion.ATURDIDO : e.postura();
-        AnimationDefinition gesto = muerto ? e.murioTumbado ? TENDIDO : MUERTE : gesto(a);
+        AnimationDefinition gesto = muerto ? caida(e.murioTumbado) : gesto(a);
         if (gesto != null) animate(muerto ? e.muerte : e.gesto, gesto, edad);
         animate(e.sacudida, SACUDIDA, edad);
         boolean brusco = a == Accion.TAMBALEO || a == Accion.DERRIBADO || a == Accion.LANZADO;
@@ -246,7 +251,7 @@ class OlvidadoModelo<T extends EnemigoAbismo> extends EnemigoModelo<T> {
 
     void terminar(float edad, boolean tumbado, boolean enElAire) {
         // tumbado descansa sobre lo que tenga más abajo; de pie, sobre los pies
-        if (tumbado) apoyar(root(), apoyos, CUERPO);
+        if (tumbado) apoyar(root(), apoyos, cuerpo);
         else if (!enElAire) apoyar(cadera, pies, SUELAS);
         if (lejos) return;
         moverFaldones(edad);

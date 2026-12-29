@@ -107,3 +107,8 @@ En mitad de la batalla todo se calla para él. Oye, con el oído sordo, una camp
 
 ---
 
+## Cómo ha quedado
+
+- **Peleas hechas (0.57.0), diecisiete:** `ribera`, `islote`, `arenal`, `calles`, `coso`, `linde`, `espesura`, `umbral`, `tala`, `serreria`, `vanguardia`, `carga`, `choque`, `palenque`, `tropel`, `fila` y `despojos`. Con los dos jefes menores y el jefe suman las veinte.
+  La de `umbral` tiene dos versiones, según `septimo.ramas`. En `coso` hay ya una pelea normal delante: el jefe menor va detrás, con un `punto` en medio; `tajo` está libre.
+- **Enemigos:** `Mesnadero`, `Centauro` y `ArbolVivo`; regla de pelea `java pendon cada` (`circulo/Pendon.java`), que sirve para el jefe.

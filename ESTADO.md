@@ -58,7 +58,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.54.0) | Círculo 7: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
 | Sí (0.55.0) | Círculo 7: escenario y recorrido, segunda parte (zonas 4, 5 y 8) | Opus |
 | Sí (0.56.0) | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
-| | Círculo 7: enemigos y peleas | Opus |
+| Sí (0.57.0) | Círculo 7: enemigos y peleas | Opus |
 | | Círculo 7: jefes menores | Opus |
 | | Círculo 7: escenas y conversaciones | Opus |
 | | Círculo 7: jefe | Opus |
@@ -124,13 +124,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/septimo/` (`tramo1` a `tramo8`, 23 zonas de archivo, de la 0 a la 22), `circulo/Septimo.java`, `Talas.java` y `Huestes.java` (adornos). Lleva al 18, que no existe.
 - La mejora de arma del 7 es `java ceniza` (`circulo/Ceniza.java`); ver `circulos/LEEME.md`, «Del séptimo círculo». Sin datos sirve en una pelea: también para el jefe, sobre `na:hirviente`.
 - `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después. `coso` (radio 23) es para un jefe menor.
-- Peleas del 7, sin poner: caben en `ribera`, `islote`, `arenal`, `calles`, `coso`, `linde`, `espesura` (radio 28, con un estorbo grande en medio) y `umbral`. En `laberinto`, no: van separados. De la segunda parte: `tala`, `serreria` (mitad de delante, de 18 por 24), `tajo` (redonda de 23, para un jefe menor) y `fosa` (para el jefe: 26 por 18 llanos
-  y, de lado a lado, una zanja de `na:hirviente` para `java ceniza`). `apartado` no lleva peleas: su escena va tras `java flores`, antes de `abrir cancela`.
+- Peleas del 7: diecisiete, en `septimo/zonas.txt`. Libres: `tajo` (redonda de 23) y `coso` (radio 23, tras su pelea normal, con un `punto` en medio), para los jefes menores, y `fosa`, para el jefe (26 por 18 llanos y, de lado a lado, una zanja de
+  `na:hirviente` para `java ceniza`). `apartado` no lleva: su escena va tras `java flores`, antes de `abrir cancela`.
+- Enemigos del 7 en `entidad/`: `Mesnadero`, `Centauro` y `ArbolVivo` (en `Registros`, `ARBOL_VIVO`: ya había un `ARBOL`). Regla `java pendon cada`, en `circulo/Pendon.java`. Para copiar: `Gentio.figura` con una pieza
+  separada de su eje gira y se inclina entera. Las claves de `textos.txt` no se repiten entre círculos: `arte.py` lo dice. Guiones: `peleas17.txt`, `peleas17b.txt` y `pendon17.txt`.
 - El adorno `espesor` (terreno y árboles alrededor del bosque) es lo que más pesa: una sola cuadrícula de 12 para todas las salas. Con más árboles bajaba de 35 a 15 fotogramas. No usar ahí bloques calados a montones.
 - En los guiones, `mira` ya sube y baja la cámara y `pulsa key.attack` ya ataca. Guiones: `nivel17a.txt` a `nivel17h.txt`.
 - Varias partículas que piden mecánicas anteriores no se dibujan (`CRIT`, `SPLASH`, `LAVA`, `WAX_ON`, `ENCHANT`...): solo salen las de `Efectos.sustituir`. En esta versión se añadieron `END_ROD` y `CHERRY_LEAVES`. Repasar el resto en el pulido final.
-- Peleas de la tercera parte del 7 (zonas 6 y 7: cuatro y tres): caben en `vanguardia`, `carga` (tras la última estacada, con `java saetas` sin datos), `choque` (claro de 16 a cada lado), `palenque` (de la entrada a la línea, z 3),
-  `tropel` (con `java retirada` sin datos), `fila` (hasta z 4) y `despojos`. Los postes de `palenque` caen hacia los lados y quedan tumbados: poner la pelea antes. La zona 4 (`apartado`) no lleva ninguna.
 - `loma` es el sitio tranquilo entre la mañana y la tarde: al soplar el cuerno cambia la luz. En `fila`, hay un hueco en (0, 6) y una escena que va antes de `soltarse`. Ya hay figuras (`na:batallador`)
   que valen de boceto para el enemigo ligero.
 - Guiones: `nivel17i.txt` a `nivel17l.txt`.
@@ -218,6 +218,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   y que el sitio tranquilo no cueste fluidez (aquí, entre 24 y 27 fotogramas por segundo; el resto, de 27 a 56).
 - El séptimo círculo, tercera parte: con retraso de red, que dé tiempo a cubrirse y a cubrir al hermano, que se vea de qué lado vienen (aquí no hay sonido), que ir hombro con hombro no sea incómodo, que dé tiempo a apartarse a la vez
   y que la multitud no cueste fluidez (aquí, entre 25 y 43 fotogramas por segundo, como el resto del círculo).
+- Las peleas del séptimo círculo: dificultad con dieciséis enemigos a la vez, que se entienda a la primera cuándo pegar y cuándo no, que con retraso de red dé tiempo a apartarse y a que el hermano llegue,
+  y que en la regla nueva los dos papeles sean igual de entretenidos.
 - Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

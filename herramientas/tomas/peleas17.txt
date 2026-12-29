@@ -1,0 +1,33 @@
+# Los tres enemigos del nivel 17 de cerca, en sus golpes («/gesto»).
+1: /nivel 17
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala arenal 5 -6 0
+2: /sala arenal -6 -5 0
+espera 20
+mira 0 12
+1: /gesto mesnadero nada
+2: /gesto mesnadero ataque
+espera 19
+foto a1
+1: /gesto centauro nada
+2: /gesto centauro ataque_imparable
+espera 22
+foto a2
+1: /gesto centauro ataque
+2: /gesto centauro derribado
+espera 21
+foto a3
+1: /gesto centauro aturdido
+2: /gesto centauro carga
+espera 20
+foto a4
+1: /gesto arbol nada
+2: /gesto arbol conjurar
+espera 60
+foto a5
+1: /gesto arbol ataque
+espera 45
+foto a6
+1: /gesto mesnadero nada
