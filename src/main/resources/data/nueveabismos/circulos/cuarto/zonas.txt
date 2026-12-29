@@ -1,5 +1,4 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Falta el jefe grande y el cierre («JEFE»).
 
 # ---- 1. La aduana ----
 zona aduana segundas
@@ -407,7 +406,13 @@ zona tesoro segundas
   punto tesoro 0 -29 0
   ambiente tesoro
   titulo cuarto.tesoro
-  # JEFE en tesoro, y el cierre
-  llegar tesoro 0 0 6
+  llegar tesoro 0 -14 6
     pista cuarto.tesoro
+  punto tesoro 0 -14 0
+  cerrar caudal
+  pelea tesoro
+    java coloso
+    java avisa 760 pregon.10.urraca pregon.11.urraca
+    oleada coloso@0,7
+  cita cuarto.cierre tesoro 0 0
   salida tesoro 0 22

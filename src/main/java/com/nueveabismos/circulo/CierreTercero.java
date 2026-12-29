@@ -41,12 +41,12 @@ import org.joml.Vector3f;
 final class CierreTercero {
     static final String ID = "tercero.cierre";
     /** Los de las dos páginas anteriores, que siguen tumbados. */
-    private static final double[][] ANTES = {{-3.4, 101}, {-1.9, 99.4}, {3.2, 101.4}, {4.6, 99.8}, {2.1, 98.6}, {-5, 99}, {-4.6, 103.4}, {5.6, 103.2}, {0.4, 107.4},
+    static final double[][] ANTES = {{-3.4, 101}, {-1.9, 99.4}, {3.2, 101.4}, {4.6, 99.8}, {2.1, 98.6}, {-5, 99}, {-4.6, 103.4}, {5.6, 103.2}, {0.4, 107.4},
             {-6.6, 101.2}, {-3.2, 97.2}, {-0.2, 97.4}, {0.9, 100.2}, {3.8, 97.2}, {6.4, 98.4}, {6.9, 101.2}, {-1.6, 103}, {2.2, 104}, {3.9, 104.8}, {-6.2, 105}, {-2.2, 105.2}, {6.6, 105.4}};
     /** Los de esta. Los seis primeros ya no contestaban; los ocho siguientes estaban con Sancha. */
-    private static final double[][] AHORA = {{-7.8, 98.6}, {-1.2, 101.4}, {2.7, 100}, {8, 99.8}, {-3.3, 104}, {5.2, 101.6}, {-5.6, 97}, {-0.4, 105.4}, {2.3, 106.2}, {8.6, 102.2}, {-4.9, 101.8}, {4.6, 98.4}, {-7.8, 106}, {5.4, 105.8}};
+    static final double[][] AHORA = {{-7.8, 98.6}, {-1.2, 101.4}, {2.7, 100}, {8, 99.8}, {-3.3, 104}, {5.2, 101.6}, {-5.6, 97}, {-0.4, 105.4}, {2.3, 106.2}, {8.6, 102.2}, {-4.9, 101.8}, {4.6, 98.4}, {-7.8, 106}, {5.4, 105.8}};
     private static final int DENTRO = 6, ULTIMOS = 10;
-    private static final double[] SANCHA = {-2.4, 100.6}, INES = {1.4, 102.6};
+    static final double[] SANCHA = {-2.4, 100.6}, INES = {1.4, 102.6};
     private final Circulo c;
     private final Plato s;
     private final boolean nina, nueve, faltaba, cogida;
@@ -65,7 +65,8 @@ final class CierreTercero {
     }
 
     /** Si está en la página: a los que se tragó no los devuelve. */
-    private boolean vuelve(int i) { return i < DENTRO || nueve || !nina && i < ULTIMOS; }
+    static boolean vuelve(int i, boolean nina, boolean nueve) { return i < DENTRO || nueve || !nina && i < ULTIMOS; }
+    private boolean vuelve(int i) { return vuelve(i, nina, nueve); }
 
     private static Vec3 q(double x, double y, double z) {
         var o = Hondovalle.sitio();

@@ -1,0 +1,44 @@
+# Nivel 14: el final de la última pelea.
+1: /nivel 14
+espera 120
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /salta 40
+1: /pelea tesoro
+espera 170
+1: /salta 0
+1: /bajar
+espera 260
+1: /bajar
+espera 260
+1: /bajar
+espera 120
+espera 38
+foto f01
+espera 38
+foto f02
+espera 38
+foto f03
+espera 38
+foto f04
+espera 38
+foto f05
+espera 38
+foto f06
+espera 38
+foto f07
+espera 38
+foto f08
+espera 38
+foto f09
+espera 38
+foto f10
+espera 38
+foto f11
+espera 38
+foto f12
+espera 38
+foto f13
+espera 38
+foto f14

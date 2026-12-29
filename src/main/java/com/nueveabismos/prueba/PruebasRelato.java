@@ -42,7 +42,7 @@ public final class PruebasRelato {
     private static final int NIVEL = Circulos.BASE + 1, FERETRO = 3, ISLAS = 4, NOMBRES = 15, JUZGADO = 19,
             SEGUNDO = Circulos.BASE + 2, CAPILLA = 1, GALERIA = 2, APOSENTOS = 4, ESCALERA = 5, OJO = 7,
             TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9, LOMO = 11,
-            CUARTO = Circulos.BASE + 4, ADUANA = 0, MERCADO = 1, MINAS = 3, EMPENOS = 6, ACUEDUCTO = 7, PASARELA = 9, BOVEDA = 10;
+            CUARTO = Circulos.BASE + 4, ADUANA = 0, MERCADO = 1, MINAS = 3, EMPENOS = 6, ACUEDUCTO = 7, PASARELA = 9, BOVEDA = 10, TESORO = 11;
 
     private PruebasRelato() {}
 
@@ -469,7 +469,8 @@ public final class PruebasRelato {
         for (int i = 0; i < 1800 && !Escenas.activa(); i++) {
             for (EnemigoAbismo e : List.copyOf(j.c.enemigos())) {
                 e.tick();
-                if (quien.isInstance(e) && e instanceof com.nueveabismos.entidad.JefeVarios r && !r.esCopia()) {
+                if (quien.isInstance(e) && !(e instanceof com.nueveabismos.entidad.JefeVarios v && v.esCopia())) {
+                    EnemigoAbismo r = e;
                     if (r.accion() != EnemigoAbismo.Accion.RENDIDO) r.setHealth(1);
                     else for (ServerPlayer x : List.of(j.daniel, j.david)) {
                         x.moveTo(r.getX() + (x == j.daniel ? 1.5 : -1.5), r.getY(), r.getZ() - 1.5, 0, 0);
@@ -940,4 +941,124 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato22") public static void tras22(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato23") public static void antes23(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato23") public static void tras23(ServerLevel n) { limpiar(n); }
+
+    private static void hastaRendirAlColoso(Juego j) {
+        j.p.anotar(Map.of(), 0, "cuarto.coloso");
+        rendir(j, "tesoro", com.nueveabismos.entidad.Coloso.class, "cuarto.coloso.fin");
+    }
+
+    @GameTest(template = "vacio", batch = "relato24", timeoutTicks = 1600)
+    public static void elFinalDelCuartoEchaBienLasCuentas(GameTestHelper prueba) {
+        jugar(prueba, CUARTO, TESORO, primero -> {
+            String[] gil = {"pagar", "quitar", Paso.DESACUERDO}, ines = {"ines", "nueve", Paso.DESACUERDO}, precio = {Paso.CONFESAR, Paso.CALLAR, Paso.CONTAR};
+            int[] suma = {42, 47, 41};
+            for (int k = 0; k < 3; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, CUARTO, TESORO);
+                j.p.anotar(Map.of("cuarto.gil", gil[k], "tercero.ines", ines[k], "segundo.mencia", k == 2 ? "baile" : "verdad", "cuarto.precio/sepulturero", precio[k], "cuarto.moneda", k == 0 ? "gastada" : "conservada", "cuarto.oferta/campanero", k == 1 ? "aceptada" : "no"), 0, null);
+                for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("tesoro")); i++) j.a.tick();
+                for (int i = 0; i < 500 && !Escenas.activa(); i++) {
+                    j.daniel.moveTo(j.c.en("tesoro", -1, 0, -14));
+                    j.david.moveTo(j.c.en("tesoro", 1, 0, -14));
+                    for (EnemigoAbismo e : j.c.enemigos()) if (e.surgiendo()) e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    j.c.tick();
+                }
+                prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("cuarto.coloso"), "se presenta");
+                j.a.salta = false;
+                boolean ganga = false;
+                while (Escenas.activa()) {
+                    ganga |= Escenas.marcha().cuadro(Hermano.CAMPANERO).vista().toString().contains("coloso.7.david");
+                    j.a.tick();
+                }
+                prueba.assertTrue(ganga == (k != 1), "David dice lo que sabe del precio, " + precio[k]);
+                j.a.salta = true;
+                hastaRendirAlColoso(j);
+                for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+                prueba.assertFalse(Escenas.activa(), "se acaba");
+                for (int i = 0; i < 60; i++) if (!Escenas.activa()) j.a.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.fail("no queda nadie de la pelea: " + e);
+                if (!Escenas.activa()) j.hasta("cuarto.cierre");
+                prueba.assertValueEqual(Escenas.marcha().escena.id(), "cuarto.cierre", "y después, el cierre");
+                j.a.salta = false;
+                int t = 0;
+                boolean cuenta = false, trato = false;
+                while (Escenas.activa()) {
+                    String v = Escenas.marcha().cuadro(Hermano.CAMPANERO).vista().toString();
+                    cuenta |= v.contains("liquidacion.n" + suma[k] + ".david");
+                    trato |= v.contains("liquidacion.15.david");
+                    j.a.tick();
+                    t = Math.max(t, (int) j.vecinos().stream().filter(x -> x.postura() == Vecino.Postura.TUMBADO).count());
+                }
+                prueba.assertValueEqual(t, suma[k], "los que han vuelto con " + gil[k] + " y " + ines[k]);
+                prueba.assertTrue(cuenta && trato == (k == 1), "y las cuentas de David son las mismas");
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "tesoro") == 0, "y no queda ninguno: " + objetos(j, "tesoro"));
+            }
+        });
+    }
+
+    /** Bloques de más en el aire de la sala: lo que se monta para la escena. */
+    private static int andamios(Juego j) {
+        int n = 0;
+        Vec3 o = j.c.en("tesoro", 0, 0, 7);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(o.add(-6, 3, -5)), BlockPos.containing(o.add(6, 20, 5)))) if (!j.prueba.getLevel().getBlockState(p).isAir()) n++;
+        return n;
+    }
+
+    @GameTest(template = "vacio", batch = "relato25", timeoutTicks = 1600)
+    public static void cortarOFallarElFinalDelCuartoNoDejaNada(GameTestHelper prueba) {
+        jugar(prueba, CUARTO, TESORO, j -> {
+            var luz = j.c.ambiente();
+            hastaRendirAlColoso(j);
+            Escenas.cortar();
+            j.c.reiniciarZona();
+            int aire = andamios(j);
+            for (int paso : new int[] {1, 3, 5, 9, 12, 14}) {
+                hastaRendirAlColoso(j);
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                for (int i = 0; i < 6; i++) acertar(j, 1);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.c.ambiente() == luz && objetos(j, "tesoro") == 0 && andamios(j) == aire, "nada al cortar en " + paso + ": " + objetos(j, "tesoro") + " " + andamios(j) + " de " + aire);
+            }
+            for (int fallo = 1; fallo <= 6; fallo++) {
+                if (!j.c.peleando()) hastaRendirAlColoso(j);
+                else rendir(j, "tesoro", com.nueveabismos.entidad.Coloso.class, "cuarto.coloso.fin");
+                // los de antes, bien; este, no
+                for (int i = 0, bien = 1, n = -1; Escenas.activa(); i++) {
+                    boolean pide = !Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() || !Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty();
+                    if (pide && Escenas.marcha().numero() != n) {
+                        n = Escenas.marcha().numero();
+                        if (bien++ >= (fallo == 1 ? 1 : 2)) break;
+                    }
+                    acertar(j, i);
+                }
+                for (int i = 0; i < 400 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertFalse(e.isNoAi(), "y vuelve a pelear");
+                prueba.assertTrue(j.c.peleando() && andamios(j) == aire, "no se da por ganada, y no queda nada montado: " + andamios(j) + " de " + aire);
+                double suelo = j.c.en("tesoro", 0, 0, 0).y;
+                for (ServerPlayer x : List.of(j.daniel, j.david)) prueba.assertTrue(x.getY() < suelo + 2, "con los dos en el suelo: " + (x.getY() - suelo));
+            }
+            rendir(j, "tesoro", com.nueveabismos.entidad.Coloso.class, "cuarto.coloso.fin");
+            for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+            j.hasta("cuarto.cierre");
+            j.a.salta = false;
+            for (int i = 0; i < 200; i++) j.a.tick();
+            Escenas.cortar();
+            j.c.reiniciarZona();
+            prueba.assertTrue(j.vecinos().isEmpty() && j.c.ambiente() == luz, "ni del cierre");
+        });
+    }
+
+    @BeforeBatch(batch = "relato24") public static void antes24(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato24") public static void tras24(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato25") public static void antes25(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato25") public static void tras25(ServerLevel n) { limpiar(n); }
 }

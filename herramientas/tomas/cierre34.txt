@@ -1,0 +1,40 @@
+# Nivel 14: la escena que lo cierra.
+1: /nivel 14
+espera 120
+1: /solas
+1: /salta 60
+1: /pelea tesoro
+espera 60
+1: /salta 0
+1: /decide cuarto.gil pagar
+1: /decide cuarto.oferta/campanero aceptada
+1: /escena cuarto.cierre
+espera 150
+foto c01
+1: /salta 8
+espera 40
+1: /salta 0
+espera 60
+foto c02
+espera 60
+foto c03
+espera 60
+foto c04
+espera 60
+foto c05
+espera 60
+foto c06
+espera 60
+foto c07
+espera 60
+foto c08
+espera 60
+foto c09
+espera 60
+foto c10
+espera 60
+foto c11
+espera 60
+foto c12
+espera 60
+foto c13

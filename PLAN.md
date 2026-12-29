@@ -220,7 +220,7 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.28.0 y la 0.29.0),
 
 ## Fase 8: cuarto círculo
 
-Entregas: escenario y recorrido en dos partes (hechas en la 0.34.0 y la 0.35.0), enemigos y peleas (hecho en la 0.36.0), jefes menores (hecho en la 0.37.0), escenas y conversaciones (hecho en la 0.38.0), y jefe.
+Entregas: escenario y recorrido en dos partes (hechas en la 0.34.0 y la 0.35.0), enemigos y peleas (hecho en la 0.36.0), jefes menores (hecho en la 0.37.0), escenas y conversaciones (hecho en la 0.38.0), y jefe (hecho en la 0.39.0).
 
 ## Reglas cooperativas
 

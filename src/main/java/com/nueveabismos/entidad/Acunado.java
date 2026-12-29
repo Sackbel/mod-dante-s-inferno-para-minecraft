@@ -124,6 +124,16 @@ public class Acunado extends EnemigoAbismo {
         if (level() instanceof ServerLevel n) Efecto.en(n, Efecto.Clase.LUZ, position().add(0, getBbHeight() * 0.7, 0), 8 + 6 * f);
     }
 
+    /** Lo entrega todo, y vuelve a ser el de antes. */
+    public int vaciar() {
+        int f = fortuna();
+        if (f == 0) return 0;
+        entityData.set(FORTUNA, (byte) 0);
+        for (var a : java.util.List.of(Attributes.SCALE, Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE)) getAttribute(a).removeModifier(FORTUNA_ID);
+        setHealth(Math.min(getHealth(), getMaxHealth()));
+        return f;
+    }
+
     private void poner(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> cual, double cuanto, AttributeModifier.Operation como) {
         getAttribute(cual).addOrUpdateTransientModifier(new AttributeModifier(FORTUNA_ID, cuanto, como));
     }

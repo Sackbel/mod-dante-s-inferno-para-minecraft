@@ -62,7 +62,9 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Lo que vale un hermano ({@code giro}: 1 mientras lo tasan, 2 con el precio puesto; se repite), y un chorro de monedas hacia donde mira. */
         PRECIO(true), ESCUPIDO,
         /** El suelo se vence hacia un lado del mundo ({@code giro}: 1 hacia +x, -1 hacia -x). No se dibuja: se inclina la cámara. */
-        LADEO(true);
+        LADEO(true),
+        /** Un anillo de monedas que crece a ras de suelo ({@code fuerza}: lo que avanza por tick; {@code giro}: 1 si hiere). */
+        OLA(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

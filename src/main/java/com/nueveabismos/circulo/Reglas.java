@@ -58,6 +58,8 @@ final class Reglas {
                 return false;
             }
             @Override public void campana(Circulo c, BlockPos p) { todas.forEach(a -> a.campana(c, p)); }
+            @Override public void palanca(Circulo c, BlockPos p) { todas.forEach(a -> a.palanca(c, p)); }
+            @Override public BlockPos pide(Circulo c) { return todas.stream().map(a -> a.pide(c)).filter(java.util.Objects::nonNull).findFirst().orElse(null); }
             @Override public void acabar(Circulo c) { todas.forEach(a -> a.acabar(c)); }
         };
     }

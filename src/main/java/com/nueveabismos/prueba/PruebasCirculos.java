@@ -22,7 +22,9 @@ import com.nueveabismos.circulo.Velado;
 import com.nueveabismos.circulo.Vendaval;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Cebado;
+import com.nueveabismos.entidad.Coloso;
 import com.nueveabismos.entidad.Garganta;
 import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.combate.Combate;
@@ -277,12 +279,13 @@ public final class PruebasCirculos {
         p.anotar(java.util.Map.of(), 0, "primero.juez");
         p.anotar(java.util.Map.of(), 0, "segundo.huracan");
         p.anotar(java.util.Map.of(), 0, "tercero.gargantas");
+        p.anotar(java.util.Map.of(), 0, "cuarto.coloso");
         Circulo c = circulo(prueba, Circulos.BASE + cual, id, p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro").contains(sala) ? 0 : 1), "y hay con quién");
         // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
         for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
@@ -2360,6 +2363,210 @@ public final class PruebasCirculos {
         });
     }
 
+    // --- El jefe del cuarto --------------------------------------------------------------------------
+
+    private static final int TESORO = 11;
+
+    private static Coloso coloso(Circulo c) { return c.enemigos().stream().filter(e -> e instanceof Coloso).map(e -> (Coloso) e).findFirst().orElseThrow(); }
+    private static List<Acunado> acunados(Circulo c) { return c.enemigos().stream().filter(e -> e instanceof Acunado && e.isAlive()).map(e -> (Acunado) e).toList(); }
+    private static List<Calderilla> monedas(Circulo c) { return c.mundo().getEntitiesOfClass(Calderilla.class, new AABB(c.en("tesoro", 0, 0, 0), c.en("tesoro", 0, 0, 0)).inflate(40), m -> !m.isRemoved()); }
+
+    private static void aFase(GameTestHelper prueba, Circulo c, Coloso g, int fase, ServerPlayer el, ServerPlayer otro) {
+        while (g.fase() < fase) {
+            g.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            g.setHealth(1);
+            c.tick();
+            hasta(c, 80, el, otro, () -> {}, () -> g.accion() != EnemigoAbismo.Accion.CAMBIAR);
+        }
+        prueba.assertValueEqual(g.fase(), fase, "cambia de fase");
+    }
+
+    @GameTest(template = "vacio", batch = "circulo70", timeoutTicks = 600)
+    public static void unoLeQuitaLaCostraYElOtroCortaElPaso(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "cuarto", TESORO, "tesoro", el, otro);
+            levantar(c);
+            Coloso g = coloso(c);
+            for (String p : new String[] {"techo_uno", "techo_cuatro"}) prueba.assertTrue(c.palancaTirada(p), "sin pesas no hay de qué tirar");
+            en(el, g.position().add(0, 0, -4.5));
+            en(otro, c.en("tesoro", 0, 0, -16));
+            prueba.assertTrue(g.costra() == Coloso.COSTRA_MAXIMA && herir(g, el, 10) < 2, "con toda la costra casi no le duele");
+            for (Acunado a : acunados(c)) a.discard();
+            for (int i = 0; i < 4; i++) herir(g, el, 20);
+            int quedan = g.costra();
+            prueba.assertTrue(quedan < Coloso.COSTRA_MAXIMA - 2, "a golpes se le cae: " + quedan);
+            c.tick();
+            prueba.assertValueEqual(monedas(c).size(), Coloso.COSTRA_MAXIMA - quedan, "y queda por el suelo");
+            for (Calderilla m : monedas(c)) prueba.assertTrue(m.position().distanceTo(el.position()) > 4, "lejos de quien pega: " + m.position().distanceTo(el.position()));
+            // un Acuñado cargado se las devuelve
+            prueba.assertTrue(hasta(c, 400, el, otro, () -> {}, () -> !acunados(c).isEmpty()), "llegan Acuñados");
+            levantar(c);
+            Acunado a = acunados(c).get(0);
+            a.enriquecer(1);
+            for (Calderilla m : monedas(c)) m.discard();
+            avanzar(c, 1);
+            prueba.assertTrue(a.pujando(), "con monedas encima, va hacia él");
+            a.setPos(g.position().add(-4.4, 0, 0));
+            a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            c.tick();
+            prueba.assertTrue(g.costra() == quedan + 1 && a.fortuna() == 0, "se las entrega: " + g.costra() + " " + a.fortuna());
+            prueba.assertTrue(Math.abs(a.getMaxHealth() - 34 * a.dificultad().vida) < 0.1F, "y vuelve a ser como antes: " + a.getMaxHealth());
+            // sin nada encima
+            for (int i = 0; i < 12 && !g.abierto(); i++) {
+                herir(g, el, 24);
+                c.tick();
+            }
+            prueba.assertTrue(g.costra() == 0 && g.abierto() && herir(g, otro, 20) >= 19, "sin costra le duele entero");
+            prueba.assertTrue(hasta(c, 400, el, otro, () -> {}, () -> !g.abierto() && g.costra() > 0), "y al rato se la rehace");
+            prueba.assertValueEqual(g.costra(), Coloso.COSTRA_MAXIMA, "entera");
+            // la ola: a quien salta, no
+            for (boolean salta : new boolean[] {false, true}) {
+                g.iniciar(EnemigoAbismo.Accion.CARGA);
+                enPie(el, otro);
+                Combate.proteger(otro, 0);
+                float antes = otro.getHealth();
+                for (int i = 0; i < 64; i++) {
+                    en(otro, g.position().add(0, salta ? 1 : 0, -9));
+                    otro.invulnerableTime = 0;
+                    g.tick();
+                }
+                prueba.assertTrue(salta == (otro.getHealth() == antes), "la ola " + (salta ? "se salta" : "da") + ": " + otro.getHealth() + " de " + antes);
+            }
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && monedas(c).isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo71", timeoutTicks = 600)
+    public static void clavadoNoSeLibraDeLaPesa(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "cuarto", TESORO, "tesoro", el, otro);
+            levantar(c);
+            Coloso g = coloso(c);
+            Runnable lejos = () -> {
+                en(el, c.en("tesoro", 0, 0, -16));
+                en(otro, c.en("tesoro", 2, 0, -16));
+            };
+            lejos.run();
+            aFase(prueba, c, g, 2, el, otro);
+            java.util.function.IntSupplier encima = () -> {
+                for (int i = 0; i < 4; i++) if (g.position().distanceTo(c.en("tesoro", i % 2 == 0 ? 8 : -8, 0, i < 2 ? -6 : 9)) < 0.5 && !g.buceando()) return i;
+                return -1;
+            };
+            String[] p = {"techo_uno", "techo_dos", "techo_tres", "techo_cuatro"};
+            prueba.assertTrue(hasta(c, 200, el, otro, lejos, () -> encima.getAsInt() >= 0), "bucea hasta ponerse debajo de una");
+            for (String x : p) prueba.assertFalse(c.palancaTirada(x), "ya hay de qué tirar");
+            for (int i = 0; i < 10; i++) herir(g, el, 40);
+            prueba.assertValueEqual(g.costra(), Coloso.COSTRA_MAXIMA, "a golpes ya no se le cae");
+            // sin clavarlo, se escapa
+            g.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            int primera = encima.getAsInt();
+            c.palanca(c.palancaDe(p[primera]));
+            prueba.assertTrue(g.buceando() && c.palancaTirada(p[primera]), "la ve venir y se hunde");
+            en(otro, g.position());
+            Combate.proteger(otro, 0);
+            for (int i = 0; i < 22; i++) avanzar(c, 1);
+            prueba.assertTrue(otro.getHealth() < otro.getMaxHealth() && !Caidos.caido(otro), "y a quien esté debajo le cae");
+            prueba.assertTrue(hasta(c, 300, el, otro, lejos, () -> encima.getAsInt() >= 0 && encima.getAsInt() != primera), "sale debajo de otra");
+            prueba.assertTrue(hasta(c, 400, el, otro, () -> {
+                lejos.run();
+                if (g.accion() == EnemigoAbismo.Accion.NINGUNA) g.frenarConCampana(80);
+            }, g::clavado), "la campanada lo clava");
+            int cual = encima.getAsInt();
+            prueba.assertFalse(g.bucear(c.en("tesoro", 0, 0, 0)), "y no se puede hundir");
+            float vida = g.getHealth();
+            c.palanca(c.palancaDe(p[cual]));
+            hasta(c, 40, el, otro, lejos, g::abierto);
+            prueba.assertTrue(g.abierto() && g.costra() == 0 && g.getHealth() < vida - g.getMaxHealth() * 0.045F, "le cae encima: " + g.accion() + " " + g.getHealth() + " de " + vida);
+            prueba.assertTrue(herir(g, otro, 20) >= 19, "y le duele todo");
+            prueba.assertTrue(hasta(c, 400, el, otro, lejos, () -> !c.palancaTirada(p[cual]) && !c.palancaTirada(p[primera])), "las pesas vuelven a subir");
+            // a uno solo no se le pide lo de dos
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nadie");
+            prueba.assertTrue(c.mundo().getEntitiesOfClass(net.minecraft.world.entity.Display.class, new AABB(c.en("tesoro", 0, 0, 0), c.en("tesoro", 0, 0, 0)).inflate(40), d -> !d.isRemoved()).isEmpty(), "ni pesas");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo72", timeoutTicks = 600)
+    public static void laOfertaSoloLaVeUnoYNoSirveAceptarla(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            List<ServerPlayer> todos = new java.util.ArrayList<>(List.of(el, otro));
+            Progreso pr = Progreso.leer(datos(Circulos.BASE + 4, TESORO));
+            pr.anotar(java.util.Map.of("cuarto.empeno/campanero", "voz"), 0, "cuarto.coloso");
+            Circulo c = circulo(prueba, Circulos.BASE + 4, "cuarto", pr, todos);
+            Automata au = new Automata(c, List.of(el, otro));
+            for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals("tesoro")); i++) au.tick();
+            for (int i = 0; i < 40; i++) c.tick();
+            levantar(c);
+            Coloso g = coloso(c);
+            Runnable lejos = () -> {
+                en(el, c.en("tesoro", 0, 0, -16));
+                en(otro, c.en("tesoro", 2, 0, -16));
+                for (Acunado a : acunados(c)) a.discard();
+            };
+            lejos.run();
+            aFase(prueba, c, g, 2, el, otro);
+            hasta(c, 80, el, otro, lejos, () -> false);
+            hasta(c, 200, el, otro, lejos, () -> !g.buceando());
+            aFase(prueba, c, g, 3, el, otro);
+            for (String x : new String[] {"techo_uno", "techo_tres"}) prueba.assertTrue(c.palancaTirada(x), "ya no hay pesas");
+            Hermano[] h = {Hermano.CAMPANERO, Hermano.SEPULTURERO, Hermano.CAMPANERO};
+            String[] que = {"libre", "libre", "voz"};
+            for (int vez = 0; vez < 3; vez++) {
+                ServerPlayer suyo = h[vez] == Hermano.CAMPANERO ? otro : el, libre = suyo == el ? otro : el;
+                Hermano hl = Hermano.de(libre);
+                prueba.assertTrue(hasta(c, 1200, el, otro, lejos, g::ofreciendo), "hace una oferta, la " + vez);
+                var f = c.faena(h[vez]);
+                prueba.assertTrue(f != null && c.faena(hl) == null, "y solo la ve uno");
+                prueba.assertTrue(f.texto().toString().contains("coloso." + que[vez]), "le ofrece " + que[vez] + ": " + f.texto());
+                prueba.assertTrue(f.alcanza(suyo), "desde donde esté");
+                if (vez == 0) {
+                    g.setHealth(g.getMaxHealth() * 0.3F);
+                    float vida = g.getHealth();
+                    f.alPulsar().accept(suyo);
+                    prueba.assertTrue(g.getHealth() > vida + g.getMaxHealth() * 0.045F && !g.ofreciendo() && c.faena(h[vez]) == null, "al aceptarla solo se cura él");
+                    prueba.assertTrue(pr.es("cuarto.oferta/campanero", "aceptada"), "y queda dicho");
+                    vida = g.getHealth();
+                    f.alPulsar().accept(suyo);
+                    prueba.assertValueEqual(g.getHealth(), vida, "una sola vez");
+                } else if (vez == 1) {
+                    for (int i = 0; i < 6; i++) herir(g, suyo, 30);
+                    avanzar(c, 1);
+                    prueba.assertTrue(g.ofreciendo(), "quien la oye no lo hace callar");
+                    for (int i = 0; i < 12 && g.ofreciendo(); i++) {
+                        prueba.assertTrue(herir(g, libre, 20) >= 19, "al otro no lo ve venir");
+                        c.tick();
+                    }
+                    prueba.assertTrue(g.abierto() && g.costra() == 0 && c.faena(h[vez]) == null, "y retira la mano, sin nada encima");
+                } else {
+                    for (int i = 0; i < 240 && g.ofreciendo(); i++) {
+                        lejos.run();
+                        avanzar(c, 1);
+                    }
+                    prueba.assertTrue(g.accion() == EnemigoAbismo.Accion.ATAQUE_IMPARABLE && c.faena(h[vez]) == null, "si nadie contesta, se enfada: " + g.accion());
+                }
+            }
+            // se va uno
+            todos.remove(el);
+            for (int i = 0; i < 4; i++) c.tick();
+            prueba.assertTrue(g.abierto() && herir(g, otro, 20) >= 19, "si uno se va, el otro puede seguir");
+            todos.add(el);
+            avanzar(c, 30);
+            g.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            g.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(g.accion() == EnemigoAbismo.Accion.RENDIDO && c.enemigos().size() == 1 && monedas(c).isEmpty(), "se rinde, y ya no hay nadie más");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo70") public static void previo70(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo70") public static void posterior70(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo71") public static void previo71(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo71") public static void posterior71(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo72") public static void previo72(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo72") public static void posterior72(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo66") public static void previo66(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo66") public static void posterior66(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo67") public static void previo67(ServerLevel n) { limpiar(n); }

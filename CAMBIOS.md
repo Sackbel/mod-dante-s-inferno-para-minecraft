@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.38.0
+
+- **Nueve escenas en el cuarto círculo,** repartidas por todo el recorrido, con decorado, sonido y cámara propios.
+- **Tres decisiones nuevas,** cada una con su manera de elegir. Las tres se recuerdan más adelante.
+- **Conversaciones por el camino y en las peleas,** que cambian según lo que se haya decidido en este círculo y en los anteriores.
+- Todavía sin jefe final en este círculo: llega en la próxima versión.
+
 ## 0.37.0
 
 - **Dos combates especiales en el cuarto círculo,** muy distintos entre sí, con aspecto, animaciones y ataques propios.

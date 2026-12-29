@@ -1,0 +1,31 @@
+# Nivel 14: la última pelea: la campanada, la pesa que cae y la ola.
+1: /nivel 14
+espera 120
+1: /inmunes
+2: /inmunes
+1: /salta 40
+1: /pelea tesoro
+espera 170
+1: /salta 0
+1: /bajar
+espera 60
+1: /sala tesoro 12 -20 0
+2: /sala tesoro 9 -12 0
+1: mira 0 -14
+2: mira 0 -14
+espera 90
+foto h1
+2: pulsa key.nueveabismos.especial 2
+espera 24
+foto h2
+1: pulsa key.nueveabismos.especial 2
+espera 16
+foto h3
+espera 5
+foto h4
+espera 5
+foto h5
+espera 12
+foto h6
+espera 60
+foto h7

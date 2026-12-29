@@ -1,0 +1,23 @@
+# Nivel 14: la entrada de la última pelea.
+1: /nivel 14
+espera 150
+1: /solas
+1: /pelea tesoro
+espera 110
+foto e1
+espera 60
+foto e2
+espera 60
+foto e3
+espera 40
+foto e4
+espera 40
+foto e5
+espera 60
+foto e6
+espera 60
+foto e7
+espera 60
+foto e8
+espera 60
+foto e9

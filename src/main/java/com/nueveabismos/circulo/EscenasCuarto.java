@@ -74,6 +74,7 @@ final class EscenasCuarto {
         Ganchos.escena("cuarto.silbido", EscenasCuarto::silbido);
         Ganchos.escena("cuarto.muneca", EscenasCuarto::muneca);
         Ganchos.escena(PRECIO, EscenasCuarto::precio);
+        Ganchos.escena(CierreCuarto.ID, c -> new CierreCuarto(c).escena());
         // «java deuda»: se cobra lo acordado, una sola vez aunque haya que volver a este punto
         Ganchos.accion("deuda", () -> EscenasSegundo.deUnaVez((c, d) -> {
             if (c.progreso().vista(COBRADO)) return;
@@ -112,7 +113,7 @@ final class EscenasCuarto {
     }
 
     /** Un bloque de atrezo de ese tamaño, apoyado y centrado en ese punto. */
-    private static Display cosa(Circulo c, Marcha m, Vec3 p, BlockState s, float ancho, float alto, float hondo) {
+    static Display cosa(Circulo c, Marcha m, Vec3 p, BlockState s, float ancho, float alto, float hondo) {
         return c.utileria(Atrezo.bloque(m.mundo, p, s, new Vector3f(-ancho / 2, 0, -hondo / 2), new Vector3f(ancho, alto, hondo)));
     }
 

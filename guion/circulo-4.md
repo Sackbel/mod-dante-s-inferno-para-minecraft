@@ -109,5 +109,10 @@ La moneda de cobre es la primera que alguien aceptó por otra persona.
 - La muñeca la recoge Daniel siempre; si Inés va en el Farol, es suya otra vez.
 - Mientras Daniel habla con Nadie, David arranca de la lista «Daniel de la Fosa: pagado en enero» y se guarda la hoja. Daniel sabe que esconde un papel solo si calló.
 
----
+## Cuentas del cierre y del jefe (hechas en la 0.39.0)
 
+- Vuelven 12 (`pagar`, con Gil), 9 (`quitar`) o 7 (`desacuerdo`). Con los de antes (30, 38 o 35, uno menos si `segundo.mencia` es `baile`): de 36 a 50. La cuenta la dice `CierreCuarto.suma()`.
+- `cuarto.oferta/sepulturero` y `/campanero`: `aceptada` si ese hermano le cogió la mano al Coloso; si no, no existe. Le ofrece primero a su hermano libre, luego lo que empeñó y después volver a casa.
+- La moneda de cobre se la guarda Daniel para enterrarla. Está sin usar: puede volver en el 9.
+
+---

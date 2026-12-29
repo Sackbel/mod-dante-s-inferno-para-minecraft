@@ -666,5 +666,8 @@ public final class Circulo extends Mapa {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.pide(this);
     }
+    /** Dónde está esa palanca, y si ya no se puede tirar de ella. */
+    public BlockPos palancaDe(String nombre) { return obra.palancas.get(nombre); }
+    public boolean palancaTirada(String nombre) { return !com.nueveabismos.combate.Combate.tirable(mundo.getBlockState(palancaDe(nombre).offset(origen))); }
     Obra obra() { return obra; }
 }

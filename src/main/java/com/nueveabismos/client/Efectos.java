@@ -510,6 +510,7 @@ public final class Efectos {
                 yield null;
             }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
+            case OLA -> new Ola(new Vec3(p.x, suelo(p), p.z), e.ticks(), f, e.giro() > 0);
             case CHARCO -> new Charco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -1125,6 +1126,36 @@ public final class Efectos {
             p.mancha(Pincel.CHARCO);
             p.suelo(px, py, pz, r * 1.15F, giro);
             p.aro(Pincel.ONDA, px, py + 0.01F, pz, r - 0.22F, 0, r, 0, 0, Mth.TWO_PI, 4, 0xD8E070, a * (0.55F + 0.2F * Mth.sin(t * 0.3F)), false);
+        }
+    }
+
+    /** La cresta de una ola de oro: se ve venir de lejos y dice dónde hay que saltar. */
+    private static final class Ola extends Trazo {
+        private final float prisa;
+        private final boolean hiere;
+
+        Ola(Vec3 c, int vida, float prisa, boolean hiere) {
+            super(c.x, c.y, c.z, vida);
+            this.prisa = prisa;
+            this.hiere = hiere;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            float r = edad * prisa + (hiere ? 0 : 1);
+            for (int i = hiere ? 16 : 3; i > 0; i--) {
+                float a = AZAR.nextFloat() * Mth.TWO_PI;
+                mota(i % 3 == 0 ? Mota.ORO : Mota.MONEDA, x + Mth.cos(a) * r, y + 0.2, z + Mth.sin(a) * r, Mth.cos(a) * prisa * 0.25, 0.12 + AZAR.nextFloat() * 0.12, Mth.sin(a) * prisa * 0.25, 1.3F);
+            }
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float r = t * prisa + (hiere ? 0 : 1), a = Mth.clamp((vida - t) / 6, 0, 1) * p.visible(px, py, pz, r);
+            if (!hiere) a *= 0.5F;
+            // el talud, la cresta y la espuma que deja detrás
+            p.aro(Pincel.ONDA, px, py + 0.02F, pz, Math.max(0, r - 1.6F), 0, r, hiere ? 0.95F : 0.2F, 0, Mth.TWO_PI, 6, 0xB8842C, a * 0.8F, false);
+            p.aro(Pincel.ONDA, px, py + 0.02F, pz, r, hiere ? 0.95F : 0.2F, r + 0.3F, 0, 0, Mth.TWO_PI, 6, 0xFFE090, a, false);
         }
     }
 
