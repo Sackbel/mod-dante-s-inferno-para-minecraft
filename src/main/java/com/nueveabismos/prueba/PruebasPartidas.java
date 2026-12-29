@@ -4,6 +4,7 @@ import static com.nueveabismos.prueba.PruebasFase2.fin;
 import static com.nueveabismos.prueba.PruebasFase2.ir;
 import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
+import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Caidos;
@@ -212,6 +213,14 @@ public final class PruebasPartidas {
         Progreso q = Progreso.leer(p.save(new CompoundTag(), prueba.getLevel().registryAccess()));
         prueba.assertTrue(q.nivel() == 1 && q.zona() == 2 && q.dificultad() == Dificultad.CONDENA && q.juntos(), "ida y vuelta");
         prueba.assertFalse(Progreso.leer(new CompoundTag()).juntos(), "una nueva se puede practicar a solas");
+        CompoundTag acabada = new CompoundTag();
+        acabada.putInt("pendiente", 98);
+        Progreso r = Progreso.leer(acabada);
+        prueba.assertTrue(r.nivel() == 0 && r.save(new CompoundTag(), prueba.getLevel().registryAccess()).getInt("pendiente") == 98, "lo que aún no está hecho se recuerda");
+        acabada.putInt("pendiente", Circulos.BASE + 2);
+        acabada.putInt("zona", 3);
+        r = Progreso.leer(acabada);
+        prueba.assertTrue(r.nivel() == Circulos.BASE + 2 && r.zona() == 0, "cuando ya está, se sigue por ahí");
         prueba.succeed();
     }
 

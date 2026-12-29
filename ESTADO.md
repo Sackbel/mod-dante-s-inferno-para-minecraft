@@ -38,15 +38,23 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.37.0) | Círculo 4: jefes menores | Opus |
 | Sí (0.38.0) | Círculo 4: escenas y conversaciones | Opus |
 | Sí (0.39.0) | Círculo 4: jefe | Opus |
-| | Añadir aquí las piezas del círculo 5, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 5: repartirlo en piezas | Sonnet |
+| | Círculo 5: escenario y recorrido, primera parte (zonas 1 a 4) | Opus |
+| | Círculo 5: escenario y recorrido, segunda parte (zonas 5 a 8, con la mejora de arma) | Opus |
+| | Círculo 5: enemigos y peleas | Opus |
+| | Círculo 5: sigilo y huida (idea del usuario) | Opus |
+| | Círculo 5: jefes menores | Opus |
+| | Círculo 5: escenas y conversaciones | Opus |
+| | Círculo 5: jefe | Opus |
+| | Añadir aquí las piezas del círculo 6, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
-- El cuarto círculo está entero. El siguiente nivel es el 15: al crearlo, cambiar `siguiente 0` por `siguiente 15` en `cuarto/circulo.txt` y seguir los pasos de «Para añadir uno» de `circulos/LEEME.md`.
-- Jefe del 4: `Coloso`, `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`), un jefe que bucea, una ola que se salta (`Efecto.Clase.OLA`) y palancas dentro de una pelea.
+- El cuarto círculo está entero. Ya lleva al nivel 15, que aún no existe: mientras tanto se vuelve al principio y la partida recuerda por dónde iba.
+- Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.
 - Enemigos del 4 en `entidad/`: `Acunado`, `Tasador`, `Arca` y las monedas del suelo, `Calderilla` (`Calderilla.soltar(mundo, sitio, 1 a 3)`; sirve para el jefe). Regla `java puja cada`, en `circulo/Puja.java`.
 - Jefes menores del 4 en `circulo/JefesCuarto.java`, `Tuerto` y `Yelmo`. Ninguno muere: al acabar su escena desaparecen.
@@ -60,6 +68,9 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
 - Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`, `peleas14.txt`, `peleas14b.txt`, `peleas24.txt`, `peleas24b.txt`, `escenas14a.txt` a `e`, `peleas34.txt`, `escenas34a.txt`, `escenas34b.txt` y `cierre34.txt`. En ellos el jugador 1 es Daniel; en una pelea, `mira` no gira la cámara: colocarlos ya de frente. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
+- Círculo 5: diseño en `guion/circulo-5.md` (destripa); 8 zonas. Será `circulos/quinto/` y `circulo/Quinto.java` (nivel 15). Al crearlo: su línea en `circulo/Circulos.java`.
+- Del 5 hay cosas nuevas en Java: un viaje en marcha con peleas (primera parte; mirar `Tren`), la mejora de arma (segunda), y sigilo y huida (pieza propia).
+- El escenario del 5 nace contando con el sigilo y la huida: leer «Sigilo y huida» en su guion antes de levantar la primera parte.
 
 ## Ideas del usuario
 
@@ -67,7 +78,7 @@ Lo que ha pedido para los círculos que faltan. Al repartir cada círculo en pie
 
 - **Más enemigos a la vez** (29-12-2026; hecho). Hasta 16 vivos del círculo 5 en adelante (`Mapa.topeVivos`): diseñar sus oleadas para llenarlo. No hace falta medir la fluidez aparte.
   Del 1 al 4 siguen en 8.
-- **Sigilo y huida** (29-12-2026; círculo sin asignar). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
+- **Sigilo y huida** (29-12-2026; círculo 5, con pieza propia). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
   primero un tramo en sigilo; después los persiguen muchos enemigos y tienen que escapar abriéndose paso, matando a algunos, hasta llegar a una zona
   segura o a un objeto que acabe con toda la oleada.
   - Muy optimizado para gráficos integrados. Dice que su PC mueve Minecraft con sombreados a 30-40 fps y cree que lo aguantará.

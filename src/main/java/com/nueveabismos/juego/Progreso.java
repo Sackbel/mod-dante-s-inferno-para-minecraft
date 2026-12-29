@@ -19,6 +19,8 @@ public final class Progreso extends SavedData implements Memoria {
     static final String ARCHIVO = "nueveabismos_progreso";
 
     private int nivel, zona;
+    /** Nivel al que iban al acabar lo que había hecho; 0 si ninguno. Con la versión que lo traiga se sigue por él. */
+    private int pendiente;
     private Dificultad dificultad = Dificultad.DESCENSO;
     /** Los dos hermanos ya han jugado juntos: desde entonces nadie sigue solo. */
     private boolean juntos;
@@ -61,6 +63,12 @@ public final class Progreso extends SavedData implements Memoria {
     }
 
     void cambiarNivel(int nivel) {
+        if (nivel == PROLOGO) pendiente = 0;
+        // todavía no está hecho: se vuelve a la Selva, pero se recuerda hasta dónde habían llegado
+        if (nivel > Circulos.BASE && !Circulos.existe(nivel)) {
+            pendiente = nivel;
+            nivel = 0;
+        }
         this.nivel = nivel;
         avanzar(0);
     }
@@ -87,6 +95,12 @@ public final class Progreso extends SavedData implements Memoria {
         p.zona = Math.clamp(datos.getInt("zona"), 0, p.nivel > 1 ? 99 : p.nivel == PROLOGO ? Prologo.FOSA : Nivel.SUPERADO);
         if (datos.contains("dificultad")) p.dificultad = Dificultad.de(datos.getInt("dificultad"));
         p.juntos = datos.getBoolean("juntos") || p.nivel > 0 || p.nivel == 0 && p.zona > Nivel.ABISMO;
+        p.pendiente = datos.getInt("pendiente");
+        if (Circulos.existe(p.pendiente)) {
+            p.nivel = p.pendiente;
+            p.zona = p.pendiente = 0;
+            p.setDirty();
+        }
         CompoundTag d = datos.getCompound("decisiones");
         for (String id : d.getAllKeys()) p.decisiones.put(id, d.getString(id));
         for (Tag t : datos.getList("escenas", Tag.TAG_STRING)) p.vistas.add(t.getAsString());
@@ -98,6 +112,7 @@ public final class Progreso extends SavedData implements Memoria {
     public CompoundTag save(CompoundTag datos, HolderLookup.Provider registros) {
         datos.putInt("nivel", nivel);
         datos.putInt("zona", zona);
+        datos.putInt("pendiente", pendiente);
         datos.putInt("dificultad", dificultad.ordinal());
         datos.putBoolean("juntos", juntos);
         CompoundTag d = new CompoundTag();

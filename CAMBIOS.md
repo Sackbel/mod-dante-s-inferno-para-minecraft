@@ -2,6 +2,10 @@
 
 La última está en el [README](README.md).
 
+## 0.38.1
+
+- Al actualizar el mod, quien haya llegado al final de lo que había sigue por la parte nueva.
+
 ## 0.38.0
 
 - **Nueve escenas en el cuarto círculo,** repartidas por todo el recorrido, con decorado, sonido y cámara propios.
