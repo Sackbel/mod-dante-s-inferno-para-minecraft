@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.49.0
+
+- **Las peleas del sexto círculo:** diecisiete, con hasta dieciséis enemigos a la vez. Algunas cambian según cómo se lleven los hermanos.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios: uno ligero, uno de élite y uno pesado. En los tres importa quién golpea, cuándo y desde dónde.
+- **Una regla de pelea nueva,** que solo se supera si los hermanos se buscan en mitad del combate.
+- Todavía sin escenas ni jefes en este círculo: llegan en las próximas versiones.
+
 ## 0.48.0
 
 - **El sexto círculo ya se puede recorrer entero:** nueve salas nuevas en ocho zonas, con dos luces nuevas y mucho atrezo propio.

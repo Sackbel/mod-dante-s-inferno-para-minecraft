@@ -1,0 +1,28 @@
+# La primera pelea especial del nivel 16: el cirio encendido y lo que hace en su segunda fase.
+1: /nivel 16
+espera 180
+1: /pelea inquisidor
+1: /sala tribunal 5 -3 180
+2: /sala tribunal 8 -5 180
+espera 105
+2: pulsa key.nueveabismos.rematar 4
+espera 6
+2: /sala tribunal -8 -5 180
+espera 6
+2: pulsa key.nueveabismos.rematar 4
+espera 8
+1: /sala tribunal 4 -2 180
+2: /sala tribunal -4 -2 180
+espera 30
+foto s0
+espera 30
+foto s1
+1: /bajar
+espera 170
+foto s2
+espera 25
+foto s3
+espera 25
+foto s4
+espera 25
+foto s5

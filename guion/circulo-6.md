@@ -123,6 +123,7 @@ prólogo.
 - **Enemigos:** `Predicador`, `Penitente` y `Relicario`; regla de pelea `java culpa cada` (`circulo/Culpa.java`), que sirve para el jefe.
 - **Inquisidor de Cera:** `tribunal` (radio 23). **El Coro:** `coro`, con sitiales a los lados y el órgano al fondo.
 - **Papa de Ceniza:** `altar_mayor`, radio 30, con cuatro braseros (`ascua_uno` a `ascua_cuatro`) y el trono con su tiara al fondo, a cinco de alto.
+- **Jefes menores hechos (0.50.0),** en `circulo/JefesSexto.java`: `java inquisidor` en `tribunal` y `java voces` en `coro`. No dejan decisiones. El Papa puede reutilizar los cirios de quita y pon y lo de avisar a uno solo.
 - **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena (`cita ... aparte`) va tras los dos `arrodillarse` y antes de `abrir rejilla`.
 - **LUZ:** la losa lisa del muro de `columbario` (x 19, z 6), al acabar su `java guia`. En ese momento David está en `osario`: no lo ve.
 

@@ -70,6 +70,8 @@ import com.nueveabismos.entidad.Tenia;
 import com.nueveabismos.entidad.Tuerto;
 import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Manojo;
+import com.nueveabismos.entidad.Inquisidor;
+import com.nueveabismos.entidad.Voz;
 import com.nueveabismos.entidad.Viejos;
 import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.escena.Lectura;
@@ -302,7 +304,7 @@ public final class PruebasCirculos {
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla", "tribunal").contains(sala) ? 0 : 1), "y hay con quién");
         // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
         for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
@@ -2204,7 +2206,7 @@ public final class PruebasCirculos {
             for (ServerPlayer j : List.of(el, otro)) {
                 Escenas.latido(j);
                 if (!Escenas.activa()) break;
-                for (var k : Escenas.marcha().cuadro(Hermano.de(j)).teclas()) if (k.tuyo() && Escenas.activa()) Escenas.pulsar(j, n, k.boton(), i % 2 == 0);
+                for (var k : Escenas.marcha().cuadro(Hermano.de(j)).teclas()) if (k.tuyo() && Escenas.activa()) Escenas.pulsar(j, n, k.boton(), k.gesto() == com.nueveabismos.escena.Paso.Gesto.MANTENER || i % 2 == 0);
                 if (!Escenas.activa()) break;
             }
             if (Escenas.activa()) Escenas.tick();
@@ -3786,6 +3788,203 @@ public final class PruebasCirculos {
                 }
                 prueba.assertFalse(otraMas, "ganada una, la otra no sale");
             }
+        });
+    }
+
+    // --- Los jefes menores del sexto -----------------------------------------------------------------
+
+    @BeforeBatch(batch = "circulo108") public static void previo108(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo108") public static void posterior108(ServerLevel n) { limpiar(n); }
+    @GameTest(template = "vacio", batch = "circulo108", timeoutTicks = 600)
+    public static void soloJuntoALaLlamaNoSeLeCierranLasHeridas(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 6, "sexto", 7, "tribunal", el, otro);
+            Inquisidor q = (Inquisidor) c.enemigos().get(0);
+            Vec3 o = c.en("tribunal", 0, 0, 0);
+            Runnable lejos = () -> {
+                enPie(el, otro);
+                en(el, o.add(1, 0, -14));
+                en(otro, o.add(-1, 0, -14));
+            };
+            lejos.run();
+            levantar(c);
+            avanzar(c, 3);
+            // en frío
+            q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            float entera = q.getHealth();
+            float quita = herir(q, el, 20);
+            prueba.assertTrue(quita > 9 && quita < 11 && q.cubierto(el), "duro, la mitad: " + quita);
+            for (int i = 0; i < Inquisidor.CIERRA + 5; i++) { lejos.run(); avanzar(c, 1); }
+            prueba.assertTrue(q.getHealth() > entera - 0.1F, "y se le cierra");
+            // solo enciende el que no ha sido señalado
+            java.util.Set<Hermano> encienden = new java.util.HashSet<>();
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 900 && c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null; i++) { lejos.run(); avanzar(c, 1); }
+                Hermano h = c.faena(Hermano.SEPULTURERO) != null ? Hermano.SEPULTURERO : Hermano.CAMPANERO;
+                prueba.assertTrue(c.faena(h) != null && (c.faena(Hermano.SEPULTURERO) == null || c.faena(Hermano.CAMPANERO) == null), "le toca a uno solo");
+                encienden.add(h);
+                ServerPlayer j = Hermano.de(el) == h ? el : otro;
+                Vec3 p = c.faena(h).donde();
+                prueba.assertTrue(q.getTarget() != j, "y él va a por el otro");
+                c.faena(h).alPulsar().accept(j);
+                prueba.assertTrue(c.faena(h) == null, "encendido");
+                q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                q.teleportTo(p.x + 2, p.y, p.z);
+                avanzar(c, 2);
+                prueba.assertTrue(q.blando() && !q.cubierto(j), "junto a la llama se ablanda");
+                q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                float antes = q.getHealth();
+                prueba.assertTrue(herir(q, j, 20) > 19, "le entra entero");
+                q.teleportTo(o.x, o.y, o.z);
+                for (int i = 0; i < 260; i++) {
+                    lejos.run();
+                    if (q.blando() && i > 30) q.teleportTo(o.x, o.y, o.z);
+                    avanzar(c, 1);
+                }
+                prueba.assertTrue(q.getHealth() < antes - 19 && !q.blando(), "y no se le cierra, aunque se enfríe: " + q.blando());
+            }
+            prueba.assertValueEqual(encienden.size(), 2, "se turnan");
+            // segunda fase: el molde
+            q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            q.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(q.fase(), 2, "cambia de fase");
+            boolean sale = false, cuaja = false;
+            for (int vez = 0; vez < 2; vez++) {
+                ServerPlayer preso = null;
+                for (int i = 0; i < 3000 && preso == null; i++) {
+                    enPie(el, otro);
+                    Vec3 f = Vec3.directionFromRotation(0, q.yBodyRot).scale(3.5);
+                    en(el, q.position().add(f));
+                    en(otro, q.position().add(f).add(0.5, 0, 0));
+                    if (q.sePuedeRematar()) q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    avanzar(c, 1);
+                    preso = Rastrero.sujeto(el) ? el : Rastrero.sujeto(otro) ? otro : null;
+                }
+                prueba.assertTrue(preso != null, "mete a uno en el molde");
+                ServerPlayer suelto = preso == el ? otro : el;
+                enPie(el, otro);
+                en(suelto, o.add(14, 0, 0));
+                int tarda = 0;
+                for (; tarda < 400 && Rastrero.sujeto(preso); tarda++) {
+                    if (vez == 0) {
+                        if (c.faena(Hermano.de(preso)) != null) c.faena(Hermano.de(preso)).alPulsar().accept(preso);
+                        if (c.faena(Hermano.de(suelto)) != null) c.faena(Hermano.de(suelto)).alPulsar().accept(suelto);
+                    }
+                    avanzar(c, 1);
+                }
+                if (vez == 0) sale = tarda < 60 && preso.getHealth() == preso.getMaxHealth() && q.blando();
+                else cuaja = tarda > 180 && preso.getHealth() < preso.getMaxHealth();
+                prueba.assertTrue(!Rastrero.sujeto(preso) && preso.isAlive(), "y queda libre");
+            }
+            prueba.assertTrue(sale && cuaja, "se le saca entre los dos, y si no, le duele: " + sale + cuaja);
+            q.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            q.setHealth(1);
+            int almas = Almas.de(el);
+            prueba.assertTrue(rematarEscena(c, q, el, otro), "la escena se juega entera");
+            for (int i = 0; i < 200 && c.peleando(); i++) avanzar(c, 1);
+            prueba.assertTrue(!c.peleando() && q.isRemoved() && Almas.de(el) > almas, "y la pelea se da por ganada");
+            for (int i = 0; i < 5; i++) c.tick();
+            int cirios = 0;
+            for (int x : new int[] {-8, 8}) for (int z : new int[] {-7, 7}) if (c.mundo().getBlockState(net.minecraft.core.BlockPos.containing(o.add(x, 0.2, z))).is(com.nueveabismos.Registros.CIRIO.get())) cirios++;
+            prueba.assertValueEqual(cirios, 0, "sin cirios de más");
+            prueba.assertTrue(c.mundo().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new AABB(o, o).inflate(20), d -> !d.isRemoved()).isEmpty(), "ni restos del molde");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo109") public static void previo109(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo109") public static void posterior109(ServerLevel n) { limpiar(n); }
+    @GameTest(template = "vacio", batch = "circulo109", timeoutTicks = 600)
+    public static void seLosCallaEnOrdenYPorTurnos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 6, "sexto", 13, "coro", el, otro);
+            List.copyOf(c.enemigos()).forEach(net.minecraft.world.entity.Entity::discard);
+            c.reiniciarZona();
+            c.saltarAPelea("voces");
+            for (int i = 0; i < 400 && c.enemigos().size() < Voz.CUANTAS; i++) c.tick();
+            prueba.assertValueEqual(c.enemigos().size(), Voz.CUANTAS, "salen los cuatro");
+            for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
+            levantar(c);
+            List<Voz> todas = c.enemigos().stream().map(e -> (Voz) e).toList();
+            c.tick();
+            prueba.assertValueEqual(todas.stream().map(Voz::cual).distinct().count(), 4L, "cada uno, distinto");
+            Voz jefe = todas.stream().filter(v -> !v.esCopia()).findFirst().orElseThrow();
+            Vec3 o = c.en("coro", 0, 0, 0);
+            Runnable lejos = () -> {
+                enPie(el, otro);
+                en(el, o.add(3, 0, -14));
+                en(otro, o.add(-3, 0, -14));
+            };
+            lejos.run();
+            todas.forEach(v -> v.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            prueba.assertTrue(herir(todas.get(1), el, 20) < 7, "arropados, apenas");
+            for (int fase = 1; fase <= 2; fase++) {
+                if (fase == 2) {
+                    todas.forEach(v -> v.iniciar(EnemigoAbismo.Accion.NINGUNA));
+                    jefe.setHealth(1);
+                    c.tick();
+                    prueba.assertValueEqual(jefe.fase(), 2, "cambia de fase");
+                }
+                boolean canta = false;
+                for (int i = 0; i < 2500 && !canta; i++) {
+                    lejos.run();
+                    todas.forEach(v -> { if (v.sePuedeRematar() || v.estaAtacando()) v.iniciar(EnemigoAbismo.Accion.NINGUNA); });
+                    avanzar(c, 1);
+                    canta = todas.stream().anyMatch(Voz::cantando);
+                }
+                prueba.assertTrue(canta, "empiezan la pieza");
+                int cuantas = (int) todas.stream().filter(Voz::cantando).count();
+                prueba.assertValueEqual(cuantas, fase == 1 ? 3 : 4, "en la primera sobra uno");
+                prueba.assertTrue(herir(todas.stream().filter(Voz::callada).findFirst().orElse(todas.get(0)), el, 20) == 0, "cantando no se les hiere");
+                todas.forEach(Voz::gastarToque);
+                // a ciegas: se prueba con cada uno y con cada hermano hasta dar; el que toca calla
+                ServerPlayer antes = null;
+                List<Voz> orden = new java.util.ArrayList<>();
+                for (int vuelta = 0; vuelta < 60 && todas.stream().noneMatch(Voz::sePuedeRematar); vuelta++) {
+                    lejos.run();
+                    for (int i = 0; i < 13; i++) avanzar(c, 1);
+                    boolean acierta = false;
+                    // primero, lo que ya se sabe
+                    int van = (int) todas.stream().filter(Voz::callada).count() - (4 - cuantas);
+                    List<Voz> pruebo = van < orden.size() ? List.of(orden.get(van)) : todas.stream().filter(Voz::cantando).filter(v -> !orden.contains(v)).toList();
+                    Voz v = pruebo.get(vuelta % pruebo.size());
+                    for (ServerPlayer j : List.of(el, otro)) {
+                        if (acierta || !v.cantando()) continue;
+                        enPie(el, otro);
+                        herir(v, j, 5);
+                        c.tick();
+                        if (v.callada() || v.sePuedeRematar()) {
+                            acierta = true;
+                            if (van >= orden.size()) orden.add(v);
+                            if (van > 0) prueba.assertTrue(j != antes, "nunca el mismo dos veces seguidas");
+                            antes = j;
+                        }
+                    }
+                }
+                prueba.assertTrue(todas.stream().allMatch(Voz::sePuedeRematar), "callados todos en su orden, se quedan sin voz (" + orden.size() + ")");
+                prueba.assertTrue(herir(todas.get(2), otro, 20) > 19, "y entonces duele");
+            }
+            // si tardan, lo pagan
+            todas.forEach(v -> v.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            boolean duele = false, empezo = false;
+            for (int i = 0; i < 2500 && !duele; i++) {
+                if (!empezo) lejos.run();
+                else {
+                    en(el, o.add(3 + i / 8 % 8, 0, -14));
+                    en(otro, o.add(-3 - i / 8 % 8, 0, -14));
+                }
+                todas.forEach(v -> { if (v.estaAtacando()) v.iniciar(EnemigoAbismo.Accion.NINGUNA); });
+                avanzar(c, 1);
+                boolean canta = todas.stream().anyMatch(Voz::cantando);
+                duele = empezo && !canta && el.getHealth() < el.getMaxHealth();
+                empezo |= canta;
+            }
+            prueba.assertTrue(duele && el.isAlive() && otro.isAlive(), "si se acaba la pieza, duele, pero no mata");
+            todas.forEach(v -> v.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            jefe.setHealth(1);
+            prueba.assertTrue(rematarEscena(c, jefe, el, otro), "la escena se juega entera");
+            for (int i = 0; i < 200 && c.peleando(); i++) avanzar(c, 1);
+            prueba.assertTrue(!c.peleando() && todas.stream().noneMatch(Voz::isAlive), "y caen juntos");
         });
     }
 }

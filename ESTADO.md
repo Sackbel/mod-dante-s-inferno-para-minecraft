@@ -50,7 +50,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.47.0) | Círculo 6: escenario y recorrido, primera parte (zonas 1 a 4, con la mejora de arma) | Opus |
 | Sí (0.48.0) | Círculo 6: escenario y recorrido, segunda parte (zonas 5 a 8) | Opus |
 | Sí (0.49.0) | Círculo 6: enemigos y peleas | Opus |
-| | Círculo 6: jefes menores | Opus |
+| Sí (0.50.0) | Círculo 6: jefes menores | Opus |
 | | Círculo 6: escenas y conversaciones | Opus |
 | | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
 | | Círculo 6: jefe | Opus |
@@ -96,7 +96,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
 - Círculo 6 (nivel 16): diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/sexto/` (`tramo1` a `tramo8`, dieciséis zonas de archivo para las ocho del guion), `circulo/Sexto.java` y
   `Presbiterio.java` (adornos de la segunda mitad). Acaba en `altar_mayor` y lleva al 17, que no existe.
-- Peleas del 6: diecisiete, en `sexto/zonas.txt`; las tres que faltan son los dos jefes menores y el jefe. Dónde van y qué queda libre: al final de `guion/circulo-6.md`.
+- Peleas del 6: diecinueve, en `sexto/zonas.txt`; solo falta el jefe. Dónde van y qué queda libre: al final de `guion/circulo-6.md`.
+- Jefes menores del 6 en `circulo/JefesSexto.java`, `Inquisidor` y `Voz`. Para que algo lo vea u oiga uno solo: `Paquetes.enviar(j, new Efecto(...))` y `playNotifySound` (`Coral.entonar`).
+  Guiones: `peleas26.txt` (golpes), `peleas26b.txt` y `peleas26c.txt` (hasta el final) y `peleas26d.txt` y `peleas26e.txt` (reglas). `rematarEscena` ya sabe mantener un botón.
+- Varios cuerpos que tienen que empezar algo a la vez: que se vayan parando según acaban (`Coral.reunir`), o siempre habrá alguno ocupado.
 - Enemigos del 6 en `entidad/`: `Predicador`, `Penitente` y `Relicario`. Regla `java culpa cada`, en `circulo/Culpa.java`.
 - Dos peleas seguidas en la misma sala con `si vinculo 55` y `si vinculo -54`: sale una u otra. Entre dos peleas distintas de una sala, un `punto`.
 - `oleada tipo@x,z` pone a cada uno en su sitio: obligado en las salas con huecos.
@@ -175,6 +178,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   y que las salas con las paredes más recargadas no cuesten fluidez.
 - Las peleas del sexto círculo: dificultad con dieciséis enemigos a la vez, que se entienda a la primera a quién le toca golpear y desde dónde, que dé tiempo a juntarse con la regla nueva con retraso de red,
   y que las peleas que cambian según cómo se lleven los hermanos sean igual de difíciles.
+- Los dos combates especiales del sexto círculo: vida, tiempos de cada regla, que se entiendan a la primera, que con retraso de red dé tiempo a repartirse los papeles y a decirse lo que solo sabe uno,
+  que lo que solo ve y oye uno no le llegue al otro, y cómo se ve a quien se queda atrapado en la segunda fase del primero (aquí solo lo cubren las pruebas).
 - El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

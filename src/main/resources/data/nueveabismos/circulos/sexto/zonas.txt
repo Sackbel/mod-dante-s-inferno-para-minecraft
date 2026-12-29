@@ -159,8 +159,12 @@ zona tribunal segundas
   punto tribunal 0 -20 0
   ambiente cereria
   titulo sexto.tribunal
-  llegar tribunal 0 -4 6
+  llegar tribunal 0 -9 5
     pista sexto.tribunal
+  punto tribunal 0 -9 0
+  pelea tribunal
+    java inquisidor
+    oleada inquisidor@0,7
   abrir dictamen
   llegar penitencial 0 -22 4
     pista sexto.dictamen
@@ -320,6 +324,10 @@ zona coro segundas
   pelea coro
     oleada escribano penitente*2 rastrero*7 predicador*2
     oleada dura relicario*2 penitente*2 predicador*3 olvidado*9
+  punto coro 0 -6 0
+  pelea coro
+    java voces
+    oleada voz@-5,8 voz@5,8 voz@-2,10 voz@2,10
   abrir trascoro
   llegar nave_mayor 0 -32 4
     pista sexto.trascoro

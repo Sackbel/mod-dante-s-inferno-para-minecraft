@@ -1,0 +1,28 @@
+# Las reglas de las dos peleas especiales del nivel 16, en marcha: la segunda en sus dos fases, y la primera en la suya.
+1: /nivel 16
+espera 200
+1: /pelea voces
+espera 145
+foto r0
+espera 20
+foto r1
+1: /pelea voces
+espera 40
+1: /bajar
+espera 190
+foto r2
+espera 18
+foto r3
+1: /pelea inquisidor
+espera 40
+1: /bajar
+espera 70
+2: /sala tribunal 8 3 180
+espera 60
+foto r4
+espera 50
+foto r5
+espera 25
+foto r6
+espera 40
+foto r7
