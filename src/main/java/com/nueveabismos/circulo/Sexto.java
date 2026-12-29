@@ -39,9 +39,10 @@ final class Sexto {
         Ganchos.adorno("lena", Sexto::lena);
         Ganchos.adorno("cubas", Sexto::cubas);
         Ganchos.adorno("estrado", Sexto::estrado);
+        Presbiterio.apuntar();
     }
 
-    private static BlockState cirio(int x, int z, int tipo) { return Registros.CIRIO.get().de(Quinto.cualquiera(x, z), tipo); }
+    static BlockState cirio(int x, int z, int tipo) { return Registros.CIRIO.get().de(Quinto.cualquiera(x, z), tipo); }
 
     /** Un sepulcro abierto, con el fuego dentro; {@code ancho} va por X y {@code largo} por Z, del centro al borde. */
     private static void tumba(Obra o, int x, int y, int z, int ancho, int largo) {
@@ -132,13 +133,19 @@ final class Sexto {
             if (borde) o.bloque(px, s.y + y, pz, ventana ? b(Blocks.ORANGE_STAINED_GLASS) : t.en(Tema.Rol.MURO, px, s.y + y, pz));
             if (ventana) o.bloque(px, s.y + y, pz + 1, b(Blocks.SHROOMLIGHT));
         }
+        roseton(o, s, z0, 1);
+    }
+
+    /** Un gablete con su rosetón, encendido por el lado de la sala. */
+    static void roseton(Obra o, Sala s, int z0, int dentro) {
+        Tema t = s.tema;
         for (int x = -10; x <= 10; x++) for (int y = 9; y <= 38 - Math.abs(x); y++) {
             double d = Math.hypot(x, y - 18);
             if (d > 7.2) o.bloque(s.x + x, s.y + y, z0, t.en(Tema.Rol.MURO, s.x + x, s.y + y, z0));
             else {
                 boolean radio = d > 6.2 || x == 0 || y == 18 || Math.abs(x) == Math.abs(y - 18);
                 o.bloque(s.x + x, s.y + y, z0, b(radio ? Blocks.POLISHED_BLACKSTONE : d < 3 ? Blocks.YELLOW_STAINED_GLASS : Blocks.RED_STAINED_GLASS));
-                o.bloque(s.x + x, s.y + y, z0 + 1, b(Blocks.SHROOMLIGHT));
+                o.bloque(s.x + x, s.y + y, z0 + dentro, b(Blocks.SHROOMLIGHT));
             }
         }
     }
@@ -201,7 +208,7 @@ final class Sexto {
         }
     }
 
-    private static void alfombra(Obra o, Sala s, BlockState orla, BlockState centro) {
+    static void alfombra(Obra o, Sala s, BlockState orla, BlockState centro) {
         for (int z = s.z - s.largo; z <= s.z + s.largo; z++) for (int x = -3; x <= 3; x++)
             if (s.dentro(s.x + x, z) && !o.hay(s.x + x, s.y, z).is(Registros.LOSA.get())) o.bloque(s.x + x, s.y, z, Math.abs(x) == 3 ? orla : x == 0 ? centro : b(Blocks.POLISHED_DEEPSLATE));
     }

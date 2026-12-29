@@ -380,6 +380,16 @@ public final class Registros {
     public static final DeferredBlock<Estampa> ESTATUA = BLOQUES.registerBlock("estatua", p -> new Estampa(p, 24), pieza(MapColor.STONE).noOcclusion());
     /** Un púlpito vacío, otro con quien predica, un atril y un reclinatorio. */
     public static final DeferredBlock<Estampa> PULPITO = BLOQUES.registerBlock("pulpito", p -> new Estampa(p, 24, 24, 18, 12), pieza(MapColor.WOOD).noOcclusion());
+    /** Nichos de la cripta: calaveras, un amortajado, uno con vela y uno roto. */
+    public static final DeferredBlock<Estampa> NICHO = BLOQUES.registerBlock("nicho", p -> new Estampa(p, 16),
+            pieza(MapColor.STONE).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 2 ? 9 : 0));
+    /** Confesionarios: callado, con alguien dentro, vacío y hundido. */
+    public static final DeferredBlock<Estampa> CONFESIONARIO = BLOQUES.registerBlock("confesionario", p -> new Estampa(p, 24, 24, 24, 20),
+            pieza(MapColor.WOOD).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 1 ? 9 : 0));
+    /** Los tubos del órgano: seguidos, con boca, la punta y las calaveras de abajo. */
+    public static final DeferredBlock<Estampa> TUBO = BLOQUES.registerBlock("tubo", p -> new Estampa(p, 16), pieza(MapColor.METAL).noOcclusion());
+    /** Gente de ceniza: de rodillas sobre la espada, encapuchado, con estandarte y cantando. */
+    public static final DeferredBlock<Estampa> CRUZADO = BLOQUES.registerBlock("cruzado", p -> new Estampa(p, 20, 20, 24, 24), pieza(MapColor.COLOR_GRAY).noOcclusion());
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

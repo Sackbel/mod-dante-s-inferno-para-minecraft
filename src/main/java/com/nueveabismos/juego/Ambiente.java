@@ -21,7 +21,9 @@ public enum Ambiente {
     /** Bajo el pantano, entre barro que se mueve. */
     SENTINA,
     /** Entre sepulcros que arden, bajo una bóveda que no se acaba; y donde todo es cera. */
-    HEREJIA, CERERIA;
+    HEREJIA, CERERIA,
+    /** Donde se amontonan los nichos, y ante el altar, donde llueve ceniza. */
+    CRIPTA, CENIZA;
 
     private static final Ambiente[] TODOS = values();
 

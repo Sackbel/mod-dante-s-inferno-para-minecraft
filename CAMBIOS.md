@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.47.0
+
+- **La primera mitad del sexto círculo se puede recorrer:** once salas nuevas en ocho zonas, con cielo, luz y atrezo propios.
+- **Mejora del Farol:** guía a las ánimas perdidas, que siguen su luz y abren los sellos. No conviene correr: si se quedan a oscuras, se vuelven.
+- **Mecánicas nuevas:** un suelo que arde por turnos y que solo se cruza bien si uno guía mientras el otro lo ahoga, y otra que es mejor descubrir jugando.
+- Todavía sin la segunda mitad, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.46.0
 
 - **El jefe del quinto círculo,** con aspecto, animaciones y ataques propios, tres fases que cambian las reglas y no solo el daño, entrada, final con escena de botones y cierre del círculo.

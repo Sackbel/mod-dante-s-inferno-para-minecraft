@@ -1,0 +1,39 @@
+# Nivel 16, segunda mitad: el triforio entero y con los pilares caídos, el coro, la nave mayor y el altar.
+1: /nivel 16
+espera 100
+1: /zona 12
+espera 90
+1: /sala triforio 0 -23 0
+2: /sala triforio -3 5 180
+espera 50
+foto e1
+1: /derriba contrafuerte
+espera 40
+1: /derriba pinaculo
+1: /sala triforio 8 -20 20
+espera 60
+foto e2
+1: /zona 13
+espera 80
+1: /sala coro 0 -20 0
+2: /sala coro 4 -4 -60
+espera 50
+foto e3
+1: /zona 14
+espera 80
+1: /sala nave_mayor 0 -32 0
+2: /sala nave_mayor 4 -6 30
+espera 50
+foto e4
+1: /zona 15
+espera 80
+1: /sala altar_mayor 0 -27 0
+2: /sala altar_mayor -8 -4 0
+1: mira 0 -12
+2: mira 0 -25
+espera 60
+foto e5
+1: /sala nave_mayor 0 34 0
+2: /sala altar_mayor 0 14 180
+espera 60
+foto e6

@@ -1,0 +1,36 @@
+# Nivel 16, segunda mitad: los confesionarios y sus dos lados, la cripta, la llama, el columbario y el osario.
+1: /nivel 16
+espera 100
+1: /zona 8
+espera 90
+1: /mecanica celosias
+1: /sala penitencial 0 -8 0
+2: /sala penitencial 4 12 0
+espera 50
+foto d1
+1: /sala confesionario -9 -3 -50
+2: /sala confesionario 9 -3 50
+espera 40
+foto d2
+1: /zona 9
+espera 80
+1: /sala cripta 0 -19 0
+2: /sala cripta 8 14 150
+espera 50
+foto d3
+1: /zona 10
+espera 80
+1: /mecanica candela
+1: /sala procesional 0 -19 0
+2: /sala procesional 2 -19 -20
+espera 40
+1: pulsa key.nueveabismos.rematar 3
+espera 14
+foto d4
+1: /zona 11
+espera 80
+1: /sala columbario 0 -17 0
+2: /sala columbario 0 0 -90
+1: mira 0 -25
+espera 50
+foto d5

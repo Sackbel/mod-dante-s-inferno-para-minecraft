@@ -1,0 +1,36 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 8. La nave mayor, que se cruza con la llama entre los que rezan, y el altar mayor.
+sala nave_mayor
+  en 0 0 1126
+  forma rectangular 21 35
+  tema catedral
+  muro 32
+  techo
+  pilares 0
+  pon hachero 0 -29
+  pon hachero -16 -12
+  pon hachero 16 -4
+  pon hachero -16 12
+  pon hachero 0 30
+  adorno nervios
+  adorno vidrieras
+  adorno feligreses
+
+sala altar_mayor
+  en 0 8 1226
+  forma redonda 30 30
+  tema catedral
+  muro 7
+  roto 4
+  pilares 0
+  hondo 5
+  brasero ascua_uno 17 -9 4
+  brasero ascua_dos -17 -9 4
+  brasero ascua_tres 20 7 4
+  brasero ascua_cuatro -20 7 4
+  adorno retablo
+
+union nave_mayor altar_mayor sendero
+  ancho 11
+  baranda
+  puerta presbiterio sello principio

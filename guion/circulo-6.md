@@ -115,3 +115,12 @@ prólogo.
 
 ---
 
+## Cómo ha quedado el escenario (para las piezas que faltan)
+
+- **Peleas:** caben en `portico`, `nave`, `ardientes`, `pulpitos`, `crucero`, `cereria`, `cripta`, `procesional`, `columbario` y `coro`. `triforio` tiene huecos: solo antes de cruzarlos.
+- **Inquisidor de Cera:** `tribunal` (radio 23). **El Coro:** `coro`, con sitiales a los lados y el órgano al fondo.
+- **Papa de Ceniza:** `altar_mayor`, radio 30, con cuatro braseros (`ascua_uno` a `ascua_cuatro`) y el trono con su tiara al fondo, a cinco de alto.
+- **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena (`cita ... aparte`) va tras los dos `arrodillarse` y antes de `abrir rejilla`.
+- **LUZ:** la losa lisa del muro de `columbario` (x 19, z 6), al acabar su `java guia`. En ese momento David está en `osario`: no lo ve.
+
+---

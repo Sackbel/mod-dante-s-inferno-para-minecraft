@@ -122,4 +122,121 @@ zona tribunal segundas
   titulo sexto.tribunal
   llegar tribunal 0 -4 6
     pista sexto.tribunal
-  salida tribunal 0 2
+  abrir dictamen
+  llegar penitencial 0 -22 4
+    pista sexto.dictamen
+
+# ---- 9. Los confesionarios ----
+zona penitencial segundas
+  punto penitencial 0 -22 0
+  titulo sexto.penitencial
+  java celosias penitencial 0 19
+    pista sexto.penitencial
+  separados
+    sepulturero
+      llegar confesionario 7 -4 3
+        pista sexto.cancel_daniel
+      punto confesionario 7 -4 0
+      cerrar cancel_izquierdo
+      tarea accion confesionario 3 0 sexto.arrodillarse 1
+        pista sexto.arrodillarse
+    campanero
+      llegar confesionario -7 -4 3
+        pista sexto.cancel_david
+      punto confesionario -7 -4 0
+      cerrar cancel_derecho
+      tarea accion confesionario -3 0 sexto.arrodillarse 1
+        pista sexto.arrodillarse
+  abrir rejilla
+  pausa 20
+  abrir postigo
+  llegar cripta 0 -18 4
+    pista sexto.postigo
+
+# ---- 10. La cripta ----
+zona cripta segundas
+  punto cripta 0 -18 0
+  ambiente cripta
+  titulo sexto.cripta
+  tocar difuntos mientras peso
+    pista sepulturero sexto.peso
+    pista campanero sexto.difuntos
+  abrir verja_cripta
+  llegar procesional 0 -20 4
+    pista sexto.verja_cripta
+
+# ---- 11. La llama ----
+zona procesional segundas
+  punto procesional 0 -20 0
+  ambiente cripta
+  titulo sexto.procesional
+  java candela procesional 0 -17 procesional 17 -3 procesional -17 2 procesional 0 18
+    pista sexto.candela
+  abrir verja_luces
+  llegar columbario 0 -15 4
+    pista sexto.verja_luces
+
+# ---- 12. El columbario ----
+zona columbario segundas
+  punto columbario 0 -15 0
+  ambiente cripta
+  titulo sexto.columbario
+  separados
+    sepulturero
+      java guia columbario 15 6 columbario 5 -13
+        pista sexto.anima_vieja
+    campanero
+      derribar tapia_osario
+        pista sexto.tapia_osario
+      llegar osario 4 0 4
+        pista sexto.osario
+      prender fanal
+        pista sexto.fanal
+  abrir subida
+  llegar triforio 0 -22 4
+    pista sexto.subida
+
+# ---- 13. El triforio ----
+zona triforio segundas
+  punto triforio 0 -22 0
+  titulo sexto.triforio
+  derribar contrafuerte
+    pista sepulturero sexto.contrafuerte.tira
+    pista campanero sexto.contrafuerte.golpea
+  llegar triforio 1 5 4
+    pista sexto.cruzar_contrafuerte
+  punto triforio 1 4 0
+  derribar pinaculo
+    pista sepulturero sexto.espera_golpe
+    pista campanero sexto.pinaculo
+  llegar coro 0 -18 4
+    pista sexto.cruzar_pinaculo
+
+# ---- 14. El coro ----
+zona coro segundas
+  punto coro 0 -18 0
+  titulo sexto.coro
+  pisar fuelle_uno fuelle_dos
+    pista sexto.fuelles
+  abrir trascoro
+  llegar nave_mayor 0 -32 4
+    pista sexto.trascoro
+
+# ---- 15. La nave mayor ----
+zona nave_mayor segundas
+  punto nave_mayor 0 -32 0
+  titulo sexto.nave_mayor
+  java candela nave_mayor 0 -29 nave_mayor -16 -12 nave_mayor 16 -4 nave_mayor -16 12 nave_mayor 0 30
+    pista sexto.candela
+  abrir presbiterio
+  llegar altar_mayor 0 -25 5
+    pista sexto.presbiterio
+
+# ---- 16. El altar mayor ----
+zona altar_mayor segundas
+  punto altar_mayor 0 -25 0
+  ambiente ceniza
+  titulo sexto.altar_mayor
+  llegar altar_mayor 0 -8 6
+    pista sexto.altar_mayor
+  salida altar_mayor 0 2

@@ -1,0 +1,43 @@
+# Nivel 16, detalles de la segunda mitad: confesionarios de cerca, el tabique, el órgano, los que rezan, el trono y, al final, la fluidez de la llama.
+1: /nivel 16
+espera 100
+1: /zona 8
+espera 80
+1: /mecanica celosias
+1: /sala penitencial 11 -10 -50
+2: /sala confesionario 7 4 30
+espera 40
+foto f1
+1: /zona 12
+espera 80
+1: /sala triforio -3 5 0
+2: /sala triforio 3 -14 0
+espera 50
+foto f2
+1: /zona 13
+espera 80
+1: /sala coro 0 0 0
+2: /sala coro -8 0 80
+1: mira 0 -15
+espera 40
+foto f3
+1: /zona 14
+espera 80
+1: /sala nave_mayor 8 -16 20
+2: /sala nave_mayor -8 -23 30
+espera 40
+foto f4
+1: /zona 15
+espera 80
+1: /sala altar_mayor 0 6 0
+2: /sala altar_mayor 0 12 180
+1: mira 0 -20
+2: mira 180 -10
+espera 50
+foto f5
+1: /zona 10
+espera 150
+1: /sala procesional 0 -20 0
+2: /sala procesional 2 -20 0
+espera 100
+foto f6

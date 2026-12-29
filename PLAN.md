@@ -228,7 +228,7 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.40.0 y la 0.41.0),
 
 ## Fase 10: sexto círculo
 
-Entregas: escenario y recorrido en dos partes (la primera, hecha en la 0.47.0), enemigos y peleas, jefes menores, escenas y conversaciones, la escena grande de la zona 5, y jefe.
+Entregas: escenario y recorrido en dos partes (hechas en la 0.47.0 y la 0.48.0), enemigos y peleas, jefes menores, escenas y conversaciones, la escena grande de la zona 5, y jefe.
 
 ## Reglas cooperativas
 

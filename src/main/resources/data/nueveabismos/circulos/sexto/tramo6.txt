@@ -1,0 +1,61 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. Las criptas: la de la campana, la que se cruza con la llama, el columbario y su osario.
+sala cripta
+  en 0 -20 748
+  forma rectangular 18 22
+  tema cripta
+  muro 12
+  techo
+  pilares 0
+  campana difuntos -11 10
+  losa peso 11 10
+  altar 12 -12
+  adorno nichos
+  adorno arcos_bajos
+  esparce ataudes_rotos 4 1
+
+sala procesional
+  en 0 -20 822
+  forma ochavada 25 24
+  tema cripta
+  muro 12
+  techo
+  pilares 0
+  pon hachero 0 -17
+  pon hachero 17 -3
+  pon hachero -17 2
+  pon hachero 0 18
+  adorno nichos
+  adorno arcos_bajos
+  esparce ataudes_rotos 6 1
+
+sala columbario
+  en 0 -22 894
+  forma redonda 20 20
+  tema cripta
+  muro 40
+  techo
+  pilares 0
+  adorno columbario
+  adorno nichos
+
+sala osario
+  en -44 -22 894
+  forma redonda 10 10
+  tema cripta
+  muro 10
+  techo
+  pilares 0
+  brasero fanal -6 0 5
+  adorno nichos
+  esparce huesos 4 1
+
+union cripta procesional pasillo
+  puerta verja_cripta reja principio
+union procesional columbario pasillo
+  puerta verja_luces reja principio
+union columbario osario pasillo
+  puerta tapia_osario muro medio
+union columbario triforio pasillo
+  tema catedral
+  puerta subida sello principio

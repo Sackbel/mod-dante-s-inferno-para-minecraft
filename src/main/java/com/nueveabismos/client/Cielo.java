@@ -63,6 +63,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.HUNDIDO, new Luz(0x68A69C, 0x3E6266, 1.45F, 0x12363A, 10, 82, 0x3E9088, 0x1A5054, 0x12363A, 0, 90, 0, 0));
         LUCES.put(Ambiente.HEREJIA, new Luz(0xB48276, 0x967A7C, 1.55F, 0x361A1C, 20, 108, 0x07040A, 0x26101A, 0xC2481E, 0, 2, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
+        LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
+        LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
         LUCES.put(Ambiente.TESORO, new Luz(0xB08C54, 0x7C6644, 1.5F, 0x2E2010, 30, 120, 0x0A0704, 0x1E1408, 0x8A5C18, 0, 4, 0, 0));
     }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
@@ -187,7 +189,7 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.GRASA || actual == Ambiente.COMILONA) nubarrones(m, ticks + parcial);
         if (actual == Ambiente.PANTANO) borrasca(m, ticks + parcial);
         if (actual == Ambiente.HUNDIDO) superficie(m, ticks + parcial);
-        if (actual == Ambiente.HEREJIA) boveda(m, ticks + parcial);
+        if (actual == Ambiente.HEREJIA || actual == Ambiente.CENIZA) boveda(m, ticks + parcial);
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);

@@ -1,0 +1,36 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. El triforio, roto sobre la nave sin fondo, y el coro.
+sala triforio
+  en 0 -8 976
+  forma rectangular 13 26
+  tema catedral
+  muro 0
+  hondo 3
+  vacio -13 -8 13 0
+  vacio -13 10 13 18
+  columna contrafuerte 4 -11 0 14 argolla
+  columna pinaculo -5 7 0 14
+  adorno arbotantes
+
+sala coro
+  en 0 -4 1048
+  forma ochavada 24 23
+  tema catedral
+  muro 28
+  techo
+  pilares 0
+  altar -8 -13
+  losa fuelle_uno 9 13
+  losa fuelle_dos -9 13
+  adorno fachada
+  adorno nervios
+  adorno silleria
+  adorno organo
+
+union triforio coro sendero
+  ancho 7
+  baranda
+union coro nave_mayor pasillo
+  ancho 7
+  alto 6
+  puerta trascoro reja principio

@@ -151,9 +151,14 @@ public final class Guia implements Ganchos.Accion {
     }
 
     private void sacar(Circulo c, Anima a, int i) {
+        a.figura = figura(c, Registros.ANIMA.get().de(Direction.NORTH, i % 3), a.en, 0.9F);
+    }
+
+    /** Un bloque suelto, con luz propia, que se mueve sin tirones. */
+    static Display.BlockDisplay figura(Circulo c, net.minecraft.world.level.block.state.BlockState que, Vec3 en, float talla) {
         Display.BlockDisplay d = Registros.FERETRO.get().create(c.mundo());
         CompoundTag t = new CompoundTag(), forma = new CompoundTag();
-        t.put("block_state", NbtUtils.writeBlockState(Registros.ANIMA.get().de(Direction.NORTH, i % 3)));
+        t.put("block_state", NbtUtils.writeBlockState(que));
         t.putInt("teleport_duration", 3);
         // luz propia: que se la distinga en lo más oscuro
         CompoundTag brillo = new CompoundTag();
@@ -162,15 +167,15 @@ public final class Guia implements Ganchos.Accion {
         t.put("brightness", brillo);
         t.putFloat("width", 2);
         t.putFloat("height", 3);
-        forma.put("translation", Feretro.lista(-0.45F, 0, -0.45F));
+        forma.put("translation", Feretro.lista(-talla / 2, 0, -talla / 2));
         forma.put("left_rotation", Feretro.lista(0, 0, 0, 1));
-        forma.put("scale", Feretro.lista(0.9F, 0.9F, 0.9F));
+        forma.put("scale", Feretro.lista(talla, talla, talla));
         forma.put("right_rotation", Feretro.lista(0, 0, 0, 1));
         t.put("transformation", forma);
         d.load(d.saveWithoutId(new CompoundTag()).merge(t));
-        d.moveTo(a.en.x, a.en.y, a.en.z, 0, 0);
+        d.moveTo(en.x, en.y, en.z, 0, 0);
         c.mundo().addFreshEntity(d);
-        a.figura = d;
+        return d;
     }
 
     @Override

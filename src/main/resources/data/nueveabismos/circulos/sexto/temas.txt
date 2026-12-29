@@ -53,3 +53,25 @@ tema cera
   luz ochre_froglight
   escalon smooth_sandstone_slab
   baranda sandstone_wall
+
+tema confesion
+  suelo dark_oak_planks*3 stripped_dark_oak_wood
+  hondo dark_oak_planks cobbled_deepslate
+  muro dark_oak_planks*4 stripped_dark_oak_wood
+  pilar stripped_dark_oak_log
+  remate dark_oak_slab
+  techo dark_oak_planks
+  luz lantern
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema cripta
+  suelo tuff_bricks*3 cobbled_deepslate*2 tuff gravel
+  hondo cobbled_deepslate*2 tuff
+  muro tuff_bricks*3 na:osario*2 polished_tuff
+  pilar polished_tuff
+  remate tuff_brick_wall
+  techo tuff_bricks*2 deepslate_tiles
+  luz soul_lantern
+  escalon tuff_brick_slab
+  baranda tuff_brick_wall

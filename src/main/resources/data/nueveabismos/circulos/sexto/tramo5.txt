@@ -1,0 +1,43 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. La nave de los confesionarios y el grande, con una puerta para cada uno (+X, a la izquierda, Daniel). La escena que falta se juega dentro, con la reja echada.
+sala penitencial
+  en 0 -4 616
+  forma rectangular 16 26
+  tema catedral
+  muro 24
+  techo
+  pilares 0
+  adorno nervios
+  adorno confesionarios
+
+sala confesionario
+  en 0 -4 672
+  forma rectangular 12 10
+  tema confesion
+  muro 9
+  techo
+  pilares 0
+  compuerta rejilla 0 3 0 9 5
+  adorno mamparo
+
+union tribunal penitencial pasillo
+  por 29 548
+  por 29 578
+  por 0 578
+  tema catedral
+  puerta dictamen madera principio
+union penitencial confesionario pasillo
+  por 7 616
+  por 7 672
+  ancho 3
+  tema confesion
+  puerta cancel_izquierdo madera principio abierta
+union penitencial confesionario pasillo
+  por -7 616
+  por -7 672
+  ancho 3
+  tema confesion
+  puerta cancel_derecho madera principio abierta
+union confesionario cripta pasillo
+  tema cripta
+  puerta postigo madera principio

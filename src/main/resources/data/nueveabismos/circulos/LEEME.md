@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -126,6 +126,9 @@ el suelo, a menos de 7 bloques y sin correr, y a oscuras se vuelven; sirve tambi
 `java filas sala x z [campana]` (hileras de rescoldo que arden por turnos; la campana las ahoga un rato; las pinta el adorno `filas`, con la sala de 25 o más de largo; en una pelea, sin datos; con `filas` al final de `guia`,
 las dos a la vez, y el fuego espanta a las ánimas; `circulo/Filas.java`) y `java rostros sala x z` (las `na:estatua` de la sala se vuelven según quién pase; `circulo/Rostros.java`). Puertas `sello` para una unión y `cera` para una `compuerta`.
 Bloques: `na:rescoldo`, `na:llama` (solo se ve: ni quema ni alumbra), `na:sello`, `na:cera`, `na:cerablanda` (frena) y, con `tipo`, `na:cirio`, `na:estatua` y `na:pulpito`. Para verlo: `nivel16a.txt` a `c`.
+`java candela sala x z sala x z...` (llevar una llama en la mano de un cirio a otro, en ese orden: aguanta 64 ticks en cada mano, así que se la pasan con la tecla; si se apaga, se vuelve al último encendido. En cada sitio,
+`pon hachero x z`, y entre uno y otro de 22 a 36 bloques; `circulo/Candela.java`) y `java celosias sala x z` (los `na:confesionario` de la sala se encienden al pasar; `circulo/Celosias.java`). Puerta `madera` para una unión.
+Bloques con `tipo`: `na:nicho`, `na:confesionario`, `na:tubo` (órgano) y `na:cruzado` (gente de ceniza). Adornos de `circulo/Presbiterio.java` para cualquier sala cerrada: `nichos` y `arcos_bajos`. `fachada` pone torres y rosetón por fuera. Para verlo: `nivel16d.txt` a `f`.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

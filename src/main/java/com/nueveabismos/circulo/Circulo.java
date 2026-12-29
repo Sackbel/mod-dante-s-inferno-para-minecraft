@@ -350,6 +350,7 @@ public final class Circulo extends Mapa {
             case ORO -> SoundEvents.NETHERITE_BLOCK_BREAK;
             case MURO, COLUMNA -> SoundEvents.DEEPSLATE_BREAK;
             case CERA -> SoundEvents.HONEY_BLOCK_BREAK;
+            case MADERA -> abierta ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE;
             case SELLO -> SoundEvents.BEACON_DEACTIVATE;
             case AGUA -> SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE;
         };

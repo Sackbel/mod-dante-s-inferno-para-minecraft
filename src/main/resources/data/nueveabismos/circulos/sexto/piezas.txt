@@ -45,3 +45,23 @@ pieza colada
   letra s smooth_sandstone_slab
   capa cs|sc
   capa v.|..
+
+pieza hachero
+  letra p polished_blackstone
+  letra e chiseled_deepslate
+  letra c na:cirio[facing=north,tipo=3]
+  capa p
+  capa e
+  capa c
+
+pieza ataudes_rotos
+  letra a na:ataud[facing=north,tipo=2]
+  letra b na:ataud[facing=west,tipo=3]
+  letra c na:cirio[facing=north,tipo=2]
+  capa a.|cb
+
+pieza huesos
+  letra o na:osario
+  letra c na:cirio[facing=north,tipo=1]
+  capa oo|oc
+  capa o.|..
