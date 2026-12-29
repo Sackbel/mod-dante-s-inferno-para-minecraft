@@ -420,7 +420,7 @@ public final class Marcha implements Memoria {
             case TURNO -> lados.forEach((h, l) -> { if (vota(q, h)) nuevas.put(q.id(), elegida(q, h, l)); });
             case SECRETO -> {
                 lados.forEach((h, l) -> nuevas.put(Memoria.clave(q.id(), h), elegida(q, h, l)));
-                vinculo += es(q.id(), Hermano.SEPULTURERO, decision(q.id(), Hermano.CAMPANERO)) != p.distintos ? 3 : -4;
+                vinculo += p.pesa != null ? p.pesa.applyAsInt(this) : es(q.id(), Hermano.SEPULTURERO, decision(q.id(), Hermano.CAMPANERO)) != p.distintos ? 3 : -4;
             }
             case CONTAR -> lados.forEach((h, l) -> {
                 if (!vota(q, h)) return;

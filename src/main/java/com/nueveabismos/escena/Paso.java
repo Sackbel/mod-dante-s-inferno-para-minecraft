@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.network.chat.Component;
 
 /** Una parte de una escena: solo mirar, pulsar botones o decidir. */
@@ -50,6 +51,7 @@ public final class Paso {
     final Map<Hermano, Mando> mandos = new EnumMap<>(Hermano.class);
     final Map<Hermano, Vista> vistas = new EnumMap<>(Hermano.class);
     Pregunta pregunta;
+    ToIntFunction<Memoria> pesa;
     boolean juntos, libre, cruzado, distintos;
     int aparece, desvanece;
     Predicate<Memoria> cuando = m -> true;
@@ -157,6 +159,12 @@ public final class Paso {
     /** En una decisión secreta, lo que une es no elegir lo mismo. */
     public Paso distintos() {
         distintos = true;
+        return this;
+    }
+
+    /** En una decisión secreta, lo que une o separa según lo elegido, en vez de lo de siempre. */
+    public Paso pesa(ToIntFunction<Memoria> p) {
+        pesa = p;
         return this;
     }
 

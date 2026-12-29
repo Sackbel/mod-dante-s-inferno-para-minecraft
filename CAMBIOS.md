@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.44.0
+
+- **Dos combates especiales nuevos en el quinto círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.
+- **Ninguno se gana por separado:** los dos hermanos tienen que repartirse el trabajo, fijarse el uno en el otro y hacer cosas a la vez.
+- Todavía sin escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.43.0
 
 - **Un tramo de sigilo:** hay que pasar entre enemigos distraídos sin que se den cuenta, estar atentos a cuándo levantan la cabeza y tener algo tras lo que esconderse. Entre los dos se puede quitar de en medio a algunos sin ruido.

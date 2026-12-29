@@ -107,7 +107,7 @@ public final class Automata {
                 } else if (p.columna != null && p.columna.argolla != null) c.palanca(p.columna.argolla);
             }
             case CITA -> {
-                llevar(j, o.donde());
+                if (o.n() != Orden.APARTE) llevar(j, o.donde());
                 Escenas.pulsar(j, PaquetesEscena.Pulsa.CITA, Boton.ACCION, true);
             }
             case JAVA -> {

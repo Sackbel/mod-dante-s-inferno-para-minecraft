@@ -3,9 +3,11 @@
 # ---- 1. La orilla ----
 zona orilla segundas
   punto orilla 0 -16 0
+  cita quinto.llegada orilla 0 -14 sola
   titulo quinto.orilla
   pelea orilla
     java leccion 60 furioso
+    java avisa 420 grito.1.urraca
     oleada furioso*3
     oleada furioso*6
     oleada dura furioso*8 olvidado*2
@@ -19,6 +21,7 @@ zona orilla segundas
   punto embarcadero 0 -9 0
   pelea embarcadero
     java leccion 60 atizador rojo
+    java avisa 420 grito.2.urraca
     oleada atizador furioso*4
     oleada furioso*7 rastrero*3
     oleada dura atizador furioso*9
@@ -28,6 +31,7 @@ zona orilla segundas
   abrir pasarela
   llegar amarrada 0 -4 6
     pista quinto.subir
+  cita quinto.peaje amarrada 0 -4 sola
   tarea accion amarrada 0 7 quinto.soltar 3
     pista quinto.soltar
   java zarpar amarrada barca 0 -5
@@ -37,31 +41,42 @@ zona barca segundas
   viaje barca
   punto barca 0 -5 0
   titulo quinto.barca
+  hablar bogar.1.david bogar.2.daniel bogar.3.david bogar.4.daniel
   java travesia barca remar escollo
     pista quinto.travesia
   pelea barca
+    java avisa 200 grito.3.barquero
     oleada furioso*5
     oleada dura furioso*8 rastrero*4
   pausa 60
+  hablar bogar.5.daniel bogar.6.david bogar.7.daniel bogar.8.david bogar.9.daniel bogar.10.david
   java travesia barca fuga remar escollo
     pista quinto.travesia
   pelea barca
+    java avisa 260 grito.4.barquero
     oleada atizador furioso*6
     oleada dura atizador furioso*10 rastrero*2
   pausa 60
+  hablar bogar.11.daniel bogar.12.david
+    si quinto.peaje preguntar
+  hablar bogar.13.urraca bogar.14.daniel
+    si quinto.peaje dejarlo
   java travesia barca escollo fuga remar
     pista quinto.travesia
   java zarpar barca varada 0 -5
 
 # ---- 3. El islote ----
 zona islote segundas
+  charla isla 0 0 7 pozo.1.daniel pozo.2.david pozo.3.daniel
   punto varada 0 -5 0
   titulo quinto.islote
+  hablar bogar.15.barquero
   llegar isla 0 -8 5
     pista quinto.isla
   punto isla 0 -10 0
   pelea isla
     java leccion 60 ancla rojo
+    java avisa 420 grito.5.urraca
     oleada ancla furioso*4
     oleada furioso*8 olvidado*4
     oleada dura ancla atizador furioso*8
@@ -76,8 +91,10 @@ zona pueblo segundas
   punto plaza 0 -7 180
   ambiente hundido
   titulo quinto.pueblo
+  hablar calles.1.daniel calles.2.david calles.3.daniel calles.4.david
   java sigilo casa 0 0 plaza 3 -12 8 -21 9 -29 4 -37 3 -45 -5 -62
     pista quinto.casa
+  cita quinto.casa casa 0 0 sola
   tarea accion casa 2 -3 quinto.soga 4
     pista quinto.soga
 
@@ -86,14 +103,21 @@ zona calle segundas
   punto casa 0 2 0
   ambiente hundido
   titulo quinto.calle
+  hablar huida.1.daniel huida.2.david huida.3.daniel huida.4.david
   java estampida torre 0 -2 ahogada plaza -6,-68 -6,-60 4,-42 10,-22 0,0 -6,20 -8,32! -10,40 -3,58! -8,70 -8,79 -4,87 -4,91
     pista quinto.iglesia
   abrir abside
+  hablar mudos.1.daniel mudos.2.david mudos.3.daniel mudos.4.david
   llegar nave 0 8 4
     pista quinto.nave
 
 # ---- 6. Bajo la iglesia ----
 zona cripta segundas
+  charla cripta 0 -8 7 lapidas.1.daniel lapidas.2.urraca lapidas.3.daniel lapidas.4.urraca
+  charla aljibe 0 -12 7 cisterna.1.ines cisterna.2.daniel cisterna.3.ines cisterna.4.daniel
+    si tercero.ines ines desacuerdo
+  charla aljibe 0 -12 7 cisterna.5.urraca cisterna.6.david cisterna.7.daniel cisterna.8.david
+    si tercero.ines nueve
   punto nave 0 8 0
   ambiente hundido
   titulo quinto.cripta
@@ -129,6 +153,7 @@ zona banco segundas
   punto banco 0 -8 0
   pelea banco
     java rina 420
+    java avisa 420 grito.6.urraca
     oleada furioso*8
     oleada ancla furioso*8
     oleada dura ancla atizador furioso*12
@@ -138,13 +163,18 @@ zona banco segundas
   pelea banco
     java viejos
     oleada viejos@0,6
+  cita quinto.apuesta banco 0 0 sola
 
 # ---- 8. Con el agua a la cintura ----
 zona discusion segundas
   punto banco 0 22 0
   titulo quinto.discusion
-  llegar brazo 0 -22 5
+  llegar brazo 0 -13 5
     pista quinto.brazo
+  cita quinto.reproche brazo 0 -13 sola
+  llegar brazo 0 1 5
+    pista quinto.cruzar
+  cita quinto.cadena brazo 0 1 sola
   llegar brazo 0 22 5
     pista quinto.cruzar
   llegar horca 0 -12 5
@@ -153,11 +183,15 @@ zona discusion segundas
 # ---- 9. El camino partido ----
 zona partidos segundas
   punto horca 0 -12 0
+  cita quinto.discusion horca 0 -11 sola
+  java calma
   titulo quinto.partidos
   pelea horca
     java rina 460
     oleada furioso*8 cantero*2
     oleada dura atizador*2 furioso*10
+  hablar horquilla.1.david horquilla.2.daniel
+    si quinto.calma dos uno
   separados
     sepulturero
       llegar raigal -2 -6 5
@@ -171,9 +205,6 @@ zona partidos segundas
       punto nasas 0 -10 0
       tarea accion nasas 0 3 quinto.nasa 6
         pista quinto.nasa
-      llegar rompeolas 30 0 5
-        pista quinto.orilla_dan
-      punto rompeolas 30 0 90
     campanero
       derribar tapia
         pista quinto.tapia
@@ -186,6 +217,13 @@ zona partidos segundas
       tocar sorda
         pista quinto.sorda
       abrir cepo
+  cita quinto.reja locutorio 0 0 aparte
+  separados
+    sepulturero
+      llegar rompeolas 30 0 5
+        pista quinto.orilla_dan
+      punto rompeolas 30 0 90
+    campanero
       llegar rompeolas -30 0 5
         pista quinto.orilla_dav
       punto rompeolas -30 0 -90
@@ -194,13 +232,16 @@ zona partidos segundas
     pista campanero quinto.abrazo.golpea
   llegar rompeolas 0 -2 5
     pista quinto.juntos
+  cita quinto.caballero rompeolas 0 -2 sola
 
 # ---- 10. La casa de la noria ----
 zona noria segundas
+  charla noria 0 -8 7 rueda.1.daniel rueda.2.david rueda.3.urraca
   punto rompeolas 0 -2 0
   titulo quinto.noria
   pelea rompeolas
     java rina 480
+    java avisa 420 grito.7.urraca
     oleada furioso*10
     oleada dura ancla atizador furioso*12
   llegar noria 0 -10 5
@@ -222,6 +263,9 @@ zona noria segundas
 
 # ---- 11. La presa ----
 zona presa segundas
+  charla pilon 0 0 7 dique.1.david dique.2.daniel dique.3.david
+  charla colector 0 -6 7 abril.1.david abril.2.daniel abril.3.david abril.4.daniel abril.5.david
+    si quinto.sitio/sepulturero confesar contar
   punto presa 0 -6 0
   titulo quinto.presa
   pelea presa
@@ -252,6 +296,7 @@ zona presa segundas
 
 # ---- 12. La fosa de las manos ----
 zona fosa segundas
+  charla fosa 0 -19 7 palmas.1.daniel palmas.2.urraca
   punto colector 0 -7 0
   ambiente sentina
   titulo quinto.fosa
@@ -263,6 +308,7 @@ zona fosa segundas
   punto fosa 0 -1 0
   pelea fosa
     java rina 440
+    java avisa 600 grito.8.urraca
     oleada furioso*10 rastrero*4
     oleada ancla atizador furioso*10
     oleada dura ancla*2 furioso*12
@@ -279,6 +325,7 @@ zona fosa segundas
 
 # ---- 13. La quilla ----
 zona quilla segundas
+  charla quilla 0 -22 8 casco.1.daniel casco.2.david casco.3.urraca
   punto varadero 0 -10 0
   titulo quinto.quilla
   pelea varadero

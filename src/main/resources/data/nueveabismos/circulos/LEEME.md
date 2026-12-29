@@ -59,7 +59,7 @@ Cada una es un punto de control y se cumple línea a línea. `segundas`: ya llev
 | `tocar campana [mientras losa] [tiende puente ticks]` | Al tocarla. El puente se puede volver a tender el resto de la zona |
 | `prender brasero-o-zarza` | Con una flecha |
 | `tirar palanca` | Cuando Daniel tira de ella de lejos con la Segadora (16 bloques, a la vista). En las pistas, `%s` es la tecla |
-| `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso |
+| `cita escena sala x z [sola]` | Al acabar la escena. `sola`: empieza sin aviso. `aparte`: igual, y cada hermano la ve desde donde está (tras un `separados`) |
 | `java nombre datos...` | Cuando lo diga la clase |
 | `compania quien escena` | No es una orden: durante toda la zona, y desde que se vio esa escena, ese vecino va con ellos. En las peleas y separados se aparta |
 | `java feretro sala x z sala x z` | Llevar un ataúd entre los dos de un sitio al otro, sin separarse |
@@ -118,6 +118,7 @@ Lo que una acción quiera que se lea en cada momento, con `Accion.aviso`: sale e
 Solo de pelea: `java rina cada` (dos `furioso` se pelean entre sí: si se meten los dos hermanos, los tumban; `circulo/Rina.java`). En una sala en marcha, las oleadas suben por la borda.
 Las dos peleas especiales, `java viejos` (en `banco`) y `java manojo` (en `fosa`), están en `circulo/JefesQuinto.java`. Van tras otra pelea en la misma sala, con un `punto` en medio; para verlas,
 `/pelea viejos` y `/pelea manojo`: esa orden admite también el nombre de una regla de Java.
+`java calma` (sin datos): resume en una sola decisión lo que cada uno contestó en la escena de antes (`circulo/EscenasQuinto.java`).
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
@@ -134,6 +135,8 @@ Escenas de camino con conversación, elecciones y viento: `circulo/EscenasSegund
 (cortos, y con `espera` tras cada `foto`, o el segundo juego se queda atrás). Con conversaciones que cambian según lo decidido antes y con un enemigo de actor: `circulo/EscenasTercero.java`.
 Ahí se apunta también `java pan` (sin datos): el premio de quien come, una sola vez. Quien aparece a solas a uno de los dos: `EscenasSegundo.notario`.
 En `Paso.contar`, `CONFESAR` une más que `CONTAR`. Un objeto que se mueve ha de crearse ya en su sitio de salida: si se coloca un tick después, con retraso de red se ve saltar.
+Si entre la cámara y lo que mira hay algo macizo (una reja también), la cámara lo cruza: para mirar a través, el punto de mira va a este lado.
+En `Paso.secreto(...).pesa(...)`, lo que une o separa según lo elegido. Réplicas a elegir en una discusión: `EscenasQuinto.replica`.
 Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
 
 ## Textos

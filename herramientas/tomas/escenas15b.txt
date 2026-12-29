@@ -1,0 +1,55 @@
+# Nivel 15: escenas del recorrido, segunda parte.
+1: /nivel 15
+espera 200
+1: /solas
+1: /escena quinto.peaje
+espera 60
+1: /decide tercero.ines ines
+1: /salta 11
+espera 10
+toma 40
+foto pea11
+espera 16
+1: /salta 12
+espera 10
+toma 70
+foto pea12
+espera 16
+1: /salta 13
+espera 10
+toma 50
+foto pea13
+espera 16
+1: /salta 14
+espera 10
+toma 14
+foto pea14
+espera 16
+1: /escena quinto.casa
+espera 60
+1: /decide tercero.ines ines
+1: /salta 0
+espera 10
+toma 30
+foto cas0
+espera 16
+1: /salta 2
+espera 10
+toma 40
+foto cas2
+espera 16
+1: /salta 4
+espera 10
+toma 20
+foto cas4
+espera 16
+1: /salta 5
+espera 10
+toma 10
+foto cas5
+espera 16
+1: /salta 10
+espera 10
+toma 20
+foto cas10
+espera 16

@@ -29,6 +29,8 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
     record Oleada(boolean dura, List<Grupo> grupos) {}
 
     static final int RADIO_TAREA = 2, RADIO_SALIDA = 3;
+    /** De una cita: empieza sola y cada hermano la ve desde donde está. */
+    static final int APARTE = 2;
 
     static List<Orden> leer(Obra o, List<Nodo> nodos, Hermano solo) {
         List<Orden> r = new ArrayList<>();
@@ -177,14 +179,14 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
                 if (solo == Hermano.SEPULTURERO) throw n.fallo("solo el Badajo derriba");
                 if (solo != null && p.columna != null && p.columna.argolla != null) throw n.fallo("con argolla hacen falta los dos");
             }
-            // cita escena sala x z [sola]
+            // cita escena sala x z [sola|aparte]
             case CITA -> {
                 nombre = n.palabra(1, "escena");
                 Ganchos.escena(n, nombre);
                 sala = o.sala(n, 2);
                 donde = suelo(o, sala, n, 3);
-                num = n.tiene("sola") ? 1 : 0;
-                n.hasta(5 + num);
+                num = n.tiene("sola") ? 1 : n.tiene("aparte") ? APARTE : 0;
+                n.hasta(num == 0 ? 5 : 6);
             }
             case JAVA -> {
                 nombre = n.palabra(1, "nombre");

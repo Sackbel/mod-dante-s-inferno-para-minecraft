@@ -124,3 +124,17 @@ Al hundir su barca aparece lo que había debajo: la barca es el sombrero de un g
 
 ---
 
+## Decisiones guardadas (hechas en la 0.45.0)
+
+- El Barquero nunca se ve: una voz bajo las tablas y una mano gigante (`EscenasQuinto.Mano`). Dice que le pesa el sombrero, y que no pisen fuerte. David paga por los dos, a escondidas, con las monedas
+  que guardaba para los ojos de Daniel; Daniel lo ve en el agua, donde él no tiene reflejo. `quinto.peaje`: `preguntar` (David miente: «dos botones») o `dejarlo`.
+- En la casa hundida, la jamba con las medidas de Daniel lleva una de enero: David lo midió para la caja, y dice que era para una camisa. De allí sale la manzana que se parten al reencontrarse.
+- `quinto.apuesta`: `primero` (Nuño), `segundo` (Bermudo) o `ninguno`. Para el epílogo: dos gallinas.
+- `quinto.frase/campanero` y `/sepulturero`: `calma` o `duele`; resumido en `quinto.calma`: `dos`, `uno` o `ninguno`. Con `ninguno` no se dicen la frase de hermanos. Las réplicas de antes
+  (`quinto.tono1` a `quinto.tono4`, `a` o `b`) no cambian nada.
+- Mientras el Caballero habla con David tras la reja, Daniel saca de una nasa a un ahogado de la fosa de los doce, que recuerda a uno que silbaba. Dice que no lo conocía, y no lo cuenta nunca.
+- `quinto.caballero/campanero`: `confesar` (solo si no lo hizo en el 3), `contar`, `callar` o `mentir`. Si lo cuenta, `quinto.sitio/sepulturero`: `confesar` (o `contar`, si ya confesó en el 4) o `callar`.
+  Daniel no dice qué ponía el papel ni nombra a nadie: eso es del 6.
+- Falta en el cierre: las 11 almas de la quinta página. Ninguna decisión de este círculo cambia cuántas vuelven.
+
+---

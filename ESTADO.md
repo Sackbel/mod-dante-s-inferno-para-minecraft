@@ -44,7 +44,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.42.0) | Círculo 5: enemigos y peleas | Opus |
 | Sí (0.43.0) | Círculo 5: sigilo y huida (idea del usuario) | Opus |
 | Sí (0.44.0) | Círculo 5: jefes menores | Opus |
-| | Círculo 5: escenas y conversaciones | Opus |
+| Sí (0.45.0) | Círculo 5: escenas y conversaciones | Opus |
 | | Círculo 5: jefe | Opus |
 | | Añadir aquí las piezas del círculo 6, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
@@ -72,16 +72,18 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
   `Embarque`, `Columna` y otra clase para el sitio más grande. Cómo se usa cada cosa: `circulos/LEEME.md`, «Del quinto círculo».
 - Enemigos del 5 en `entidad/`: `Furioso` (en `Registros`, `AHOGADO`: ya había un bloque `FURIOSO`), `Atizador` y `Ancla`. Regla `java rina cada`, en `circulo/Rina.java`.
 - Peleas del 5: trece, en `quinto/zonas.txt`. Las zonas 4 y 5 no llevan ninguna: son `java sigilo` y `java estampida` (`circulo/Sigilo.java` y `Estampida.java`). `quilla`, la última (radio 24 por 30), es para el jefe. Hay ocho altares. En una prueba, `Circulo.darPorGanada(sala)` se salta la pelea con la que empiece una zona.
-- Jefes menores del 5 en `circulo/JefesQuinto.java`, `Viejos` y `Manojo`: van en `banco` y `fosa`, tras la pelea normal. Al acabar el primero desaparece (`Viejos.vencer`): la escena de su decisión va
-  justo detrás, al final de la zona 7 del archivo, y puede volver a sacarlo con `EscenasCuarto.actor`.
+- Jefes menores del 5 en `circulo/JefesQuinto.java`, `Viejos` y `Manojo`: van en `banco` y `fosa`, tras la pelea normal.
 - Un jefe grande en una escena: `new Foro(...).firme()` para que no se vuelva hacia nadie, y las cámaras a más de 6 bloques. Un objeto que se mueve pegado al suelo sale a oscuras: `Atrezo.alumbrar`.
 - No abrir dos `ver.py` a la vez: se descuadran los tiempos y se cuelgan. Guiones nuevos: `peleas25.txt` y `peleas25b.txt` a `d`.
 - Una columna que cae hiere mucho a los enemigos que pilla debajo: colocar oleadas cerca de `abrazo`, `pila_norte` y `maestra`. Un `derribar` no corre a la vez que una `pelea`: para usarla en plena pelea,
   una acción de Java con `mazazo` y `Circulo.derribar`.
 - Los Furiosos del sigilo pasan a ser `utileria` al llegar, y la huida los recoge (`Circulo.adoptar`). Una escena entre la una y la otra se los llevaría: no pasa nada, la huida saca los suyos.
-- Tras la huida, el pueblo queda vacío y en silencio: buen sitio para una conversación. La pista de una acción de Java puede cambiar sola con `Accion.aviso`.
+- La pista de una acción de Java puede cambiar sola con `Accion.aviso`.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
-- Guiones: `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
+- Escenas del 5 en `circulo/EscenasQuinto.java`; decisiones, al final de `guion/circulo-5.md`. Para el jefe, leer ahí el primer punto y la clase
+  `Mano`. Su sitio es `quilla`; su cierre va tras él, como `CierreCuarto`, y ninguna cuenta depende de este círculo.
+- El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
+- Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
 
@@ -139,6 +141,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   que lo que se vacía no dé tirones y que andar por el agua no se haga pesado.
 - Las peleas del quinto círculo: dificultad con dieciséis enemigos a la vez, que dé tiempo a atenderlos a todos, a cortarle el ritmo al de élite y a sujetar lo que lanza el pesado con retraso de red,
   que la regla nueva se entienda y se pueda ganar, y que en la sala en marcha se vea de dónde vienen.
+- Las escenas del quinto círculo: si da tiempo a leer y a elegir las réplicas, si tantas preguntas seguidas en la discusión cortan el ritmo, si las conversaciones se cruzan con las tareas y la huida, y las dos
+  escenas con una pantalla distinta para cada uno, en dos PC de verdad.
 - El sigilo del quinto círculo: que se entienda a la primera cuándo se puede andar, que dé tiempo a esconderse con retraso de red y que, si los ven, se pueda salir del apuro.
 - La huida del quinto círculo: que veinticuatro enemigos a la vez no cuesten fluidez con gráficos integrados (aquí, entre 16 y 28 fotogramas por segundo, frente a 22 a 30 sin ellos), que apriete sin
   agobiar, que dé tiempo a apartar lo que cierra el paso y a la tarea del final, y cuánto dura.

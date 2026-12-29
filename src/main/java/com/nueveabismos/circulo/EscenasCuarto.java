@@ -100,7 +100,7 @@ final class EscenasCuarto {
     // --- Ayudas ------------------------------------------------------------------------------------------
 
     /** Un enemigo que esta vez solo hace su papel. */
-    private static <T extends EnemigoAbismo> T actor(Circulo c, Marcha m, EntityType<T> tipo, Vec3 p, float giro) {
+    static <T extends EnemigoAbismo> T actor(Circulo c, Marcha m, EntityType<T> tipo, Vec3 p, float giro) {
         T e = c.utileria(tipo.create(m.mundo));
         e.setNoAi(true);
         e.setInvulnerable(true);
@@ -117,7 +117,7 @@ final class EscenasCuarto {
         return c.utileria(Atrezo.bloque(m.mundo, p, s, new Vector3f(-ancho / 2, 0, -hondo / 2), new Vector3f(ancho, alto, hondo)));
     }
 
-    private static Display cosa(Circulo c, Marcha m, Vec3 p, Block b, float ancho, float alto, float hondo) { return cosa(c, m, p, b.defaultBlockState(), ancho, alto, hondo); }
+    static Display cosa(Circulo c, Marcha m, Vec3 p, Block b, float ancho, float alto, float hondo) { return cosa(c, m, p, b.defaultBlockState(), ancho, alto, hondo); }
 
     /** Un mostrador de lado a lado, con su balanza y sus papeles. */
     private static void mostrador(Circulo c, Marcha m, Plato s, double z) {
@@ -132,7 +132,7 @@ final class EscenasCuarto {
         sonarles(m, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, tono + 0.3F);
     }
 
-    private static Predicate<Memoria> ines(String que) { return d -> d.es(EscenasTercero.INES, que); }
+    static Predicate<Memoria> ines(String que) { return d -> d.es(EscenasTercero.INES, que); }
 
     // --- 1. El muelle ------------------------------------------------------------------------------------
 
@@ -509,9 +509,9 @@ final class EscenasCuarto {
     // --- 7. Una tonada de molino ------------------------------------------------------------------------------------------
 
     /** Semitonos de la tonada; la segunda mitad sube. */
-    private static final int[] BAJA = {8, 12, 15, 12, 10, 8, 10}, SUBE = {8, 12, 15, 17, 20, 17, 15};
+    static final int[] BAJA = {8, 12, 15, 12, 10, 8, 10}, SUBE = {8, 12, 15, 17, 20, 17, 15};
 
-    private static void silba(Paso p, int desde, int[] notas) {
+    static void silba(Paso p, int desde, int[] notas) {
         for (int i = 0; i < notas.length; i++) {
             float tono = (float) Math.pow(2, (notas[i] - 12) / 12.0);
             p.al(desde + i * 7 + (i > 3 ? 4 : 0), m -> sonarles(m, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.7F, tono));
@@ -670,7 +670,8 @@ final class EscenasCuarto {
 
     private static void hojea(Marcha m) { sonarle(m, CAMPANERO, SoundEvents.BOOK_PAGE_TURN, 1.4F, 0.9F); }
 
-    private static Paso aparte(Plano deDaniel, Plano deDavid, String[] daniel, String... david) {
+    /** A la vez, y con lo mismo de largo, una pantalla para cada uno. */
+    static Paso aparte(Plano deDaniel, Plano deDavid, String[] daniel, String... david) {
         int t = Math.max(Lectura.ticks(daniel), Lectura.ticks(david)) + 18;
         return Paso.toma(t).con(en(Vista.de(deDaniel), 8, daniel), en(Vista.de(deDavid), 8, david));
     }

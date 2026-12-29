@@ -174,6 +174,8 @@ public final class Recorrido {
                 for (Hermano h : quienes) r.add(new Meta(h, l, "«" + o.sala().id + "»", c));
             }
             case TAREA, CITA, SALIDA, PUNTO -> {
+                // cada uno la ve desde donde está
+                if (o.tipo() == Orden.Tipo.CITA && o.n() == Orden.APARTE) break;
                 double radio = o.tipo() == Orden.Tipo.CITA ? Cita.RADIO - 0.7 : o.tipo() == Orden.Tipo.PUNTO ? 0.5 : Orden.RADIO_TAREA - 0.3;
                 for (Hermano h : quienes) r.add(new Meta(h, alrededor(o.donde(), radio), "ese sitio de «" + o.sala().id + "»", o.donde()));
             }

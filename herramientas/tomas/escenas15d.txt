@@ -1,0 +1,56 @@
+# Nivel 15: escenas del recorrido, cuarta parte.
+1: /nivel 15
+espera 200
+1: /solas
+1: /escena quinto.discusion
+espera 60
+1: /decide quinto.frase/sepulturero calma
+1: /decide quinto.frase/campanero duele
+1: /salta 0
+espera 10
+toma 30
+foto dis0
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto dis3
+espera 16
+1: /salta 7
+espera 10
+toma 30
+foto dis7
+espera 16
+1: /salta 18
+espera 10
+toma 20
+foto dis18
+espera 16
+1: /salta 20
+espera 10
+toma 20
+foto dis20
+espera 16
+1: /escena quinto.reja
+espera 60
+1: /decide tercero.ines ines
+1: /salta 1
+espera 10
+toma 50
+foto rej1
+espera 16
+1: /salta 2
+espera 10
+toma 30
+foto rej2
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto rej3
+espera 16
+1: /salta 6
+espera 10
+toma 40
+foto rej6
+espera 16

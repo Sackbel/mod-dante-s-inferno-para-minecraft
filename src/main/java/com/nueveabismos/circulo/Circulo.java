@@ -511,7 +511,7 @@ public final class Circulo extends Mapa {
                     recoger();
                     h.hecha = true;
                 });
-                citar(o.n() == 1 ? c.sinAviso() : c);
+                citar(o.n() > 0 ? c.sinAviso() : c);
             }
             case JAVA -> h.accion = accion(o, o.claves());
             case SEPARADOS -> {
