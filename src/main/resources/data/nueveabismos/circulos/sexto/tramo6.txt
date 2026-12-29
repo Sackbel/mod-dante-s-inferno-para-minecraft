@@ -36,8 +36,8 @@ sala columbario
   muro 40
   techo
   pilares 0
-  adorno columbario
   adorno nichos
+  adorno columbario
 
 sala osario
   en -44 -22 894

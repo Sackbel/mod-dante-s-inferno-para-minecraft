@@ -2,7 +2,9 @@
 
 # ---- 1. El pórtico ----
 zona explanada segundas
+  charla explanada 0 5 7 predican.1.daniel predican.2.urraca
   punto explanada 0 -16 0
+  cita sexto.llegada explanada 0 -14 sola
   titulo sexto.explanada
   llegar explanada 0 14 6
     pista sexto.explanada
@@ -11,11 +13,13 @@ zona explanada segundas
   punto portico 0 -16 0
   pelea portico
     java leccion 60 predicador
+    java avisa 420 clamor.1.urraca
     oleada predicador olvidado*5
     oleada predicador*2 olvidado*6 rastrero*4
     oleada dura escribano predicador*3 olvidado*9
   java rostros portico 0 5
     pista sexto.portico
+  cita sexto.estatuas portico 0 5 sola
   pisar duda_uno duda_dos
     pista sexto.duda
   punto portico 0 2 0
@@ -32,12 +36,14 @@ zona nave segundas
   titulo sexto.nave
   pelea nave
     java leccion 60 penitente rojo
+    java avisa 420 clamor.2.urraca
     oleada penitente olvidado*5
     oleada penitente predicador*2 rastrero*6
     oleada dura penitente*2 predicador*2 olvidado*9
   java guia nave 0 24 nave -13 -8
     pista sexto.sello
   abrir sello_nave
+  hablar siguen.1.daniel siguen.2.urraca
   llegar ardientes 0 -31 4
     pista sexto.sello_abierto
 
@@ -52,6 +58,7 @@ zona hileras segundas
   java guia ardientes 0 33 ardientes 13 -30 ardientes -13 -30 filas
     pista sexto.sello
   abrir sello_fuego
+  hablar ascuas.1.david ascuas.2.urraca
   java filas ardientes 0 31 apagafuegos
     pista sexto.cruzar
   llegar pulpitos 0 -14 4
@@ -63,11 +70,13 @@ zona pulpitos segundas
   titulo sexto.pulpitos
   pelea pulpitos
     java leccion 60 relicario rojo
+    java avisa 420 clamor.3.urraca
     oleada relicario olvidado*4
     oleada predicador*3 cantero*3 olvidado*6
     oleada dura relicario penitente predicador*2 olvidado*8
   tarea golpe pulpitos 0 0 sexto.callar 5
     pista sexto.callar
+  hablar callan.1.david callan.2.daniel callan.3.david
   separados
     sepulturero
       tirar tramoya
@@ -84,11 +93,14 @@ zona sacristia segundas
   punto sacristia 0 -8 0
   ambiente archivo
   titulo sexto.sacristia
+  java figura beltran sacristia 0 8 180
   pelea sacristia
     oleada penitente rastrero*5
     oleada dura penitente*2 predicador*2 olvidado*6
   tarea accion sacristia 0 4 sexto.registrar 4
     pista sexto.registrar
+  cita sexto.beltran sacristia 0 4 sola
+  hablar bodegas.1.david bodegas.2.daniel
   separados
     sepulturero
       llegar bodega 0 -13 4
@@ -123,6 +135,13 @@ zona crucero segundas
     java velados
     oleada olvidado*6 rastrero*4
     oleada dura relicario predicador*2 olvidado*8
+  hablar fraile.1.daniel fraile.2.david
+    si sexto.beltran perdonar
+  hablar fraile.3.daniel fraile.4.david fraile.5.daniel
+    si sexto.beltran dejar
+  hablar fraile.6.david fraile.7.daniel
+    si sexto.beltran desacuerdo
+  hablar tablon.1.daniel tablon.2.david
   java velado oculto cereria 0 -20
     pista sepulturero sexto.oculto
     pista campanero sexto.oculto.otro
@@ -130,20 +149,25 @@ zona crucero segundas
 
 # ---- 7. La cerería ----
 zona cereria segundas
+  charla cereria 0 -14 6 abeja.1.daniel abeja.2.urraca
   punto cereria 0 -20 0
   ambiente cereria
   titulo sexto.cereria
   pelea cereria
     java culpa 420
+    java avisa 460 clamor.4.urraca
     oleada penitente olvidado*6 predicador
     oleada penitente*2 predicador*2 olvidado*6
     oleada dura relicario penitente olvidado*9 predicador*2
   tarea golpe cereria 13 -4 sexto.molde 5
     pista sexto.molde
   abrir molde_uno
+  cita sexto.molde cereria 13 -5 sola
+  java figura mujer cereria 13 -3 180
   tarea golpe cereria -13 6 sexto.molde 5
     pista sexto.molde_dos
   abrir molde_dos
+  cita sexto.hermanas cereria -13 5 sola
   punto cereria 0 6 0
   pelea cereria
     oleada relicario predicador*2 rastrero*5
@@ -166,15 +190,18 @@ zona tribunal segundas
     java inquisidor
     oleada inquisidor@0,7
   abrir dictamen
+  hablar sentencia.1.david sentencia.2.daniel sentencia.3.david sentencia.4.daniel
   llegar penitencial 0 -22 4
     pista sexto.dictamen
 
 # ---- 9. Los confesionarios ----
 zona penitencial segundas
+  charla penitencial 0 -12 7 celosia.1.daniel celosia.2.david celosia.3.daniel celosia.4.david
   punto penitencial 0 -22 0
   titulo sexto.penitencial
   java celosias penitencial 0 19
     pista sexto.penitencial
+  hablar puertas.1.daniel puertas.2.david puertas.3.daniel
   separados
     sepulturero
       llegar confesionario 7 -4 3
@@ -216,6 +243,7 @@ zona cripta segundas
   tocar difuntos mientras peso
     pista sepulturero sexto.peso
     pista campanero sexto.difuntos
+  hablar toque.1.urraca toque.2.david toque.3.daniel toque.4.david toque.5.daniel
   punto cripta 0 4 0
   pelea cripta
     si vinculo 55
@@ -232,6 +260,10 @@ zona cripta segundas
 
 # ---- 11. La llama ----
 zona procesional segundas
+  charla procesional 0 12 8 cabo.1.ines cabo.2.david cabo.3.ines
+    si tercero.ines ines desacuerdo
+  charla procesional 0 12 8 cabo.4.daniel cabo.5.david
+    si tercero.ines nueve
   punto procesional 0 -20 0
   ambiente cripta
   titulo sexto.procesional
@@ -244,6 +276,10 @@ zona procesional segundas
     java velados
     oleada penitente olvidado*8
     oleada dura escribano relicario predicador*2 olvidado*10
+  hablar cirios.1.daniel cirios.2.david cirios.3.daniel
+    si vinculo 55
+  hablar cirios.4.david cirios.5.daniel
+    si vinculo -54
   java candela procesional 0 -17 procesional 17 -3 procesional -17 2 procesional 0 18
     pista sexto.candela
   punto procesional 0 4 0
@@ -263,6 +299,7 @@ zona procesional segundas
 
 # ---- 12. El columbario ----
 zona columbario segundas
+  charla columbario 0 -12 6 nombres.1.daniel nombres.2.urraca
   punto columbario 0 -15 0
   ambiente cripta
   titulo sexto.columbario
@@ -286,12 +323,17 @@ zona columbario segundas
         pista sexto.osario
       prender fanal
         pista sexto.fanal
+  cita sexto.losa columbario 0 0 aparte
+  llegar columbario 0 12 4
+    pista sexto.reunirse
+  cita sexto.luz columbario 0 12 sola
   abrir subida
   llegar triforio 0 -22 4
     pista sexto.subida
 
 # ---- 13. El triforio ----
 zona triforio segundas
+  charla triforio 1 5 6 vertigo.1.david vertigo.2.daniel vertigo.3.david vertigo.4.daniel
   punto triforio 0 -22 0
   titulo sexto.triforio
   pelea triforio
@@ -315,6 +357,7 @@ zona coro segundas
   titulo sexto.coro
   pelea coro
     java culpa 380
+    java avisa 460 clamor.5.urraca
     oleada penitente predicador*3 olvidado*8
     oleada relicario penitente cantero*3 olvidado*8
     oleada dura relicario*2 predicador*4 olvidado*10
@@ -327,6 +370,7 @@ zona coro segundas
   punto coro 0 -6 0
   pelea coro
     java voces
+    java avisa 700 clamor.6.urraca
     oleada voz@-5,8 voz@5,8 voz@-2,10 voz@2,10
   abrir trascoro
   llegar nave_mayor 0 -32 4
@@ -334,16 +378,19 @@ zona coro segundas
 
 # ---- 15. La nave mayor ----
 zona nave_mayor segundas
+  charla nave_mayor 0 -22 7 fieles.1.daniel fieles.2.urraca
   punto nave_mayor 0 -32 0
   titulo sexto.nave_mayor
   java candela nave_mayor 0 -29 nave_mayor -16 -12 nave_mayor 16 -4 nave_mayor -16 12 nave_mayor 0 30
     pista sexto.candela
+  cita sexto.rezo nave_mayor 0 22 sola
   abrir presbiterio
   llegar altar_mayor 0 -25 5
     pista sexto.presbiterio
 
 # ---- 16. El altar mayor ----
 zona altar_mayor segundas
+  charla altar_mayor 0 -18 7 llueve.1.daniel llueve.2.david llueve.3.daniel
   punto altar_mayor 0 -25 0
   ambiente ceniza
   titulo sexto.altar_mayor

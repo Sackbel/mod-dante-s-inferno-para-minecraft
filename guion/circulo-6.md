@@ -127,4 +127,15 @@ prólogo.
 - **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena (`cita ... aparte`) va tras los dos `arrodillarse` y antes de `abrir rejilla`.
 - **LUZ:** la losa lisa del muro de `columbario` (x 19, z 6), al acabar su `java guia`. En ese momento David está en `osario`: no lo ve.
 
+## Decisiones guardadas (hechas en la 0.51.0)
+
+- `sexto.beltran`: `perdonar` (13 almas), `dejar` (12) o `desacuerdo` (huye; reaparece en el 8). Falta contarlas en el cierre. Daniel lee en el papel «David» y «Tomé»; David solo ve tinta, y no sabe a quién cambiaron.
+- `sexto.luz/sepulturero`: `contar`, `callar` o `mentir`. Urraca no sabe leer: vio que había algo, pero no qué. Si Daniel lo cuenta, David le cuenta lo suyo.
+- A la vez que Daniel lee LUZ, David encuentra en el osario un nicho con su nombre y la fecha del 16 de julio, tachada. Lo que diga vale tanto si ya sabe lo de la haba como si no.
+- `sexto.rezo/sepulturero` y `/campanero`: `hermano`, `pueblo` o `nada` (por quién rezan en la nave mayor). Alguien contesta «Amén» al fondo. Sirve para el Papa y para los finales.
+- Brianda y Olalla, en los moldes de la cerería: cada hermana dio el nombre de la otra y creyó ser la única. Es el espejo de los dos pactos, justo antes del confesionario.
+- `EscenasSexto.firmo(memoria, hermano)`: si ese hermano ha confesado ya que firmó un papel.
+- **Para el confesionario:** la escena va entre los dos `arrodillarse` y `abrir rejilla`; antes ya se dicen la frase. La conversación de las criptas «si se sabe todo» va tras `tocar difuntos`, donde ahora está `toque.*`
+  (acaba en «En la losa estaba yo»): ponerle a cada una su `si`. Revisar también si `sexto.luz` y `sexto.rezo`, que van después, necesitan variante.
+
 ---

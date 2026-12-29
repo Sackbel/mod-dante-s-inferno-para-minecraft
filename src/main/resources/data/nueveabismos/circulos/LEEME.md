@@ -152,6 +152,7 @@ En `Paso.contar`, `CONFESAR` une más que `CONTAR`. Un objeto que se mueve ha de
 Si entre la cámara y lo que mira hay algo macizo (una reja también), la cámara lo cruza: para mirar a través, el punto de mira va a este lado.
 En `Paso.secreto(...).pesa(...)`, lo que une o separa según lo elegido. Réplicas a elegir en una discusión: `EscenasQuinto.replica`.
 Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
+Una `java figura` que una escena posterior deba mover desde otro sitio: `EscenasSegundo.hallar`. Letras de luz en un muro y un objeto que gira: `EscenasSexto.Letras` y `Santo`.
 
 ## Textos
 

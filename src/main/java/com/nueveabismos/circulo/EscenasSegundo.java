@@ -104,7 +104,7 @@ final class EscenasSegundo {
     // --- Ayudas ------------------------------------------------------------------------------------
 
     /** El que puso el archivo antes de la escena o, si se entra directamente en ella, uno nuevo. */
-    private static Vecino hallar(Circulo c, Quien quien, Vec3 p, Vec3 mira) {
+    static Vecino hallar(Circulo c, Quien quien, Vec3 p, Vec3 mira) {
         for (Vecino v : c.mundo().getEntitiesOfClass(Vecino.class, new AABB(p, p).inflate(6), v -> v.quien() == quien && !v.isRemoved())) return v;
         return c.utileria(Compania.vecino(c, quien, p, mira, Postura.DE_PIE));
     }

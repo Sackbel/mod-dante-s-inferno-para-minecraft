@@ -1,0 +1,46 @@
+# Nivel 16: escenas del recorrido, segunda parte.
+1: /nivel 16
+espera 200
+1: /solas
+1: /escena sexto.beltran
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto bel0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto bel1
+espera 16
+1: /salta 6
+espera 10
+toma 60
+foto bel6
+espera 16
+1: /salta 8
+espera 10
+toma 20
+foto bel8
+espera 16
+1: /salta 19
+espera 10
+toma 14
+foto bel19
+espera 16
+1: /salta 20
+espera 10
+toma 30
+foto bel20
+espera 16
+1: /salta 21
+espera 10
+toma 10
+foto bel21
+espera 16
+1: /salta 25
+espera 10
+toma 30
+foto bel25
+espera 16

@@ -1,0 +1,52 @@
+# Nivel 16: escenas del recorrido, primera parte.
+1: /nivel 16
+espera 200
+1: /solas
+1: /escena sexto.llegada
+espera 60
+1: /decide tercero.ines ines
+1: /salta 1
+espera 10
+toma 60
+foto lle1
+espera 16
+1: /salta 2
+espera 10
+toma 20
+foto lle2
+espera 16
+1: /salta 5
+espera 10
+toma 40
+foto lle5
+espera 16
+1: /salta 7
+espera 10
+toma 20
+foto lle7
+espera 16
+1: /salta 12
+espera 10
+toma 30
+foto lle12
+espera 16
+1: /escena sexto.estatuas
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto est0
+espera 16
+1: /salta 4
+espera 10
+toma 16
+foto est4
+espera 16
+espera 47
+foto est4b
+espera 16
+1: /salta 8
+espera 10
+toma 30
+foto est8
+espera 16

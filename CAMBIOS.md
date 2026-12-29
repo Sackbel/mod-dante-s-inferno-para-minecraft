@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.50.0
+
+- **Dos combates especiales nuevos en el sexto círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.
+- **En los dos hay que repartirse el trabajo y hablar:** a cada hermano le toca una parte distinta, y a veces solo uno sabe lo que el otro necesita.
+- Todavía sin escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.49.0
 
 - **Las peleas del sexto círculo:** diecisiete, con hasta dieciséis enemigos a la vez. Algunas cambian según cómo se lleven los hermanos.

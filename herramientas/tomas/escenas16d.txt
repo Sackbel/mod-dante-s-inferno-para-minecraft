@@ -1,0 +1,48 @@
+# Nivel 16: escenas del recorrido, cuarta parte.
+1: /nivel 16
+espera 200
+1: /solas
+1: /escena sexto.losa
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto los0
+espera 16
+1: /salta 2
+espera 10
+toma 74
+foto los2
+espera 16
+1: /salta 3
+espera 10
+toma 30
+foto los3
+espera 16
+1: /salta 4
+espera 10
+toma 30
+foto los4
+espera 16
+1: /salta 5
+espera 10
+toma 30
+foto los5
+espera 16
+1: /salta 6
+espera 10
+toma 40
+foto los6
+espera 16
+1: /escena sexto.luz
+espera 60
+1: /salta 0
+espera 10
+toma 20
+foto luz0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto luz1
+espera 16

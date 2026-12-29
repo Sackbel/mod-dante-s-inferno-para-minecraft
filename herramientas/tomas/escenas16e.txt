@@ -1,0 +1,36 @@
+# Nivel 16: escenas del recorrido, quinta parte.
+1: /nivel 16
+espera 200
+1: /solas
+1: /escena sexto.rezo
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto rez0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto rez1
+espera 16
+1: /salta 5
+espera 10
+toma 30
+foto rez5
+espera 16
+1: /salta 6
+espera 10
+toma 20
+foto rez6
+espera 16
+1: /salta 8
+espera 10
+toma 10
+foto rez8
+espera 16
+1: /salta 18
+espera 10
+toma 30
+foto rez18
+espera 16

@@ -1,0 +1,53 @@
+# Nivel 16: escenas del recorrido, tercera parte.
+1: /nivel 16
+espera 200
+1: /solas
+1: /escena sexto.molde
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto mol0
+espera 16
+1: /salta 2
+espera 10
+toma 40
+foto mol2
+espera 16
+1: /salta 8
+espera 10
+toma 40
+foto mol8
+espera 16
+1: /escena sexto.hermanas
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto her0
+espera 16
+1: /salta 1
+espera 10
+toma 30
+foto her1
+espera 16
+1: /salta 4
+espera 10
+toma 30
+foto her4
+espera 16
+1: /salta 7
+espera 10
+toma 20
+foto her7
+espera 16
+1: /salta 9
+espera 10
+toma 30
+foto her9
+espera 16
+1: /salta 14
+espera 10
+toma 20
+foto her14
+espera 16
