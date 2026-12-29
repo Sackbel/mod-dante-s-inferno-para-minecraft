@@ -421,6 +421,20 @@ public final class Registros {
     /** Gente de ceniza: de rodillas sobre la espada, encapuchado, con estandarte y cantando. */
     public static final DeferredBlock<Estampa> CRUZADO = BLOQUES.registerBlock("cruzado", p -> new Estampa(p, 20, 20, 24, 24), pieza(MapColor.COLOR_GRAY).noOcclusion());
 
+    /** Atrezo del séptimo círculo. Lo que hierve no sostiene a nadie; una flecha de ceniza lo cuaja un rato, y al rojo está a punto de ceder. */
+    public static final DeferredBlock<Block> HIRVIENTE = BLOQUES.registerBlock("hirviente", com.nueveabismos.juego.Liquido::new,
+            pieza(MapColor.COLOR_RED).noCollission().noOcclusion().lightLevel(e -> 7).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<Block> COSTRA = BLOQUES.registerBlock("costra", Block::new, pieza(MapColor.COLOR_GRAY).lightLevel(e -> 2).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> COSTRAVIVA = BLOQUES.registerBlock("costraviva", Block::new, pieza(MapColor.FIRE).lightLevel(e -> 9).sound(SoundType.BASALT));
+    /** Escudos clavados unos sobre otros, corteza con cara y ramas trenzadas, que cierran el paso. */
+    public static final DeferredBlock<Block> PAVES = BLOQUES.registerBlock("paves", Block::new, pieza(MapColor.WOOD).sound(SoundType.WOOD));
+    public static final DeferredBlock<Block> CORTEZA = BLOQUES.registerBlock("corteza", Block::new, pieza(MapColor.TERRACOTTA_BROWN).sound(SoundType.WOOD));
+    public static final DeferredBlock<Block> RAMA = BLOQUES.registerBlock("rama", Block::new, pieza(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD));
+    /** Lo que queda de una batalla: un escudo en pie, un haz de lanzas, un yelmo en una estaca y un montón de armas rotas. */
+    public static final DeferredBlock<Estampa> PANOPLIA = BLOQUES.registerBlock("panoplia", p -> new Estampa(p, 24, 24, 24, 8), pieza(MapColor.METAL).noOcclusion());
+    /** Árboles pequeños que fueron alguien: con los brazos en alto, encogido, vuelto de espaldas y partido. */
+    public static final DeferredBlock<Estampa> ARBOLADO = BLOQUES.registerBlock("arbolado", p -> new Estampa(p, 24, 20, 24, 14), pieza(MapColor.WOOD).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

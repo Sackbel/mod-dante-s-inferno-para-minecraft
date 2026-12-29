@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "nueveabismos:block/paves_0"
+   },
+   {
+    "model": "nueveabismos:block/paves_1"
+   },
+   {
+    "model": "nueveabismos:block/paves_2"
+   },
+   {
+    "model": "nueveabismos:block/paves_3"
+   }
+  ]
+ }
+}

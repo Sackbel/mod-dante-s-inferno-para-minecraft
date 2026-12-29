@@ -1,0 +1,57 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. El río: la ribera, el vado, el islote, el hervidero y el arenal. La sangre está un bloque por debajo del suelo.
+sala ribera
+  en 0 0 0
+  forma irregular 26 22
+  tema sangral
+  muro 0
+  altar 11 -8
+  adorno torre_varada
+  adorno playa
+  adorno rio
+
+sala vado
+  en 0 0 46
+  forma rectangular 16 18
+  tema sangral
+  muro 0
+  adorno hervor
+  adorno rio
+
+sala islote
+  en 0 0 90
+  forma ochavada 20 19
+  tema sangral
+  muro 0
+  adorno playa
+  adorno rio
+
+sala hervidero
+  en 0 0 138
+  forma rectangular 18 22
+  tema sangral
+  muro 0
+  adorno hervor
+  adorno rio
+
+sala arenal
+  en 0 0 186
+  forma irregular 24 20
+  tema sangral
+  muro 0
+  altar -11 -4
+  adorno playa
+  adorno rio
+
+union ribera vado sendero
+  ancho 7
+union vado islote sendero
+  ancho 7
+union islote hervidero sendero
+  ancho 7
+union hervidero arenal sendero
+  ancho 7
+union arenal calles sendero
+  ancho 5
+  baranda
+  puerta rastrillo reja medio

@@ -1,0 +1,134 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+
+# ---- 1. La ribera ----
+zona ribera segundas
+  punto ribera 0 -14 0
+  titulo septimo.ribera
+  llegar ribera 0 14 6
+    pista septimo.ribera
+  llegar vado 0 -15 4
+    pista septimo.orilla
+
+# ---- 2. El vado ----
+zona vado segundas
+  punto vado 0 -15 0
+  titulo septimo.vado
+  java ceniza vado 0 15
+  abrir cuajo_vado
+  llegar islote 0 0 6
+    pista septimo.islote
+
+# ---- 3. El hervidero ----
+zona hervidero segundas
+  punto islote 0 12 0
+  titulo septimo.hervidero
+  llegar hervidero 0 -19 4
+    pista septimo.orilla
+  punto hervidero 0 -19 0
+  java ceniza hervidero 0 19 borbotones
+  abrir cuajo_hervidero
+  llegar arenal 0 -13 5
+    pista septimo.arenal
+  punto arenal 0 -13 0
+  tarea golpe arenal 0 14 septimo.rastrillo 5
+    pista septimo.rastrillo
+  abrir rastrillo
+  llegar calles 0 -27 4
+    pista septimo.subir
+
+# ---- 4. Las calles ----
+zona calles segundas
+  punto calles 0 -28 0
+  titulo septimo.calles
+  java embestida calles 0 28
+    pista septimo.calles
+  llegar laberinto 0 -22 5
+    pista septimo.laberinto
+
+# ---- 5. El laberinto ----
+zona laberinto segundas
+  punto laberinto 0 -22 0
+  cerrar cierre
+  titulo septimo.laberinto
+  separados
+    sepulturero
+      llegar laberinto 22 1 3
+        pista septimo.izquierda
+      punto laberinto 22 1 0
+      llegar laberinto 9 14 4
+        pista septimo.valla
+      tirar torno
+        pista septimo.torno
+      abrir valla_derecha
+      llegar laberinto 14 21 4
+        pista septimo.fondo
+    campanero
+      derribar tapia
+        pista septimo.tapia
+      punto laberinto -22 8 0
+      prender almenara
+        pista septimo.almenara
+      abrir valla_izquierda
+      llegar laberinto -14 15 4
+        pista septimo.valla_derecha
+      llegar laberinto -14 21 4
+        pista septimo.valla_derecha
+  pisar cuerno_uno cuerno_dos
+    pista septimo.cuernos
+  abrir porton
+  llegar coso 0 -19 4
+    pista septimo.porton
+
+# ---- 6. El coso ----
+zona coso segundas
+  punto coso 0 -20 0
+  titulo septimo.coso
+  llegar coso 0 0 6
+    pista septimo.coso
+  tarea golpe coso 0 18 septimo.maleza 4
+    pista septimo.maleza
+  abrir salida_coso
+  llegar linde 0 -10 4
+    pista septimo.bajar
+
+# ---- 7. La linde ----
+zona linde segundas
+  punto linde 0 -10 0
+  ambiente bosque
+  titulo septimo.linde
+  llegar linde 0 9 5
+    pista septimo.linde
+  java ramas rama_uno rama_dos rama_tres
+  abrir rama_uno rama_dos rama_tres
+  llegar espesura 0 -21 4
+    pista septimo.espesura
+
+# ---- 8. La espesura ----
+zona espesura segundas
+  punto espesura 0 -21 0
+  ambiente bosque
+  titulo septimo.espesura
+  tarea accion espesura -3 1 septimo.vendar 4
+    pista septimo.vendar
+  separados
+    sepulturero
+      llegar umbral 0 -12 4
+        pista septimo.raices
+      punto umbral 0 -12 0
+    campanero
+      llegar arroyo 0 -13 4
+        pista septimo.arroyo
+      punto arroyo 0 -13 0
+      java ceniza arroyo 0 12
+      abrir cuajo_arroyo
+      llegar umbral 13 0 4
+        pista septimo.otro_lado
+
+# ---- 9. El umbral ----
+zona umbral segundas
+  punto umbral 0 0 0
+  ambiente bosque
+  titulo septimo.umbral
+  llegar umbral 0 8 5
+    pista septimo.umbral
+  salida umbral 0 10

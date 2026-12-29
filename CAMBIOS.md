@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.53.0
+
+- **El jefe del sexto círculo,** con aspecto, animaciones y ataques propios. Tres fases con reglas distintas, y en ninguna basta con que uno pelee bien: hay que hacerlo entre los dos.
+- **Su entrada, un final con escena de botones y el cierre del círculo,** que cambian según lo decidido antes.
+- **El sexto círculo ya está entero:** se puede jugar de principio a fin.
+
 ## 0.52.0
 
 - **La escena grande del sexto círculo,** que se juega entre los dos, cada uno en su pantalla. Lo que responda cada hermano cambia cómo acaba y se recuerda más adelante.

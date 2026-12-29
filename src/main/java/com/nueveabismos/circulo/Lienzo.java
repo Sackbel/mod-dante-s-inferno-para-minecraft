@@ -45,7 +45,7 @@ final class Lienzo {
         return alto(en(x, y, z)) == 0;
     }
 
-    private static boolean agua(BlockState s) { return s.is(com.nueveabismos.Registros.AGUANEGRA.get()) || s.is(com.nueveabismos.Registros.CORRIENTE.get()); }
+    private static boolean agua(BlockState s) { return s.is(com.nueveabismos.Registros.AGUANEGRA.get()) || s.is(com.nueveabismos.Registros.CORRIENTE.get()) || s.is(com.nueveabismos.Registros.HIRVIENTE.get()); }
 
     /** Une vallas, muretes y cristaleras con lo que tienen al lado. */
     void unir() {

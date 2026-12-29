@@ -1,0 +1,44 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema sangral
+  suelo packed_mud*4 coarse_dirt*3 gravel
+  hondo blackstone*2 basalt
+  muro blackstone
+  pilar polished_basalt
+  remate blackstone_wall
+  techo blackstone
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema escudos
+  suelo packed_mud*4 coarse_dirt*3 gravel rooted_dirt
+  hondo rooted_dirt coarse_dirt*2
+  muro na:paves
+  pilar stripped_dark_oak_log
+  remate dark_oak_fence
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema bosque
+  suelo podzol*4 coarse_dirt*2 rooted_dirt*2
+  hondo rooted_dirt*3 muddy_mangrove_roots
+  muro na:corteza
+  pilar na:corteza
+  remate mangrove_roots
+  techo mangrove_roots
+  luz shroomlight
+  escalon mangrove_slab
+  baranda na:rama
+
+tema ramaje
+  suelo podzol*3 coarse_dirt rooted_dirt
+  hondo rooted_dirt
+  muro na:corteza*3 mangrove_roots*2 na:rama
+  pilar na:corteza
+  remate mangrove_roots
+  techo mangrove_roots*3 na:corteza na:rama
+  luz shroomlight
+  escalon mangrove_slab
+  baranda na:rama

@@ -1,0 +1,25 @@
+# Nivel 17, primera parte: el bosque.
+1: /nivel 17
+espera 100
+1: /zona 6
+espera 120
+1: /sala linde 0 -11 0
+2: /sala linde 0 13 0
+espera 60
+foto c1
+1: /zona 7
+espera 110
+1: /sala espesura 0 -21 0
+2: /sala espesura -6 -3 -40
+espera 60
+foto c2
+1: /sala espesura 0 21 0
+2: /sala arroyo 0 -13 0
+espera 60
+foto c3
+1: /zona 8
+espera 90
+1: /sala umbral 0 -11 0
+2: /sala umbral 0 -12 180
+espera 60
+foto c4

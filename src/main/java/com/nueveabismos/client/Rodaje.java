@@ -114,6 +114,8 @@ final class Rodaje {
             case "mira" -> {
                 mc.player.setYRot(Float.parseFloat(p[1]));
                 mc.player.setXRot(Float.parseFloat(p[2]));
+                // la cámara puede ir suelta del personaje
+                Camara.mirar(Float.parseFloat(p[1]), Float.parseFloat(p[2]));
             }
             case "pulsa" -> {
                 if (pulsada != null) pulsada.setDown(false);
@@ -123,7 +125,7 @@ final class Rodaje {
                 pulsada.setDown(true);
                 KeyMapping.click(pulsada.getKey());
                 // y las de combate, también
-                if (p[1].startsWith("key.nueveabismos.")) Controles.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS);
+                if (p[1].startsWith("key.nueveabismos.") || p[1].equals("key.attack")) Controles.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS);
                 suelta = p.length > 2 ? Integer.parseInt(p[2]) : 2;
             }
             case "foto" -> {

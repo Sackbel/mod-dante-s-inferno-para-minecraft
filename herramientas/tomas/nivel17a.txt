@@ -1,0 +1,30 @@
+# Nivel 17, primera parte: el río.
+1: /nivel 17
+espera 150
+1: /sala ribera 0 -16 0
+2: /sala ribera 12 6 -70
+espera 60
+foto a1
+1: /zona 1
+espera 80
+pulsa key.hotbar.2 3
+2: /sala vado 0 -13 0
+1: /sala vado 6 -14 20
+espera 30
+2: mira 0 22
+2: pulsa key.attack 3
+espera 25
+2: mira 0 12
+2: pulsa key.attack 3
+espera 25
+foto a2
+1: /zona 2
+espera 80
+1: /sala islote 0 -16 0
+2: /sala hervidero 0 -19 0
+espera 50
+foto a3
+1: /sala arenal 0 -16 0
+2: /sala arenal 0 4 0
+espera 60
+foto a4

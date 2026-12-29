@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "nueveabismos:block/corteza_0",
+    "weight": 6
+   },
+   {
+    "model": "nueveabismos:block/corteza_1",
+    "weight": 6
+   },
+   {
+    "model": "nueveabismos:block/corteza_2",
+    "weight": 1
+   }
+  ]
+ }
+}

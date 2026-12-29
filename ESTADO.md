@@ -55,7 +55,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.52.0) | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
 | Sí (0.53.0) | Círculo 6: jefe | Opus |
 | Sí | Círculo 7: repartirlo en piezas | Sonnet |
-| | Círculo 7: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
+| Sí (0.54.0) | Círculo 7: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
 | | Círculo 7: escenario y recorrido, segunda parte (zonas 4, 5 y 8) | Opus |
 | | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
 | | Círculo 7: enemigos y peleas | Opus |
@@ -121,7 +121,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Mecánicas del 6: `guia`, `filas`, `rostros`, `candela` y `celosias` (`circulos/LEEME.md`, «Del sexto círculo»). Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas. `filas` y `Rostros` dejan la sala como estaba.
 - Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad), `peleas16.txt` y `peleas16b.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
-- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Será `circulos/septimo/` y `circulo/Septimo.java`, con su línea en `circulo/Circulos.java`. Nuevo en Java: la mejora del Arco (primera parte).
+- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Hecha la primera parte: `circulos/septimo/` (`tramo1` a `tramo3`, nueve zonas de archivo para las tres del guion) y `circulo/Septimo.java`.
+  Ahora sale por `umbral`: la segunda parte sigue desde ahí (z 576, y 8; `altura 120`), cambia esa `salida` por `llegar` y pone la suya. Lleva al 18, que no existe. La zona 4 pide un sitio apartado, sin peleas.
+- La mejora de arma del 7 es `java ceniza` (`circulo/Ceniza.java`); ver `circulos/LEEME.md`, «Del séptimo círculo». Sin datos sirve en una pelea: también para el jefe, sobre `na:hirviente`.
+- `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después. `coso` (radio 23) es para un jefe menor.
+- Peleas del 7, sin poner: caben en `ribera`, `islote`, `arenal`, `calles`, `coso`, `linde`, `espesura` (radio 28, con un estorbo grande en medio) y `umbral`. En `laberinto`, no: van separados.
+- El adorno `espesor` (terreno y árboles alrededor del bosque) es lo que más pesa: una sola cuadrícula de 12 para todas las salas. Con más árboles bajaba de 35 a 15 fotogramas. No usar ahí bloques calados a montones.
+- En los guiones, `mira` ya sube y baja la cámara y `pulsa key.attack` ya ataca. Guiones: `nivel17a.txt` a `nivel17e.txt`.
 - Las zonas 6 y 7 piden multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas. La zona 4 no lleva peleas.
 
 ## Ideas del usuario
@@ -201,6 +207,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - La escena grande del sexto círculo: en dos PC de verdad, que no haya esperas largas, que dé tiempo a leer y a elegir, y si dura lo justo.
 - El jefe del sexto círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que con retraso de red dé tiempo a hacer lo mismo a la vez (1,4 segundos de margen), que en la segunda
   parte ninguno espere mucho al otro, que en la tercera los dos papeles sean igual de entretenidos y que las escenas de botones salgan bien en dos PC de verdad.
+- El séptimo círculo, primera parte: con retraso de red, que dé tiempo a hacer suelo y a asentarlo sin que sobre ni agobie, que apuntar el Arco a donde se quiere pisar salga natural, que se oiga y se vea a tiempo lo que hay que
+  esquivar (aquí no hay sonido), que en el tramo tranquilo se entienda qué hacer sin que lo diga el texto, que nadie se pierda en el tramo por separado y que el bosque no cueste fluidez (aquí, entre 24 y 37 fotogramas por segundo, frente a unos 35 fuera).
 - Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

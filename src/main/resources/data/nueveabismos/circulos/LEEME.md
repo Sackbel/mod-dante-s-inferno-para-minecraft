@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -136,6 +136,12 @@ Solo de pelea: `java culpa cada` (a un hermano le cae encima; si el otro se le a
 Las dos peleas especiales, `java inquisidor` (en `tribunal`: pone y quita sus cuatro cirios, a 8 y 7 del centro) y `java voces` (en `coro`: cuatro `voz`, la primera es la de verdad), están en `circulo/JefesSexto.java`. Para verlas, `/pelea inquisidor` y `/pelea voces`.
 El jefe, `java papa` (`circulo/PapaSexto.java`): en la sala `altar_mayor`, con sus cuatro braseros `ascua_*` (los enciende y apaga él: no usarlos en otra orden). Su entrada y su final suben a las gradas del adorno `retablo`.
 Para verlo: `/pelea altar_mayor`, `tomas/peleas36.txt`, `peleas36b.txt` (gestos), `escenas36a.txt` (entrada), `escenas36b.txt` (final) y `cierre36.txt`. Una acción de Java se entera de las flechas de ceniza con `Accion.flecha`, y las pruebas llegan a ella con `Circulo.mecanica(Clase)`.
+Del séptimo círculo: `java ceniza sala x z [borbotones]` (la mejora del Arco: cruzar el `na:hirviente` de esa sala; donde cae una flecha se cuaja una plancha de `na:costra` de cinco de ancho que dura 170 ticks, tres a la vez,
+y el sepulturero la asienta de un golpe y gana 220 más; al rojo, `na:costraviva`, está a punto de ceder; con `borbotones`, revientan las que nadie asienta; vale en la parte del campanero de un `separados` y, sin datos, en una pelea; `circulo/Ceniza.java`).
+La sala la prepara el adorno `hervor` (río de orilla a orilla, un bloque por debajo del suelo, y un islote si mide más de 20 de largo), que crea la puerta `cuajo_SALA`: detrás de la orden, `abrir cuajo_SALA`. De otra forma, `Obra.cuajar(nombre, celdas)`. `na:hirviente` no sostiene: devuelve al punto.
+`java embestida sala x z` (algo recorre de punta a punta la calle en la que esté un hermano; avisa 48 ticks antes; las tres calles y sus huecos, del adorno `calles`, para una sala de 26 por 30; en una pelea, sin datos, y arrolla a los enemigos; `circulo/Embestida.java`) y
+`java ramas puerta puerta...` (se apartan solas si los dos se quedan quietos delante; a golpes también ceden, y queda en la decisión `septimo.ramas`: `cortadas` o `respetadas`; detrás, `abrir` con las mismas; `circulo/Ramas.java`). Puerta `rama` para una unión.
+Bloques: `na:paves` (escudos), `na:corteza`, `na:rama` y, con `tipo`, `na:panoplia` y `na:arbolado`. Adornos: `rio` (alrededor), `playa`, `arboleda` y `espesor` (terreno y árboles de alrededor). El plano del laberinto está dibujado en `circulo/Septimo.java`. Para verlo: `nivel17a.txt` a `e`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

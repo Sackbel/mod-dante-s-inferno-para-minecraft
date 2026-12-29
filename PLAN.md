@@ -97,7 +97,7 @@ Farol y Arco hacen menos daño de cerca. Combinaciones:
 | Segadora | Engancharse a raíces y balancearse | Tirar de palancas y objetos lejanos (círculo 4) |
 | Badajo | Tocar campanas que mueven puentes y puertas | Derribar muros y columnas (círculo 5) |
 | Farol | Revelar caminos invisibles mientras alumbra | Guiar almas que abren sellos (círculo 6) |
-| Arco | Encender braseros lejanos y quemar zarzas | Crear plataformas de ceniza temporales (círculo 7) |
+| Arco | Encender braseros lejanos y quemar zarzas | Crear plataformas de ceniza temporales (círculo 7, hecha en la 0.54.0) |
 
 Los círculos 8 y 9 mezclan las ocho funciones.
 
@@ -232,7 +232,7 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.47.0 y la 0.48.0),
 
 ## Fase 11: séptimo círculo
 
-Entregas: escenario y recorrido en tres partes (la tercera, las zonas 6 y 7), enemigos y peleas, jefes menores, escenas y conversaciones, y jefe.
+Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.54.0; la tercera, las zonas 6 y 7), enemigos y peleas, jefes menores, escenas y conversaciones, y jefe.
 
 ## Reglas cooperativas
 

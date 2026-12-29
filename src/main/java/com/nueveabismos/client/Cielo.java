@@ -62,6 +62,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.SENTINA, new Luz(0x8A7A74, 0x6A5C5A, 1.4F, 0x1C1214, 14, 88, 0x080405, 0x180C0E, 0x5A2420, 0, 4, 0, 0));
         LUCES.put(Ambiente.HUNDIDO, new Luz(0x68A69C, 0x3E6266, 1.45F, 0x12363A, 10, 82, 0x3E9088, 0x1A5054, 0x12363A, 0, 90, 0, 0));
         LUCES.put(Ambiente.HEREJIA, new Luz(0xB48276, 0x967A7C, 1.55F, 0x361A1C, 20, 108, 0x07040A, 0x26101A, 0xC2481E, 0, 2, 0, 0));
+        LUCES.put(Ambiente.SANGRE, new Luz(0xC08A78, 0x7C5A5C, 1.5F, 0x54201E, 24, 116, 0x140608, 0x4A1A1A, 0xE0642C, 0, 5, 0, 0));
+        LUCES.put(Ambiente.BOSQUE, new Luz(0x8C9A8C, 0x5E6660, 1.45F, 0x28302C, 14, 88, 0x0A0E0E, 0x26302C, 0x6A5A48, 0, 6, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -191,6 +193,8 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.HUNDIDO) superficie(m, ticks + parcial);
         if (actual == Ambiente.HEREJIA || actual == Ambiente.CENIZA) boveda(m, ticks + parcial);
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
+        if (actual == Ambiente.SANGRE) humareda(m, ticks + parcial);
+        if (actual == Ambiente.BOSQUE) ramaje(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);
@@ -337,6 +341,51 @@ final class Cielo extends DimensionSpecialEffects {
             }
         }
         for (int i = 0; i < 12; i++) mancha(b, m, direccion(-8, i * 30), 22, 0x0EC07820);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Columnas de humo de una batalla que no se acaba, con el resplandor debajo y, a ratos, una lluvia de flechas encendidas. */
+    private static void humareda(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(71);
+        for (int i = 0; i < 13; i++) {
+            float giro = i * 27.7F + azar.nextFloat() * 14, cima = 20 + azar.nextFloat() * 26, vence = 5 + azar.nextFloat() * 12;
+            for (int k = 0; k < 15; k++) {
+                float s = (k + t * 0.007F * (1 + i % 3 * 0.3F)) % 15 / 15, alto = -2 + cima * s, borra = Mth.sin(s * Mth.PI);
+                mancha(b, m, direccion(alto, giro + vence * s * s + (k * 7 % 5 - 2) * (0.5F + 1.6F * s)), 1.2F + 4.5F * s, (int) (13 * borra) << 24 | (s < 0.3F ? 0xD0582A : 0x8A4A44));
+            }
+            float late = 0.7F + 0.3F * Mth.sin(t * 0.07F + i * 1.9F);
+            mancha(b, m, direccion(-1, giro), 5, (int) (44 * late) << 24 | 0xF07830);
+        }
+        // una andanada que sube, dobla y cae
+        float vuelo = t % 260 / 110;
+        if (vuelo < 1) for (int i = 0; i < 26; i++) {
+            float s = Mth.clamp(vuelo * 1.25F - azar.nextFloat() * 0.25F, 0, 1);
+            if (s > 0 && s < 1) mancha(b, m, direccion(2 + Mth.sin(s * Mth.PI) * (16 + i % 5), 150 + (int) (t / 260) % 4 * 85 + 40 * s + i % 9 * 1.4F), 0.24F, 0xC0FFB050);
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Ramas sin hojas que se cruzan por encima, con un resplandor enfermo detrás. */
+    private static void ramaje(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(73);
+        for (int i = 0; i < 34; i++) {
+            float giro = i * 10.6F + azar.nextFloat() * 6, alto = -4, ancho = 0.9F + azar.nextFloat() * 1.1F, tuerce = (azar.nextFloat() - 0.5F) * 9;
+            for (int k = 0; k < 9; k++) {
+                float sube = alto + 7.5F, otro = giro + tuerce + (azar.nextFloat() - 0.5F) * 9 + 0.25F * Mth.sin(t * 0.02F + i + k);
+                float ga = ancho / Math.max(0.2F, Mth.cos(alto * Mth.DEG_TO_RAD)), gz = ancho * 0.84F / Math.max(0.2F, Mth.cos(sube * Mth.DEG_TO_RAD));
+                int c = 58 - k * 4 << 24 | 0x6C7A6A;
+                vertice(b, m, alto, giro - ga, c);
+                vertice(b, m, alto, giro + ga, c);
+                vertice(b, m, sube, otro + gz, c);
+                vertice(b, m, sube, otro - gz, c);
+                alto = sube;
+                giro = otro;
+                ancho *= 0.84F;
+            }
+        }
+        for (int i = 0; i < 12; i++) mancha(b, m, direccion(-6, i * 30), 22, 0x0E6A7A5C);
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 

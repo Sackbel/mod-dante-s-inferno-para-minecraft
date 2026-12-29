@@ -1,0 +1,17 @@
+# Nivel 17, primera parte: lo que corre por las calles, desde que avisa hasta que pasa.
+1: /nivel 17
+espera 60
+1: /zona 3
+espera 60
+1: /sala calles 0 -10 0
+2: /sala calles 4 1 -60
+espera 150
+foto e1
+espera 30
+foto e2
+espera 12
+foto e3
+espera 7
+foto e4
+espera 7
+foto e5

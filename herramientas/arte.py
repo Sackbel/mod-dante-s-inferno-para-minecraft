@@ -1457,3 +1457,91 @@ estampa('cruzado',{'t':'cenizo','n':'cenizo_pano','h':'hondon','f':'hierro_viejo
  rodillas+[girado(c([4.6,17.6,4],[11.4,24,10.6],'n'),'x',-22.5,(8,18,8)),c([6.8,12,.8],[9.2,18,3],'t'),c([3.2,12,2],[5.6,15,7],'n'),c([10.4,12,2],[12.8,15,7],'n')],
  erguido+yelmo_c(24)+[c([13.4,0,3.4],[14.8,32,4.8],'f'),c([13.8,17,4.8],[14.4,31,16],'r'),c([13.8,12,8],[14.4,17,12],'r'),c([11.4,15,3],[14,18,8],'t'),c([2.4,12,6],[4.8,22,10],'t')],
  erguido+[c([4.6,23.6,4.8],[11.4,31,11],'n'),c([5.6,24.4,4.4],[10.4,30,4.9],'t'),c([6.6,25,4.1],[9.4,28,4.5],'h'),c([2.6,15,1],[5,18,8],'n'),c([11,15,1],[13.4,18,8],'n'),girado(c([3.8,17,-.6],[12.2,18,5],'p'),'x',22.5,(8,17,3))]])
+
+# --- 0.54.0: primera parte del séptimo círculo --------------------------------------------------
+def hervida(fase):
+    """Sangre espesa con ampollas que crecen y revientan; casa por los cuatro lados."""
+    im=Image.new('RGBA',(16,16)); w=2*math.pi/16
+    for x in range(16):
+        for y in range(16):
+            k=9*math.sin(w*(x+2*y)+fase*w*2)+7*math.sin(w*(2*x-y)-fase*w)+5*math.sin(w*3*y+fase*w*3); px(im,x,y,(124+k*1.7,16+k*.7,14+k*.5))
+    for i,(cx,cy) in enumerate(((3,4),(11,2),(7,10),(14,12),(2,13))):
+        r=((fase+i*3)%16)/5
+        for x in range(16):
+            for y in range(16):
+                d=math.hypot(min(abs(x-cx),16-abs(x-cx)),min(abs(y-cy),16-abs(y-cy)))
+                if r>.6 and abs(d-r)<.55: px(im,x,y,(188,54,32))
+                elif d<r-.5: px(im,x,y,(150,28,20))
+    return im
+tira=Image.new('RGBA',(16,256))
+for i in range(16): tira.paste(hervida(i),(0,i*16))
+tira.save(A+'textures/block/hirviente.png'); dump({'animation':{'frametime':4,'interpolate':True}},A+'textures/block/hirviente.png.mcmeta'); lamina('hirviente')
+def costra(grieta):
+    def f(im):
+        noise(im,0,0,16,16,(96,88,86),12)
+        for _ in range(26): px(im,random.randint(0,15),random.randint(0,15),(146,138,134))
+        for x0,y0,dx in((2,0,1),(12,0,-1),(0,9,1)):
+            x,y=x0,y0
+            for _ in range(20):
+                px(im,x%16,y%16,grieta)
+                if random.random()<.6: y+=1
+                else: x+=dx
+    return f
+textura('costra',costra((52,42,42))); textura('costraviva',costra((255,132,40)))
+for k in('costra','costraviva'): bloque(k,{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/{k}'}})
+def paves(campo,senal,cual):
+    """Un escudo por cara, con su canto de hierro, su blasón y sus golpes, sobre tablas oscuras."""
+    def f(im):
+        noise(im,0,0,16,16,(44,33,27),6)
+        for x in range(16):
+            for y in range(16):
+                m=7 if y<8 else 7-(y-8)*.8
+                d=abs(x-7.5)
+                if y<1 or d>m: continue
+                if d>m-1.2 or y<2 or y>14: px(im,x,y,(112+random.randint(-14,14),108,104)); continue
+                marca={0:d<1.2 or abs(y-6)<1.2,1:(x+y)%8<3,2:abs(d+y*.6-6)<1.5,3:x<8}[cual]
+                k=random.randint(-9,9); px(im,x,y,tuple(v+k for v in (senal if marca else campo)))
+        for _ in range(3):
+            x,y=random.randint(4,11),random.randint(3,9)
+            for i in range(3): px(im,x+i,y+i,(34,26,24))
+    return f
+for i,(a,b_) in enumerate((((122,34,30),(186,170,136)),((58,66,84),(160,140,92)),((150,136,104),(110,30,28)),((66,60,52),(134,48,34)))):
+    textura(f'paves_{i}',paves(a,b_,i)); bloque(f'paves_{i}',{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/paves_{i}'}},False)
+bloque('paves',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/paves_0'}}); dump({'variants':{'':[{'model':f'nueveabismos:block/paves_{i}'} for i in range(4)]}},A+'blockstates/paves.json')
+def corteza(cara_):
+    def f(im):
+        for x in range(16):
+            v=random.randint(-10,10)
+            for y in range(16): k=v+7*math.sin((x+1.6*math.sin(y*math.pi/8))*math.pi/2)+random.randint(-5,5); px(im,x,y,(88+k,70+k,60+k))
+        if cara_:
+            for x,y in((4,5),(5,5),(5,6),(10,5),(11,5),(10,6),(7,11),(8,11),(7,12),(8,12),(6,11),(9,11)): px(im,x,y,(24,15,14))
+            for x,y0,y1 in((4,6,12),(11,6,14)):
+                for y in range(y0,y1): px(im,x,y,(124,22,20))
+            for x in range(4,12): px(im,x,3,(118,98,84))
+    return f
+for i in range(3): textura(f'corteza_{i}',corteza(i==2)); bloque(f'corteza_{i}',{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/corteza_{i}'}},False)
+bloque('corteza',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/corteza_0'}}); dump({'variants':{'':[{'model':f'nueveabismos:block/corteza_{i}','weight':w} for i,w in((0,6),(1,6),(2,1))]}},A+'blockstates/corteza.json')
+def rama(im):
+    for x0,y0,dx,dy in((0,2,1,.5),(15,4,-1,.6),(0,12,1,-.4),(15,14,-1,-.3),(4,0,.35,1),(12,0,-.4,1),(8,15,.2,-1)):
+        x,y=x0,y0
+        for _ in range(16):
+            i,j=int(x)%16,int(y)%16; px(im,i,j,(92+random.randint(-10,10),72,60)); px(im,(i+(1 if abs(dy)>abs(dx) else 0))%16,(j+(0 if abs(dy)>abs(dx) else 1))%16,(54,40,36))
+            x+=dx; y+=dy
+    for _ in range(9): px(im,random.randint(0,15),random.randint(0,15),(140,26,24))
+textura('rama',rama); bloque('rama',{'render_type':'minecraft:cutout','parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/rama'}})
+textura('corteza_lisa',lambda im:noise(im,0,0,16,16,(98,79,68),9)); textura('savia',lambda im:noise(im,0,0,16,16,(130,20,20),10))
+def pavesa(x,y,z,g=0): return [girado(e,'z',g,(x,y,z)) for e in(c([x-5,y+7,z-.7],[x+5,y+20,z+.7],'e'),c([x-3.6,y+3,z-.6],[x+3.6,y+7,z+.6],'e'),c([x-1.6,y,z-.5],[x+1.6,y+3,z+.5],'e'),c([x-.7,y+4,z-1.2],[x+.7,y+19,z-.6],'f'),c([x-4,y+13,z-1.2],[x+4,y+14.4,z-.6],'f'),c([x-1.5,y+12.2,z-1.9],[x+1.5,y+15.2,z-1.1],'f'))]
+def lanza(x,z,h,g,eje='z'): return [girado(c([x-.5,0,z-.5],[x+.5,h,z+.5],'m'),eje,g,(x,0,z)),girado(c([x-1,h,z-.4],[x+1,h+3.4,z+.4],'f'),eje,g,(x,0,z))]
+estampa('panoplia',{'m':'roble_negro','e':'paves_0','f':'hierro_viejo','h':'hondon','b':'hueso','r':'jiron'},[
+ pavesa(8,0,8)+[c([3,0,9],[13,2,12],'m')],
+ lanza(8,8,27,0)+lanza(5,9,25,22.5)+lanza(11,7,24,-22.5)+lanza(8,5,25,22.5,'x')+[c([6,12,6],[10,14,10],'r'),c([9,16,7.6],[15,24,8.2],'r')],
+ [c([7.3,0,7.3],[8.7,18,8.7],'m'),c([5,17,5],[11,23.4,11],'f'),c([5.4,20,4.6],[10.6,21,5.1],'h'),c([7.5,18,4.6],[8.5,22.6,5.1],'h'),c([5.4,15.6,5.4],[10.6,17,10.6],'b'),c([3,11,7.4],[13,12.2,8.6],'m'),c([4,3,7.6],[6.6,11,8.2],'r')],
+ [girado(c([1,1,3],[11,2.4,14],'e'),'z',22.5,(6,0,8)),girado(c([9,0,2],[10.4,1.2,15],'f'),'y',22.5),girado(c([2,1.6,8],[15,2.8,9.2],'m'),'y',-22.5),c([10,0,10],[14,4,14],'f'),c([10.4,1.8,9.7],[13.6,2.6,10.1],'h')]])
+raices_a=[girado(c([x,0,z],[x+2.4,3,z+4],'t'),'y',a) for x,z,a in((2,2,45),(11,3,-45),(3,10,-22.5),(10,10,22.5))]
+rostro_a=lambda y,z:[c([5.6,y+3.4,z],[7.2,y+4.8,z+.3],'h'),c([8.8,y+3.4,z],[10.4,y+4.8,z+.3],'h'),c([6.9,y+.6,z],[9.1,y+2.4,z+.3],'h'),c([6,y-3,z],[6.6,y+3.4,z+.2],'s')]
+dedos=lambda x,y,z:[girado(c([x+d,y,z],[x+d+.7,y+5,z+.7],'t'),'z',a,(x+d,y,z)) for d,a in((-1.2,22.5),(0,0),(1.2,-22.5))]
+estampa('arbolado',{'t':'corteza_lisa','h':'hondon','s':'savia'},[
+ raices_a+[c([5,0,5],[11,14,11],'t'),c([4.4,13,5],[11.6,17,11],'t'),c([5,17,5],[11,24,11],'t')]+rostro_a(18,4.8)+[girado(c([10.6,14,7],[13,26,9.4],'t'),'z',-22.5,(11,14,8)),girado(c([3,14,7],[5.4,26,9.4],'t'),'z',22.5,(5,14,8))]+dedos(16,25,8)+dedos(0,25,8),
+ raices_a+[c([4.6,0,5],[11.4,8,12],'t'),girado(c([4.4,7,4],[11.6,15,10],'t'),'x',22.5,(8,8,8)),c([5,11,1.6],[11,17,7.4],'t'),c([3,6,1],[5.4,15,3.6],'t'),c([10.6,6,1],[13,15,3.6],'t'),c([6,12,1.2],[6.6,16,1.6],'s')]+dedos(8,17,5),
+ raices_a+[c([5,0,5],[11,15,11],'t'),c([4.4,14,5],[11.6,17,11],'t'),c([5.2,17,5.4],[10.8,23,11],'t')]+rostro_a(17.6,11.1)+[c([2.4,6,6],[4.8,17,9],'t'),c([11.2,6,6],[13.6,17,9],'t')]+dedos(6,23,8)+dedos(10,23,8),
+ raices_a+[c([4.6,0,4.6],[11.4,9,11.4],'t'),c([5.6,9,5.6],[8,13,8],'t'),c([8.6,9,8],[10.6,11,10.6],'t'),c([5.4,9,7.8],[10.6,9.4,10.8],'s'),girado(c([10,0,2],[13,3,15],'t'),'y',22.5)]+rostro_a(3.4,4.4)])

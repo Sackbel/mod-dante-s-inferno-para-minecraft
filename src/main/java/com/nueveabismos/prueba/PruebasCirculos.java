@@ -10,6 +10,9 @@ import com.nueveabismos.circulo.Avenida;
 import com.nueveabismos.circulo.Prensas;
 import com.nueveabismos.circulo.Tren;
 import com.nueveabismos.circulo.Embarque;
+import com.nueveabismos.circulo.Embestida;
+import com.nueveabismos.circulo.Ceniza;
+import com.nueveabismos.circulo.Ramas;
 import com.nueveabismos.circulo.Candela;
 import com.nueveabismos.circulo.Celosias;
 import com.nueveabismos.circulo.Filas;
@@ -4201,4 +4204,163 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo111") public static void posterior111(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo112") public static void previo112(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo112") public static void posterior112(ServerLevel n) { limpiar(n); }
+
+    // --- El séptimo círculo ----------------------------------------------------------------------------
+
+    private static boolean cuajada(Circulo c, Vec3 p) { return cuajo(c, p, Registros.COSTRA.get()) || cuajo(c, p, Registros.COSTRAVIVA.get()); }
+    private static boolean cuajo(Circulo c, Vec3 p, net.minecraft.world.level.block.Block b) { return c.mundo().getBlockState(BlockPos.containing(p).below(2)).is(b); }
+    /** La casilla que hierve bajo ese punto de la sala, como la da una flecha. */
+    private static BlockPos hierve(Circulo c, Vec3 p) { return BlockPos.containing(p).below(2).subtract(c.origen()); }
+
+    @GameTest(template = "vacio", batch = "circulo113", timeoutTicks = 600)
+    public static void laFlechaCuajaLoQueHierveYElSepultureroLoAsienta(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 7, "septimo", Progreso.leer(datos(Circulos.BASE + 7, 1)), List.of(el, otro));
+            Partida.usar(c);
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (int i = 0; i < 3; i++) c.tick();
+            // una flecha de verdad, tirada desde la orilla hacia abajo
+            en(otro, c.en("vado", 0, 0, -14));
+            var f = Registros.PROYECTIL.get().create(c.mundo());
+            f.lanzar(otro, Movimiento.ARCO1, com.nueveabismos.entidad.Proyectil.Clase.FLECHA, new Vec3(0, -0.45, 1));
+            for (int i = 0; i < 20 && !f.isRemoved(); i++) f.tick();
+            boolean hay = false;
+            for (int z = -12; z <= 4; z++) hay |= cuajada(c, c.en("vado", 0, 0, z));
+            prueba.assertTrue(f.isRemoved() && hay, "donde cae la flecha se cuaja");
+            c.reiniciarZona();
+            for (int z = -12; z <= 4; z++) prueba.assertFalse(cuajada(c, c.en("vado", 0, 0, z)), "al reiniciar no queda nada");
+
+            Ceniza a = new Ceniza();
+            a.empezar(c, List.of("vado", "0", "15"));
+            Vec3 uno = c.en("vado", 0, 0, -9), dos = c.en("vado", 0, 0, -4), tres = c.en("vado", 0, 0, 1), cuatro = c.en("vado", 0, 0, 6);
+            en(el, c.en("vado", 0, 0, -15));
+            en(otro, c.en("vado", 0, 0, -15));
+            a.flecha(c, hierve(c, uno));
+            prueba.assertTrue(cuajada(c, uno) && !c.fuera(otro), "se puede pisar");
+            for (int i = 0; i < Ceniza.VIDA - 1; i++) a.tick(c, todos);
+            prueba.assertTrue(cuajo(c, uno, Registros.COSTRAVIVA.get()), "avisa antes de ceder");
+            a.tick(c, todos);
+            prueba.assertTrue(!cuajada(c, uno) && a.cuantas() == 0, "y cede");
+            en(otro, uno.add(0, -2, 0));
+            prueba.assertTrue(c.fuera(otro), "quien cae vuelve a su punto");
+            // la asienta el sepulturero, y solo una vez
+            a.flecha(c, hierve(c, uno));
+            en(el, uno);
+            en(otro, c.en("vado", 0, 0, -15));
+            a.tick(c, todos);
+            var asienta = c.faena(Hermano.SEPULTURERO);
+            prueba.assertTrue(asienta != null && c.faena(Hermano.CAMPANERO) == null && asienta.alcanza(el), "se le señala a él");
+            asienta.alPulsar().accept(el);
+            asienta.alPulsar().accept(el);
+            a.tick(c, todos);
+            prueba.assertTrue(a.firme(0) && c.faena(Hermano.SEPULTURERO) == null, "asentada");
+            for (int i = 0; i < Ceniza.VIDA + Ceniza.ASENTADA - 3; i++) a.tick(c, todos);
+            prueba.assertTrue(cuajada(c, uno), "dura más");
+            a.tick(c, todos);
+            prueba.assertFalse(cuajada(c, uno), "pero no para siempre");
+            // con la cuarta cede la más vieja en la que no haya nadie
+            for (Vec3 p : List.of(uno, dos, tres)) a.flecha(c, hierve(c, p));
+            a.flecha(c, BlockPos.containing(c.en("vado", 0, 0, 15)).below(2).subtract(c.origen()));
+            prueba.assertValueEqual(a.cuantas(), Ceniza.TOPE, "en tierra firme no cuaja nada");
+            en(el, uno);
+            a.flecha(c, hierve(c, cuatro));
+            prueba.assertTrue(cuajada(c, uno) && !cuajada(c, dos) && cuajada(c, tres) && cuajada(c, cuatro), "no se le quita el suelo a nadie");
+            a.acabar(c);
+            for (Vec3 p : List.of(uno, dos, tres, cuatro)) prueba.assertFalse(cuajada(c, p), "no queda ninguna");
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null, "ni la tarea");
+
+            // con borbotones revienta una, salvo que la asienten
+            Ceniza b = new Ceniza();
+            b.empezar(c, List.of("vado", "0", "15", "borbotones"));
+            en(el, c.en("vado", 0, 0, -15));
+            for (int i = 0; i < Ceniza.CADA - 10; i++) b.tick(c, todos);
+            b.flecha(c, hierve(c, uno));
+            for (int i = 0; i < 12; i++) b.tick(c, todos);
+            prueba.assertTrue(b.hierve(0) && cuajo(c, uno, Registros.COSTRAVIVA.get()), "avisa");
+            for (int i = 0; i < Ceniza.HIERVE; i++) b.tick(c, todos);
+            prueba.assertFalse(cuajada(c, uno), "y revienta");
+            b.acabar(c);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo114", timeoutTicks = 600)
+    public static void loQueCorrePorLasCallesAvisaYSeEsquivaEnUnHueco(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 7, "septimo", Progreso.leer(datos(Circulos.BASE + 7, 3)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            Embestida e = new Embestida();
+            e.empezar(c, List.of("calles", "0", "28"));
+            // uno en medio de la calle del centro, el otro en un hueco de esa misma
+            en(el, c.en("calles", 0, 0, 1));
+            en(otro, c.en("calles", 4, 0, 0));
+            enPie(el, otro);
+            float sano = el.getHealth(), entero = otro.getHealth();
+            for (int i = 0; i < Embestida.CADA; i++) e.tick(c, todos);
+            prueba.assertTrue(e.calle() == 1 && e.avisa(), "viene por la suya: " + e.calle());
+            for (int i = 0; i < Embestida.AVISO - 1; i++) e.tick(c, todos);
+            prueba.assertTrue(el.getHealth() == sano, "primero avisa");
+            for (int i = 0; i < 70; i++) e.tick(c, todos);
+            prueba.assertTrue(el.getHealth() < sano && !Caidos.caido(el), "arrolla a quien no se aparta");
+            prueba.assertTrue(otro.getHealth() == entero, "en el hueco no llega");
+            prueba.assertTrue(e.calle() < 0, "y se va");
+            // fuera de las calles no viene por nadie
+            en(el, c.en("calles", 9, 0, 8));
+            en(otro, c.en("calles", -9, 0, 8));
+            for (int i = 0; i < Embestida.CADA * 2; i++) {
+                e.tick(c, todos);
+                prueba.assertTrue(e.calle() < 0, "en las travesías están a salvo");
+            }
+            en(el, c.en("calles", 1, 0, 28));
+            en(otro, c.en("calles", -1, 0, 28));
+            prueba.assertTrue(e.tick(c, todos), "se acaba al llegar los dos");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo115", timeoutTicks = 600)
+    public static void lasRamasSeApartanSiNadieLasTocaYRecuerdanSiLasCortan(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            List<ServerPlayer> todos = List.of(el, otro);
+            List<String> tres = List.of("rama_uno", "rama_dos", "rama_tres");
+            for (int vez = 0; vez < 2; vez++) {
+                Progreso p = Progreso.leer(datos(Circulos.BASE + 7, 6));
+                Circulo c = circulo(prueba, Circulos.BASE + 7, "septimo", p, todos);
+                Ramas r = new Ramas();
+                r.empezar(c, tres);
+                for (int k = 0; k < 3; k++) {
+                    Vec3 m = r.meta(c, Hermano.SEPULTURERO);
+                    en(el, m.add(1, 0, 0));
+                    en(otro, m.add(-1, 0, 0));
+                    // moviéndose no hacen nada
+                    for (int i = 0; i < Ramas.PACIENCIA * 2; i++) {
+                        en(el, m.add(i % 2, 0, 0));
+                        r.tick(c, todos);
+                    }
+                    prueba.assertFalse(c.abierta(tres.get(k)), "con prisa no se abren");
+                    if (vez == 1 && k == 1) {
+                        // a golpes: el gesto tiene que empezar de nuevo cada vez
+                        empuna(otro, Arma.BADAJO);
+                        for (int i = 0; i < Ramas.GOLPES && r.cual() == k; i++) {
+                            en(otro, m.add(-1, 0, 0));
+                            pide(otro, com.nueveabismos.combate.Paquetes.Tipo.LIGERO);
+                            r.tick(c, todos);
+                            Combate.detener(otro);
+                            r.tick(c, todos);
+                        }
+                        prueba.assertValueEqual(p.decision(Ramas.DECISION), "cortadas", "queda apuntado");
+                    } else for (int i = 0; i < Ramas.PACIENCIA + 3 && r.cual() == k; i++) r.tick(c, todos);
+                    prueba.assertTrue(r.cual() == k + 1 && c.abierta(tres.get(k)), "se abre la " + k);
+                }
+                prueba.assertTrue(r.tick(c, todos), "y se acaba");
+                prueba.assertValueEqual(p.decision(Ramas.DECISION), vez == 0 ? "respetadas" : "cortadas", "lo que se recuerda");
+            }
+        });
+    }
+
+    @BeforeBatch(batch = "circulo113") public static void previo113(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo113") public static void posterior113(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo114") public static void previo114(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo114") public static void posterior114(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo115") public static void previo115(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo115") public static void posterior115(ServerLevel n) { limpiar(n); }
 }

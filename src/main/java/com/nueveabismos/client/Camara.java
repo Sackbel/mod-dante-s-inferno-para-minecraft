@@ -41,6 +41,12 @@ public final class Camara {
         seguida = null;
     }
 
+    /** Para las fotos: a donde diga el guion, vaya suelta o no. */
+    static void mirar(float hacia, float baja) {
+        giro = hacia;
+        inclinacion = baja;
+    }
+
     static float giro(LocalPlayer j) { return libre ? giro : j.getYRot(); }
 
     static float inclinacion(LocalPlayer j) { return libre ? inclinacion : j.getXRot(); }

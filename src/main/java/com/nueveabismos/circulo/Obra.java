@@ -326,6 +326,7 @@ public final class Obra {
                 case "oro" -> tipo = Puerta.Tipo.ORO;
                 case "muro" -> tipo = Puerta.Tipo.MURO;
                 case "sello" -> tipo = Puerta.Tipo.SELLO;
+                case "rama" -> tipo = Puerta.Tipo.RAMA;
                 case "madera" -> tipo = Puerta.Tipo.MADERA;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
@@ -372,6 +373,14 @@ public final class Obra {
         celdas.sort((a, b) -> BlockPos.getY(b) - BlockPos.getY(a));
         p.celdas.addAll(celdas);
         lienzo.profundas.addAll(celdas);
+        if (puertas.put(nombre, p) != null) throw new IllegalStateException("ya hay otra puerta «" + nombre + "»");
+        poner(p, false);
+    }
+
+    /** Para los adornos: un paso de costra firme sobre lo que hierve, que aparece con «abrir». */
+    void cuajar(String nombre, it.unimi.dsi.fastutil.longs.LongArrayList celdas) {
+        Puerta p = new Puerta(nombre, Puerta.Tipo.CUAJO, false);
+        p.celdas.addAll(celdas);
         if (puertas.put(nombre, p) != null) throw new IllegalStateException("ya hay otra puerta «" + nombre + "»");
         poner(p, false);
     }

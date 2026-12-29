@@ -212,7 +212,14 @@ final class Controles {
     private static Vec3 puntoMirado(LocalPlayer j) {
         var camara = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 dir = new Vec3(camara.getLookVector()), desde = camara.getPosition().add(dir.scale(camara.getPosition().distanceTo(j.getEyePosition())));
-        return j.level().clip(new ClipContext(desde, desde.add(dir.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j)).getLocation();
+        Vec3 choca = j.level().clip(new ClipContext(desde, desde.add(dir.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j)).getLocation();
+        // lo que hierve se atraviesa, pero es a donde se quiere tirar
+        var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (double d = 0; d < desde.distanceTo(choca); d += 0.25) {
+            Vec3 v = desde.add(dir.scale(d));
+            if (j.level().getBlockState(p.set(v.x, v.y, v.z)).is(com.nueveabismos.Registros.HIRVIENTE.get())) return v;
+        }
+        return choca;
     }
 
     /** Con la Segadora, una raíz a la vista tiene prioridad salvo que haya un enemigo fijado. */

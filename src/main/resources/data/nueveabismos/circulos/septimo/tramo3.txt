@@ -1,0 +1,51 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. El bosque: la linde, el túnel de ramas, la espesura, los dos pasos del barranco (Daniel por las raíces, David por el arroyo) y el umbral.
+sala linde
+  en 0 8 424
+  forma irregular 20 15
+  tema bosque
+  muro 0
+  adorno arboleda
+  adorno espesor
+
+sala espesura
+  en 0 8 504
+  forma irregular 28 26
+  tema bosque
+  muro 0
+  altar 14 -8
+  adorno tocon
+  adorno arboleda
+  adorno espesor
+
+sala arroyo
+  en 46 8 545
+  forma rectangular 10 15
+  tema bosque
+  muro 0
+  adorno hervor
+  adorno espesor
+
+sala umbral
+  en 0 8 576
+  forma irregular 20 16
+  tema bosque
+  muro 0
+  adorno arboleda
+  adorno espesor
+  adorno barranco
+
+union linde espesura pasillo
+  tema ramaje
+  ancho 5
+  alto 5
+  puerta rama_uno rama principio
+  puerta rama_dos rama medio
+  puerta rama_tres rama
+union espesura arroyo sendero
+  por 46 504
+  ancho 5
+union espesura umbral raices
+union arroyo umbral sendero
+  por 46 576
+  ancho 5

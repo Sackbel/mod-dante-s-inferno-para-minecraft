@@ -142,6 +142,13 @@ public class Proyectil extends Entity {
             }
         }
         if (clase().quema() && encender(desde, hasta)) choca = true;
+        if (clase().quema()) {
+            Vec3 cae = enLoQueHierve(desde, hasta);
+            if (cae != null) {
+                hasta = cae;
+                choca = true;
+            }
+        }
         setPos(hasta);
         if (!choca) return;
         if (clase() == Clase.EXPLOSIVA) Disparos.explotar(dueno, golpe, hasta, null);
@@ -162,6 +169,19 @@ public class Proyectil extends Entity {
             }
         }
         return false;
+    }
+
+    /** Mejora del Arco: donde se hunde una flecha, lo que hierve se cuaja. Devuelve ese punto, o null. */
+    private Vec3 enLoQueHierve(Vec3 desde, Vec3 hasta) {
+        int n = Math.max(1, (int) Math.ceil(desde.distanceTo(hasta) * 5));
+        for (int i = 1; i <= n; i++) {
+            Vec3 p = desde.lerp(hasta, i / (double) n);
+            BlockPos b = BlockPos.containing(p);
+            if (!level().getBlockState(b).is(com.nueveabismos.Registros.HIRVIENTE.get())) continue;
+            Partida.flechazo(dueno, b);
+            return p;
+        }
+        return null;
     }
 
     private java.util.List<LivingEntity> alcanzados(Vec3 desde, Vec3 hasta) {

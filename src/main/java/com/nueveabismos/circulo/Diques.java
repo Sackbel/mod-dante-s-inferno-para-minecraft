@@ -45,7 +45,7 @@ final class Diques {
     }
 
     /** Una línea gruesa de un punto a otro: brazos, raíces, costillas y cadenas. */
-    private static void trazo(Obra o, double x0, double y0, double z0, double x1, double y1, double z1, double grueso, BlockState... s) {
+    static void trazo(Obra o, double x0, double y0, double z0, double x1, double y1, double z1, double grueso, BlockState... s) {
         double l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
         int n = (int) Math.ceil(l * 2), r = (int) Math.ceil(grueso);
         for (int i = 0; i <= n; i++) {

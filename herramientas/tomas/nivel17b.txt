@@ -1,0 +1,27 @@
+# Nivel 17, primera parte: las calles, el laberinto y el coso.
+1: /nivel 17
+espera 100
+1: /zona 3
+espera 100
+1: /sala calles 0 -28 0
+2: /sala calles 18 -20 0
+espera 130
+foto b1
+espera 50
+foto b2
+1: /zona 4
+espera 90
+1: /sala laberinto -8 -4 60
+2: /sala laberinto 9 14 -150
+espera 50
+foto b3
+1: /sala laberinto 0 -23 0
+2: /sala laberinto -8 9 -20
+espera 40
+foto b4
+1: /zona 5
+espera 90
+1: /sala coso 0 -20 0
+2: /sala coso 9 4 60
+espera 50
+foto b5

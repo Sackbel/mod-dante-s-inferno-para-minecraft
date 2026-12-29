@@ -23,7 +23,9 @@ public enum Ambiente {
     /** Entre sepulcros que arden, bajo una bóveda que no se acaba; y donde todo es cera. */
     HEREJIA, CERERIA,
     /** Donde se amontonan los nichos, y ante el altar, donde llueve ceniza. */
-    CRIPTA, CENIZA;
+    CRIPTA, CENIZA,
+    /** Junto a la sangre que hierve, con una batalla a lo lejos; y en un bosque que se cierra por arriba. */
+    SANGRE, BOSQUE;
 
     private static final Ambiente[] TODOS = values();
 
