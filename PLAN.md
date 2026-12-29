@@ -226,6 +226,10 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.34.0 y la 0.35.0),
 
 Entregas: escenario y recorrido en dos partes (hechas en la 0.40.0 y la 0.41.0), enemigos y peleas (hecha en la 0.42.0), sigilo y huida (hecha en la 0.43.0), jefes menores (hecho en la 0.44.0), escenas y conversaciones (hechas en la 0.45.0), y jefe (hecho en la 0.46.0).
 
+## Fase 10: sexto círculo
+
+Entregas: escenario y recorrido en dos partes, enemigos y peleas, jefes menores, escenas y conversaciones, la escena grande de la zona 5, y jefe.
+
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.

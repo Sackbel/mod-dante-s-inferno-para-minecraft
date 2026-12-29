@@ -46,7 +46,15 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.44.0) | Círculo 5: jefes menores | Opus |
 | Sí (0.45.0) | Círculo 5: escenas y conversaciones | Opus |
 | Sí (0.46.0) | Círculo 5: jefe | Opus |
-| | Añadir aquí las piezas del círculo 6, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 6: repartirlo en piezas | Sonnet |
+| | Círculo 6: escenario y recorrido, primera parte (zonas 1 a 4, con la mejora de arma) | Opus |
+| | Círculo 6: escenario y recorrido, segunda parte (zonas 5 a 8) | Opus |
+| | Círculo 6: enemigos y peleas | Opus |
+| | Círculo 6: jefes menores | Opus |
+| | Círculo 6: escenas y conversaciones | Opus |
+| | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
+| | Círculo 6: jefe | Opus |
+| | Añadir aquí las piezas del círculo 7, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
@@ -86,6 +94,8 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Un enemigo que baje más de nueve bloques bajo su sala se da por caído y la pelea se acaba: no hundir más a los jefes. En las pruebas, `Combate.proteger(j, 0)` también tras devolver a alguien, o cuenta como si esquivara.
 - Guiones: `peleas35.txt`, `peleas35b.txt`, `escenas35a.txt`, `escenas35b.txt` y `cierre35.txt`. `/bajar` solo llega a 30 bloques: acercarse antes.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
+- Círculo 6: diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Será `circulos/sexto/` y `circulo/Sexto.java` (nivel 16). Al crearlo: su línea en `circulo/Circulos.java` (el 5 ya lleva al 16).
+- Del 6 es nuevo en Java: la mejora de arma (primera parte), peleas que cambian según un valor guardado (el `vinculo` de `Progreso`; `Condicion` ya lo conoce) y la escena de la zona 5, que se juega en dos pantallas distintas y lleva pieza propia.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
