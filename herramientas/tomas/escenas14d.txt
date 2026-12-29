@@ -1,0 +1,50 @@
+# Nivel 14: escenas del recorrido, cuarta parte.
+1: /nivel 14
+espera 160
+1: /solas
+1: /escena cuarto.silbido
+espera 60
+1: /decide tercero.ines ines
+1: /salta 0
+espera 10
+toma 40
+foto s0
+espera 16
+1: /salta 1
+espera 10
+toma 24
+foto s1
+espera 16
+1: /salta 3
+espera 10
+toma 40
+foto s3
+espera 16
+1: /salta 11
+espera 10
+toma 40
+foto s11
+espera 16
+1: /escena cuarto.muneca
+espera 60
+1: /decide tercero.ines ines
+1: /salta 0
+espera 10
+toma 30
+foto m0
+espera 16
+1: /salta 1
+espera 10
+toma 30
+foto m1
+espera 16
+1: /salta 5
+espera 10
+toma 14
+foto m5
+espera 16
+1: /salta 13
+espera 10
+toma 24
+foto m13
+espera 16

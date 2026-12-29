@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.37.0
+
+- **Dos combates especiales en el cuarto círculo,** muy distintos entre sí, con aspecto, animaciones y ataques propios.
+- **Ninguno se gana a solas:** cada hermano tiene su papel, los papeles se cruzan a mitad de la pelea y a veces hay que contarse lo que ve cada uno.
+- **Dos fases cada uno,** en las que cambian las reglas y no solo el daño, y una escena de botones para acabar.
+- Todavía sin escenas ni jefe final en este círculo: llegan en las próximas versiones.
+
 ## 0.36.0
 
 - **Dieciséis peleas en el cuarto círculo,** repartidas por todo el recorrido y cada vez más exigentes.

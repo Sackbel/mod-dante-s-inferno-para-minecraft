@@ -1,0 +1,48 @@
+# Nivel 14: escenas del recorrido, segunda parte.
+1: /nivel 14
+espera 160
+1: /solas
+1: /escena cuarto.puja
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto p0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto p1
+espera 16
+1: /salta 2
+espera 10
+toma 30
+foto p2
+espera 16
+1: /salta 5
+espera 10
+toma 40
+foto p5
+espera 16
+1: /salta 13
+espera 10
+toma 16
+foto p13
+espera 16
+1: /escena cuarto.yunque
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto y0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto y1
+espera 16
+1: /salta 5
+espera 10
+toma 14
+foto y5
+espera 16

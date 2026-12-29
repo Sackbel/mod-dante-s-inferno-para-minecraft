@@ -1,0 +1,36 @@
+# Nivel 14: escenas del recorrido, quinta parte.
+1: /nivel 14
+espera 160
+1: /solas
+1: /escena cuarto.precio
+espera 60
+1: /salta 1
+espera 10
+toma 40
+foto p1
+espera 16
+1: /salta 2
+espera 10
+toma 60
+foto p2
+espera 16
+1: /salta 3
+espera 10
+toma 50
+foto p3
+espera 16
+1: /salta 4
+espera 10
+toma 60
+foto p4
+espera 16
+1: /salta 5
+espera 10
+toma 60
+foto p5
+espera 16
+1: /salta 6
+espera 10
+toma 16
+foto p6
+espera 16
