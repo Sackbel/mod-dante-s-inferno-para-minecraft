@@ -5,7 +5,7 @@ description: Cómo construir una pieza del mod (escenario, enemigo, jefe, escena
 
 # Construir una pieza
 
-1. **Leer lo justo:** la sección del plan, `guion/base.md`, `guion/tablas.md` y el archivo de esa parte. Mirar una pieza parecida ya hecha y seguir su forma.
+1. **Leer lo justo:** la sección del plan, `guion/base.md`, `guion/tablas.md` y el archivo de esa parte. Abrir `RECETAS.md`, partir de lo que indique y, si algo nuevo va a repetirse, dejarlo general y apuntarlo allí.
 2. **Plan breve, sin destripes:** qué va a notar quien juegue, qué se reutiliza, qué es nuevo y qué riesgo tiene. Pedir confirmación si no hay permiso previo.
 3. **Primero que se juegue, luego que luzca:** la versión más simple que funcione con dos jugadores; después animación, efectos, sonido y luz.
 4. **Pruebas junto con el código,** en la clase `Pruebas*` que toque. Con `probar.py`, solo esas.
