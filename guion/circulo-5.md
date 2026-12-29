@@ -23,6 +23,17 @@ con un tambor) y Anclas (pesados con cadenas). **Jefes menores:** los Viejos del
 | 7. La Marea de Manos | Jefe menor. Altar | 3 |
 | 8. La quilla | Jefe | 1 |
 
+## Sigilo y huida (zona 3)
+
+Idea del usuario (ver `ESTADO.md`), colocada en el pueblo hundido. Pieza propia, después de los enemigos.
+
+1. **Sigilo.** Cruzan las calles mientras los Ahogados siguen peleándose entre sí y no miran. Van a por algo que está en una casa que ya conocen.
+2. **Huida.** Al cogerlo, el pueblo entero deja de pelearse y va a por ellos. Se escapa abriéndose paso: multitud de Ahogados ligeros, más que en una pelea
+   normal solo si la fluidez medida lo permite; si no, reposición sin pausa y figuras que solo se ven.
+3. **Final.** La campana de la iglesia hundida: David la toca y la oleada entera se hunde.
+
+El escenario necesita: calles con sitios donde esconderse y una ruta de escape larga, sin callejones sin salida, hasta el campanario.
+
 ## Escenas
 
 ### La orilla
