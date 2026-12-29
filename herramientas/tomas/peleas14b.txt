@@ -1,0 +1,29 @@
+# Nivel 14: la señal que pone el enemigo de élite sobre un hermano, y la regla de pelea nueva en la sala redonda.
+1: /nivel 14
+espera 150
+1: /sala aduana 4 -9 0
+2: /sala aduana -4 -9 0
+espera 10
+mira 0 12
+1: /gesto tasador nada
+espera 90
+foto d1
+espera 45
+foto d2
+1: /gesto acunado nada
+1: /pelea subasta
+espera 136
+1: /sala subasta 4 -15 0
+2: /sala subasta -4 15 180
+1: mira 0 20
+2: mira 180 20
+espera 6
+foto d3
+1: mira 60 20
+2: mira 240 20
+espera 4
+foto d4
+1: mira -60 20
+2: mira 120 20
+espera 4
+foto d5

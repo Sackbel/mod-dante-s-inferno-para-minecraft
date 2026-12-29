@@ -7,6 +7,10 @@ import static com.nueveabismos.prueba.PruebasFase2.ir;
 import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
 import com.nueveabismos.almas.Almas;
+import com.nueveabismos.entidad.Acunado;
+import com.nueveabismos.entidad.Arca;
+import com.nueveabismos.entidad.Calderilla;
+import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.Boca;
 import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
@@ -769,6 +773,120 @@ public final class PruebasPeleas {
             prueba.assertValueEqual(el.getHealth(), vida[0], "ni a quien se ha apartado");
             prueba.assertTrue(Almas.de(el) - almas[0] >= c[0].almas() + v[0].almas(), "y las almas son suyas: " + (Almas.de(el) - almas[0]));
             v[1].discard();
+            fin(prueba, el);
+        });
+    }
+
+    // --- Cuarto círculo --------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "monedas1", timeoutTicks = 4000)
+    public static void lasMonedasSonDelPrimeroQueLlega(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 11200);
+        Acunado[] a = new Acunado[2];
+        int[] almas = new int[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -10, -2);
+            for (int i = 0; i < 2; i++) {
+                a[i] = solo(poner(prueba, Registros.ACUNADO.get(), o, i == 0 ? -7 : 8, i == 0 ? 5 : 20));
+                herir(solo(poner(prueba, Registros.ACUNADO.get(), o, i == 0 ? -4 : 11, i == 0 ? 5 : 20)), el, 1000);
+            }
+        }, 1, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(a[1] != null && a[0].recogiendo() && a[1].recogiendo(), "los dos van a recoger"))
+                .thenExecute(() -> a[1].perderAguante(1, true)).thenIdle(Acunado.TICKS_RECOGER + 4).thenExecute(() -> {
+                    prueba.assertTrue(a[0].fortuna() == 1 && a[0].getMaxHealth() > 40 && a[0].getScale() > 1.05F, "el primero se hace más rico: " + a[0].fortuna());
+                    prueba.assertTrue(a[1].fortuna() == 0 && !a[1].recogiendo(), "al otro se le han caído de las manos");
+                    var sueltas = prueba.getLevel().getEntitiesOfClass(Calderilla.class, a[1].getBoundingBox().inflate(6));
+                    prueba.assertValueEqual(sueltas.size(), 1, "y siguen en el suelo");
+                    almas[0] = Almas.de(el);
+                    Vec3 p = sueltas.get(0).position();
+                    ir(el, o, p.x - o.getX(), p.z - o.getZ());
+                }).thenIdle(3).thenExecute(() -> {
+                    prueba.assertTrue(Almas.de(el) == almas[0] + Calderilla.ALMAS, "pisarlas basta para quedárselas: " + (Almas.de(el) - almas[0]));
+                    a[0].enriquecer(9);
+                    prueba.assertValueEqual(a[0].fortuna(), Acunado.FORTUNA_MAXIMA, "hay un tope");
+                    a[1].discard();
+                    ir(el, o, 12, 24);
+                    herir(a[0], el, 1000);
+                    var suyas = prueba.getLevel().getEntitiesOfClass(Calderilla.class, a[0].getBoundingBox().inflate(3));
+                    prueba.assertTrue(suyas.size() == 1 && suyas.get(0).monto() == Calderilla.TOPE, "y al morir lo devuelve");
+                    suyas.forEach(Calderilla::discard);
+                    prueba.assertTrue(Calderilla.soltar(prueba.getLevel(), new Vec3(o.getX() + 40, 100, o.getZ()), 1) == null, "sobre el vacío se pierden");
+                    fin(prueba, el);
+                });
+    }
+
+    @GameTest(template = "vacio", batch = "monedas2", timeoutTicks = 4000)
+    public static void aQuienTienePrecioLeDueleMasYElOtroLoLibra(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 11600);
+        Tasador[] t = new Tasador[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 6);
+            ir(otro, o, 6, 12);
+            t[0] = solo(poner(prueba, Registros.TASADOR.get(), o, 0, 12));
+            t[0].goalSelector.removeAllGoals(g -> true);
+            t[0].setTarget(el);
+        }, 1, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(t[0] != null && t[0].tasando(), "aún no mira"))
+                .thenExecute(() -> t[0].perderAguante(1, true)).thenIdle(2).thenExecute(() -> {
+                    prueba.assertTrue(!t[0].tasando() && !Tasador.tasado(el), "un golpe fuerte le corta la tasación");
+                    t[0].iniciar(Accion.NINGUNA);
+                }).thenWaitUntil(() -> prueba.assertTrue(Tasador.tasado(el), "aún sin precio")).thenExecute(() -> {
+                    prueba.assertTrue(t[0].cubierto(el) && t[0].factorDano(Movimiento.PESADO, el) < 0.3F, "los golpes de quien tiene precio no le hacen nada");
+                    prueba.assertTrue(!t[0].cubierto(otro) && t[0].factorDano(Movimiento.PESADO, otro) == 1, "los del otro, sí");
+                    Acunado a = solo(poner(prueba, Registros.ACUNADO.get(), o, 3, 6));
+                    float[] duele = new float[2];
+                    for (int i = 0; i < 2; i++) {
+                        ServerPlayer j = i == 0 ? el : otro;
+                        Combate.proteger(j, 0);
+                        j.setHealth(j.getMaxHealth());
+                        j.invulnerableTime = 0;
+                        j.hurt(j.damageSources().mobAttack(a), 4);
+                        duele[i] = j.getMaxHealth() - j.getHealth();
+                    }
+                    prueba.assertTrue(duele[1] > 0 && Math.abs(duele[0] / duele[1] - Tasador.RECARGO) < 0.1F, "le duele más: " + duele[0] + " y " + duele[1]);
+                    prueba.assertValueEqual(a.fortuna(), 1, "y paga a quien le pega, pero solo él");
+                    a.discard();
+                    t[0].perderAguante(1000, true);
+                    prueba.assertTrue(!Tasador.tasado(el) && !t[0].cubierto(el), "aturdido, se acabó el precio");
+                    t[0].iniciar(Accion.NINGUNA);
+                    t[0].tasar(otro);
+                    prueba.assertTrue(Tasador.tasado(otro), "ahora el otro");
+                    t[0].discard();
+                    prueba.assertFalse(Tasador.tasado(otro), "si desaparece, no deja a nadie marcado");
+                    fin(prueba, el, otro);
+                });
+    }
+
+    @GameTest(template = "vacio", batch = "monedas3", timeoutTicks = 4000)
+    public static void elArcaCerradaNoSienteYAbiertaTragaMonedas(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.CAMPANERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 12000);
+        Arca[] a = new Arca[1];
+        float[] vida = new float[1];
+        Calderilla[] m = new Calderilla[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -11, 0);
+            a[0] = solo(poner(prueba, Registros.ARCA.get(), o, 0, 12));
+            a[0].goalSelector.removeAllGoals(g -> true);
+        }, 5, () -> {
+            prueba.assertTrue(!a[0].abierta() && a[0].cubierto(el) && a[0].factorDano(Movimiento.LIGERO1, el) == Arca.CERRADA, "cerrada, nada");
+            for (int i = 1; i < Arca.FORCEJEOS; i++) prueba.assertTrue(a[0].factorDano(Movimiento.PESADO, el) == Arca.CERRADA, "aún aguanta");
+            prueba.assertTrue(a[0].factorDano(Movimiento.PESADO, el) == Arca.DESTAPADA && a[0].abierta(), "a golpes fuertes salta la tapa");
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(a[0] != null && a[0].abierta(), "aún no")).thenIdle(Arca.ABIERTA_A_GOLPES + 2).thenExecute(() -> {
+            prueba.assertFalse(a[0].abierta(), "al rato se cierra");
+            a[0].iniciar(Accion.ATAQUE);
+            a[0].sufrirParry(el);
+            prueba.assertTrue(a[0].abierta(), "un parry también la abre");
+            a[0].setHealth(40);
+            vida[0] = a[0].getHealth();
+            a[0].iniciar(Accion.NINGUNA);
+            m[0] = Calderilla.soltar(prueba.getLevel(), a[0].position().add(5, 0, 0), 2);
+        }).thenWaitUntil(() -> prueba.assertTrue(m[0].isRemoved(), "aún no se las ha tragado")).thenExecute(() -> {
+            prueba.assertTrue(a[0].getHealth() > vida[0] + 5, "las monedas la curan: " + a[0].getHealth());
+            a[0].discard();
             fin(prueba, el);
         });
     }

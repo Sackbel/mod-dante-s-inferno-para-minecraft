@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.35.0
+
+- **El cuarto círculo se puede recorrer entero:** catorce salas más en seis zonas, con luz y atrezo propios.
+- **Un avance a contrarreloj por turnos:** cada hermano le abre el camino al otro mientras algo los persigue a los dos. Si los alcanza, vuelven juntos al
+  principio de ese tramo.
+- **Otra mecánica nueva:** una sala que hay que cruzar leyendo qué sitio es seguro en cada golpe.
+- Todavía sin peleas, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.34.0
 
 - **La primera mitad del cuarto círculo se puede recorrer:** once salas nuevas en seis zonas, con cielo, luz y atrezo propios.

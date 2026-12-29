@@ -183,7 +183,7 @@ final class ReglasPalacio {
         }
 
         /** Despejado alrededor y ni encima de ellos ni en la otra punta. */
-        private static Vec3 elegir(Circulo c, Vec3 desde) {
+        static Vec3 elegir(Circulo c, Vec3 desde) {
             Vec3 mejor = null;
             double cuanto = Double.MAX_VALUE;
             for (long l : c.campo().claros) {

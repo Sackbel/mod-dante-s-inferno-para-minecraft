@@ -498,6 +498,11 @@ es['entity.nueveabismos.garganta']='La Bestia de Tres Gargantas'; en['entity.nue
 # --- 0.34.0 ----------------------------------------------------------------------------------
 es['hud.nueveabismos.tirar']='[%s] Tirar de la palanca'; en['hud.nueveabismos.tirar']='[%s] Pull the lever'
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
+# --- 0.36.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.acunado':'Acuñado','entity.nueveabismos.tasador':'Tasador','entity.nueveabismos.arca':'Arca','entity.nueveabismos.calderilla':'Monedas',
+'item.nueveabismos.huevo_acunado':'Generar Acuñado','item.nueveabismos.huevo_tasador':'Generar Tasador','item.nueveabismos.huevo_arca':'Generar Arca'})
+en.update({'entity.nueveabismos.acunado':'Coined One','entity.nueveabismos.tasador':'Appraiser','entity.nueveabismos.arca':'Walking Chest','entity.nueveabismos.calderilla':'Coins',
+'item.nueveabismos.huevo_acunado':'Spawn Coined One','item.nueveabismos.huevo_tasador':'Spawn Appraiser','item.nueveabismos.huevo_arca':'Spawn Walking Chest'})
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):

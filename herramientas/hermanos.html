@@ -626,6 +626,84 @@ async function cebado(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,11,0]),[0,-1
  for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*12,32.4,0],[-.3,0,s*.7]);caja(b,[0,-3.4,0],[7,9,8],M.cebon);caja(b,[0,-3.6,0],[7.5,1,8.5],M.bramante);const a=hs(b,'codo'+k,[0,-7.4,0],[-.6,0,-s*.3]);caja(a,[0,-2.8,0],[6,7.4,6.8],M.cebon);caja(a,[0,-3.6,0],[6.4,1,7.2],M.bramante);const m=hs(a,'mano'+k,[0,-6.4,0]);caja(m,[0,-1.4,0],[5.6,3.6,6],M.cebon);for(let i=0;i<4;i++)caja(m,[-s*.6,-4,-2.2+i*1.5],[2.2,3,1.35],M.cebonO,{r:[0,0,-s*.2]});caja(m,[-s*2.6,-1.8,3],[1.8,2.8,1.8],M.cebonO,{r:[-.4,0,0]})}
  return g}
 
+// --- los del cuarto círculo
+Object.assign(M,{cuno:{c:[204,158,62],n:13,e:'metal'}, cunoO:{c:[140,98,34],n:12,e:'metal'}, cunoL:{c:[255,214,110],n:14,e:'',luz:1}, saya:{c:[92,54,48],n:8,e:'tela'}, sayaO:{c:[58,34,34],n:7,e:'tela'}, ceniciento:{c:[142,128,104],n:9,e:'piel'}, cenicientoO:{c:[104,90,70],n:9,e:'piel'},
+ panno:{c:[34,58,52],n:7,e:'tela'}, pannoO:{c:[20,36,34],n:6,e:'tela'}, forro:{c:[126,40,38],n:8,e:'tela'}, lente:{c:[180,255,232],n:10,e:'',luz:1}, roble:{c:[96,62,36],n:11,e:'cuero'}, robleO:{c:[62,38,24],n:9,e:'cuero'}, herraje:{c:[74,72,78],n:11,e:'metal'}, tarjeta:{c:[220,204,162],n:8,e:''}});
+const cifra=(f,a,b)=>{f('#7a2a22',1,2,a-2,1);for(let i=1;i<a-1;i+=2)f('#3c2c20',i,4,1,Math.min(3,b-5));f('#7a2a22',1,b-2,a-2,1)};
+
+// pagó tanto que lo acuñaron: por cabeza, una moneda enorme con su propia cara, y el pecho abierto como una hucha
+async function acunado(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,12.4,0]),[0,-12.4,0]),B=gr(hs(C,'torso',[0,13,0],[.24,0,0]),[0,-13,0]);
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*2.3,12,0],[s<0?-.3:.14,0,s*.05]);caja(l,[0,-2.8,0],[3.4,6.2,3.6],M.sayaO);const r=hs(l,'pierna'+k,[0,-5.8,0],[s<0?.36:.12,0,0]);caja(r,[0,-2.4,0],[2.8,5.6,3],M.ceniciento);caja(r,[0,-1.6,0],[3.3,.9,3.5],M.cunoO);caja(r,[0,-4,0],[3.3,.9,3.5],M.cunoO);
+  const p=hs(r,'pie'+k,[0,-5,0],[s<0?-.04:-.24,0,0]);caja(p,[0,-.4,.7],[3.2,1.5,4.8],M.cenicientoO,{barro:.8})}
+ [[-3,2.8,3.2,6.4,-.1],[0,3.1,3,7.6,-.14],[3,2.8,3.2,5.8,-.08],[-3,-2.6,3.2,7.6,.14],[0,-2.9,3.2,8.4,.18],[3,-2.6,3.2,7,.12]].forEach(([x,z,w,h,rx],i)=>caja(hs(C,'faldon'+(i+1),[x,13.4,z],[0,0,0],[rx,0,0]),[0,-h/2,0],[w,h,.6],i%2?M.sayaO:M.saya,{roto:2.4,f:i,barro:1}));
+ for(const s of[-1,1])caja(hs(C,'faldon'+(s<0?7:8),[s*4.4,13.4,0],[0,0,0],[0,0,s*.12]),[0,-3.4,0],[.6,6.8,5],M.saya,{roto:2.4,f:s+4});
+ caja(C,[0,13.2,0],[9.2,1.4,6],M.cueroO);for(const[x,h]of[[-3.6,3],[3.8,3.6]]){caja(C,[x,12.4-h/2,3.6],[2.8,h,2.4],M.cuero);caja(C,[x,12.2,3.6],[1.7,1,1.5],M.soga)}
+ caja(B,[0,15.4,0],[7.4,4.2,4.8],M.saya);caja(B,[0,20,-.3],[9.4,6.4,5.4],M.saya);caja(B,[0,23.6,-.4],[8,1.6,5],M.sayaO);
+ // la ranura del pecho, con el canto de una moneda a medio entrar
+ caja(B,[0,19.6,2.5],[6.6,3.4,.8],M.cuno);caja(B,[0,19.6,2.8],[4.8,1.2,.6],M.hueco);const lu=hs(B,'luz',[0,19.6,3]);caja(lu,[0,0,.05],[4.2,.5,.4],M.cunoL);caja(B,[.9,20.6,3.3],[2.4,2.8,.5],M.cuno,{r:[0,0,.2]});
+ for(const s of[-1,1]){caja(B,[s*4.4,23.2,-.2],[3.2,2,5.6],M.cunoO,{r:[0,0,-s*.24]});caja(B,[s*2.4,16.6,2.5],[1.6,1.6,.5],M.cunoO,{r:[0,0,s*.4]})}
+ [[-2.8,8,.12],[0,10,.17],[2.8,7,.11]].forEach(([x,l,rx],i)=>caja(hs(B,'capa'+i,[x,22.8,-3.2],[0,0,0],[rx,0,x*.02]),[0,-l/2,0],[2.9,l,.7],i%2?M.sayaO:M.saya,{roto:3,f:i+2}));
+ // la moneda: canto labrado, orla y la cara estampada
+ const c=hs(B,'cabeza',[0,23.8,.6],[-.06,V=='acunado'?.16:-.14,.08,Z]);caja(c,[0,.2,0],[2.6,2.6,2.6],M.cenicientoO);
+ [[13.6,5.4],[12.2,8.6],[9.8,11.4],[6.6,13.4]].forEach(([w,h],i)=>caja(c,[0,7.6,0],[w,h,2.5-i*.12],i%2?M.cuno:M.cunoO));
+ caja(c,[0,7.6,0],[10.6,6,2.8],M.cuno);caja(c,[0,7.6,0],[6,10.6,2.8],M.cuno);caja(c,[0,7.6,0],[8.6,8.6,3],M.cuno,{p:{4:(f,a,b)=>{const o='#5c3c10',l='#ffe49a';f(o,2,5,4,1);f(o,a-6,5,4,1);f('#241405',3,6,3,3);f('#241405',a-6,6,3,3);f(l,4,7,1,1);f(l,a-5,7,1,1);f(l,a/2-1|0,7,2,4);f(o,a/2+1|0,8,1,4);f(o,3,b-5,a-6,1);f('#241405',4,b-4,a-8,2);f(l,4,b-2,a-8,1);f(o,1,1,2,1);f(o,a-3,1,2,1)},5:(f,a,b)=>{const o='#5c3c10';f(o,a/2-1|0,2,2,b-4);f(o,3,b/2-1|0,a-6,2);f('#ffe49a',4,3,2,2);f('#ffe49a',a-6,b-5,2,2)}}});
+ for(let i=0;i<10;i++){const q=i*Math.PI/5+.3;caja(c,[Math.cos(q)*5.7,7.6+Math.sin(q)*5.7,1.35],[.9,.9,.4],M.cuno,{r:[0,0,q]})}
+ // brazos flacos de contar, con los dedos chapados
+ for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*5.6,22.4,0],s<0?[-.8,0,-.14,Z]:[-.4,0,.14,Z]);caja(b,[0,-2.8,0],[2.6,7,2.8],M.ceniciento);caja(b,[0,-1.4,0],[3.4,4,3.8],M.saya,{roto:1.4,f:s+2});const a=hs(b,'codo'+k,[0,-6,0],s<0?[-.7,0,0]:[-.4,0,0]);
+  caja(a,[0,-2.8,0],[2.3,6,2.5],M.ceniciento);for(let i=0;i<3;i++)caja(a,[0,-1.6-i*1.5,0],[2.9,.8,3.1],M.cuno,{r:[0,0,i%2?.1:-.1]});const m=hs(a,'mano'+k,[0,-5.8,0]);caja(m,[0,-.8,0],[2.6,2.2,3],M.cenicientoO);
+  for(let i=0;i<3;i++){caja(m,[0,-2.7,-1+i],[.9,2.4,.75],M.cuno,{r:[(i-1)*.16,0,s*.16]});caja(m,[-s*.5,-4.6,-1+i*1.1],[.7,2,.55],M.cunoO,{r:[(i-1)*.18,0,-s*.24]})}caja(m,[-s*1,-1.8,1.5],[.8,2.4,.8],M.cuno,{r:[-.35,0,-s*.3]})}
+ return g}
+
+// alto y torcido de tanto agacharse a mirar: un ojo es una lupa, la levita va cubierta de etiquetas y el mazo adjudica
+async function tasador(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,17.4,0]),[0,-17.4,0]),B=gr(hs(C,'torso',[0,18,0],[.18,.06,0,Z]),[0,-18,0]);
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*2.3,17,0],[s<0?-.14:.12,0,s*.04]);caja(l,[0,-4,0],[3.2,8.8,3.6],M.pannoO);const r=hs(l,'pierna'+k,[0,-8.4,0],[s<0?.16:.06,0,0]);caja(r,[0,-3.4,0],[2.7,7.6,3],M.tarjeta);caja(r,[0,-.4,0],[3.2,1,3.5],M.cuno);
+  const p=hs(r,'pie'+k,[0,-7.2,0],[s<0?-.04:-.18,0,0]);caja(p,[0,-.4,1],[3.3,1.9,6.6],M.hueco);caja(p,[0,.5,2.4],[2.2,1.4,.8],M.cuno)}
+ [[-3.2,3,3.2,9.6,-.08],[0,3.2,2.4,3.4,-.05],[3.2,3,3.2,9.2,-.08],[-3.2,-3.1,3.4,15,.12],[0,-3.4,3.2,14,.14],[3.2,-3.1,3.4,15.4,.12]].forEach(([x,z,w,h,rx],i)=>caja(hs(C,'faldon'+(i+1),[x,18.6,z],[0,0,0],[rx,0,0]),[0,-h/2,0],[w,h,.7],i%2?M.pannoO:M.panno,{roto:1.2,f:i,p:{4:(f,a,b)=>{f('#c49a3e',0,0,1,b);f('#c49a3e',a-1,0,1,b)}}}));
+ for(const s of[-1,1])caja(hs(C,'faldon'+(s<0?7:8),[s*4.9,18.6,0],[0,0,0],[0,0,s*.09]),[0,-5.6,0],[.7,11.2,6],M.panno,{roto:1.2,f:s+4});
+ caja(C,[0,18.4,0],[9.8,1.5,6.8],M.cueroO);caja(C,[0,18.4,3.6],[2.4,2.2,.7],M.cuno);
+ caja(B,[0,21.6,0],[8.2,7,5.4],M.forro);caja(B,[0,28,-.2],[11,8,6.4],M.panno);caja(B,[0,32.2,-.6],[8.4,1.8,5.6],M.pannoO);caja(B,[0,27.4,3.1],[3.6,9,.7],M.forro);for(let i=0;i<4;i++)caja(B,[0,24-i*-2.2,3.6],[.9,.9,.5],M.cuno);
+ for(const s of[-1,1]){caja(B,[s*2.9,28.6,3.3],[2.6,7.6,.9],M.pannoO,{r:[0,0,-s*.12]});caja(B,[s*5.6,31,-.2],[4.2,2.4,7],M.pannoO,{r:[0,0,-s*.2]});for(let i=0;i<3;i++)caja(B,[s*(4.8+i*1.1),29.9,-2.4+i*2.2],[.7,1.8,.7],M.cuno)}
+ // etiquetas con su hilo, por todas partes: lo que ya tiene dueño
+ [[-4.2,25.6,3.5,.2],[4.3,24.6,3.4,-.16],[-3.4,21.6,3.1,-.24],[3.2,20.8,3.1,.14],[4.6,27.6,3.7,.3]].forEach(([x,y,z,r],i)=>{caja(B,[x,y+2,z],[.3,1.4,.3],M.bramante);caja(B,[x,y,z+.1],[2.2,3,.4],i==3?M.forro:M.tarjeta,{r:[0,0,r],p:{4:cifra}})});
+ [[-3.4,14,.08],[-1.1,16.6,.11],[1.2,13.4,.08],[3.5,17,.12]].forEach(([x,l,rx],i)=>caja(hs(B,'capa'+i,[x,31.4,-3.7],[0,0,0],[rx,0,x*.012]),[0,-l/2,0],[2.4,l,.6],i%2?M.panno:M.pannoO,{roto:1.4,f:i+2}));
+ // cuello alto, cara chupada, la lupa que le sale del ojo y un sombrero ancho
+ const c=hs(B,'cabeza',[0,33,.8],[.02,V=='tasador'?.16:-.14,-.06,Z]);caja(c,[0,.4,-.3],[3,3,3],M.cenicientoO);caja(c,[0,1.4,-.6],[6.4,2.2,5.6],M.tarjeta);
+ caja(c,[0,5.4,0],[6.2,7.6,6],M.ceniciento,{p:{4:(f,a,b)=>{f('#5c4a34',7,5,4,1);f('#1a120e',8,6,3,2);f('#ffdf8a',9,6,1,1);f('#7c684c',1,10,2,3);f('#7c684c',a-3,10,2,3);f('#3a221c',3,12,a-6,1);f('#c9b48c',4,13,a-8,1)}}});
+ caja(c,[.4,4.6,3.6],[1.5,3.4,1.8],M.ceniciento,{r:[-.2,0,0]});for(const s of[-1,1])caja(c,[s*1.6,2.2,3.2],[2.4,.7,.6],M.peloD,{r:[0,0,s*.3]});caja(c,[0,.7,3],[1.6,2.4,.8],M.peloD);
+ const L=hs(c,'lupa',[-1.7,6.4,3],[0,0,0],[0,-.08,0]);caja(L,[0,0,.8],[3.2,3.2,1.8],M.cunoO);caja(L,[0,0,2.4],[4.2,4.2,1.8],M.cuno);caja(L,[0,0,4],[5.4,5.4,1.6],M.cunoO);caja(L,[0,0,4.7],[4,4,.6],M.lente);caja(L,[.3,-.2,5],[1.4,1.4,.4],M.hueco);caja(L,[0,3.2,3.6],[.8,1.6,.8],M.cuno);
+ caja(c,[1.4,6.6,-.1],[6,.7,6.4],M.cueroO);
+ caja(c,[0,9.4,0],[14.4,1.1,13],M.pannoO);caja(c,[0,10.4,0],[8.6,1.4,8.2],M.forro);caja(c,[0,12.8,-.2],[7.8,4,7.4],M.panno,{r:[-.04,0,0]});caja(c,[0,14.8,-.5],[8.4,.9,8],M.pannoO,{r:[-.06,0,0]});caja(c,[3.4,11.8,3.9],[2.6,3.6,.4],M.tarjeta,{r:[0,0,-.24],p:{4:cifra}});
+ for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*6.6,30.4,0],s<0?[-.9,0,-.2,Z]:[-.7,0,.16,Z]);caja(b,[0,-3.6,0],[3.6,8.8,4],M.panno);caja(b,[0,-.4,0],[4.4,3,4.8],M.pannoO);const a=hs(b,'codo'+k,[0,-7.6,0],s<0?[-.7,0,0]:[-1,0,0]);
+  caja(a,[0,-3,0],[3.2,7,3.6],M.panno);caja(a,[0,-6,0],[4.2,1.8,4.6],M.forro);caja(a,[0,-6.9,0],[3.4,.8,3.8],M.tarjeta);const m=hs(a,'mano'+k,[0,-7.6,0]);caja(m,[0,-.9,0],[2.3,2.2,2.8],M.ceniciento);for(let i=0;i<4;i++)caja(m,[-s*.6,-2.5,-1.1+i*.8],[1.9,1.6,.65],M.cenicientoO);
+  if(s<0){const A=hs(m,'mazo',[0,-1.8,.6],[0,0,0],[1.45,0,0]);caja(A,[0,-4,0],[1.3,17,1.3],M.roble);caja(A,[0,4.6,0],[1.9,1.4,1.9],M.cuno);caja(A,[0,-12.4,0],[5.4,5,9.4],M.roble);for(const q of[-1,1]){caja(A,[0,-12.4,q*4],[6.2,5.8,1.4],M.cuno);caja(A,[0,-12.4,q*5.1],[5,4.6,.8],M.cunoO,{p:{4:(f,a,b)=>{f('#ffe49a',3,3,a-6,1);f('#ffe49a',3,b-4,a-6,1);f('#ffe49a',a/2-1|0,3,2,b-6)}}})}}
+  else{const R=hs(m,'ramal',[0,-2,1]);for(let i=0;i<4;i++){caja(R,[(i-1.5)*1,-1.6-(i%2),.2*i],[.3,2.6+(i%2)*1.6,.3],M.bramante);caja(R,[(i-1.5)*1.7,-4.4-(i%2)*1.6,.3*i],[2.2,3.2,.4],i==2?M.forro:M.tarjeta,{r:[0,.2*(i-1),(i-1.5)*.16],p:{4:cifra,5:cifra}})}}}
+ const lu=hs(B,'luz',[0,27.4,3.6]);caja(lu,[0,-4.9,.1],[1.5,1.5,.4],M.cunoL,{r:[0,0,.78]});
+ return g}
+
+// un arcón que aprendió a andar. Dentro solo hay oro y dos ojos; de brazos, cadenas con candados
+async function arca(){const g=new T.Group(),C=gr(hs(g,'cadera',[0,12,0]),[0,-12,0]),B=gr(hs(C,'torso',[0,12.6,0],[.04,0,0]),[0,-12.6,0]);
+ for(const s of[-1,1]){const k=s<0?'D':'I',l=hs(C,'muslo'+k,[s*6.4,12.6,0],[s<0?-.18:.12,0,s*.06]);caja(l,[0,-2.8,0],[7,7.4,8],M.robleO);caja(l,[0,-4.6,0],[7.6,1.4,8.6],M.herraje);const r=hs(l,'pierna'+k,[0,-6,0],[s<0?.2:.06,0,-s*.04]);caja(r,[0,-2.2,0],[5.8,5.4,6.6],M.herraje);
+  const p=hs(r,'pie'+k,[0,-4.8,0]);caja(p,[0,-.4,1],[8,2.2,10],M.cunoO,{barro:1});for(let i=0;i<3;i++)caja(p,[-2.4+i*2.4,-.5,6.4],[1.9,1.9,2.2],M.cuno)}
+ // el cajón: cinco paredes, para que se vea lo de dentro cuando se abre
+ const tabla=(f,a,b)=>{for(let j=7;j<b;j+=8){f('#2c1a10',0,j,a,1);f('#8a5e38',0,j+1,a,1)}};const P={0:tabla,1:tabla,4:tabla,5:tabla};
+ caja(B,[0,13.6,0],[26,2.2,18],M.robleO);caja(B,[0,22,8.2],[26,16,1.8],M.roble,{p:P});caja(B,[0,22,-8.2],[26,16,1.8],M.roble,{p:P});for(const s of[-1,1])caja(B,[s*12.1,22,0],[1.8,16,14.8],M.roble,{p:P});
+ for(const x of[-9.6,9.6]){caja(B,[x,22,9.3],[3,16.4,.9],M.herraje);caja(B,[x,22,-9.3],[3,16.4,.9],M.herraje);for(let i=0;i<4;i++)caja(B,[x,15.8+i*4.2,9.9],[1.1,1.1,.6],M.cuno)}for(const s of[-1,1])for(const z of[-5,5])caja(B,[s*13.2,22,z],[.9,16.4,2.6],M.herraje);
+ caja(B,[0,14.2,9.3],[26.8,2.6,1],M.herraje);caja(B,[0,29.4,9.2],[26.6,1.6,1],M.cunoO);for(const s of[-1,1]){caja(B,[s*13.2,29.4,0],[.9,1.6,18.6],M.cunoO);caja(B,[s*13,14.2,0],[1,2.6,18.8],M.herraje)}
+ // cerradura: una boca con dientes de llave
+ caja(B,[0,22.6,9.6],[8.4,10,1.4],M.cunoO);caja(B,[0,22.8,10.3],[6.4,8,.6],M.cuno);caja(B,[0,24.4,10.7],[2.4,2.4,.4],M.hueco);caja(B,[0,21.8,10.7],[1.3,3.6,.4],M.hueco);
+ const lu=hs(B,'luz',[0,27.4,0]);caja(lu,[0,0,0],[22,1.2,14.4],M.cunoL);for(const[x,z,h,w]of[[-7,-3,3,6],[4,2,2.4,7],[8,-4,3.4,5],[-3,4,2,6],[0,-2,4,6]])caja(lu,[x,h/2,z],[w,h,w*.8],M.cuno,{r:[0,x*.2,0]});for(const s of[-1,1]){caja(lu,[s*4.6,4.4,4.4],[3.4,2.6,.8],M.hueco);caja(lu,[s*4.6,4.3,4.9],[1.4,1.4,.5],M.lente)}luz(B,[0,31,6],'#ffd070',14,18);
+ for(let i=0;i<8;i++)caja(B,[-10.5+i*3,30.8+(i%2)*.4,8.2],[1.9,2.6+(i%2),.9],M.cuno,{r:[0,0,(i%2?.08:-.06)]}); // dientes: monedas de canto
+ // tapa abombada, con la bisagra atrás
+ const c=hs(B,'cabeza',[0,30.4,-8.4],[V=='arca'?-.5:-.3,0,0,Z]);caja(c,[0,1.2,8.8],[26.6,2.8,19],M.roble,{p:P});caja(c,[0,3.6,8.8],[26,2.4,15.4],M.roble,{p:P});caja(c,[0,5.4,8.8],[25.4,1.8,10.6],M.robleO);
+ for(const x of[-9.6,9.6]){caja(c,[x,1.3,8.8],[3.2,3.2,20],M.herraje);caja(c,[x,3.8,8.8],[3.2,2.6,16.4],M.herraje);caja(c,[x,5.7,8.8],[3.2,2,11.6],M.herraje);caja(c,[x,1.4,19.1],[1.2,1.2,.7],M.cuno)}caja(c,[0,1.2,18.9],[5.4,4.4,1.4],M.cunoO);caja(c,[0,-1,19.2],[2.6,3,1],M.herraje);
+ for(let i=0;i<7;i++)caja(c,[-9+i*3,-1.2-(i%2)*.4,17.4],[1.9,2.4+(i%2),.9],M.cuno,{r:[0,0,(i%2?-.08:.06)]});caja(c,[0,-.3,8.4],[23,.5,15],M.forro);
+ // jirones de quien quiso sacar la mano
+ [[-6,-9.9,8],[0,-9.9,10],[6,-9.9,7]].forEach(([x,z,h],i)=>caja(hs(B,'capa'+i,[x,28,z],[0,0,0],[.06,0,0]),[0,-h/2,0],[3.6,h,.5],i%2?M.sayaO:M.saya,{roto:3,f:i+2}));
+ // brazos de cadena
+ for(const s of[-1,1]){const k=s<0?'D':'I',b=hs(B,'brazo'+k,[s*14.6,26.4,0],s<0?[-.3,0,-.3,Z]:[-.5,0,.3,Z]);caja(b,[0,0,0],[4.6,5.4,6],M.herraje);const es=(n,j,q)=>caja(n,[0,-3-j*2.6,0],(j+q)%2?[1.3,3.4,3.6]:[3.6,3.4,1.3],M.herraje);for(let i=0;i<3;i++)es(b,i,0);
+  const a=hs(b,'codo'+k,[0,-9.6,0],[-.5,0,0]);for(let i=0;i<2;i++)es(a,i-.8,1);const m=hs(a,'mano'+k,[0,-6,0]);for(const q of[-1,1])caja(m,[0,-1.2,q*2.6],[1.8,5,1.8],M.herraje);caja(m,[0,.8,0],[1.8,1.8,7],M.herraje);caja(m,[0,-6.4,0],[6.4,7.4,9.6],M.cuno);caja(m,[0,-6.4,0],[7,1.4,10.2],M.cunoO);caja(m,[0,-9.8,0],[7,1.2,10.2],M.cunoO);caja(m,[s*3.3,-6.8,0],[.6,3.4,1.6],M.hueco)}
+ return g}
+
 // --- los jefes menores del segundo círculo
 Object.assign(M,{galan:{c:[104,26,52],n:9,e:'tela'}, galanO:{c:[66,16,36],n:8,e:'tela'}, raso:{c:[214,170,120],n:8,e:'tela'}, oro:{c:[232,184,74],n:16,e:'metal'}, rubi:{c:[255,70,92],n:14,e:'',luz:1}, peluca:{c:[206,196,186],n:12,e:'pelo'},
  novia:{c:[214,206,192],n:8,e:'tela'}, noviaO:{c:[150,140,132],n:9,e:'tela'}, tul:{c:[232,228,222],n:6,e:'tela'}, mustio:{c:[92,96,66],n:9,e:'tela'}, ahogo:{c:[96,128,128],n:9,e:'tela'}, tizne:{c:[52,42,40],n:9,e:'tela'}, llanto:{c:[190,240,255],n:8,e:'',luz:1}});
@@ -945,7 +1023,7 @@ async function garganta(){const g=new T.Group(),F={0:fibrasH,1:fibrasH,2:fibras,
   // costuras: ese cuello lo han hecho a trozos
   if(i%3==0)for(let k=0;k<8;k++){const a=k*Math.PI/4+.2;caja(n,[Math.sin(a)*11.8,Math.cos(a)*10.8,7],[1,1,6.4],M.hilera,{r:[(k%2?.3:-.3),0,-a]})}}
  return g}
-const nom={garganta:'Jefe del tercer círculo',juez:'Jefe del primer círculo',david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',amante:'El Amante de Viento',celosa:'La Celosa',lecho:'El Lecho',boca:'La Boca Reptante',trinchante:'El Trinchante',cebado:'El Cebado',maestresala:'Jefe menor del tercer círculo',tenia:'Jefe menor del tercer círculo',pretendiente:'Jefe menor del segundo círculo',novia:'Jefe menor del segundo círculo',reina:'Jefe del segundo círculo',consorte:'Jefe del segundo círculo',partera:'La Partera de Lápidas',alguacil:'El Alguacil Sin Rostro',enemigos:'Tamaños en el juego',vecinos:'Vecinos',vecinos2:'Vecinos',vecinos3:'Vecinos'};document.querySelector('h1').textContent=nom[V];
+const nom={garganta:'Jefe del tercer círculo',juez:'Jefe del primer círculo',david:'David de la Campana',daniel:'Daniel de la Fosa',juntos:'David y Daniel',olvidado:'El Olvidado',lapidario:'El Lapidario',rastrero:'El Rastrero',cantero:'El Cantero',escribano:'El Escribano',amante:'El Amante de Viento',celosa:'La Celosa',lecho:'El Lecho',boca:'La Boca Reptante',trinchante:'El Trinchante',cebado:'El Cebado',acunado:'El Acuñado',tasador:'El Tasador',arca:'El Arca',maestresala:'Jefe menor del tercer círculo',tenia:'Jefe menor del tercer círculo',pretendiente:'Jefe menor del segundo círculo',novia:'Jefe menor del segundo círculo',reina:'Jefe del segundo círculo',consorte:'Jefe del segundo círculo',partera:'La Partera de Lápidas',alguacil:'El Alguacil Sin Rostro',enemigos:'Tamaños en el juego',vecinos:'Vecinos',vecinos2:'Vecinos',vecinos3:'Vecinos'};document.querySelector('h1').textContent=nom[V];
 if(V=='juntos'){const s=escena(true),a=await david(),b=await daniel();a.position.set(14,0,0);a.rotation.y=-.14;b.position.set(-9,0,1);b.rotation.y=.1;s.add(a,b);vista(s,0,W,[0,23,98],[-1,20.5,0],32)}
 else if(V=='enemigos'){const s=escena(true);let i=0;for(const[f,x,r]of[[rastrero,-76,.3],[olvidado,-50,.2],[daniel,-24,.08],[david,-2,-.04],[cantero,23,-.1],[escribano,48,-.16],[lapidario,80,-.24]]){const p=await f();p.position.set(x,0,0);p.rotation.y=r;s.add(p)}s.fog.near=200;s.fog.far=330;vista(s,0,W,[2,31,212],[2,20,0],34)}
 else if(V=='olvidado'||V=='lapidario'){const o=V=='olvidado',s=escena(!o),g=await(o?olvidado:lapidario)(),u=W/100;if(!o){s.fog.near=145;s.fog.far=240}s.add(g);
@@ -962,7 +1040,7 @@ else if({rastrero,cantero,escribano}[V]){const s=escena(false),g=await{rastrero,
  const[y,z,a,b]={rastrero:[6,74,[[11,17,46],[0,7,10]],[[-46,26,8],[0,4,1]]],cantero:[19,80,[[7,30,42],[0,30,6]],[[-20,34,-40],[0,26,-5]]],escribano:[22,94,[[6,38,42],[0,38,4]],[[-22,30,42],[0,25,8]]]}[V];
  vista(s,0,38*u,[-z*.3,y+(V=='rastrero'?18:5),z],[0,y-2,0],37);g.rotation.y=Math.PI;vista(s,38*u,35*u,[-z*.3,y+(V=='rastrero'?26:5),z],[0,y-2,0],37);g.rotation.y=0;
  vista(s,73*u,27*u,...a,26,0,H/2);vista(s,73*u,27*u,...b,30,H/2,H/2)}
-else if({amante,celosa,lecho,boca,trinchante,cebado}[V]){const s=escena(false),g=await{amante,celosa,lecho,boca,trinchante,cebado}[V](),u=W/100;s.fog.near=200;s.fog.far=320;s.add(g);const[y,z,a,b]={amante:[19,80,[[8,32,38],[0,30,3]],[[-30,24,30],[0,19,0]]],celosa:[22,100,[[6,38,40],[0,37,4]],[[-34,26,40],[0,22,6]]],lecho:[22,130,[[8,26,60],[0,19,12]],[[-50,54,40],[0,24,-2]]],boca:[9,64,[[7,15,38],[0,7,5]],[[-34,24,26],[0,6,0]]],trinchante:[24,104,[[8,38,42],[0,36,3]],[[-36,24,42],[0,20,6]]],cebado:[22,120,[[8,34,54],[0,31,6]],[[-44,34,50],[0,20,0]]]}[V];
+else if({amante,celosa,lecho,boca,trinchante,cebado,acunado,tasador,arca}[V]){const s=escena(false),g=await{amante,celosa,lecho,boca,trinchante,cebado,acunado,tasador,arca}[V](),u=W/100;s.fog.near=200;s.fog.far=320;s.add(g);const[y,z,a,b]={amante:[19,80,[[8,32,38],[0,30,3]],[[-30,24,30],[0,19,0]]],celosa:[22,100,[[6,38,40],[0,37,4]],[[-34,26,40],[0,22,6]]],lecho:[22,130,[[8,26,60],[0,19,12]],[[-50,54,40],[0,24,-2]]],boca:[9,64,[[7,15,38],[0,7,5]],[[-34,24,26],[0,6,0]]],trinchante:[24,104,[[8,38,42],[0,36,3]],[[-36,24,42],[0,20,6]]],cebado:[22,120,[[8,34,54],[0,31,6]],[[-44,34,50],[0,20,0]]],acunado:[18,78,[[8,33,34],[0,30,2]],[[-30,24,30],[0,18,0]]],tasador:[24,108,[[8,42,40],[0,39,3]],[[-36,26,44],[0,22,4]]],arca:[22,124,[[8,44,58],[0,28,6]],[[-46,40,46],[0,20,0]]]}[V];
  vista(s,0,38*u,[-z*.4,y+(V=='lecho'?16:5),z],[0,y-2,0],37);g.rotation.y=Math.PI;vista(s,38*u,35*u,[-z*.3,y+5,z],[0,y-2,0],37);g.rotation.y=0;vista(s,73*u,27*u,...a,V=='lecho'?34:27,0,H/2);vista(s,73*u,27*u,...b,34,H/2,H/2)}
 else if(V.startsWith('vecinos')){const s=escena(true);let i=0;for(const n of V=='vecinos'?['beltran','sancha','gil','mencia','viejo1','viejo2']:V=='vecinos3'?['urraca','nadie','caballero']:['hombre','mujer','ines','nino','nina','perro']){const p=n=='perro'?await perro():await vecino(VECINOS[n]);p.position.set(-50+i++*20,0,0);p.rotation.y=.25;s.add(p)}s.fog.near=200;s.fog.far=330;vista(s,0,W,[0,30,118],[0,17,0],34)}
 else{const f=V=='david'?david:daniel,s=escena(V=='david'),g=await f();s.add(g);const u=W/100;
@@ -970,8 +1048,8 @@ else{const f=V=='david'?david:daniel,s=escena(V=='david'),g=await f();s.add(g);c
  g.rotation.y=Math.PI;vista(s,38*u,35*u,[-x0-20,25,82],[-x0-1,20.5,0],37);g.rotation.y=0;
  const X=V=='david'?[17,32,56]:[7,31,V=='daniel'?34:30];vista(s,73*u,27*u,X,V=='david'?[0,28.5,0]:[0,27.6,0],V=='david'?30:28,0,V=='daniel'?H/2:H);
  if(V=='daniel'){const s2=escena(false),q=await daniel(true);s2.add(q);vista(s2,73*u,27*u,X,[0,27.6,0],28,H/2,H/2)}}
-window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,amante,celosa,lecho,boca,trinchante,cebado,maestresala,tenia,garganta,pretendiente,novia:()=>novia(),reina,consorte,partera,alguacil,juez,piedra:pedrada,perro})[nombre]?.()??await vecino(VECINOS[nombre]);quieto=false;g.updateMatrixWorld(true);
- const enemigo=!['david','daniel','perro'].includes(nombre)&&!VECINOS[nombre],L=nombre=='garganta'?1024:['maestresala','tenia','reina','consorte','pretendiente','novia','lecho','trinchante','cebado','lapidario','partera','alguacil','juez'].includes(nombre)?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
+window.exportar=async nombre=>{quieto=true;sem=7;const g=await({david,daniel,olvidado,lapidario,rastrero,cantero,escribano,amante,celosa,lecho,boca,trinchante,cebado,acunado,tasador,arca,maestresala,tenia,garganta,pretendiente,novia:()=>novia(),reina,consorte,partera,alguacil,juez,piedra:pedrada,perro})[nombre]?.()??await vecino(VECINOS[nombre]);quieto=false;g.updateMatrixWorld(true);
+ const enemigo=!['david','daniel','perro'].includes(nombre)&&!VECINOS[nombre],L=nombre=='garganta'?1024:['maestresala','tenia','reina','consorte','pretendiente','novia','lecho','trinchante','cebado','tasador','arca','lapidario','partera','alguacil','juez'].includes(nombre)?512:nombre=='piedra'?64:256,hoja=document.createElement('canvas');hoja.width=hoja.height=L;const x=hoja.getContext('2d'),hu=[],caras=[];
  g.traverse(o=>{if(o.name)hu.push(o)});const de=o=>{while(o&&!o.name)o=o.parent;return o};
  const piezas=[];if(enemigo)g.traverse(o=>{if(o.isMesh&&o.material.every(q=>q.visible&&!q.alphaTest)){const{width:a,height:b,depth:c}=o.geometry.parameters;piezas.push({o,h:de(o),i:o.matrixWorld.clone().invert(),t:[a/2,b/2,c/2]})}});
  const oculta=(o,h,k)=>{const P=o.geometry.attributes.position,e=[0,1,2,3].map(j=>new T.Vector3().fromBufferAttribute(P,k*4+j).applyMatrix4(o.matrixWorld));

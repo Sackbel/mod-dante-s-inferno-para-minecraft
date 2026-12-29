@@ -13,6 +13,7 @@ import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.FarolPuesto;
 import com.nueveabismos.entidad.Piedra;
 import com.nueveabismos.entidad.Rastrero;
+import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.SegadoraLanzada;
 import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.juego.Hermano;
@@ -772,6 +773,7 @@ public final class Combate {
                 || fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         if (FarolPuesto.ampara(j)) evento.setAmount(evento.getAmount() * DANO_AMPARO);
         evento.setAmount(evento.getAmount() * Magia.defensa(j));
+        if (Tasador.tasado(j)) evento.setAmount(evento.getAmount() * Tasador.RECARGO);
         Estado e = estado(j);
         if (e.movimiento.esDeBadajo() && e.movimiento.esFuerte() && Mejora.HIERRO.la(j)) evento.setAmount(evento.getAmount() * DANO_HIERRO);
         if (ahora(j) < e.invulnerableHasta) {
@@ -810,6 +812,7 @@ public final class Combate {
     static void trasRecibirDano(LivingDamageEvent.Post evento) {
         if (!(evento.getEntity() instanceof ServerPlayer j) || evento.getNewDamage() <= 0) return;
         Efecto.sangre(j, evento.getSource().getEntity(), Math.min(3, 0.6F + evento.getNewDamage() * 0.2F));
+        if (evento.getSource().getEntity() instanceof LivingEntity autor) Tasador.cobrar(j, autor);
         Estado e = ESTADOS.get(j.getUUID());
         if (e != null && (e.movimiento == Movimiento.LEVANTAR || e.movimiento == Movimiento.BALANCEO)) iniciar(j, e, Movimiento.NINGUNO, 0);
     }

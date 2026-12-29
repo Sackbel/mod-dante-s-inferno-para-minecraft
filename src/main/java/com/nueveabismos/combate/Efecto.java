@@ -58,7 +58,9 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Algo huele a podrido: se le manda solo a quien lo huele. */
         HEDOR(true),
         /** Un charco que quema mientras dura. */
-        CHARCO(true);
+        CHARCO(true),
+        /** Lo que vale un hermano ({@code giro}: 1 mientras lo tasan, 2 con el precio puesto; se repite), y un chorro de monedas hacia donde mira. */
+        PRECIO(true), ESCUPIDO;
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

@@ -73,7 +73,9 @@ solo en zonas con `farol`) y `java baile cada` (los dos en el aro de luz los emb
 
 Enemigos: `olvidado`, `rastrero` y `cantero` (ligeros), `escribano` (élite), `lapidario` (pesado); del segundo, `amante` (ligero, mejor en número par), `celosa` (élite: cose a los
 hermanos; hacen falta los dos) y `lecho` (pesado: agarra); del tercero, `boca` (ligera: come caídos y crece, si no la interrumpe un golpe fuerte),
-`trinchante` (élite: arrastra con un garfio y lo parte el otro hermano) y `cebado` (pesado: por la espalda duele más; al morir se hincha y revienta, y se le puede empujar).
+`trinchante` (élite: arrastra con un garfio y lo parte el otro hermano) y `cebado` (pesado: por la espalda duele más; al morir se hincha y revienta, y se le puede empujar);
+del cuarto, `acunado` (ligero: al caer suelta monedas, y otro que las recoja crece), `tasador` (élite: pone precio a un hermano, y solo el otro lo hiere bien) y `arca` (pesado:
+cerrada no le duele; la abren un parry, los golpes fuertes o sus propios ataques, y se traga las monedas sueltas para curarse).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
@@ -94,6 +96,7 @@ y `java tren sala sala x z` (los lleva en marcha de una sala a otra; la vía la 
 `java avenida sala x z` (dos canales con oro fundido detrás; Daniel y David se abren las esclusas por turnos; la sala lleva seis `compuerta` y tres `palanca` con los nombres y sitios de
 `circulo/Avenida.java`, y detrás va `abrir` con las seis) y `java prensas sala x z` (tres filas de tres prensas: en cada golpe una se queda arriba; las bancadas, del adorno `prensas`; en una
 pelea, sin datos). Puertas `tablero` (tablones que aparecen) para una `compuerta` y `oro` para una unión. Bloques: `na:oronegro`, `na:mena`, `na:colada` (no sostiene), y con `tipo`: `na:monedas`, `na:genero`, `na:postor`, `na:vagoneta`, `na:minero` y `na:recuerdo`; y `na:cajetines` y `na:cuno`.
+Solo de pelea: `java puja cada` (sale un lote y se lo lleva quien junte más gente encima: los dos hermanos ganan siempre; `circulo/Puja.java`). Las monedas del suelo son `entidad/Calderilla.java`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

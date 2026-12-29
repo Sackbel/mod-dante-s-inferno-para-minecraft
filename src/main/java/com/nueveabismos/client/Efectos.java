@@ -332,6 +332,16 @@ public final class Efectos {
                 trazo(new Trazo.Aro(s, 13, Pincel.ONDA, 5, 0.5F, f * 1.05F, 1.3F, 0, 0xD8C060, 0.95F, true));
                 mancha(p, 200, Pincel.CHARCO, f * 0.62F, 0x9A6040, 0.9F, 4, false);
             }
+            case ESCUPIDO -> {
+                float a = e.giro() * Mth.DEG_TO_RAD, vx = -Mth.sin(a), vz = Mth.cos(a);
+                Vec3 b = p.add(vx * 1.1, 1.9, vz * 1.1);
+                trazo(new Trazo.Fogonazo(b, 6, 1.3F, ORO));
+                for (int i = n(80); i > 0; i--) {
+                    float g = a + azar(0.48F), v = f * (0.03F + 0.05F * AZAR.nextFloat());
+                    mota(i % 3 == 0 ? Mota.ORO : Mota.MONEDA, b.x, b.y + azar(0.2F), b.z, -Mth.sin(g) * v, 0.02 + AZAR.nextFloat() * 0.1, Mth.cos(g) * v, 1.2F);
+                }
+                trazo(new Trazo.Aro(new Vec3(p.x, suelo(p), p.z), 11, Pincel.ONDA, 4, 0.6F, f, 0.5F, 0, ORO, 0.7F, true).hacia(e.giro(), 56));
+            }
             case VOMITO -> {
                 float a = e.giro() * Mth.DEG_TO_RAD, vx = -Mth.sin(a), vz = Mth.cos(a);
                 Vec3 b = p.add(vx * 1.1, 2, vz * 1.1);
@@ -424,6 +434,17 @@ public final class Efectos {
                 yield quien == null || igual != null ? null : new Nombre(quien, e.ticks(), f, firmas);
             }
             case LLAMADO -> quien == null ? null : new Llamado(quien, e.ticks());
+            case PRECIO -> {
+                // el servidor lo repite: el que ya se ve solo se alarga; al ponerle precio, el de antes se va
+                boolean puesto = e.giro() > 1.5F;
+                Precio igual = null;
+                for (Trazo t : TRAZOS) if (t instanceof Precio v && v.quien == quien && v.vida - v.edad > 6) {
+                    if (v.puesto == puesto) igual = v;
+                    else v.cesar();
+                }
+                if (igual != null) igual.vida = igual.edad + e.ticks();
+                yield quien == null || igual != null ? null : new Precio(quien, e.ticks(), puesto);
+            }
             case ARRANCAR -> quien == null || !(mundo.getEntity((int) f) instanceof LivingEntity a) ? null : new Arranque(quien, a, null, e.ticks());
             case MIRADA -> {
                 // el servidor la repite: la que ya se ve solo se alarga
@@ -679,6 +700,50 @@ public final class Efectos {
     }
 
     /** Le ha tocado el turno: una luz de ventanilla lo sigue a todas partes. */
+    /** Primero, un aro que se cierra sobre él como una lente; luego, tres etiquetas que le dan vueltas y el oro que se le escapa. */
+    private static final class Precio extends Trazo.Pegado {
+        final boolean puesto;
+        private final int largo;
+
+        Precio(Entity quien, int vida, boolean puesto) {
+            super(quien, vida);
+            this.puesto = puesto;
+            largo = vida;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            super.tick(m);
+            if (puesto && edad % 5 == 0) nube(Mota.ORO, 1, quien.position().add(0, 1.2, 0), 0.4F, 0.6F, 0.01F, 0.02F, 0.8F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            Vec3 c = cuerpo(quien, p, t);
+            float x = (float) c.x, y = (float) c.y, z = (float) c.z, a = presencia(t);
+            if (!puesto) {
+                float k = Mth.clamp(t / largo, 0, 1), r = Mth.lerp(k * k, 2.6F, 0.7F);
+                p.aro(Pincel.ONDA, x, y + 0.05F, z, r - 0.25F, 0, r, 0, t * 0.05F, Mth.TWO_PI, 4, VERDE, a, true);
+                p.aro(Pincel.RUNAS, x, y + 1.1F, z, r * 0.8F, -0.16F, r * 0.8F, 0.16F, -t * 0.08F, Mth.TWO_PI, 3, VERDE, a * 0.8F, true);
+                return;
+            }
+            p.aro(Pincel.ONDA, x, y + 0.04F, z, 0.8F, 0, 1.1F, 0, t * 0.04F, Mth.TWO_PI, 4, 0xFF6A40, a * 0.9F, true);
+            for (int i = 0; i < 3; i++) {
+                float g = t * 0.05F + i * Mth.TWO_PI / 3, ex = x + Mth.cos(g) * 0.62F, ez = z + Mth.sin(g) * 0.62F, ey = y + 2.35F + 0.06F * Mth.sin(t * 0.13F + i * 2);
+                // un sello de oro, con su sombra detrás para que se lea sobre cualquier fondo
+                p.casilla(Pincel.BRILLO);
+                p.color(0x2A1408, a * 0.8F, false);
+                p.cara(ex, ey, ez, 0.3F, 0.3F, 0);
+                p.mancha(Pincel.SELLO);
+                p.color(0xFFC040, a, true);
+                p.cara(ex, ey, ez, 0.22F, 0.22F, 0.3F * Mth.sin(t * 0.1F + i));
+                p.casilla(Pincel.GLINT);
+                p.color(0xFFC850, a, true);
+                p.cara(ex + 0.1F, ey + 0.12F, ez, 0.11F, 0.11F, t * 0.06F + i);
+            }
+        }
+    }
+
     private static final class Llamado extends Trazo.Pegado {
         Llamado(Entity quien, int vida) { super(quien, vida); }
 

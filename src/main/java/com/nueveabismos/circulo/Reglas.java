@@ -38,6 +38,7 @@ final class Reglas {
         Ganchos.accion("llamado", Llamado::new);
         Ganchos.accion("tapar", Tapar::new);
         Ganchos.accion("cebo", Cebo::new);
+        Ganchos.accion("puja", Puja::new);
         ReglasPalacio.apuntar();
     }
 

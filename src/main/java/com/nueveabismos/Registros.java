@@ -9,6 +9,10 @@ import com.nueveabismos.entidad.Celosa;
 import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Acunado;
+import com.nueveabismos.entidad.Arca;
+import com.nueveabismos.entidad.Calderilla;
+import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.Boca;
 import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
@@ -116,6 +120,23 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Cebado>> CEBADO =
             ENTIDADES.register("cebado", () -> EntityType.Builder.of(Cebado::new, MobCategory.MONSTER)
                     .sized(1.8F, 2.6F).eyeHeight(2.2F).clientTrackingRange(8).build("cebado"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Acunado>> ACUNADO =
+            ENTIDADES.register("acunado", () -> EntityType.Builder.of(Acunado::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build("acunado"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Tasador>> TASADOR =
+            ENTIDADES.register("tasador", () -> EntityType.Builder.of(Tasador::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.6F).eyeHeight(2.3F).clientTrackingRange(8).build("tasador"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Arca>> ARCA =
+            ENTIDADES.register("arca", () -> EntityType.Builder.of(Arca::new, MobCategory.MONSTER)
+                    .sized(1.7F, 2.3F).eyeHeight(1.9F).clientTrackingRange(8).build("arca"));
+
+    /** Monedas sueltas. No se guardan: son de una sola pelea. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Calderilla>> CALDERILLA =
+            ENTIDADES.register("calderilla", () -> EntityType.Builder.<Calderilla>of(Calderilla::new, MobCategory.MISC)
+                    .sized(0, 0).clientTrackingRange(6).updateInterval(2).noSave().noSummon().build("calderilla"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Partera>> PARTERA =
             ENTIDADES.register("partera", () -> EntityType.Builder.of(Partera::new, MobCategory.MONSTER)
@@ -339,6 +360,15 @@ public final class Registros {
     public static final DeferredItem<DeferredSpawnEggItem> HUEVO_CEBADO =
             OBJETOS.register("huevo_cebado",
                     () -> new DeferredSpawnEggItem(CEBADO, 0xD49E88, 0xCEB884, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_ACUNADO =
+            OBJETOS.register("huevo_acunado",
+                    () -> new DeferredSpawnEggItem(ACUNADO, 0xCC9E3E, 0x5C3630, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_TASADOR =
+            OBJETOS.register("huevo_tasador",
+                    () -> new DeferredSpawnEggItem(TASADOR, 0x223A34, 0xDCCCA2, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_ARCA =
+            OBJETOS.register("huevo_arca",
+                    () -> new DeferredSpawnEggItem(ARCA, 0x603E24, 0xCC9E3E, new Item.Properties()));
 
     /** Personaje de cada jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Hermano>> HERMANO =
@@ -391,6 +421,9 @@ public final class Registros {
                     salida.accept(HUEVO_BOCA);
                     salida.accept(HUEVO_TRINCHANTE);
                     salida.accept(HUEVO_CEBADO);
+                    salida.accept(HUEVO_ACUNADO);
+                    salida.accept(HUEVO_TASADOR);
+                    salida.accept(HUEVO_ARCA);
                     salida.accept(HUEVO_LAPIDARIO);
                 }).build());
     }
@@ -402,6 +435,7 @@ public final class Registros {
         return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get()
                 || t == AMANTE.get() || t == CELOSA.get() || t == LECHO.get()
                 || t == BOCA.get() || t == TRINCHANTE.get() || t == CEBADO.get()
+                || t == ACUNADO.get() || t == TASADOR.get() || t == ARCA.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get()
                 || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get();
@@ -443,6 +477,9 @@ public final class Registros {
             e.put(BOCA.get(), Boca.crearAtributos().build());
             e.put(TRINCHANTE.get(), Trinchante.crearAtributos().build());
             e.put(CEBADO.get(), Cebado.crearAtributos().build());
+            e.put(ACUNADO.get(), Acunado.crearAtributos().build());
+            e.put(TASADOR.get(), Tasador.crearAtributos().build());
+            e.put(ARCA.get(), Arca.crearAtributos().build());
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(PARTERA.get(), Partera.crearAtributos().build());
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());

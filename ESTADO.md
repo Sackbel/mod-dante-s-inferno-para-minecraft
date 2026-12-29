@@ -34,7 +34,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí | Círculo 4: repartirlo en piezas | Sonnet |
 | Sí (0.34.0) | Círculo 4: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
 | Sí (0.35.0) | Círculo 4: escenario y recorrido, segunda parte (zonas 4 a 8) | Opus |
-| | Círculo 4: enemigos y peleas | Opus |
+| Sí (0.36.0) | Círculo 4: enemigos y peleas | Opus |
 | | Círculo 4: jefes menores | Opus |
 | | Círculo 4: escenas y conversaciones | Opus |
 | | Círculo 4: jefe | Opus |
@@ -45,16 +45,16 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 ## Notas para la siguiente
 
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
-- En `cuarto/zonas.txt`, «PELEA» y «ESCENA» marcan dónde va cada cosa. En las peleas, cerrar antes la puerta de entrada, con un `punto` dentro. `java acarreo` y `java prensas` valen
-  como regla de pelea; `java avenida`, no. En la última sala hay cuatro palancas en alto, `techo_uno` a `techo_cuatro`, para el jefe. El puente de la zona 9 se tiende con campana y losa.
+- En `cuarto/zonas.txt`, «PELEA» marca ya solo las de los dos jefes menores (`tasacion` y `pasarela`) y la del jefe (`tesoro`), y «ESCENA», las citas. Antes de cada una, cerrar la puerta de entrada, con un `punto` dentro. En la última sala hay cuatro palancas en alto, `techo_uno` a `techo_cuatro`, para el jefe. El puente de la zona 9 se tiende con campana y losa.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.
-- Del 4 falta en Java: enemigos que se influyen entre sí (peleas) y gastar almas en una decisión (jefes menores o escenas).
+- Enemigos del 4 en `entidad/`: `Acunado`, `Tasador`, `Arca` y las monedas del suelo, `Calderilla` (`Calderilla.soltar(mundo, sitio, 1 a 3)`; sirve para el jefe). Regla `java puja cada`, en `circulo/Puja.java`.
+  Del 4 falta en Java gastar almas en una decisión (jefes menores o escenas).
 - Para copiar: `circulos/tercero/`, `circulo/Tercero.java`, `EscenasTercero`, `CierreTercero`, `JefesTercero`, `BestiaTercero` y `EscenasBestia`. Cómo se escribe y qué hay hecho: `circulos/LEEME.md`. Un jefe hereda de `entidad/Jefe` y de `Pelea` (`circulo/JefesPrimero`), o de `JefeVarios` si son varios cuerpos.
 - Decisiones guardadas que hay que recordar: `segundo.mencia`, `segundo.silla/sepulturero`, `segundo.reina`, `tercero.ines`, `tercero.hambre/campanero` y las del final de `guion/circulo-3.md`. Las cuentas de cada cierre siguen las del anterior.
 - La ambientación es lo que más le importa al usuario: detalle en cada sala, y admite horror y temas adultos (sin desnudos ni escenas sexuales).
 - Una pista de pelea no debe pasar de unas 78 letras. No usar calabazas encendidas: fallan al levantar el mundo. Sentados, las armas tapan la cara a los hermanos: para hablar, de pie. Tras fallar un botón, la escena se vuelve a crear por ese paso: cada paso con botones coloca todo lo que necesita, y la pelea llama a `c.recoger()`. Prueba modelo: `cortarOFallarElFinalDelTerceroNoDejaNada`.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
-- Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
+- Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`, `peleas14.txt` y `peleas14b.txt`. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
 
 ## Por comprobar al final
@@ -86,4 +86,6 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El cuarto círculo, primera mitad: con retraso de red, que dé tiempo a tirar de las palancas en marcha, que el viaje se vea fluido en las dos pantallas y no maree, que se puedan cruzar los carriles sin agobio y que la ciudad no cueste fluidez.
 - El cuarto círculo, segunda mitad: que la carrera por turnos apriete sin agobiar con retraso de red, que se vea a tiempo dónde va a caer cada golpe en la sala de las máquinas,
   que dé tiempo a cruzar el puente y que las salas más grandes no cuesten fluidez.
+- Las peleas del cuarto círculo: dificultad, que dé tiempo a quitarles a los enemigos lo que quieren recoger, que se entienda a quién le toca golpear a cada uno y que la regla nueva
+  se pueda ganar con retraso de red.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.

@@ -1,5 +1,5 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes. «ESCENA» marca las citas del guion.
+# «PELEA» marca dónde van los jefes que faltan. «ESCENA» marca las citas del guion.
 
 # ---- 1. La aduana ----
 zona aduana segundas
@@ -8,7 +8,12 @@ zona aduana segundas
   llegar aduana 0 -20 6
     pista cuarto.muelle
   punto aduana 0 -21 0
-  # ESCENA el aduanero. PELEA aduana
+  # ESCENA el aduanero
+  pelea aduana
+    java leccion 60 acunado
+    oleada acunado*3
+    oleada acunado*4 olvidado*2
+    oleada dura acunado*5 cantero*2
   tarea accion aduana 0 6 cuarto.declarar 4
     pista cuarto.declarar
   pisar platillo_uno platillo_dos
@@ -16,7 +21,10 @@ zona aduana segundas
   abrir aduana_sale
   llegar deposito
   punto deposito 0 -17 0
-  # PELEA deposito
+  cerrar aduana_sale
+  pelea deposito
+    oleada acunado*4 rastrero*3
+    oleada dura acunado*4 cantero*2 rastrero*3
   tarea accion deposito 0 17 cuarto.sello 4
     pista cuarto.sello
   abrir deposito_sale
@@ -26,13 +34,24 @@ zona aduana segundas
 zona mercado segundas
   punto calle 0 -25 0
   titulo cuarto.mercado
+  cerrar deposito_sale
+  pelea calle
+    java leccion 60 tasador rojo
+    oleada tasador acunado*2
+    oleada acunado*4 olvidado*2
+    oleada dura tasador acunado*4 cantero*2
   llegar calle 0 25 5
     pista cuarto.calle
-  # PELEA calle
   abrir calle_sale
   llegar subasta 0 -21 5
   punto subasta 0 -21 0
-  # PELEA subasta. ESCENA la puja
+  cerrar calle_sale
+  pelea subasta
+    java puja 330
+    oleada acunado*5
+    oleada tasador acunado*4
+    oleada dura tasador*2 acunado*4
+  # ESCENA la puja
   tarea golpe subasta 0 0 cuarto.puja 4
     pista cuarto.puja
   abrir ruedo_sale
@@ -67,7 +86,12 @@ zona minas segundas
   ambiente mina
   titulo cuarto.minas
   cerrar azotea_sale trastienda_sale
-  # PELEA brocal. ESCENA la Segadora en el yunque
+  pelea brocal
+    java leccion 60 arca rojo
+    oleada arca acunado*2
+    oleada acunado*4 cantero*2
+    oleada dura arca tasador acunado*4
+  # ESCENA la Segadora en el yunque
   separados
     sepulturero
       tarea accion brocal -7 -4 cuarto.templar 5
@@ -78,7 +102,11 @@ zona minas segundas
   abrir brocal_sale
   llegar galeria 0 -19 4
   punto galeria 0 -19 0
-  # PELEA galeria, con «java acarreo»
+  cerrar brocal_sale
+  pelea galeria
+    java acarreo
+    oleada acunado*4 rastrero*3
+    oleada dura tasador acunado*5 cantero*2
   java acarreo galeria 0 18
     pista sepulturero cuarto.carriles
     pista campanero cuarto.carriles.otro
@@ -97,7 +125,9 @@ zona cargadero segundas
   llegar cargadero 0 10 6
     pista cuarto.sima
   punto cargadero 0 9 0
-  # PELEA cargadero
+  pelea cargadero
+    oleada arca acunado*3
+    oleada dura tasador acunado*4 cantero*2
   separados
     sepulturero
       tirar tolva
@@ -117,7 +147,11 @@ zona tren segundas
     pista cuarto.subir
   java tren apeadero fondo 0 -16
   punto fondo 0 -16 0
-  # PELEA fondo
+  pelea fondo
+    java desprendimiento 120
+    oleada arca rastrero*4
+    oleada tasador acunado*5
+    oleada dura arca tasador acunado*4
   separados
     sepulturero
       tirar noria
@@ -133,13 +167,22 @@ zona empenos segundas
   punto escaparate 0 -15 0
   ambiente empenos
   titulo cuarto.empenos
-  # PELEA escaparate
+  cerrar fondo_sale
+  pelea escaparate
+    java llamado
+    oleada tasador acunado*4
+    oleada dura escribano tasador acunado*4
   tarea accion escaparate 0 5 cuarto.timbre 3
     pista cuarto.timbre
   abrir escaparate_sale
   llegar recuerdos 0 -19 4
   punto recuerdos 0 -19 0
-  # PELEA recuerdos. ESCENA la decisión secreta, en 0 4
+  cerrar escaparate_sale
+  pelea recuerdos
+    java puja 360
+    oleada arca acunado*4
+    oleada dura arca tasador acunado*4 olvidado*2
+  # ESCENA la decisión secreta, en 0 4
   llegar recuerdos 0 8 5
     pista cuarto.recuerdos
   separados
@@ -162,7 +205,10 @@ zona empenos segundas
 zona acueducto segundas
   punto toma 0 -12 0
   titulo cuarto.acueducto
-  # PELEA toma
+  cerrar tasacion_sale
+  pelea toma
+    oleada tasador*2 acunado*3
+    oleada dura arca acunado*5 cantero*2
   tarea accion toma 0 11 cuarto.toma 4
     pista cuarto.toma
   abrir toma_sale
@@ -173,7 +219,11 @@ zona acueducto segundas
   punto acueducto 0 37 0
   llegar partidor
   punto partidor 0 -16 0
-  # PELEA partidor
+  cerrar acueducto_sale
+  pelea partidor
+    oleada acunado!*2 acunado*3
+    oleada arca tasador acunado*3
+    oleada dura arca lapidario acunado*4
   pisar rebose_uno rebose_dos
     pista cuarto.rebose
   abrir sumidero
@@ -185,7 +235,10 @@ zona ceca segundas
   punto crisol 0 -16 0
   ambiente ceca
   titulo cuarto.ceca
-  # PELEA crisol
+  pelea crisol
+    java desprendimiento 130
+    oleada trinchante acunado*4
+    oleada dura arca*2 acunado*4
   separados
     sepulturero
       tirar cuchara
@@ -196,7 +249,11 @@ zona ceca segundas
   abrir crisol_sale
   llegar prensas 0 -18 4
   punto prensas 0 -18 0
-  # PELEA prensas, con «java prensas»
+  cerrar crisol_sale
+  pelea prensas
+    java prensas
+    oleada acunado*5
+    oleada dura tasador acunado*5 rastrero*2
   java prensas prensas 0 17
     pista cuarto.prensas
   punto prensas 0 17 0
@@ -223,7 +280,11 @@ zona boveda segundas
   punto precios 0 -16 0
   ambiente empenos
   titulo cuarto.boveda
-  # PELEA precios
+  pelea precios
+    java llamado
+    oleada escribano acunado*4
+    oleada arca tasador acunado*3
+    oleada dura tasador*2 acunado!*2 acunado*3
   tarea accion precios 0 6 cuarto.libro 4
     pista cuarto.libro
   abrir precios_uno precios_dos
@@ -248,7 +309,12 @@ zona boveda segundas
         pista cuarto.junta
   punto boveda 0 -15 0
   cerrar camara_uno_sale camara_dos_sale
-  # PELEA boveda. ESCENA la visión de uno solo
+  pelea boveda
+    java puja 340
+    oleada arca acunado*5
+    oleada tasador*2 acunado*4 cantero*2
+    oleada dura arca*2 tasador escribano acunado*4
+  # ESCENA la visión de uno solo
   pisar llave_uno llave_dos
     pista cuarto.llaves
   tarea golpe boveda 0 20 cuarto.caudal 6

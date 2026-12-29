@@ -11,6 +11,8 @@ import com.nueveabismos.circulo.Prensas;
 import com.nueveabismos.circulo.Tren;
 import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
+import com.nueveabismos.circulo.Puja;
+import com.nueveabismos.entidad.Acunado;
 import com.nueveabismos.circulo.Cienaga;
 import com.nueveabismos.circulo.Cuchilla;
 import com.nueveabismos.circulo.Marea;
@@ -389,9 +391,9 @@ public final class PruebasCirculos {
 
     @GameTest(template = "vacio")
     public static void cadaConsejoTieneSuTexto(GameTestHelper prueba) {
-        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho", "boca", "trinchante", "cebado"))
+        for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho", "boca", "trinchante", "cebado", "acunado", "tasador", "arca"))
             prueba.assertTrue(Lectura.hay("pista.nueveabismos.leccion." + k), "falta el consejo " + k);
-        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
+        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga", "precio", "precio.otro", "puja", "puja.pierden", "puja.bien", "puja.mal", "acarreo", "prensas")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
         prueba.succeed();
     }
 
@@ -2123,6 +2125,44 @@ public final class PruebasCirculos {
         });
     }
 
+    @GameTest(template = "vacio", batch = "circulo65", timeoutTicks = 400)
+    public static void elLoteEsDeQuienJuntaMasGente(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "cuarto", 1, "subasta", el, otro);
+            Puja r = new Puja();
+            r.empezar(c, List.of("300"));
+            Acunado a = (Acunado) c.enemigos().stream().filter(e -> e instanceof Acunado).findFirst().orElseThrow();
+            // aquí nadie les hace pasar el tiempo: ya han salido de la tierra
+            c.enemigos().forEach(e -> e.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            // la primera, para los hermanos
+            for (int i = 0; i <= Puja.PRIMERA && r.sitio() == null; i++) r.tick(c, List.of(el, otro));
+            prueba.assertTrue(r.sitio() != null, "sale un lote");
+            prueba.assertTrue(c.enemigos().stream().anyMatch(e -> e instanceof Acunado x && x.pujando()), "y van a por él");
+            en(el, r.sitio());
+            en(otro, r.sitio());
+            for (int i = 0; i < Puja.HACE_FALTA / 2 + 1 && r.sitio() != null; i++) r.tick(c, List.of(el, otro));
+            prueba.assertTrue(r.sitio() == null, "con los dos encima, es suyo enseguida");
+            prueba.assertTrue(c.enemigos().stream().noneMatch(e -> e instanceof Acunado x && x.pujando()), "y dejan de pujar");
+            // la segunda, para ellos
+            for (int i = 0; i < 700 && r.sitio() == null; i++) r.tick(c, List.of(el, otro));
+            Vec3 p = r.sitio();
+            en(el, p.add(9, 0, 0));
+            en(otro, p.add(9, 0, 0));
+            c.enemigos().forEach(e -> e.moveTo(p.add(-9, 0, 0)));
+            int antes = a.fortuna();
+            for (int i = 0; i < Puja.DURA && r.sitio() != null; i++) {
+                a.moveTo(p);
+                r.tick(c, List.of(el, otro));
+            }
+            prueba.assertTrue(r.sitio() == null && a.fortuna() == antes + 1, "si lo ganan ellos, se enriquecen: " + a.fortuna());
+            for (int i = 0; i < 700 && r.sitio() == null; i++) r.tick(c, List.of(el, otro));
+            r.acabar(c);
+            prueba.assertTrue(r.sitio() == null, "al acabar la pelea se retira");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo65") public static void previo65(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo65") public static void posterior65(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo63") public static void previo63(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo63") public static void posterior63(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo64") public static void previo64(ServerLevel n) { limpiar(n); }

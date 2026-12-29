@@ -36,7 +36,9 @@ final class Motas {
         VIENTO(Pincel.CHISPA, 1, 14, 20, 0.045F, 0.03F, 0xF0E4EA, 0xC8B4C0, 0.5F, LUZ | ESTIRA, 0, 1),
         MANO(Pincel.MANO, 1, 15, 24, 0.42F, 0.42F, 0xC07870, 0x501818, 1, DE_PIE, 0, 1),
         /** Lo que sale de un estómago. */
-        BILIS(Pincel.HUMO, 4, 18, 32, 0.13F, 0.30F, 0xD8D45C, 0x70742A, 0.85F, 0, 0.022F, 0.95F);
+        BILIS(Pincel.HUMO, 4, 18, 32, 0.13F, 0.30F, 0xD8D45C, 0x70742A, 0.85F, 0, 0.022F, 0.95F),
+        /** Rebota y se queda un rato en el suelo. */
+        MONEDA(Pincel.ESQUIRLA, 3, 26, 46, 0.09F, 0.07F, 0xFFD870, 0xB07A28, 1, REPOSA, 0.045F, 0.97F);
 
         final int dibujo, variantes, vida, vidaMas, color0, color1, rasgos;
         final float t0, t1, alfa, gravedad, roce;
