@@ -426,7 +426,7 @@ public final class Marcha implements Memoria {
                 if (!vota(q, h)) return;
                 String que = elegida(q, h, l);
                 nuevas.put(Memoria.clave(q.id(), h), que);
-                vinculo += switch (que) { case Paso.CONTAR -> 4; case Paso.CALLAR -> -2; case Paso.MENTIR -> -3; default -> 0; };
+                vinculo += switch (que) { case Paso.CONFESAR -> 12; case Paso.CONTAR -> 4; case Paso.CALLAR -> -2; case Paso.MENTIR -> -3; default -> 0; };
             });
         }
         votos(q.modo() != Modo.CONTAR);

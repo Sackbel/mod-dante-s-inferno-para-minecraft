@@ -1,0 +1,31 @@
+# Nivel 13: escenas del recorrido, cuarta parte (la pregunta contesta la primera opción).
+1: /nivel 13
+espera 160
+1: /solas
+1: /escena tercero.ines
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto i0
+espera 24
+1: /salta 2
+espera 10
+toma 30
+foto i2
+espera 24
+1: /salta 5
+espera 10
+toma 40
+foto i5
+espera 24
+1: /salta 9
+espera 10
+toma 40
+foto i9
+espera 24
+1: /salta 11
+espera 10
+toma 40
+foto i11
+espera 24

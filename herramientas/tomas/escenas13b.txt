@@ -1,0 +1,43 @@
+# Nivel 13: escenas del recorrido, segunda parte.
+1: /nivel 13
+espera 160
+1: /solas
+1: /escena tercero.maestresala
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto m0
+espera 24
+1: /salta 2
+espera 10
+toma 50
+foto m2
+espera 24
+1: /salta 4
+espera 10
+toma 40
+foto m4
+espera 24
+1: /escena tercero.pan
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto p0
+espera 24
+1: /salta 2
+espera 10
+toma 40
+foto p2
+espera 24
+1: /salta 7
+espera 10
+toma 20
+foto p7
+espera 24
+1: /salta 8
+espera 10
+toma 30
+foto p8
+espera 24

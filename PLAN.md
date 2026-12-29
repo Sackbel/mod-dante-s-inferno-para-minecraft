@@ -216,7 +216,7 @@ A petición del usuario, la ambientación manda: salas con detalle que dan ganas
 
 ## Fase 7: tercer círculo
 
-Entregas: escenario y recorrido en dos partes (hechas en la 0.28.0 y la 0.29.0), enemigos y peleas (hecho en la 0.30.0), jefes menores (hecho en la 0.31.0), escenas y conversaciones, y jefe.
+Entregas: escenario y recorrido en dos partes (hechas en la 0.28.0 y la 0.29.0), enemigos y peleas (hecho en la 0.30.0), jefes menores (hecho en la 0.31.0), escenas y conversaciones (hecho en la 0.32.0), y jefe.
 
 ## Reglas cooperativas
 

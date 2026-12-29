@@ -98,8 +98,10 @@ Debajo de `pelea`, `hablar` o `charla`, `si` pone una condición (varias: todas)
 
 Se escriben en Java, en una clase como `circulo/JefesPrimero.java` o `JefesSegundo.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar
 o si se corta; `luz(...)` cambia la luz mientras dure. Al viajar lejos, esperar unos 30 ticks a oscuras antes de crear a nadie: ese trozo de mundo aún no está en marcha.
-Escenas de camino con conversación, elecciones y viento: `circulo/EscenasSegundo.java`. Para verlas, `/solas`, `/escena id` y `/salta n`: `tomas/escenas11*.txt` y `escenas12*.txt`
-(cortos, y con `espera` tras cada `foto`, o el segundo juego se queda atrás).
+Escenas de camino con conversación, elecciones y viento: `circulo/EscenasSegundo.java`. Para verlas, `/solas`, `/escena id` y `/salta n`: `tomas/escenas11*.txt`, `escenas12*.txt` y `escenas13*.txt`
+(cortos, y con `espera` tras cada `foto`, o el segundo juego se queda atrás). Con conversaciones que cambian según lo decidido antes y con un enemigo de actor: `circulo/EscenasTercero.java`.
+Ahí se apunta también `java pan` (sin datos): el premio de quien come, una sola vez. Quien aparece a solas a uno de los dos: `EscenasSegundo.notario`.
+En `Paso.contar`, `CONFESAR` une más que `CONTAR`. Un objeto que se mueve ha de crearse ya en su sitio de salida: si se coloca un tick después, con retraso de red se ve saltar.
 Lo que solo deba ver uno: `Vecino.soloPara` y una `Vista` para cada hermano, con lo mismo de largo. Láminas a pantalla completa: `herramientas/hojas.py`.
 
 ## Textos

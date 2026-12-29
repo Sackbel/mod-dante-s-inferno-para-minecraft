@@ -1,0 +1,26 @@
+# Nivel 13: escenas del recorrido, tercera parte.
+1: /nivel 13
+espera 160
+1: /solas
+1: /escena tercero.sancha
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto s0
+espera 24
+1: /salta 2
+espera 10
+toma 40
+foto s2
+espera 24
+1: /salta 4
+espera 10
+toma 50
+foto s4
+espera 24
+1: /salta 5
+espera 10
+toma 40
+foto s5
+espera 24

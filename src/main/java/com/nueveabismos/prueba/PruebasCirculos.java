@@ -271,6 +271,8 @@ public final class PruebasCirculos {
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
         prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente").contains(sala) ? 0 : 1), "y hay con quién");
+        // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
+        for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
     }
 

@@ -97,3 +97,6 @@ Tres cabezas de perro sin piel, cosidas a un vientre del tamaño de una iglesia.
 
 ---
 
+## Decisiones guardadas (hechas en la 0.32.0)
+
+`tercero.pan/sepulturero` y `/campanero` (`comer` o `dejar`), `tercero.ines` (`ines`, `nueve` o `desacuerdo`) y `tercero.hambre/campanero` (`confesar`, `contar`, `callar` o `mentir`). Ya se recuerdan en las conversaciones de la zona `cuellos`; el cierre y los círculos siguientes han de tenerlas en cuenta.

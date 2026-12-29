@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.31.0
+
+- **Los dos combates especiales del tercer círculo,** con enemigos, animaciones y ataques nuevos. Cada uno tiene sus propias reglas, y a mitad de la pelea se complican.
+- **Hacen falta los dos:** hay que coordinarse, hablarse y sacar al hermano de más de un apuro.
+- **Cada uno acaba con su escena de botones.** Si se falla, duele, y hay que volver a la carga.
+- Todavía sin escenas ni jefe de este círculo: llegan en las próximas versiones.
+
 ## 0.30.0
 
 - **Dieciséis peleas en el tercer círculo,** repartidas por todo el recorrido y cada vez más exigentes.

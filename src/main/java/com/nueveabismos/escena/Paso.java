@@ -37,7 +37,7 @@ public final class Paso {
     /** {@code clave}: lo que se guarda en la partida. */
     public record Opcion(String clave, Component texto) {}
     public record Duda(Component pregunta, List<Opcion> opciones) {}
-    public static final String DESACUERDO = "desacuerdo", CONTAR = "contar", CALLAR = "callar", MENTIR = "mentir";
+    public static final String DESACUERDO = "desacuerdo", CONTAR = "contar", CALLAR = "callar", MENTIR = "mentir", CONFESAR = "confesar";
 
     /** {@code porDefecto}: lo que queda si se acaba el tiempo. */
     record Pregunta(String id, Modo modo, Map<Hermano, Duda> dudas, String porDefecto) {}

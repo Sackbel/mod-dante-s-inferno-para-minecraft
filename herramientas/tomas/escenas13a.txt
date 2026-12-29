@@ -1,0 +1,33 @@
+# Nivel 13: escenas del recorrido, primera parte.
+1: /nivel 13
+espera 160
+1: /solas
+1: /escena tercero.llegada
+espera 60
+1: /salta 2
+espera 10
+toma 30
+foto l2
+espera 24
+1: /salta 3
+espera 10
+toma 40
+foto l3
+espera 24
+1: /escena tercero.arco
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto a0
+espera 24
+1: /salta 6
+espera 10
+toma 26
+foto a6
+espera 24
+1: /salta 10
+espera 10
+toma 40
+foto a10
+espera 24

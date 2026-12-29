@@ -1,9 +1,12 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «ESCENA» marca las citas del guion.
+# Falta el jefe grande y el cierre («JEFE»). Desde «tercero.ines», la niña puede ir en el Farol.
 
 # ---- 1. La lluvia ----
 zona lluvia farol
+  charla ribera 0 6 7 pisa.1.daniel pisa.2.david
+  charla corral 2 8 7 corral.1.daniel corral.2.urraca
   punto ribera 0 -11 0
+  cita tercero.llegada ribera 0 -9 sola
   titulo tercero.lluvia
   llegar vado 0 -20 5
     pista tercero.valle
@@ -14,6 +17,7 @@ zona lluvia farol
   pelea vado
     java leccion 60 boca
     java cienaga
+    java avisa 300 grita.1.urraca
     oleada boca*2
     oleada boca*3 olvidado*2
     oleada dura boca*4 olvidado*3
@@ -31,6 +35,7 @@ zona lluvia farol
 
 # ---- 2. Los secaderos y el árbol ----
 zona arbol farol
+  charla secaderos 0 9 8 matanza.1.david matanza.2.daniel matanza.3.david
   punto secaderos 0 -11 0
   titulo tercero.arbol
   java arquero arbol 0 -8 0
@@ -47,7 +52,6 @@ zona arbol farol
   pelea arbol
     oleada boca*4 olvidado*3
     oleada dura trinchante*2 cantero*2 rastrero*3
-  # ESCENA el arco: de momento se le quita con una tarea
   separados
     sepulturero
       tarea accion arbol 2 -8 tercero.raices 4
@@ -55,10 +59,13 @@ zona arbol farol
     campanero
       tarea accion arbol -2 -8 tercero.arco 4
         pista tercero.arco
+  cita tercero.arco arbol 0 -10 sola
   java arquero arbol 0 -8 3
 
 # ---- 3. La ceniza: con el arco ya en la mano ----
 zona ceniza segundas
+  charla arbol 0 21 8 punteria.1.daniel punteria.2.david punteria.3.urraca
+  charla seberia 0 8 8 sebo.1.daniel sebo.2.david sebo.3.urraca
   punto arbol -8 2 0
   titulo tercero.ceniza
   java arquero arbol 0 -8 3
@@ -67,6 +74,7 @@ zona ceniza segundas
     pista sepulturero tercero.zarzal.otro
   llegar orilla
   punto orilla 0 -5 0
+  hablar raiz.1.david raiz.2.daniel
   separados
     sepulturero
       llegar seberia
@@ -81,6 +89,7 @@ zona ceniza segundas
   cerrar costillar
   pelea seberia
     java cebo 160
+    java avisa 320 grita.2.urraca
     oleada boca*4
     oleada trinchante boca*4
     oleada dura trinchante*2 boca*4
@@ -96,12 +105,27 @@ zona ceniza segundas
 
 # ---- 4. La mesa ----
 zona mesa segundas
+  charla comedor 10 12 7 sobras.1.daniel sobras.2.david
+  charla platos 0 -31 8 miga.1.david miga.2.daniel miga.3.david
+    si tercero.pan/sepulturero comer
+    si tercero.pan/campanero dejar
+  charla platos 0 -31 8 sabor.1.daniel sabor.2.david sabor.3.daniel
+    si tercero.pan/sepulturero dejar
+    si tercero.pan/campanero comer
+  charla platos 0 -31 8 ayuno.1.daniel ayuno.2.david ayuno.3.daniel
+    si tercero.pan/sepulturero dejar
+    si tercero.pan/campanero dejar
+  charla platos 0 -31 8 hartos.1.david hartos.2.daniel hartos.3.urraca
+    si tercero.pan/sepulturero comer
+    si tercero.pan/campanero comer
   punto comedor 0 -25 0
   ambiente comilona
   titulo tercero.mesa
   cerrar seberia_sale
+  cita tercero.maestresala comedor 0 -24 sola
   pelea comedor
     java leccion 60 cebado rojo
+    java avisa 360 grita.3.maestresala
     oleada cebado olvidado*3
     oleada trinchante boca*4 cantero*2
     oleada dura cebado trinchante boca*4
@@ -112,18 +136,21 @@ zona mesa segundas
   abrir comedor_sale
   llegar panera
   punto panera -3 0 0
-  # ESCENA el pan
+  cita tercero.pan panera 0 -4
+  java pan
   abrir panera_sale
   llegar platos 0 -29 5
 
 # ---- 5. El mantel ----
 zona mantel segundas
+  charla platos 0 25 8 comia.1.david comia.2.daniel
   punto platos 0 -30 0
   ambiente comilona
   titulo tercero.mantel
   cerrar panera_sale
   pelea platos
     java cuchilla
+    java avisa 280 grita.4.maestresala
     oleada olvidado*4 boca*3
     oleada dura trinchante boca*4 cantero*2
   java cuchilla platos 0 29
@@ -135,6 +162,8 @@ zona mantel segundas
   llegar fuente
   punto fuente 0 -15 0
   cerrar platos_sale
+  hablar servir.1.maestresala servir.2.daniel servir.3.david
+  escuchar
   pelea fuente
     java maestresala
     oleada maestresala@0,5
@@ -143,6 +172,7 @@ zona mantel segundas
 
 # ---- 6. La sobremesa ----
 zona sobremesa segundas
+  charla sobremesa 0 2 9 llana.1.daniel llana.2.david llana.3.urraca
   punto sobremesa 0 -10 0
   titulo tercero.sobremesa
   llegar boca 0 -14 6
@@ -150,6 +180,8 @@ zona sobremesa segundas
 
 # ---- 7. La cueva ----
 zona cueva segundas
+  charla boca 0 12 8 cueva.1.david cueva.2.daniel cueva.3.david
+  charla campanilla 0 2 10 timbre.1.urraca timbre.2.david
   punto boca 0 -17 0
   titulo tercero.cueva
   pelea boca
@@ -180,6 +212,8 @@ zona cueva segundas
 
 # ---- 8. La garganta ----
 zona garganta segundas
+  charla gaznate 0 7 7 tragado.1.daniel tragado.2.david
+  charla cardias 0 10 8 santos.1.urraca santos.2.daniel santos.3.urraca
   punto gaznate 0 -9 0
   ambiente tripas
   titulo tercero.garganta
@@ -220,10 +254,11 @@ zona garganta segundas
 
 # ---- 9. El primer estómago ----
 zona estomago segundas
+  charla playa 0 9 9 molino.1.daniel molino.2.david molino.3.daniel molino.4.urraca
+  charla pueblo 0 28 8 torre.1.david torre.2.daniel torre.3.david
   punto playa 0 -9 0
   ambiente bilis
   titulo tercero.estomago
-  # ESCENA la del guion en el pueblo
   cerrar cardias_sale
   pelea playa
     oleada cebado olvidado*4
@@ -235,6 +270,7 @@ zona estomago segundas
   cerrar playa_sale
   pelea pueblo
     java marea
+    java avisa 260 grita.5.urraca
     oleada boca*4 olvidado*3
     oleada trinchante cebado olvidado*3
     oleada dura trinchante*2 boca!*2 boca*3
@@ -247,10 +283,12 @@ zona estomago segundas
   cerrar pueblo_sale
   pelea ermita
     java llamado
+    java avisa 300 grita.6.urraca
     oleada escribano boca*4
     oleada dura cebado escribano boca!*2 olvidado*3
   java feretro ermita 0 -7 ermita 0 9
     pista tercero.ermita
+  cita tercero.sancha ermita 0 11
   tarea accion ermita 0 16 tercero.ermita 3
     pista tercero.reja
   abrir ermita_sale
@@ -266,6 +304,7 @@ zona laberinto segundas
     oleada cebado boca*4
     oleada dura trinchante*2 boca*4 rastrero*2
   abrir nudo_izquierda nudo_derecha
+  hablar lazo.1.david lazo.2.daniel lazo.3.daniel lazo.4.david
   separados
     sepulturero
       llegar asa_uno
@@ -302,22 +341,39 @@ zona laberinto segundas
   cerrar asa_tres_sale asa_cuatro_sale
   pelea compuertas
     java cebo 200
+    java avisa 340 grita.7.urraca
     oleada trinchante boca*5
     oleada cebado*2 olvidado*3
     oleada dura cebado escribano trinchante boca*4
-  # ESCENA la decisión de las dos compuertas; la de solo David puede ir en asa_dos o aquí
+  cita tercero.ines compuertas 0 0
   abrir compuertas_sale
   llegar nido 0 -19 5
   punto nido 0 -19 0
   cerrar compuertas_sale
+  hablar huevos.1.daniel huevos.2.urraca huevos.3.david
+  escuchar
   pelea nido
     java tenia
+    java avisa 500 grita.8.urraca
     oleada tenia@-6,5 tenia@6,5
+  cita tercero.hambre nido 0 6
   abrir nido_sale
   llegar corazon
 
 # ---- 11. Los tres cuellos ----
 zona cuellos segundas
+  charla corazon 0 6 9 latido.1.ines latido.2.david
+    si tercero.ines ines desacuerdo
+  charla corazon 0 6 9 latido.3.daniel latido.4.david
+    si tercero.ines nueve
+  charla cuello 0 -4 7 firmado.1.daniel firmado.2.david firmado.3.daniel
+    si tercero.hambre/campanero confesar
+  charla cuello 0 -4 7 deuda.1.daniel deuda.2.david deuda.3.daniel
+    si tercero.hambre/campanero contar
+  charla cuello 0 -4 7 temia.1.daniel temia.2.david temia.3.daniel
+    si tercero.hambre/campanero callar
+  charla cuello 0 -4 7 cuenta.1.daniel cuenta.2.david cuenta.3.daniel
+    si tercero.hambre/campanero mentir
   punto corazon 0 -17 0
   ambiente tripas
   titulo tercero.corazon

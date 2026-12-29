@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** ALTO: destripa la historia. Lo que el tercer círculo tiene en Java: sus decorados y sus mecánicas. */
@@ -52,11 +53,16 @@ final class Tercero {
     private static final class Arquero implements Ganchos.Accion {
         @Override
         public void empezar(Circulo c, List<String> d) {
-            BlockPos p = BlockPos.containing(c.en(d.get(0), Integer.parseInt(d.get(1)), 0, Integer.parseInt(d.get(2)))).subtract(c.origen());
-            c.bloque(p.getX(), p.getY(), p.getZ(), Registros.ARQUERO.get().de(Direction.NORTH, Integer.parseInt(d.get(3))));
+            arquero(c, c.en(d.get(0), Integer.parseInt(d.get(1)), 0, Integer.parseInt(d.get(2))), Integer.parseInt(d.get(3)));
         }
 
         @Override public boolean tick(Circulo c, List<ServerPlayer> todos) { return true; }
+    }
+
+    /** 0: tensa el arco; 1: ya no lo tiene; 2: de rodillas; 3: ceniza. */
+    static void arquero(Circulo c, Vec3 donde, int variante) {
+        BlockPos p = BlockPos.containing(donde).subtract(c.origen());
+        c.bloque(p.getX(), p.getY(), p.getZ(), Registros.ARQUERO.get().de(Direction.NORTH, variante));
     }
 
     private static BlockState estampa(net.neoforged.neoforge.registries.DeferredBlock<Estampa> e, Direction d, int tipo) { return e.get().de(d, tipo); }

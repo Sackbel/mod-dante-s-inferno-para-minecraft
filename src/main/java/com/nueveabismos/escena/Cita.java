@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 /** Aviso que espera a los dos hermanos para empezar una escena, en un sitio o junto a un jefe con la vida ya baja. */
 public final class Cita {
     public static final double RADIO = 5;
-    private static final int DESCANSO = 40;
+    private static final int DESCANSO = 40, ESPERA_SITIO = 200;
     /** La que está a la vista. */
     private static Cita abierta;
 
@@ -32,7 +33,7 @@ public final class Cita {
     private final Runnable alAcabar;
     private final Set<UUID> listos = new HashSet<>();
     private boolean sola, acabada;
-    private int punto, descanso, reloj;
+    private int punto, descanso, reloj, espera;
     private List<ServerPlayer> todos = List.of();
 
     private Cita(Supplier<Escena> escena, Supplier<Vec3> donde, double radio, EnemigoAbismo jefe, float parte, Runnable alAcabar) {
@@ -85,8 +86,17 @@ public final class Cita {
             if (cambia || reloj % 10 == 0) avisar();
             if (!todos.stream().allMatch(j -> listos.contains(j.getUUID()))) return;
         }
+        if (sola && !cargado() && espera++ < ESPERA_SITIO) return;
         if (!Escenas.iniciar(escena.get(), punto, todos, p, d, f -> alTerminar(f, d))) return;
         cerrar();
+    }
+
+    /** Las que empiezan solas: recién vuelto a un punto de control, lo que se ponga donde aún no se ha cargado el mundo no llega a verse. */
+    private boolean cargado() {
+        Vec3 p = donde.get();
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
+            if (!todos.get(0).serverLevel().isPositionEntityTicking(BlockPos.containing(p.x + x * 16, p.y, p.z + z * 16))) return false;
+        return true;
     }
 
     private boolean puede(ServerPlayer j) { return !Caidos.caido(j) && j.position().distanceTo(donde.get().multiply(1, 0, 1).add(0, j.getY(), 0)) <= radio; }

@@ -121,7 +121,8 @@ final class Entranas {
         for (int i = 0; i < n * 5 && puestos < n; i++) {
             double g = i * 2.4 + s.z, r = 0.45 + azar(i, s.z, 196, 30) / 100.0;
             int cx = s.x + (int) (Math.cos(g) * s.ancho * r), cz = s.z + (int) (Math.sin(g) * s.largo * r);
-            if (!o.libre(s, cx, cz, 2)) continue;
+            // entre las dos bocas no se cruza nada: desde el medio se tienen que ver las dos
+            if (!o.libre(s, cx, cz, 2) || s.id.equals("compuertas") && Math.abs(cz - s.z) < 7) continue;
             puestos++;
             int alto = hueca(s, -s.borde(cx, cz));
             for (int y = 1; y <= alto + 1; y++) {
@@ -366,7 +367,7 @@ final class Entranas {
             if (d > 4.8 && y > 0) o.bloque(x - l, s.y + y, s.z + z, t);
         }
         for (int l = -1; l <= 1; l += 2) for (int i = 0; i < 4; i++) {
-            int x = s.x + l * (s.ancho - 3 - i % 2), z = s.z - 7 + i * 5;
+            int x = s.x + l * (s.ancho - 3 - i % 2), z = s.z + (i < 2 ? -1 : 1) * (7 + i % 2 * 2);
             if (o.libre(s, x, z, 0)) o.bloque(x, s.y + 1, z, digerido(l > 0 ? Direction.WEST : Direction.EAST, i % 3 == 0 ? 2 : 0));
         }
     }

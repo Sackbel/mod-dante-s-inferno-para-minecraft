@@ -75,9 +75,9 @@ final class EscenasSegundo {
         Ganchos.accion("avisa", Aviso::new);
     }
 
-    private interface Hecho { void hacer(Circulo c, List<String> datos); }
+    interface Hecho { void hacer(Circulo c, List<String> datos); }
 
-    private static Ganchos.Accion deUnaVez(Hecho h) {
+    static Ganchos.Accion deUnaVez(Hecho h) {
         return new Ganchos.Accion() {
             @Override public void empezar(Circulo c, List<String> datos) { h.hacer(c, datos); }
             @Override public boolean tick(Circulo c, List<ServerPlayer> todos) { return true; }
@@ -381,7 +381,7 @@ final class EscenasSegundo {
         }).al(40, m -> {
             // para uno, el viento se calla de golpe
             sonarle(m, SEPULTURERO, SoundEvents.WOODEN_TRAPDOOR_OPEN, 0.9F, 0.8F);
-            notario(c, m, alli);
+            notario(c, m, SEPULTURERO, alli, 1.6);
         }));
         l.add(privada(aqui, aNadie, solo, List.of("silla.1.notario"), List.of("silla.2.david", "silla.3.urraca")));
         l.add(privada(aqui, contraEl, aDavid, List.of("silla.4.daniel", "silla.5.notario"), List.of("silla.6.david", "silla.7.urraca")));
@@ -422,11 +422,11 @@ final class EscenasSegundo {
         return p;
     }
 
-    /** Sentado en el aire: a él solo lo ve uno. La sombra, demasiado grande, sí cae en el suelo de los dos. */
-    private static void notario(Circulo c, Marcha m, Vec3 p) {
-        c.utileria(Compania.vecino(c, Quien.NADIE, p, p.add(0, 0, -1), Postura.SENTADO)).soloPara(m.jugador(SEPULTURERO)).mirar(m.jugador(SEPULTURERO));
+    /** Sentado a esa altura sobre el suelo: a él solo lo ve uno. La sombra, demasiado grande, sí cae en el suelo de los dos. */
+    static void notario(Circulo c, Marcha m, Hermano quien, Vec3 p, double alto) {
+        c.utileria(Compania.vecino(c, Quien.NADIE, p, p.add(0, 0, -1), Postura.SENTADO)).soloPara(m.jugador(quien)).mirar(m.jugador(quien));
         for (int i = 0; i < 6; i++) {
-            Display ala = c.utileria(Atrezo.bloque(m.mundo, new Vec3(p.x, c.en("rellano_tres", 0, 0, 0).y + 0.005 + i * 0.002, p.z - 1), Blocks.BLACK_CONCRETE.defaultBlockState(), new Vector3f(), new Vector3f(0.001F)));
+            Display ala = c.utileria(Atrezo.bloque(m.mundo, new Vec3(p.x, p.y - alto + 0.005 + i * 0.002, p.z - 1), Blocks.BLACK_CONCRETE.defaultBlockState(), new Vector3f(), new Vector3f(0.001F)));
             Quaternionf r = new Quaternionf().rotateY((float) Math.toRadians(i < 3 ? 28 + i * 30 : -28 - (i - 3) * 30));
             Atrezo.mover(ala, r.transform(new Vector3f(-0.18F, 0, 0)), r, new Vector3f(0.36F, 0.002F, 2.8F - i % 3 * 0.4F), 60);
         }

@@ -1,0 +1,31 @@
+# Nivel 13: escenas del recorrido, quinta parte.
+1: /nivel 13
+espera 160
+1: /solas
+1: /escena tercero.hambre
+espera 60
+1: /salta 1
+espera 10
+toma 60
+foto h1
+espera 24
+1: /salta 2
+espera 10
+toma 60
+foto h2
+espera 24
+1: /salta 3
+espera 10
+toma 50
+foto h3
+espera 24
+1: /salta 5
+espera 10
+toma 50
+foto h5
+espera 24
+1: /salta 6
+espera 10
+toma 20
+foto h6
+espera 24
