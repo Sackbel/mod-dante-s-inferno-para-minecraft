@@ -38,7 +38,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.37.0) | Círculo 4: jefes menores | Opus |
 | | Círculo 4: escenas y conversaciones | Opus |
 | | Círculo 4: jefe | Opus |
-| | Añadir aquí las piezas del círculo 5, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| | Añadir aquí las piezas del círculo 5, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
@@ -58,6 +58,16 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Personajes: `herramientas/hermanos.html` y `hermanos.js` (necesita `three@0.160` en una copia aparte). `arte.py` y `hermanos.js` se pasan sobre una copia de `resources`, y se trae solo lo nuevo.
 - Para verlo: `/nivel 14`, `/zona n`, `/sala`, `/pelea sala`, `/gesto enemigo accion`, `/bajar`, `/mecanica nombre` (en su zona, empieza ya esa de Java), `/solas`, `/escena id`, `/decide clave valor`. `/salta n` sigue puesto hasta `/salta 0`. Con `/inmunes`, los enemigos normales no ven a los jugadores. Guiones: `peleas33.txt`, `escenas33.txt`, `cierre33.txt`, `nivel14a.txt` a `e`, `peleas14.txt`, `peleas14b.txt`, `peleas24.txt` y `peleas24b.txt`. `pulsa` ya acciona también las teclas de combate. No cortar `ver.py` con `timeout`; en una máquina recién creada, el primero puede quedarse colgado: repetirlo.
 - En las pruebas: `Combate.proteger(j, 0)` tras una escena, y una cita que empieza sola tarda hasta 200 ticks (`Cita.cargado`). Para ir más deprisa, todas las pruebas caben en dos copias del proyecto a la vez, repartidas por clases.
+
+## Ideas del usuario
+
+Lo que ha pedido para los círculos que faltan. Al repartir cada círculo en piezas, mirar esta lista, colocar lo que encaje y apuntar en qué círculo quedó.
+
+- **Sigilo y huida** (29-12-2026; círculo sin asignar). Como el momento de God of War 4 en el que van a recoger la luz entre los elfos oscuros y de luz:
+  primero un tramo en sigilo; después los persiguen muchos enemigos y tienen que escapar abriéndose paso, matando a algunos, hasta llegar a una zona
+  segura o a un objeto que acabe con toda la oleada.
+  - Muy optimizado para gráficos integrados. Dice que su PC mueve Minecraft con sombreados a 30-40 fps y cree que lo aguantará.
+  - La huida tiene que sentirse multitudinaria. Se puede pasar del límite de 8 enemigos vivos solo en este tramo, con enemigos ligeros, si la fluidez medida lo permite; si no, reponerlos sin pausa o añadir figuras que solo se ven.
 
 ## Por comprobar al final
 
