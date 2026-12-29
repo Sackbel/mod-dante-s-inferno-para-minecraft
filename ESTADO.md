@@ -30,16 +30,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.30.0) | Círculo 3: enemigos y peleas | Opus |
 | Sí (0.31.0) | Círculo 3: jefes menores | Opus |
 | Sí (0.32.0) | Círculo 3: escenas y conversaciones | Opus |
-| | Círculo 3: jefe, primera parte: la Bestia (entidad, modelo con sus tres cabezas) y la fase 1, separados | Opus |
-| | Círculo 3: jefe, segunda parte: fases 2 (juntos) y 3 (se comen entre ellas) | Opus |
-| | Círculo 3: jefe, tercera parte: escena de botones y cierre de Hondovalle | Opus |
+| | Círculo 3: jefe | Opus |
 | | Añadir aquí las piezas del círculo 4, ajustadas a lo aprendido. Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
-
-- Jefe del 3 partido en tres piezas (ver cola). Sitio: zona `corazon` en `tercero/zonas.txt` (hacia la línea 380, «JEFE»: hoy solo hay una `tarea golpe`). La pelea no existe: hará falta `Ganchos.accion` en `circulo/JefesTercero.java` y `entidad/Jefe` (no `JefeVarios`, salvo que las cabezas sean cuerpos). Registro, atributos y render: como `Tenia` en `Registros.java`, `Cliente.java`, `client/TeniaModelo.java`.
 
 - Círculo 3: diseño en `guion/circulo-3.md` (destripa). Modelos para copiar: `circulos/segundo/`, `circulo/Segundo.java`, `EscenasSegundo`, `CierreSegundo`, `ReinaSegundo`. Cómo se escribe: `circulos/LEEME.md`.
 - El recorrido del 3 está entero: `circulos/tercero/` y `circulo/Tercero.java` (nivel 13, 12 zonas). Lo hecho en Java está en las clases que nombra `LEEME.md`, en «Del tercer círculo».
