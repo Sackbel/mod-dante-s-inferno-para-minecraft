@@ -419,18 +419,13 @@ public final class PruebasPeleas {
 
     // --- Turnos ----------------------------------------------------------------------------
 
-    @GameTest(template = "vacio", batch = "peleas4", timeoutTicks = 1800)
+    @GameTest(template = "vacio", batch = "peleas4", timeoutTicks = 2200)
     public static void losGolpesNuncaLleganPegadosYSeRepartenEntreLosDos(GameTestHelper prueba) {
         BlockPos o = explanada(prueba, 6200);
         ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         ir(el, o, -4, 10);
         ir(otro, o, 4, 10);
         List<EnemigoAbismo> todos = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            Olvidado e = poner(prueba, Registros.OLVIDADO.get(), o, -6 + i, 15);
-            e.setTarget(el);
-            todos.add(e);
-        }
         int[] ataques = {0}, reparto = {0};
         prueba.onEachTick(() -> {
             // los hermanos no se mueven ni caen: solo se mira el ritmo
@@ -448,8 +443,15 @@ public final class PruebasPeleas {
             }
             if (todos.stream().filter(e -> e.getTarget() == otro).count() >= 2) reparto[0]++;
         });
-        // un rato largo: en uno corto, tardar en arrancar pesaba más que el ritmo
-        prueba.runAfterDelay(1500, () -> {
+        // si un trozo del suelo aún no está en marcha, el que lo pisa se queda parado a medio golpe y descuenta mal
+        enMarcha(prueba, o, () -> {
+            for (int i = 0; i < 6; i++) {
+                Olvidado e = poner(prueba, Registros.OLVIDADO.get(), o, -6 + i, 15);
+                e.setTarget(el);
+                todos.add(e);
+            }
+            // un rato largo: en uno corto, tardar en arrancar pesaba más que el ritmo
+        }, 1500, () -> {
             prueba.assertTrue(ataques[0] > 600, "no dejan de atacar: " + ataques[0]);
             prueba.assertTrue(reparto[0] > 750, "y no van todos a por el mismo: " + reparto[0]);
             todos.forEach(EnemigoAbismo::discard);

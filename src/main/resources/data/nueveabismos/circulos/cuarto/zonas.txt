@@ -1,14 +1,17 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «PELEA» marca dónde va el jefe que falta. «ESCENA» marca las citas del guion.
+# Falta el jefe grande y el cierre («JEFE»).
 
 # ---- 1. La aduana ----
 zona aduana segundas
+  charla muelle 0 8 7 fila.1.daniel fila.2.urraca fila.3.daniel fila.4.urraca
+  charla deposito 0 8 9 deposito.1.david deposito.2.daniel deposito.3.urraca
   punto muelle 0 -17 0
+  cita cuarto.llegada muelle 0 -14 sola
   titulo cuarto.aduana
   llegar aduana 0 -20 6
     pista cuarto.muelle
   punto aduana 0 -21 0
-  # ESCENA el aduanero
+  cita cuarto.aduanero aduana 0 -14 sola
   pelea aduana
     java leccion 60 acunado
     oleada acunado*3
@@ -32,11 +35,15 @@ zona aduana segundas
 
 # ---- 2. El mercado ----
 zona mercado segundas
+  charla calle 0 4 9 mercado.1.daniel mercado.2.david mercado.3.urraca mercado.4.daniel mercado.5.urraca
+  charla calle 0 22 7 puestos.1.ines puestos.2.daniel puestos.3.ines
+    si tercero.ines ines desacuerdo
   punto calle 0 -25 0
   titulo cuarto.mercado
   cerrar deposito_sale
   pelea calle
     java leccion 60 tasador rojo
+    java avisa 420 pregon.1.urraca
     oleada tasador acunado*2
     oleada acunado*4 olvidado*2
     oleada dura tasador acunado*4 cantero*2
@@ -48,18 +55,21 @@ zona mercado segundas
   cerrar calle_sale
   pelea subasta
     java puja 330
+    java avisa 200 pregon.2.martillo
     oleada acunado*5
     oleada tasador acunado*4
     oleada dura tasador*2 acunado*4
-  # ESCENA la puja
+  cita cuarto.puja subasta 0 0
   tarea golpe subasta 0 0 cuarto.puja 4
     pista cuarto.puja
+  hablar adjudicado.1.daniel adjudicado.2.david
   abrir ruedo_sale
 
 # ---- 3. Por arriba y por abajo ----
 zona tejados segundas
   punto subasta 0 7 0
   titulo cuarto.tejados
+  hablar tejas.1.david tejas.2.daniel
   separados
     sepulturero
       llegar azotea
@@ -82,16 +92,18 @@ zona tejados segundas
 
 # ---- 4. Las minas ----
 zona minas segundas
+  charla galeria 0 -12 8 mina.1.daniel mina.2.david mina.3.daniel mina.4.david
   punto brocal 0 -11 0
   ambiente mina
   titulo cuarto.minas
   cerrar azotea_sale trastienda_sale
   pelea brocal
     java leccion 60 arca rojo
+    java avisa 420 pregon.3.urraca
     oleada arca acunado*2
     oleada acunado*4 cantero*2
     oleada dura arca tasador acunado*4
-  # ESCENA la Segadora en el yunque
+  cita cuarto.yunque brocal -8 0
   separados
     sepulturero
       tarea accion brocal -7 -4 cuarto.templar 5
@@ -99,6 +111,7 @@ zona minas segundas
     campanero
       tarea golpe brocal -7 0 cuarto.forjar 6
         pista cuarto.forjar
+  hablar gancho.1.daniel gancho.2.david
   abrir brocal_sale
   llegar galeria 0 -19 4
   punto galeria 0 -19 0
@@ -140,6 +153,8 @@ zona cargadero segundas
 
 # ---- 6. El tren y el filón ----
 zona tren segundas
+  charla apeadero 0 -2 7 vias.1.daniel vias.2.david
+  charla fondo 0 8 9 filon.1.daniel filon.2.urraca
   punto apeadero 0 -8 0
   ambiente mina
   titulo cuarto.tren
@@ -164,12 +179,14 @@ zona tren segundas
 
 # ---- 7. La casa de empeños ----
 zona empenos segundas
+  charla escaparate 0 2 9 tienda.1.daniel tienda.2.david
   punto escaparate 0 -15 0
   ambiente empenos
   titulo cuarto.empenos
   cerrar fondo_sale
   pelea escaparate
     java llamado
+    java avisa 300 pregon.4.urraca
     oleada tasador acunado*4
     oleada dura escribano tasador acunado*4
   tarea accion escaparate 0 5 cuarto.timbre 3
@@ -182,7 +199,7 @@ zona empenos segundas
     java puja 360
     oleada arca acunado*4
     oleada dura arca tasador acunado*4 olvidado*2
-  # ESCENA la decisión secreta, en 0 4
+  cita cuarto.empeno recuerdos 0 2
   llegar recuerdos 0 8 5
     pista cuarto.recuerdos
   separados
@@ -196,10 +213,14 @@ zona empenos segundas
   llegar tasacion 0 -18 5
   punto tasacion 0 -18 0
   cerrar recuerdos_sale
+  hablar elgil.1.gil elgil.2.david elgil.3.gil
+  escuchar
   pelea tasacion
     java tuerto
+    java avisa 460 pregon.8.gil pregon.9.gil
     oleada tuerto@0,5
-  # ESCENA el acuerdo
+  cita cuarto.gil tasacion 0 0 sola
+  java deuda
   tarea golpe tasacion 0 17 cuarto.trampilla 5
     pista cuarto.trampilla
   abrir tasacion_sale
@@ -207,6 +228,24 @@ zona empenos segundas
 
 # ---- 8. Los acueductos ----
 zona acueducto segundas
+  charla toma 0 2 9 saldo.1.daniel saldo.2.david saldo.3.daniel
+    si cuarto.gil pagar
+    si cuarto.moneda conservada
+  charla toma 0 2 9 saldo.4.daniel saldo.5.urraca
+    si cuarto.moneda gastada
+  charla toma 0 2 9 saldo.6.david saldo.7.daniel
+    si cuarto.gil quitar
+  charla toma 0 2 9 saldo.8.david saldo.9.daniel saldo.10.urraca
+    si cuarto.gil desacuerdo
+  charla partidor 0 2 9 rio.1.daniel rio.2.david rio.3.daniel rio.4.david
+    si cuarto.empeno/sepulturero nadar
+    si cuarto.empeno/campanero voz padre
+  charla partidor 0 2 9 rio.5.david rio.6.daniel rio.7.david rio.8.daniel
+    si cuarto.empeno/campanero nadar
+    si cuarto.empeno/sepulturero voz padre
+  charla partidor 0 2 9 rio.9.daniel rio.10.david rio.11.daniel
+    si cuarto.empeno/campanero nadar
+    si cuarto.empeno/sepulturero nadar
   punto toma 0 -12 0
   titulo cuarto.acueducto
   cerrar tasacion_sale
@@ -225,6 +264,7 @@ zona acueducto segundas
   punto partidor 0 -16 0
   cerrar acueducto_sale
   pelea partidor
+    java avisa 700 pregon.5.urraca
     oleada acunado!*2 acunado*3
     oleada arca tasador acunado*3
     oleada dura arca lapidario acunado*4
@@ -236,6 +276,16 @@ zona acueducto segundas
 
 # ---- 9. La ceca ----
 zona ceca segundas
+  charla crisol 0 4 9 rostro.1.david rostro.2.daniel rostro.3.david
+    si cuarto.empeno/campanero padre
+    si cuarto.empeno/sepulturero voz nadar
+  charla crisol 0 4 9 rostro.4.daniel rostro.5.david rostro.6.daniel
+    si cuarto.empeno/sepulturero padre
+    si cuarto.empeno/campanero voz nadar
+  charla crisol 0 4 9 rostro.7.daniel rostro.8.david
+    si cuarto.empeno/sepulturero padre
+    si cuarto.empeno/campanero padre
+  charla prensas 0 18 5 molde.1.daniel molde.2.urraca molde.3.david molde.4.urraca
   punto crisol 0 -16 0
   ambiente ceca
   titulo cuarto.ceca
@@ -256,6 +306,7 @@ zona ceca segundas
   cerrar crisol_sale
   pelea prensas
     java prensas
+    java avisa 160 pregon.6.urraca
     oleada acunado*5
     oleada dura tasador acunado*5 rastrero*2
   java prensas prensas 0 17
@@ -270,12 +321,12 @@ zona ceca segundas
 zona pasarela segundas
   punto pasarela 0 -20 0
   titulo cuarto.pasarela
-  # ESCENA el silbido
   cerrar prensas_sale
+  cita cuarto.silbido pasarela 0 -16 sola
   pelea pasarela
     java yelmo
     oleada yelmo@0,4
-  # ESCENA el puente cortado y la muñeca
+  cita cuarto.muneca pasarela 0 6 sola
   llegar pasarela 0 13 5
     pista cuarto.pasarela
   tocar aviso mientras contrapeso tiende puente_ceca 500
@@ -286,6 +337,16 @@ zona pasarela segundas
 
 # ---- 11. La bóveda ----
 zona boveda segundas
+  charla precios 0 -4 9 lista.1.daniel lista.2.urraca lista.3.david lista.4.urraca
+  charla boveda 0 14 9 nana.1.david nana.2.daniel nana.3.david
+    si cuarto.empeno/campanero voz
+    si cuarto.empeno/sepulturero nadar padre
+  charla boveda 0 14 9 nana.4.daniel nana.5.david nana.6.daniel
+    si cuarto.empeno/sepulturero voz
+    si cuarto.empeno/campanero nadar padre
+  charla boveda 0 14 9 nana.7.david nana.8.daniel
+    si cuarto.empeno/sepulturero voz
+    si cuarto.empeno/campanero voz
   punto precios 0 -16 0
   ambiente empenos
   titulo cuarto.boveda
@@ -297,6 +358,7 @@ zona boveda segundas
   tarea accion precios 0 6 cuarto.libro 4
     pista cuarto.libro
   abrir precios_uno precios_dos
+  hablar camaras.1.david camaras.2.daniel
   separados
     sepulturero
       llegar camara_uno
@@ -320,10 +382,11 @@ zona boveda segundas
   cerrar camara_uno_sale camara_dos_sale
   pelea boveda
     java puja 340
+    java avisa 260 pregon.7.urraca
     oleada arca acunado*5
     oleada tasador*2 acunado*4 cantero*2
     oleada dura arca*2 tasador escribano acunado*4
-  # ESCENA la visión de uno solo
+  cita cuarto.precio boveda 0 4
   pisar llave_uno llave_dos
     pista cuarto.llaves
   tarea golpe boveda 0 20 cuarto.caudal 6
@@ -333,10 +396,18 @@ zona boveda segundas
 
 # ---- 12. El tesoro ----
 zona tesoro segundas
+  charla tesoro 0 -20 10 papel.1.david papel.2.daniel papel.3.david papel.4.daniel
+    si cuarto.precio/sepulturero confesar
+  charla tesoro 0 -20 10 tasado.1.david tasado.2.daniel
+    si cuarto.precio/sepulturero contar
+  charla tesoro 0 -20 10 guarda.1.daniel guarda.2.david guarda.3.daniel
+    si cuarto.precio/sepulturero callar
+  charla tesoro 0 -20 10 noches.1.david noches.2.daniel noches.3.david
+    si cuarto.precio/sepulturero mentir
   punto tesoro 0 -29 0
   ambiente tesoro
   titulo cuarto.tesoro
-  # PELEA tesoro, el jefe. ESCENA el cierre
+  # JEFE en tesoro, y el cierre
   llegar tesoro 0 0 6
     pista cuarto.tesoro
   salida tesoro 0 22

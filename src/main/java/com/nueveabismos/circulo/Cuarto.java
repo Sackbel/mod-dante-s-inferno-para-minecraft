@@ -25,6 +25,7 @@ final class Cuarto {
     private Cuarto() {}
 
     static void apuntar() {
+        EscenasCuarto.apuntar();
         Ganchos.accion("tren", Tren::new);
         Ganchos.accion("acarreo", Acarreo::new);
         Ganchos.adorno("via", Tren::via);
@@ -416,7 +417,8 @@ final class Cuarto {
             o.bloque(x + a, s.y + y, z + c, boca ? y == 1 ? b(Blocks.MAGMA_BLOCK) : b(Blocks.AIR) : a == 0 && c == 0 && y == 1 ? b(Blocks.MAGMA_BLOCK) : b(y == 4 ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS));
         }
         o.bloque(x, s.y + 2, z, b(Blocks.CAMPFIRE));
-        o.bloque(x + 4, s.y + 1, z, b(Blocks.ANVIL));
+        // apartado de la pata del castillete
+        o.bloque(x + 3, s.y + 1, z + 2, b(Blocks.ANVIL));
         o.bloque(x, s.y + 1, z + 3, b(Blocks.BARREL));
         for (int k = 0; k < 4; k++) {
             o.bloque(x - 1 + k, s.y + 5, z - 3, b(Blocks.DARK_OAK_FENCE));

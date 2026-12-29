@@ -100,3 +100,14 @@ La moneda de cobre es la primera que alguien aceptó por otra persona.
 
 ---
 
+## Decisiones guardadas (hechas en la 0.38.0)
+
+- `cuarto.empeno/sepulturero` y `/campanero`: `voz`, `nadar` o `padre`. Si coinciden, ese recuerdo ya no lo tiene nadie, ni Urraca.
+- `cuarto.gil`: `pagar`, `quitar` o `desacuerdo`. Para el cierre: de los doce de la página vuelven 12, 9 o 7.
+- `cuarto.moneda`: `conservada` o `gastada` (si no llegaban a 300 almas entre los dos).
+- `cuarto.precio/sepulturero`: `confesar`, `contar`, `callar` o `mentir`. Se recuerda en las conversaciones al entrar en el tesoro.
+- La muñeca la recoge Daniel siempre; si Inés va en el Farol, es suya otra vez.
+- Mientras Daniel habla con Nadie, David arranca de la lista «Daniel de la Fosa: pagado en enero» y se guarda la hoja. Daniel sabe que esconde un papel solo si calló.
+
+---
+

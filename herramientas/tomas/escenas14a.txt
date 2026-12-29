@@ -1,0 +1,50 @@
+# Nivel 14: escenas del recorrido, primera parte.
+1: /nivel 14
+espera 160
+1: /solas
+1: /escena cuarto.llegada
+espera 60
+1: /decide tercero.ines ines
+1: /salta 1
+espera 10
+toma 50
+foto l1
+espera 16
+1: /salta 2
+espera 10
+toma 20
+foto l2
+espera 16
+1: /salta 3
+espera 10
+toma 30
+foto l3
+espera 16
+1: /salta 14
+espera 10
+toma 20
+foto l14
+espera 16
+1: /escena cuarto.aduanero
+espera 60
+1: /decide tercero.ines ines
+1: /salta 0
+espera 10
+toma 30
+foto a0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto a1
+espera 16
+1: /salta 5
+espera 10
+toma 20
+foto a5
+espera 16
+1: /salta 6
+espera 10
+toma 40
+foto a6
+espera 16

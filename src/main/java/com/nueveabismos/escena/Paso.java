@@ -50,7 +50,7 @@ public final class Paso {
     final Map<Hermano, Mando> mandos = new EnumMap<>(Hermano.class);
     final Map<Hermano, Vista> vistas = new EnumMap<>(Hermano.class);
     Pregunta pregunta;
-    boolean juntos, libre, cruzado;
+    boolean juntos, libre, cruzado, distintos;
     int aparece, desvanece;
     Predicate<Memoria> cuando = m -> true;
     Consumer<Marcha> alEmpezar = m -> {};
@@ -95,6 +95,13 @@ public final class Paso {
 
     public static Paso secreto(String id, String porDefecto, Component pregunta, Opcion... opciones) {
         return decision(id, Modo.SECRETO, new Duda(pregunta, List.of(opciones)), porDefecto);
+    }
+
+    /** Con las mismas claves, pero escritas para cada hermano. */
+    public static Paso secreto(String id, String porDefecto, Map<Hermano, Duda> dudas) {
+        Paso p = new Paso(DECIDIR);
+        p.pregunta = new Pregunta(id, Modo.SECRETO, new EnumMap<>(dudas), porDefecto);
+        return p;
     }
 
     public static Paso turno(String id, Hermano quien, String porDefecto, Component pregunta, Opcion... opciones) {
@@ -144,6 +151,12 @@ public final class Paso {
     /** Cada pantalla enseña el botón del otro. Aquí equivocarse también es fallar. */
     public Paso cruzado() {
         cruzado = true;
+        return this;
+    }
+
+    /** En una decisión secreta, lo que une es no elegir lo mismo. */
+    public Paso distintos() {
+        distintos = true;
         return this;
     }
 
