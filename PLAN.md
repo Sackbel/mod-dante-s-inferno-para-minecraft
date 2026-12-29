@@ -230,6 +230,10 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.40.0 y la 0.41.0),
 
 Entregas: escenario y recorrido en dos partes (hechas en la 0.47.0 y la 0.48.0), enemigos y peleas (hecha en la 0.49.0), jefes menores (hecho en la 0.50.0), escenas y conversaciones (hechas en la 0.51.0), la escena grande de la zona 5 (hecha en la 0.52.0), y jefe (hecho en la 0.53.0).
 
+## Fase 11: séptimo círculo
+
+Entregas: escenario y recorrido en tres partes (la tercera, las zonas 6 y 7), enemigos y peleas, jefes menores, escenas y conversaciones, y jefe.
+
 ## Reglas cooperativas
 
 - El juego es 100 % cooperativo: no se puede avanzar solo.

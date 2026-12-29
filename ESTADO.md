@@ -54,14 +54,21 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.51.0) | Círculo 6: escenas y conversaciones | Opus |
 | Sí (0.52.0) | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
 | Sí (0.53.0) | Círculo 6: jefe | Opus |
-| | Añadir aquí las piezas del círculo 7, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 7: repartirlo en piezas | Sonnet |
+| | Círculo 7: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
+| | Círculo 7: escenario y recorrido, segunda parte (zonas 4, 5 y 8) | Opus |
+| | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
+| | Círculo 7: enemigos y peleas | Opus |
+| | Círculo 7: jefes menores | Opus |
+| | Círculo 7: escenas y conversaciones | Opus |
+| | Círculo 7: jefe | Opus |
+| | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
-- El cuarto círculo está entero y lleva al nivel 15, que se juega hasta donde está hecho; de ahí, al 16, que aún no existe.
 - Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.
 - Enemigos del 4 en `entidad/`: `Acunado`, `Tasador`, `Arca` y las monedas del suelo, `Calderilla` (`Calderilla.soltar(mundo, sitio, 1 a 3)`; sirve para el jefe). Regla `java puja cada`, en `circulo/Puja.java`.
@@ -89,7 +96,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - La pista de una acción de Java puede cambiar sola con `Accion.aviso`.
 - Durante una escena no corre `Circulo.tick`: en la sala en marcha, lo de alrededor se pararía. Para una escena en marcha habrá que llamar a `Paisaje.tick` desde ella.
 - Escenas del 5 en `circulo/EscenasQuinto.java`; decisiones, al final de `guion/circulo-5.md`.
-- El quinto círculo está entero y lleva al nivel 16, que aún no existe. Jefe: `circulo/BarqueroQuinto`, `EscenasBarquero` y `CierreQuinto`; el cierre siguiente puede pedir a los de antes con `CierreCuarto.deLosDosPrimeros`,
+- Jefe del 5: `circulo/BarqueroQuinto`, `EscenasBarquero` y `CierreQuinto`; el cierre siguiente puede pedir a los de antes con `CierreCuarto.deLosDosPrimeros`,
   `delTercero` y `delCuarto`, y sus cuentas parten de `CierreQuinto` (once, siempre). Para copiar: `marea`, `hundir` e `irse`, que cambian la sala y los sitios en plena pelea.
 - Un enemigo que baje más de nueve bloques bajo su sala se da por caído y la pelea se acaba: no hundir más a los jefes. En las pruebas, `Combate.proteger(j, 0)` también tras devolver a alguien, o cuenta como si esquivara.
 - Guiones: `peleas35.txt`, `peleas35b.txt`, `escenas35a.txt`, `escenas35b.txt` y `cierre35.txt`. `/bajar` solo llega a 30 bloques: acercarse antes.
@@ -114,6 +121,8 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Mecánicas del 6: `guia`, `filas`, `rostros`, `candela` y `celosias` (`circulos/LEEME.md`, «Del sexto círculo»). Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas. `filas` y `Rostros` dejan la sala como estaba.
 - Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad), `peleas16.txt` y `peleas16b.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
+- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Será `circulos/septimo/` y `circulo/Septimo.java`, con su línea en `circulo/Circulos.java`. Nuevo en Java: la mejora del Arco (primera parte).
+- Las zonas 6 y 7 piden multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas. La zona 4 no lleva peleas.
 
 ## Ideas del usuario
 
