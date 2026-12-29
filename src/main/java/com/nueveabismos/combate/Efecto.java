@@ -56,7 +56,9 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Quien se hincha hasta reventar ({@code fuerza}: hasta dónde llegará), lo que deja al hacerlo y una arcada hacia donde mira. */
         HINCHADO(true), REVENTON, VOMITO,
         /** Algo huele a podrido: se le manda solo a quien lo huele. */
-        HEDOR(true);
+        HEDOR(true),
+        /** Un charco que quema mientras dura. */
+        CHARCO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

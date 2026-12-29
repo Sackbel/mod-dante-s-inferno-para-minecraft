@@ -485,6 +485,7 @@ public final class Efectos {
                 yield null;
             }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
+            case CHARCO -> new Charco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case RESCOLDO -> new Rescoldo(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -1031,6 +1032,33 @@ public final class Efectos {
     }
 
     /** Algo va a caer aquí: la sombra se cierra según se acerca. Clara y no roja, que es el color de los golpes que no se paran. */
+    /** Lo que ha vomitado: el borde claro dice hasta dónde quema. */
+    private static final class Charco extends Trazo {
+        private final float radio, giro = AZAR.nextFloat() * Mth.TWO_PI;
+
+        Charco(Vec3 c, int vida, float radio) {
+            super(c.x, c.y, c.z, vida);
+            this.radio = radio;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (edad == 1) estallar(Mota.BILIS, 16, new Vec3(x, y + 0.2, z), 0.2F, 0.1F, 1.3F);
+            if (edad % 7 != 0) return;
+            float a = AZAR.nextFloat() * Mth.TWO_PI, r = radio * 0.8F * Mth.sqrt(AZAR.nextFloat());
+            mota(Mota.BILIS, x + Mth.cos(a) * r, y + 0.05, z + Mth.sin(a) * r, 0, 0.05, 0, 0.9F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = Math.min(1, t / 3) * Mth.clamp((vida - t) / 14, 0, 1) * p.visible(px, py, pz, radio), r = radio * (0.6F + 0.4F * Math.min(1, t / 5));
+            p.color(0x8A8C38, a * 0.9F, false);
+            p.mancha(Pincel.CHARCO);
+            p.suelo(px, py, pz, r * 1.15F, giro);
+            p.aro(Pincel.ONDA, px, py + 0.01F, pz, r - 0.22F, 0, r, 0, 0, Mth.TWO_PI, 4, 0xD8E070, a * (0.55F + 0.2F * Mth.sin(t * 0.3F)), false);
+        }
+    }
+
     private static final class Sombra extends Trazo {
         private final float radio;
 

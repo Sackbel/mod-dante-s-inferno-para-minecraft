@@ -218,7 +218,10 @@ public final class Circulo extends Mapa {
     @Override
     protected boolean seCae(Entity e) {
         Orden o = principal.actual();
-        return o != null && o.sala() != null && e.getY() < origen.getY() + o.sala().bajo() - 4;
+        if (o == null || o.sala() == null) return false;
+        // hay peleas que siguen en otra sala, más abajo
+        int suyo = suelos.bajo(e.getBlockX() - origen.getX(), e.getBlockZ() - origen.getZ());
+        return e.getY() < origen.getY() + Math.min(suyo, o.sala().bajo()) - 4;
     }
 
     // --- Construcción ----------------------------------------------------------------------

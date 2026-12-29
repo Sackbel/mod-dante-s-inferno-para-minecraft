@@ -2,6 +2,15 @@
 
 La última está en el [README](README.md).
 
+## 0.32.0
+
+- **Siete escenas nuevas en el tercer círculo,** repartidas por el recorrido, y conversaciones por el camino y en mitad de las peleas.
+- **Decisiones que se recuerdan:** unas entre los dos, otras de cada uno a solas. Lo decidido cambia lo que se dice después.
+- **Lo de antes también cuenta:** varias conversaciones cambian según lo que se hizo en el prólogo y en los círculos anteriores.
+- **Una escena en la que cada pantalla enseña algo distinto.**
+- Las escenas que empiezan solas esperan a que el sitio esté cargado, por si se acaba de volver a un punto de control.
+- Todavía sin el jefe de este círculo: llega en la próxima versión.
+
 ## 0.31.0
 
 - **Los dos combates especiales del tercer círculo,** con enemigos, animaciones y ataques nuevos. Cada uno tiene sus propias reglas, y a mitad de la pelea se complican.

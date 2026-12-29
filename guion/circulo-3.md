@@ -100,3 +100,8 @@ Tres cabezas de perro sin piel, cosidas a un vientre del tamaño de una iglesia.
 ## Decisiones guardadas (hechas en la 0.32.0)
 
 `tercero.pan/sepulturero` y `/campanero` (`comer` o `dejar`), `tercero.ines` (`ines`, `nueve` o `desacuerdo`) y `tercero.hambre/campanero` (`confesar`, `contar`, `callar` o `mentir`). Ya se recuerdan en las conversaciones de la zona `cuellos`; el cierre y los círculos siguientes han de tenerlas en cuenta.
+
+## Cuentas del cierre (hechas en la 0.33.0)
+
+De la tercera página vuelven 7 con `ines`, 15 con `nueve` y 12 con `desacuerdo`. Con los 23 de antes (22 si `segundo.mencia` es `baile`): 30, 38 y 35 (o 29, 37 y 34).
+Al reventar un Cebado dentro, la última cabeza se atraganta. La voz con la que llama depende de a quién se dejó dentro.

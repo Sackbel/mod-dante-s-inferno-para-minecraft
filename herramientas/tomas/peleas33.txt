@@ -1,0 +1,44 @@
+# Nivel 13: la última pelea. Los golpes con «/gesto» y luego la pelea de verdad.
+1: /nivel 13
+espera 100
+1: /salta 40
+espera 200
+1: /salta 0
+1: /inmunes
+2: /inmunes
+1: /zona 11
+espera 60
+1: /pelea lomo
+espera 50
+1: /salta 40
+espera 120
+1: /salta 0
+1: /sala lomo 3 -10 0
+2: /sala lomo -9 -6 -60
+mira 0 -14
+espera 30
+foto g1
+espera 45
+foto g2
+espera 45
+foto g3
+espera 60
+2: mira 0 0
+foto g4
+espera 60
+foto g5
+1: /bajar
+espera 200
+1: mira 0 -8
+2: mira -40 -8
+foto g6
+espera 100
+foto g7
+espera 60
+1: /bajar
+espera 40
+foto g8
+espera 120
+foto g9
+espera 60
+foto g10

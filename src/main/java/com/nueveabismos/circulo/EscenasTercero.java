@@ -68,6 +68,7 @@ final class EscenasTercero {
         Ganchos.escena("tercero.sancha", EscenasTercero::sancha);
         Ganchos.escena(INES, EscenasTercero::compuertas);
         Ganchos.escena(HAMBRE, EscenasTercero::hambre);
+        Ganchos.escena(CierreTercero.ID, c -> new CierreTercero(c).escena());
         // «java pan»: lo que gana quien ha comido, una sola vez aunque haya que volver a este punto
         Ganchos.accion("pan", () -> EscenasSegundo.deUnaVez((c, d) -> {
             if (c.progreso().vista(PREMIO)) return;

@@ -377,7 +377,6 @@ zona cuellos segundas
   punto corazon 0 -17 0
   ambiente tripas
   titulo tercero.corazon
-  # JEFE: empieza aquí dentro o arriba, en «lomo»
   tarea golpe corazon 0 14 tercero.corazon 6
     pista tercero.corazon
   abrir corazon_sale
@@ -392,4 +391,10 @@ zona lomo segundas
   punto lomo 0 -28 0
   titulo tercero.lomo
   escuchar
+  # las tres cabezas, el cuello desde la niebla
+  pelea lomo
+    java gargantas
+    java avisa 700 avisa.9.urraca avisa.10.urraca
+    oleada garganta@0,13 garganta@-13,6 garganta@13,6
+  cita tercero.cierre lomo 0 2
   salida lomo 0 20

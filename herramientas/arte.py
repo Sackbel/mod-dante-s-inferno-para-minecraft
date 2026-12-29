@@ -493,6 +493,8 @@ es.update({'entity.nueveabismos.boca':'Boca Reptante','entity.nueveabismos.trinc
 'item.nueveabismos.huevo_boca':'Generar Boca Reptante','item.nueveabismos.huevo_trinchante':'Generar Trinchante','item.nueveabismos.huevo_cebado':'Generar Cebado'})
 en.update({'entity.nueveabismos.boca':'Crawling Maw','entity.nueveabismos.trinchante':'Carver','entity.nueveabismos.cebado':'Glutted One',
 'item.nueveabismos.huevo_boca':'Spawn Crawling Maw','item.nueveabismos.huevo_trinchante':'Spawn Carver','item.nueveabismos.huevo_cebado':'Spawn Glutted One'})
+# --- 0.33.0 ----------------------------------------------------------------------------------
+es['entity.nueveabismos.garganta']='La Bestia de Tres Gargantas'; en['entity.nueveabismos.garganta']='The Three-Throated Beast'
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):

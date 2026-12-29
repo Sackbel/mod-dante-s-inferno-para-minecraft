@@ -7,14 +7,13 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.32.0 (fase 7, tercer círculo: escenas y conversaciones)
+## Contenido de la versión 0.33.0 (fase 7, tercer círculo: jefe)
 
-- **Siete escenas nuevas en el tercer círculo,** repartidas por el recorrido, y conversaciones por el camino y en mitad de las peleas.
-- **Decisiones que se recuerdan:** unas entre los dos, otras de cada uno a solas. Lo decidido cambia lo que se dice después.
-- **Lo de antes también cuenta:** varias conversaciones cambian según lo que se hizo en el prólogo y en los círculos anteriores.
-- **Una escena en la que cada pantalla enseña algo distinto.**
-- Las escenas que empiezan solas esperan a que el sitio esté cargado, por si se acaba de volver a un punto de control.
-- Todavía sin el jefe de este círculo: llega en la próxima versión.
+- **El jefe del tercer círculo,** con aspecto, animaciones y ataques propios.
+- **Tres fases con reglas distintas.** Lo que hace un hermano le abre el camino al otro, y a los dos les toca cada papel.
+- **Entrada y final con escena de botones.** Si se falla, se vuelve a la pelea y se sigue por donde se iba.
+- **El cierre del círculo,** que recuerda lo que se ha decidido por el camino, también en los anteriores.
+- El tercer círculo ya se puede jugar entero, de principio a fin.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -67,7 +66,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.32.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.33.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

@@ -66,7 +66,7 @@ abstract class EnemigoModelo<T extends EnemigoAbismo> extends HierarchicalModel<
     /** Huesos cuyo paso de una animación a otra se suaviza. */
     private static final Set<String> ARTICULACIONES = Set.of("root", "cadera", "torso", "cabeza", "brazoD", "brazoI", "codoD", "codoI",
             "manoD", "manoI", "musloD", "musloI", "piernaD", "piernaI", "pieD", "pieI", "lapida", "quijada", "cola0", "cola1", "cola2",
-            "tenia0", "tenia1", "tenia2", "tenia3", "tenia4", "tenia5", "tenia6", "cabezota");
+            "tenia0", "tenia1", "tenia2", "tenia3", "tenia4", "tenia5", "tenia6", "cabezota", "cabezon");
     private static final int DATOS_HUESO = 6;
 
     /** Lo que se recuerda de cada enemigo entre fotogramas: su última postura y el vaivén de la ropa, que sigue al cuerpo con retraso. */

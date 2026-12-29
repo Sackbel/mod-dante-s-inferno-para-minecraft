@@ -15,6 +15,7 @@ import com.nueveabismos.entidad.Lecho;
 import com.nueveabismos.entidad.Tenia;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Consorte;
+import com.nueveabismos.entidad.Garganta;
 import com.nueveabismos.entidad.Inseparable;
 import com.nueveabismos.entidad.Maestresala;
 import com.nueveabismos.entidad.Novia;
@@ -147,6 +148,10 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Consorte>> CONSORTE =
             ENTIDADES.register("consorte", () -> EntityType.Builder.of(Consorte::new, MobCategory.MONSTER)
                     .sized(1.1F, 3.1F).eyeHeight(2.75F).clientTrackingRange(8).build("consorte"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Garganta>> GARGANTA =
+            ENTIDADES.register("garganta", () -> EntityType.Builder.of(Garganta::new, MobCategory.MONSTER)
+                    .sized(2.8F, 2.6F).eyeHeight(1.6F).clientTrackingRange(8).updateInterval(1).build("garganta"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Juez>> JUEZ =
             ENTIDADES.register("juez", () -> EntityType.Builder.of(Juez::new, MobCategory.MONSTER)
@@ -373,7 +378,7 @@ public final class Registros {
                 || t == BOCA.get() || t == TRINCHANTE.get() || t == CEBADO.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get()
-                || t == REINA.get() || t == CONSORTE.get();
+                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -421,6 +426,7 @@ public final class Registros {
             e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());
             e.put(CONSORTE.get(), Inseparable.crearAtributos().build());
+            e.put(GARGANTA.get(), Garganta.crearAtributos().build());
             e.put(JUEZ.get(), Juez.crearAtributos().build());
             e.put(LAPIDARIO.get(), Lapidario.crearAtributos().build());
         });

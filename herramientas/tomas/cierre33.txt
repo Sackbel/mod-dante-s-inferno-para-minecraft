@@ -1,0 +1,37 @@
+# Nivel 13: la escena que lo cierra.
+1: /nivel 13
+espera 60
+1: /salta 60
+espera 150
+1: /salta 0
+1: /solas
+1: /pelea lomo
+espera 40
+1: /decide tercero.ines nueve
+1: /escena tercero.cierre
+espera 30
+espera 200
+foto c0
+espera 400
+espera 45
+foto c01
+espera 45
+foto c02
+espera 45
+foto c03
+espera 45
+foto c04
+espera 45
+foto c05
+espera 45
+foto c06
+espera 45
+foto c07
+espera 45
+foto c08
+espera 45
+foto c09
+espera 45
+foto c10
+espera 45
+foto c11

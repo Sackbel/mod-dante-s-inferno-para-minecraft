@@ -41,7 +41,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class PruebasRelato {
     private static final int NIVEL = Circulos.BASE + 1, FERETRO = 3, ISLAS = 4, NOMBRES = 15, JUZGADO = 19,
             SEGUNDO = Circulos.BASE + 2, CAPILLA = 1, GALERIA = 2, APOSENTOS = 4, ESCALERA = 5, OJO = 7,
-            TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9;
+            TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9, LOMO = 11;
 
     private PruebasRelato() {}
 
@@ -460,11 +460,15 @@ public final class PruebasRelato {
     /** El autómata quita de en medio a los enemigos: a ella hay que pelearla. */
     private static void hastaRendirla(Juego j) {
         j.p.anotar(Map.of(), 0, "segundo.huracan");
-        for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("ojo")); i++) j.a.tick();
+        rendir(j, "ojo", Reina.class, "segundo.reina.fin");
+    }
+
+    private static void rendir(Juego j, String sala, Class<? extends EnemigoAbismo> quien, String fin) {
+        for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals(sala)); i++) j.a.tick();
         for (int i = 0; i < 1800 && !Escenas.activa(); i++) {
             for (EnemigoAbismo e : List.copyOf(j.c.enemigos())) {
                 e.tick();
-                if (e instanceof Reina r && !r.esCopia()) {
+                if (quien.isInstance(e) && e instanceof com.nueveabismos.entidad.JefeVarios r && !r.esCopia()) {
                     if (r.accion() != EnemigoAbismo.Accion.RENDIDO) r.setHealth(1);
                     else for (ServerPlayer x : List.of(j.daniel, j.david)) {
                         x.moveTo(r.getX() + (x == j.daniel ? 1.5 : -1.5), r.getY(), r.getZ() - 1.5, 0, 0);
@@ -475,7 +479,7 @@ public final class PruebasRelato {
             for (ServerPlayer x : List.of(j.daniel, j.david)) x.setHealth(x.getMaxHealth());
             j.c.tick();
         }
-        j.prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("segundo.reina.fin"), "se llega al final de la pelea");
+        j.prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals(fin), "se llega al final de la pelea");
     }
 
     /** Un tick de escena acertando los botones, que el autómata solo sabe de uno. */
@@ -650,6 +654,92 @@ public final class PruebasRelato {
         });
     }
 
+    private static void hastaRendirALaBestia(Juego j) {
+        j.p.anotar(Map.of(), 0, "tercero.gargantas");
+        rendir(j, "lomo", com.nueveabismos.entidad.Garganta.class, "tercero.gargantas.fin");
+    }
+
+    @GameTest(template = "vacio", batch = "relato17", timeoutTicks = 1600)
+    public static void elFinalDelTerceroCuentaALosQueVuelven(GameTestHelper prueba) {
+        jugar(prueba, TERCERO, LOMO, primero -> {
+            String[] ines = {"ines", "nueve", Paso.DESACUERDO}, dice = {Paso.CONFESAR, Paso.CALLAR, Paso.MENTIR};
+            int[] tumbados = {23 + 7, 23 + 15, 22 + 12};
+            for (int k = 0; k < 3; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, TERCERO, LOMO);
+                j.p.anotar(Map.of("tercero.ines", ines[k], "tercero.hambre/campanero", dice[k], "segundo.mencia", k == 2 ? "baile" : "verdad", "prologo.vela", k == 1 ? "dejada" : "cogida"), 0, null);
+                // la entrada, entera
+                for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("lomo")); i++) j.a.tick();
+                for (int i = 0; i < 500 && !Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) x.moveTo(j.c.en("lomo", 0, 0, -1));
+                    j.c.tick();
+                }
+                prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("tercero.gargantas"), "se presenta");
+                j.a.salta = false;
+                boolean voz = false;
+                while (Escenas.activa()) {
+                    voz |= Escenas.marcha().cuadro(Hermano.CAMPANERO).vista().toString().contains("voz.nueveabismos." + new String[] {"sancha", "ines", "cuatro"}[k]);
+                    j.a.tick();
+                }
+                prueba.assertTrue(voz, "habla con la voz de quien se tragó, " + ines[k]);
+                j.a.salta = true;
+                hastaRendirALaBestia(j);
+                for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+                prueba.assertFalse(Escenas.activa(), "se acaba");
+                for (int i = 0; i < 60; i++) if (!Escenas.activa()) j.a.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.fail("no queda nadie de la pelea: " + e);
+                if (!Escenas.activa()) j.hasta("tercero.cierre");
+                prueba.assertValueEqual(Escenas.marcha().escena.id(), "tercero.cierre", "y después, el cierre");
+                j.a.salta = false;
+                int t = 0;
+                while (Escenas.activa()) {
+                    j.a.tick();
+                    t = Math.max(t, (int) j.vecinos().stream().filter(v -> v.postura() == Vecino.Postura.TUMBADO).count());
+                }
+                prueba.assertValueEqual(t, tumbados[k], "los que han vuelto con " + ines[k]);
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "lomo") == 0, "y no queda ninguno");
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato18", timeoutTicks = 1600)
+    public static void cortarOFallarElFinalDelTerceroNoDejaNada(GameTestHelper prueba) {
+        jugar(prueba, TERCERO, LOMO, j -> {
+            var luz = j.c.ambiente();
+            for (int paso : new int[] {1, 5, 8, 11, 14}) {
+                hastaRendirALaBestia(j);
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                for (int i = 0; i < 6; i++) acertar(j, 1);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.c.ambiente() == luz && objetos(j, "lomo") == 0, "nada al cortar en " + paso);
+            }
+            for (int fallo = 1; fallo <= 4; fallo++) {
+                hastaRendirALaBestia(j);
+                for (int i = 0; Escenas.activa() && Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() && Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty(); i++) acertar(j, i);
+                for (int i = 0; i < 400 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertFalse(e.isNoAi(), "y vuelve a pelear");
+                prueba.assertTrue(j.c.peleando(), "no se da por ganada");
+            }
+            hastaRendirALaBestia(j);
+            for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+            j.hasta("tercero.cierre");
+            j.a.salta = false;
+            for (int i = 0; i < 120; i++) j.a.tick();
+            Escenas.cortar();
+            j.c.reiniciarZona();
+            prueba.assertTrue(j.vecinos().isEmpty() && j.c.ambiente() == luz, "ni del cierre");
+        });
+    }
+
     /** Lo que flota en esa sala sin ser un bloque. */
     private static int objetos(Juego j, String sala) {
         int n = 0;
@@ -689,4 +779,8 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato15") public static void tras15(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato16") public static void antes16(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato16") public static void tras16(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato17") public static void antes17(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato17") public static void tras17(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato18") public static void antes18(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato18") public static void tras18(ServerLevel n) { limpiar(n); }
 }

@@ -20,7 +20,7 @@ const servidor = http.createServer((q, a) => {
   };
   const p = vistas ? null : await abrir('david');
   const vecinos = ['ines', 'nino', 'nina', 'sancha', 'gil', 'beltran', 'viejo1', 'viejo2', 'mencia', 'hombre', 'mujer', 'perro', 'urraca', 'nadie', 'caballero'];
-  for (const n of vistas ? [] : ['david', 'daniel', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'boca', 'trinchante', 'cebado', 'maestresala', 'tenia', 'pretendiente', 'novia', 'reina', 'consorte', 'partera', 'alguacil', 'juez', 'piedra', ...vecinos]) {
+  for (const n of vistas ? [] : ['david', 'daniel', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'boca', 'trinchante', 'cebado', 'maestresala', 'tenia', 'garganta', 'pretendiente', 'novia', 'reina', 'consorte', 'partera', 'alguacil', 'juez', 'piedra', ...vecinos]) {
     const enemigo = n != 'david' && n != 'daniel' && !vecinos.includes(n), carpeta = enemigo ? 'enemigos' : vecinos.includes(n) ? 'vecinos' : 'hermanos';
     const m = await p.evaluate(x => window.exportar(x), n);
     fs.writeFileSync(`${A}/textures/entity/${n}.png`, Buffer.from(m.png.split(',')[1], 'base64'));
@@ -37,6 +37,6 @@ const servidor = http.createServer((q, a) => {
     fs.writeFileSync(`${A}/${carpeta}/${n}.bin`, Buffer.concat(trozos));
     console.log(n, m.huesos.length, 'huesos,', m.huesos.reduce((s, h) => s + h.caras.length + h.luces.length, 0), 'caras, textura hasta la fila', m.uso, '\n ', m.huesos.map(h => h.nombre).join(' '));
   }
-  if (bocetos) for (const v of vistas ? vistas.split(',') : ['david', 'daniel', 'juntos', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'boca', 'trinchante', 'cebado', 'maestresala', 'tenia', 'pretendiente', 'novia', 'reina', 'consorte', 'partera', 'alguacil', 'juez', 'enemigos', 'vecinos', 'vecinos2', 'vecinos3']) await (await abrir(v)).screenshot({path: `${bocetos}/${v}.png`});
+  if (bocetos) for (const v of vistas ? vistas.split(',') : ['david', 'daniel', 'juntos', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'boca', 'trinchante', 'cebado', 'maestresala', 'tenia', 'garganta', 'pretendiente', 'novia', 'reina', 'consorte', 'partera', 'alguacil', 'juez', 'enemigos', 'vecinos', 'vecinos2', 'vecinos3']) await (await abrir(v)).screenshot({path: `${bocetos}/${v}.png`});
   await b.close(); servidor.close();
 });

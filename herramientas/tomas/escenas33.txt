@@ -1,0 +1,55 @@
+# Nivel 13: el corazón por dentro, y el final de la última pelea.
+1: /nivel 13
+espera 150
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /pelea lomo
+espera 60
+1: /salta 40
+espera 120
+1: /salta 0
+espera 75
+2: mira 0 0
+foto d1
+espera 60
+2: mira 90 0
+foto d2
+1: /bajar
+espera 150
+1: /bajar
+espera 180
+1: /bajar
+espera 120
+espera 30
+foto f01
+espera 30
+foto f02
+espera 30
+foto f03
+espera 30
+foto f04
+espera 30
+foto f05
+espera 30
+foto f06
+espera 30
+foto f07
+espera 30
+foto f08
+espera 30
+foto f09
+espera 30
+foto f10
+espera 30
+foto f11
+espera 30
+foto f12
+espera 30
+foto f13
+espera 30
+foto f14
+espera 30
+foto f15
+espera 30
+foto f16

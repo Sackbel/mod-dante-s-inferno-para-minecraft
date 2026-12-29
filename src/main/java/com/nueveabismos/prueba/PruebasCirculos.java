@@ -15,6 +15,8 @@ import com.nueveabismos.circulo.Velado;
 import com.nueveabismos.circulo.Vendaval;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.nueveabismos.entidad.Cebado;
+import com.nueveabismos.entidad.Garganta;
 import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.combate.Combate;
 import static com.nueveabismos.prueba.PruebasFase2.fin;
@@ -265,6 +267,7 @@ public final class PruebasCirculos {
         Progreso p = Progreso.leer(datos(Circulos.BASE + cual, zona));
         p.anotar(java.util.Map.of(), 0, "primero.juez");
         p.anotar(java.util.Map.of(), 0, "segundo.huracan");
+        p.anotar(java.util.Map.of(), 0, "tercero.gargantas");
         Circulo c = circulo(prueba, Circulos.BASE + cual, id, p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
@@ -1245,6 +1248,201 @@ public final class PruebasCirculos {
         });
     }
 
+    private static final int LOMO = 11;
+
+    private static List<Garganta> gargantas(Circulo c) { return c.enemigos().stream().filter(e -> e instanceof Garganta && e.isAlive()).map(e -> (Garganta) e).toList(); }
+    private static Garganta laPrimera(Circulo c) { return gargantas(c).stream().filter(g -> !g.esCopia()).findFirst().orElseThrow(); }
+    private static boolean enElCorazon(Circulo c, ServerPlayer j) { return j.position().distanceTo(c.en("corazon", 0, 0, 0)) < 26; }
+
+    /** Deja pasar el tiempo, los dos vivos y en su sitio, hasta que se cumpla algo. */
+    private static boolean hasta(Circulo c, int tope, ServerPlayer el, ServerPlayer otro, Runnable sitio, java.util.function.BooleanSupplier que) {
+        for (int i = 0; i < tope && !que.getAsBoolean(); i++) {
+            enPie(el, otro);
+            sitio.run();
+            avanzar(c, 1);
+        }
+        return que.getAsBoolean();
+    }
+
+    @GameTest(template = "vacio", batch = "circulo50", timeoutTicks = 600)
+    public static void elDeFueraLasClavaYElDeDentroLasCorta(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 3, "tercero", LOMO, "lomo", el, otro);
+            levantar(c);
+            Runnable quietos = () -> {};
+            en(el, c.en("lomo", -6, 0, -6));
+            en(otro, c.en("lomo", 6, 0, -6));
+            prueba.assertTrue(hasta(c, 400, el, otro, quietos, () -> enElCorazon(c, otro)), "se traga a uno");
+            prueba.assertFalse(enElCorazon(c, el), "y el otro se queda fuera");
+            prueba.assertValueEqual(gargantas(c).size(), 3, "son tres");
+            Garganta g = laPrimera(c);
+            float vida = g.getHealth();
+            boolean pudo = false;
+            for (int corte = 0; corte < 3; corte++) {
+                prueba.assertTrue(c.faena(Hermano.CAMPANERO) == null, "sin nada atrancado no hay qué cortar");
+                // aparta: que muerda el suelo
+                prueba.assertTrue(hasta(c, 1500, el, otro, () -> {
+                    for (Garganta x : gargantas(c)) if (x.accion() == EnemigoAbismo.Accion.ATAQUE && x.tiempoAccion() > Garganta.MORDISCO - 10) en(el, c.en("lomo", el.getX() > c.en("lomo", 0, 0, 0).x ? -9 : 9, 0, -8));
+                }, () -> c.faena(Hermano.CAMPANERO) != null), "una muerde el suelo y dentro se hincha una arteria, la " + corte);
+                Garganta clavada = gargantas(c).stream().filter(Garganta::caida).findFirst().orElseThrow();
+                prueba.assertFalse(clavada.abierta(), "todavía no está abierta");
+                Vec3 p = c.faena(Hermano.CAMPANERO).donde();
+                en(otro, p.add(0, 0, -1.5));
+                prueba.assertTrue(hasta(c, 200, el, otro, quietos, () -> {
+                    if (c.faena(Hermano.CAMPANERO) == null) return true;
+                    c.faena(Hermano.CAMPANERO).alPulsar().accept(otro);
+                    return false;
+                }), "a golpes se corta");
+                prueba.assertTrue(corte == 2 || clavada.abierta(), "y esa se queda abierta");
+                pudo |= clavada.abierta() && herir(clavada, el, 20) > 15;
+                if (corte < 2) hasta(c, 200, el, otro, quietos, () -> !clavada.caida());
+            }
+            prueba.assertTrue(pudo, "abierta duele de verdad");
+            prueba.assertTrue(g.getHealth() < vida - g.getMaxHealth() * 0.12F, "cada arteria le quita vida");
+            hasta(c, 5, el, otro, quietos, () -> !enElCorazon(c, otro));
+            prueba.assertTrue(!enElCorazon(c, otro) && gargantas(c).stream().allMatch(Garganta::abierta), "con las tres cortadas lo echa y se quedan las tres por el suelo");
+            prueba.assertTrue(hasta(c, 700, el, otro, () -> {
+                if (g.getHealth() < g.getMaxHealth() * 0.75F) g.setHealth(g.getMaxHealth() * 0.8F);
+            }, () -> enElCorazon(c, el)), "y después le toca al otro");
+            // si cae el de dentro, sale
+            Combate.proteger(el, 0);
+            el.setHealth(1);
+            el.hurt(el.damageSources().generic(), 60);
+            prueba.assertTrue(Caidos.caido(el), "cae dentro");
+            for (int i = 0; i < 3; i++) c.tick();
+            prueba.assertFalse(enElCorazon(c, el), "y lo echa para que lo levanten");
+            prueba.assertTrue(el.distanceTo(otro) < 6, "al lado de su hermano: " + el.distanceTo(otro));
+            Caidos.ponerEnPie(el);
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && c.faena(Hermano.CAMPANERO) == null && c.faena(Hermano.SEPULTURERO) == null, "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo51", timeoutTicks = 600)
+    public static void alQueLlamaSoloLoCallaElHermano(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 3, "tercero", LOMO, "lomo", el, otro);
+            levantar(c);
+            Garganta g = laPrimera(c);
+            g.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(g.fase(), 2, "cambia de fase");
+            Runnable lejos = () -> {
+                en(el, c.en("lomo", -9, 0, -10));
+                en(otro, c.en("lomo", 9, 0, -10));
+            };
+            java.util.function.Supplier<Garganta> llama = () -> gargantas(c).stream().filter(x -> x.accion() == EnemigoAbismo.Accion.CONJURAR).findFirst().orElse(null);
+            prueba.assertTrue(hasta(c, 600, el, otro, lejos, () -> llama.get() != null), "una abre la boca y llama");
+            for (int i = 0; i < 20; i++) avanzar(c, 1);
+            Garganta x = llama.get();
+            ServerPlayer suyo = (ServerPlayer) x.getTarget(), h = suyo == el ? otro : el;
+            herir(x, suyo, 300);
+            c.tick();
+            prueba.assertTrue(x.ahogo() == 0 && llama.get() == x, "el llamado no puede callarla");
+            herir(x, h, 200);
+            avanzar(c, 1);
+            prueba.assertTrue(gargantas(c).size() == 3 && gargantas(c).stream().allMatch(Garganta::abierta), "su hermano sí, y caen las tres");
+            // si no la callan ni aguanta, se lo come
+            prueba.assertTrue(hasta(c, 900, el, otro, lejos, () -> llama.get() != null && llama.get() != x), "luego llama otra");
+            Garganta y = llama.get();
+            ServerPlayer v = (ServerPlayer) y.getTarget();
+            prueba.assertTrue(v != suyo, "y al otro hermano");
+            for (int i = 0; i < 50; i++) avanzar(c, 1);
+            v.setHealth(v.getMaxHealth());
+            Combate.proteger(v, 0);
+            float antes = v.getHealth();
+            en(v, y.position().add(0, 0, -1.5));
+            c.tick();
+            prueba.assertTrue(v.getHealth() < antes && y.accion() != EnemigoAbismo.Accion.CONJURAR, "si llega a la boca, muerde");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo52", timeoutTicks = 600)
+    public static void laQueQuedaSeAtragantaConLoQueComa(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 3, "tercero", LOMO, "lomo", el, otro);
+            levantar(c);
+            Garganta g = laPrimera(c);
+            Runnable lejos = () -> {
+                en(el, c.en("lomo", -9, 0, -10));
+                en(otro, c.en("lomo", 9, 0, -10));
+            };
+            for (int fase = 2; fase <= 3; fase++) {
+                g.setHealth(1);
+                c.tick();
+                prueba.assertValueEqual(g.fase(), fase, "cambia de fase");
+                hasta(c, 120, el, otro, lejos, () -> g.accion() != EnemigoAbismo.Accion.CAMBIAR);
+            }
+            avanzar(c, 2);
+            prueba.assertTrue(gargantas(c).size() == 1 && g.enorme(), "se come a las otras y crece");
+            java.util.function.Supplier<Cebado> cebado = () -> c.enemigos().stream().filter(e -> e instanceof Cebado && e.isAlive()).map(e -> (Cebado) e).findFirst().orElse(null);
+            prueba.assertTrue(hasta(c, 400, el, otro, lejos, () -> cebado.get() != null), "sale un Cebado");
+            // sano, la alimenta
+            g.setHealth(g.getMaxHealth() * 0.3F);
+            if (cebado.get().surgiendo()) cebado.get().iniciar(EnemigoAbismo.Accion.NINGUNA);
+            float antes = g.getHealth();
+            g.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            g.morderGrande(el);
+            prueba.assertTrue(hasta(c, 120, el, otro, () -> {
+                lejos.run();
+                if (g.tiempoAccion() > Garganta.GIGANTE - 12) en(el, c.en("lomo", 0, 0, -16));
+                if (cebado.get() != null) cebado.get().setPos(c.en("lomo", -9, 0, -10));
+            }, () -> cebado.get() == null), "se lo come entero");
+            prueba.assertTrue(g.getHealth() > antes && !g.abierta(), "sano, le sienta bien");
+            // hinchado, revienta dentro
+            prueba.assertTrue(hasta(c, 700, el, otro, lejos, () -> cebado.get() != null), "sale otro");
+            Cebado x = cebado.get();
+            if (x.surgiendo()) x.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            avanzar(c, 1);
+            for (int i = 0; i < 40 && !x.hinchado(); i++) {
+                herir(x, el, 40);
+                c.tick();
+            }
+            prueba.assertTrue(x.hinchado(), "a golpes se hincha");
+            g.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            float vida = g.getHealth();
+            boolean cayo = hasta(c, 128, el, otro, () -> {
+                for (ServerPlayer j : List.of(el, otro)) if (g.getTarget() == j && g.accion() == EnemigoAbismo.Accion.CARGA) en(j, g.tiempoAccion() > Garganta.GIGANTE - 12 ? c.en("lomo", 0, 0, -16) : x.position());
+            }, g::abierta);
+            prueba.assertTrue(cayo && g.getHealth() < vida && !x.isAlive(), "a punto de reventar, se atraganta: " + g.accion() + " " + g.getHealth() + " de " + vida);
+            g.setHealth(1);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(g.accion() == EnemigoAbismo.Accion.RENDIDO && c.enemigos().size() == 1, "se rinde, y ya no hay nadie más");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo53", timeoutTicks = 400)
+    public static void siUnoSeVaDeLaBestiaSeSigue(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            List<ServerPlayer> todos = new java.util.ArrayList<>(List.of(el, otro));
+            Progreso p = Progreso.leer(datos(Circulos.BASE + 3, LOMO));
+            p.anotar(java.util.Map.of(), 0, "tercero.gargantas");
+            Circulo c = circulo(prueba, Circulos.BASE + 3, "tercero", p, todos);
+            Automata a = new Automata(c, List.of(el, otro));
+            for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals("lomo")); i++) a.tick();
+            for (int i = 0; i < 40; i++) c.tick();
+            levantar(c);
+            Runnable quietos = () -> {};
+            prueba.assertTrue(hasta(c, 500, el, otro, quietos, () -> enElCorazon(c, otro)), "se traga a uno");
+            // se va el de fuera: el de dentro tiene que salir
+            todos.remove(el);
+            for (int i = 0; i < 4; i++) c.tick();
+            prueba.assertFalse(enElCorazon(c, otro), "sale, que dentro no podría hacer nada");
+            prueba.assertTrue(gargantas(c).stream().allMatch(Garganta::abierta), "y se las puede herir");
+            Garganta g = laPrimera(c);
+            float vida = g.getHealth();
+            herir(gargantas(c).get(2), otro, 30);
+            prueba.assertTrue(g.getHealth() < vida - 20, "a cualquiera de las tres");
+            todos.add(el);
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
     private static void en(ServerPlayer j, Vec3 p) { j.moveTo(p.x, p.y, p.z, 0, 0); }
 
     private static Circulo circulo(GameTestHelper prueba, int n, String id, Progreso p, List<ServerPlayer> todos) {
@@ -1698,4 +1896,12 @@ public final class PruebasCirculos {
             prueba.assertTrue(c.enemigos().isEmpty() && cola.isRemoved() && !c.peleando(), "al reiniciar no queda nada");
         });
     }
+    @BeforeBatch(batch = "circulo50") public static void previo50(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo50") public static void posterior50(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo51") public static void previo51(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo51") public static void posterior51(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo52") public static void previo52(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo52") public static void posterior52(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo53") public static void previo53(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo53") public static void posterior53(ServerLevel n) { limpiar(n); }
 }

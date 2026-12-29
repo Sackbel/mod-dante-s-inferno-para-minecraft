@@ -51,6 +51,7 @@ final class JefesTercero {
     static void apuntar() {
         Ganchos.accion("maestresala", Servicio::new);
         Ganchos.accion("tenia", Puntas::new);
+        Ganchos.accion("gargantas", BestiaTercero::new);
     }
 
     private static void sinFaenas(Circulo c) {

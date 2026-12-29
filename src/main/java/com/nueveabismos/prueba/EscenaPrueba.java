@@ -224,6 +224,13 @@ public final class EscenaPrueba {
             solas = true;
             return 1;
         }));
+        // «decide tercero.ines nueve»: como si ya lo hubieran elegido, para ver qué cambia después
+        e.getDispatcher().register(Commands.literal("decide").then(Commands.argument("que", StringArgumentType.greedyString()).executes(x -> {
+            String[] c = StringArgumentType.getString(x, "que").split(" ");
+            if (c.length != 2 || !(Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n)) return 0;
+            n.progreso().anotar(java.util.Map.of(c[0], c[1]), 0, null);
+            return 1;
+        })));
         // «inmunes»: nadie recibe daño, para ver una pelea entera sin jugarla
         e.getDispatcher().register(Commands.literal("inmunes").executes(x -> {
             for (ServerPlayer j : x.getSource().getServer().getPlayerList().getPlayers()) j.setInvulnerable(true);

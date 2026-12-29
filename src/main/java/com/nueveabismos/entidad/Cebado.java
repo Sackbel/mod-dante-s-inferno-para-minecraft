@@ -29,6 +29,7 @@ public class Cebado extends EnemigoAbismo {
     private static final int PANZAZO = 24, SALTO = 22, SENTADA = 34, ARCADA = 28, ESPERA_ARCADA = 140;
     private static final float DE_FRENTE = 0.6F, POR_DETRAS = 1.3F, ALCANCE_ARCADA = 6.5F;
 
+    private int mecha = TICKS_HINCHAR;
     private boolean hinchado, reventado;
     private int proximaArcada = 60;
     private Vec3 empujon;
@@ -49,6 +50,8 @@ public class Cebado extends EnemigoAbismo {
                 .add(Attributes.FOLLOW_RANGE, 24);
     }
 
+    /** Lo que tarda en reventar, si no es lo de siempre. */
+    public void mecha(int ticks) { mecha = ticks; }
     public boolean hinchado() { return accion() == Accion.CAMBIAR; }
 
     @Override public boolean esPesado() { return true; }
@@ -132,7 +135,7 @@ public class Cebado extends EnemigoAbismo {
         iniciar(Accion.CAMBIAR);
         hinchado = true;
         playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 2, 0.4F);
-        Efecto.sobre(this, Efecto.Clase.HINCHADO, 0, RADIO, TICKS_HINCHAR);
+        Efecto.sobre(this, Efecto.Clase.HINCHADO, 0, RADIO, mecha);
     }
 
     @Override
@@ -145,7 +148,7 @@ public class Cebado extends EnemigoAbismo {
             playSound(SoundEvents.SLIME_BLOCK_FALL, 1.6F, 0.6F);
         }
         if (t % Math.max(4, 14 - t / 6) == 0) playSound(SoundEvents.SLIME_SQUISH, 1.4F, 0.5F + t * 0.014F);
-        if (t >= TICKS_HINCHAR) reventar();
+        if (t >= mecha) reventar();
     }
 
     private void reventar() {
