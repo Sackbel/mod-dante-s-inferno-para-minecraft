@@ -29,7 +29,6 @@ sala tajo
   adorno anillos_tajo
   adorno ladera
 
-# Entre estas dos caben las salas de la tercera parte (z 940 a 1580): entonces se quita el «java zarpar».
 sala hondonada
   en 0 4 922
   forma rectangular 10 14

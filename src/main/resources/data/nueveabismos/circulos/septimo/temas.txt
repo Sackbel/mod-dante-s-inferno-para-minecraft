@@ -108,3 +108,29 @@ tema yermo
   luz shroomlight
   escalon mud_brick_slab
   baranda dark_oak_fence
+
+tema batalla
+  suelo coarse_dirt*4 packed_mud*3 rooted_dirt
+  hondo rooted_dirt*2 coarse_dirt
+  muro packed_mud
+  pilar polished_basalt
+  remate chiseled_polished_blackstone
+  techo dark_oak_planks
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+# escudo grande clavado, de cara a un lado: tapa las flechas
+pieza mantelete
+  letra p na:paves
+  letra m dark_oak_fence
+  capa*2 p|p|p
+  capa m|.|m
+
+# lo que quedó atravesado: tapa a quien se ponga detrás
+pieza parapeto
+  letra p na:paves
+  letra c na:cajones
+  letra t stripped_dark_oak_wood
+  capa tcpct
+  capa ptcpp

@@ -1,0 +1,39 @@
+# Nivel 17, tercera parte: flechas y caballo de cerca, la línea encadenada suelta, el campo visto desde la loma y el campamento con la luz (la fluidez, al final).
+1: /nivel 17
+espera 100
+1: /inmunes
+1: /zona 14
+espera 110
+1: /mecanica saetas
+1: /sala carga 0 -29 0
+2: /sala carga 3 -30 -20
+espera 112
+foto k1
+1: /zona 18
+espera 110
+1: /mecanica retirada
+1: /sala tropel 0 -20 0
+2: /sala tropel 5 -22 -20
+espera 136
+foto k2
+espera 5
+foto k3
+1: /zona 16
+espera 90
+1: /derriba poste_uno
+1: /sala palenque -3 -4 -40
+2: /sala palenque 0 -14 0
+espera 60
+foto k4
+1: /zona 17
+espera 90
+1: /sala loma 0 2 0
+2: /sala loma 2 6 150
+espera 60
+foto k5
+1: /zona 13
+espera 90
+1: /sala vanguardia 0 -16 0
+2: /sala vanguardia 5 -4 60
+espera 90
+foto k6

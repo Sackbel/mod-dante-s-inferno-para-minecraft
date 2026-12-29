@@ -443,6 +443,11 @@ public final class Registros {
     /** Donde se entierra deprisa: cruz con un yelmo, bulto amortajado, tabla en blanco y pala en un montón de tierra. */
     public static final DeferredBlock<Estampa> FOSAL = BLOQUES.registerBlock("fosal", p -> new Estampa(p, 24, 6, 16, 10), pieza(MapColor.DIRT).noOcclusion());
 
+    /** Los que siguen peleando: uno que huye, uno que carga, un arquero y un piquero tras su escudo. */
+    public static final DeferredBlock<Estampa> BATALLADOR = BLOQUES.registerBlock("batallador", p -> new Estampa(p, 24), pieza(MapColor.TERRACOTTA_WHITE).noOcclusion());
+    /** Lo que arrastra una batalla: un caballo suelto, otro caído, un carro volcado y un barril de flechas. */
+    public static final DeferredBlock<Estampa> MONTURA = BLOQUES.registerBlock("montura", p -> new Estampa(p, 24, 8, 24, 14), pieza(MapColor.WOOD).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

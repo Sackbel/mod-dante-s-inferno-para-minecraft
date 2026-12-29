@@ -57,7 +57,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí | Círculo 7: repartirlo en piezas | Sonnet |
 | Sí (0.54.0) | Círculo 7: escenario y recorrido, primera parte (zonas 1 a 3, con la mejora de arma) | Opus |
 | Sí (0.55.0) | Círculo 7: escenario y recorrido, segunda parte (zonas 4, 5 y 8) | Opus |
-| | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
+| Sí (0.56.0) | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
 | | Círculo 7: enemigos y peleas | Opus |
 | | Círculo 7: jefes menores | Opus |
 | | Círculo 7: escenas y conversaciones | Opus |
@@ -121,9 +121,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Mecánicas del 6: `guia`, `filas`, `rostros`, `candela` y `celosias` (`circulos/LEEME.md`, «Del sexto círculo»). Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas. `filas` y `Rostros` dejan la sala como estaba.
 - Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad), `peleas16.txt` y `peleas16b.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
-- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Hechas la primera y la segunda parte: `circulos/septimo/` (`tramo1` a `tramo5` y `tramo8`), `circulo/Septimo.java` y `Talas.java` (adornos).
-- Tercera parte: va entre `hondonada` (acaba en z 936, y 4) y `regreso` (empieza en z 1590), en `tramo6.txt` y `tramo7.txt`. Hay unos 650 bloques. Al ponerla, quitar el `java zarpar` de la zona `tajo` y añadir las zonas antes de `yermo`
-  (las claves `zona.17.13` y `zona.17.14` cambian de número). El adorno `ladera` distingue la tala del campo por esas dos salas. Lleva al 18, que no existe.
+- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/septimo/` (`tramo1` a `tramo8`, 23 zonas de archivo, de la 0 a la 22), `circulo/Septimo.java`, `Talas.java` y `Huestes.java` (adornos). Lleva al 18, que no existe.
 - La mejora de arma del 7 es `java ceniza` (`circulo/Ceniza.java`); ver `circulos/LEEME.md`, «Del séptimo círculo». Sin datos sirve en una pelea: también para el jefe, sobre `na:hirviente`.
 - `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después. `coso` (radio 23) es para un jefe menor.
 - Peleas del 7, sin poner: caben en `ribera`, `islote`, `arenal`, `calles`, `coso`, `linde`, `espesura` (radio 28, con un estorbo grande en medio) y `umbral`. En `laberinto`, no: van separados. De la segunda parte: `tala`, `serreria` (mitad de delante, de 18 por 24), `tajo` (redonda de 23, para un jefe menor) y `fosa` (para el jefe: 26 por 18 llanos
@@ -131,7 +129,11 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - El adorno `espesor` (terreno y árboles alrededor del bosque) es lo que más pesa: una sola cuadrícula de 12 para todas las salas. Con más árboles bajaba de 35 a 15 fotogramas. No usar ahí bloques calados a montones.
 - En los guiones, `mira` ya sube y baja la cámara y `pulsa key.attack` ya ataca. Guiones: `nivel17a.txt` a `nivel17h.txt`.
 - Varias partículas que piden mecánicas anteriores no se dibujan (`CRIT`, `SPLASH`, `LAVA`, `WAX_ON`, `ENCHANT`...): solo salen las de `Efectos.sustituir`. En esta versión se añadieron `END_ROD` y `CHERRY_LEAVES`. Repasar el resto en el pulido final.
-- Las zonas 6 y 7 piden multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas. La zona 4 no lleva peleas.
+- Peleas de la tercera parte del 7 (zonas 6 y 7: cuatro y tres): caben en `vanguardia`, `carga` (tras la última estacada, con `java saetas` sin datos), `choque` (claro de 16 a cada lado), `palenque` (de la entrada a la línea, z 3),
+  `tropel` (con `java retirada` sin datos), `fila` (hasta z 4) y `despojos`. Los postes de `palenque` caen hacia los lados y quedan tumbados: poner la pelea antes. La zona 4 (`apartado`) no lleva ninguna.
+- `loma` es el sitio tranquilo entre la mañana y la tarde: al soplar el cuerno cambia la luz. En `fila`, hay un hueco en (0, 6) y una escena que va antes de `soltarse`. Ya hay figuras (`na:batallador`)
+  que valen de boceto para el enemigo ligero.
+- Guiones: `nivel17i.txt` a `nivel17l.txt`.
 
 ## Ideas del usuario
 
@@ -214,6 +216,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   esquivar (aquí no hay sonido), que en el tramo tranquilo se entienda qué hacer sin que lo diga el texto, que nadie se pierda en el tramo por separado y que el bosque no cueste fluidez (aquí, entre 24 y 37 fotogramas por segundo, frente a unos 35 fuera).
 - El séptimo círculo, segunda parte: con dos PC de verdad, que se entienda a la primera que hay que decirse lo que ve cada uno, que el turno de cada cual se siga bien con retraso de red y no se haga largo,
   y que el sitio tranquilo no cueste fluidez (aquí, entre 24 y 27 fotogramas por segundo; el resto, de 27 a 56).
+- El séptimo círculo, tercera parte: con retraso de red, que dé tiempo a cubrirse y a cubrir al hermano, que se vea de qué lado vienen (aquí no hay sonido), que ir hombro con hombro no sea incómodo, que dé tiempo a apartarse a la vez
+  y que la multitud no cueste fluidez (aquí, entre 25 y 43 fotogramas por segundo, como el resto del círculo).
 - Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

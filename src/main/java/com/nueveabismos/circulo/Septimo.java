@@ -38,6 +38,7 @@ final class Septimo {
         Ganchos.adorno("barranco", Septimo::barranco);
         Ganchos.adorno("tocon", Septimo::tocon);
         Talas.apuntar();
+        Huestes.apuntar();
     }
 
     static BlockState panoplia(int x, int z, int tipo) { return Registros.PANOPLIA.get().de(cualquiera(x, z), tipo); }
@@ -95,7 +96,7 @@ final class Septimo {
     }
 
     /** Torre de asalto que se quedó a medio camino, vencida hacia un lado. */
-    private static void torre(Obra o, int x, int y, int z, int alto, int lado) {
+    static void torre(Obra o, int x, int y, int z, int alto, int lado) {
         for (int k = 0; k <= alto; k++) {
             int cx = x + lado * k / 5;
             for (int a = -3; a <= 3; a++) for (int c = -3; c <= 3; c++) {

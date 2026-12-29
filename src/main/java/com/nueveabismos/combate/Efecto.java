@@ -67,6 +67,8 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         LADEO(true),
         /** La pantalla se va a negro y vuelve en esos ticks: para llevarlos a otra parte sin que se note. */
         NEGRO(true),
+        /** Una bandada de flechas que cruza el cielo y cae alrededor ({@code giro}: de qué lado viene, 1 desde +x; {@code fuerza}: hasta dónde se reparte; {@code ticks}: lo que tarda en llegar). */
+        SAETAS(true),
         /** Un anillo de monedas que crece a ras de suelo ({@code fuerza}: lo que avanza por tick; {@code giro}: 1 si hiere). */
         OLA(true);
 

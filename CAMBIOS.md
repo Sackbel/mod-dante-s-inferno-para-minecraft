@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.55.0
+
+- **Ocho salas más del séptimo círculo,** en seis zonas, con tres cielos nuevos, atrezo propio y un momento de calma. Falta el tramo de en medio, el más grande.
+- **Mecánicas nuevas para dos:** una en la que cada uno ve lo que busca el otro y hay que decírselo, y otra que solo sale tirando por turnos.
+- **Se ven avisos que no se veían:** algunos brillos de este círculo y de los anteriores no llegaban a dibujarse.
+
 ## 0.54.0
 
 - **La primera parte del séptimo círculo se puede recorrer:** doce salas nuevas en nueve zonas, con cielo, luz y atrezo propios.

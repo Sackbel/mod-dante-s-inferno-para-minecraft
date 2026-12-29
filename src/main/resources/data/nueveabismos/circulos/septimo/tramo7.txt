@@ -1,0 +1,43 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. Las Navas, por la tarde: la vaguada por la que huyen, la fila en la que falta uno y los despojos. De aquí, a la trinchera del tramo 8.
+sala tropel
+  en 0 4 1360
+  forma rectangular 20 36
+  tema batalla
+  muro 0
+  pon parapeto 6 -22
+  pon parapeto -7 -13
+  pon parapeto 8 -4
+  pon parapeto -5 6
+  pon parapeto 5 16
+  pon parapeto -9 23
+  adorno tropel
+  adorno huestes
+
+sala fila
+  en 0 4 1448
+  forma irregular 30 26
+  tema batalla
+  muro 0
+  altar -13 -12
+  compuerta formacion -2 7 2 7 1 fila
+  adorno fila
+  adorno huestes
+
+sala despojos
+  en 0 4 1530
+  forma irregular 28 25
+  tema batalla
+  muro 0
+  adorno despojos
+  adorno huestes
+
+union loma tropel sendero
+  ancho 5
+union tropel fila sendero
+  ancho 7
+union fila despojos sendero
+  ancho 5
+union despojos regreso sendero
+  ancho 5
+  puerta atasco cajones principio

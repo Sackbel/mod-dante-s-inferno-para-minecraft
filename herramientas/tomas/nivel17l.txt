@@ -1,0 +1,33 @@
+# Nivel 17, tercera parte: la bandada en el aire y al caer, el caballo encima y lo que se ve desde lo alto de la loma.
+1: /nivel 17
+espera 100
+1: /inmunes
+1: /zona 14
+espera 110
+1: /mecanica saetas
+1: /sala carga 0 -29 0
+2: /sala carga 3 -30 -70
+espera 122
+foto l1
+espera 6
+foto l2
+espera 14
+foto l3
+1: /zona 18
+espera 100
+1: /mecanica retirada
+1: /sala tropel 0 -20 0
+2: /sala tropel 5 -20 -45
+espera 143
+foto l4
+espera 5
+foto l5
+1: /zona 17
+espera 90
+1: /sala loma 0 -8 0
+2: /sala loma 2 -8 0
+espera 10
+pulsa key.jump 45
+pulsa key.forward 45
+espera 60
+foto l6

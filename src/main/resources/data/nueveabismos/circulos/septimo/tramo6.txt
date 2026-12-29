@@ -1,0 +1,75 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. Las Navas, por la mañana: el campamento, el campo de las flechas (tres estacadas de lado a lado), el choque, la línea encadenada y la loma.
+sala vanguardia
+  en 0 4 980
+  forma irregular 26 24
+  tema batalla
+  muro 0
+  altar 10 -11
+  brasero almenara_real -4 9 7
+  adorno real
+  adorno huestes
+
+sala carga
+  en 0 4 1056
+  forma rectangular 20 34
+  tema batalla
+  muro 0
+  compuerta estacada_uno -20 -14 20 -14 3 madera
+  compuerta estacada_dos -20 3 20 3 3 madera
+  compuerta estacada_tres -20 19 20 19 3 madera
+  pon mantelete 5 -24
+  pon mantelete -6 -21
+  pon mantelete 9 -7
+  pon mantelete -3 -5
+  pon mantelete -10 -10
+  pon mantelete 4 10
+  pon mantelete -7 12
+  pon mantelete 11 13
+  pon mantelete 6 26
+  pon mantelete -5 25
+  adorno carga
+  adorno huestes
+
+sala choque
+  en 0 4 1132
+  forma irregular 30 26
+  tema batalla
+  muro 0
+  adorno choque
+  adorno huestes
+
+sala palenque
+  en 0 4 1208
+  forma redonda 26
+  tema batalla
+  muro 0
+  altar 13 -14
+  compuerta cadenas -2 8 2 8 1 fila
+  columna poste_uno 8 4 -90 9 argolla encima
+  columna poste_dos -8 4 90 9 argolla encima
+  adorno palenque
+  adorno huestes
+
+sala loma
+  en 0 9 1284
+  forma irregular 20 18
+  tema batalla
+  muro 0
+  tarima -4 -3 4 8 2
+  adorno loma
+  adorno huestes
+
+union hondonada vanguardia sendero
+  tema batalla
+  ancho 5
+union vanguardia carga sendero
+  ancho 7
+  puerta salida_real madera principio
+union carga choque sendero
+  ancho 5
+union choque palenque sendero
+  ancho 5
+  puerta brecha muro medio
+union palenque loma sendero
+  ancho 5

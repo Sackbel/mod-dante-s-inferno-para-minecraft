@@ -1575,3 +1575,27 @@ estampa('fosal',{'m':'roble_negro','t':'terruno','p':'mortaja','f':'hierro_viejo
 # sierra de dos: tres bloques de hoja, con los dientes hacia donde corta (+z) y un puño en cada punta
 estampa('sierra',{'a':'acero','m':'roble_negro'},[
  [c([-14,7.4,5],[30,8.4,9.6],'a')]+[girado(c([-14+i*3.1,7.45,8.6],[-12+i*3.1,8.35,10.6],'a'),'y',45,(-13+i*3.1,8,9.6)) for i in range(15)]+[c([-16,3,5.6],[-14,14,7.6],'m'),c([30,3,5.6],[32,14,7.6],'m')]]*4)
+
+# --- 0.56.0: tercera parte del séptimo círculo --------------------------------------------------
+# gente de los dos bandos, con la misma ropa: ya no se distingue de quién era cada uno
+textura('sobreveste',pano((150,134,112),11)); textura('malla',lambda im:[px(im,x,y,(96+k,98+k,104+k)) for x in range(16) for y in range(16) for k in ((14 if (x+y)%2 else -12)+random.randint(-5,5),)])
+textura('barro_seco',lambda im:noise(im,0,0,16,16,(98,78,60),11)); textura('pelaje',lambda im:[noise(im,0,0,16,16,(74,62,58),8)]+[noise(im,x,3,1,10,(150,138,118),8) for x in(3,7,11)])
+def soldado(ladea=0,brazos=(),yelmo=True,zancada=0):
+    """Mira hacia -z. {ladea}: cuánto se vence hacia delante; {zancada}: lo que abre las piernas."""
+    e=[girado(c([4.2,0,6.4],[7.4,11,9.8],'b'),'x',zancada,(6,10,8)),girado(c([8.6,0,6.4],[11.8,11,9.8],'b'),'x',-zancada,(10,10,8))]
+    e+=[girado(k,'x',ladea,(8,10,8)) for k in(c([3.8,9,5.4],[12.2,22,10.6],'t'),c([3.4,8,5],[12.6,12,11],'t'),c([3.2,19.4,5.2],[12.8,22.6,10.8],'n'))]
+    cab=[c([5.4,22.6,5.2],[10.6,28.4,10.6],'f' if yelmo else 'n'),c([5.8,25,4.9],[10.2,26,5.3],'h')]+([c([7.6,23,4.8],[8.4,27.8,5.2],'h')] if yelmo else [c([6.6,23.2,4.9],[9.4,24.4,5.3],'h')])
+    return e+[girado(k,'x',ladea,(8,10,8)) for k in cab]+list(brazos)
+huye=soldado(-22.5,[girado(c([1,13,1.5],[3.6,16,10],'n'),'x',22.5,(2,15,8)),girado(c([12.4,14,6],[15,17,15],'n'),'x',22.5,(14,15,8))],False,22.5)
+carga_c=soldado(-22.5,[c([1.4,13,2],[4,16,9],'n'),girado(c([12.4,13,2],[15,16,10],'n'),'x',22.5,(14,15,8)),girado(c([-.6,13.4,-4],[.6,14.6,22],'m'),'x',-22.5,(0,14,8)),girado(c([2,8,11],[14,22,12.4],'r'),'x',-22.5,(8,10,8))],True,-22.5)
+arquero=soldado(0,[girado(c([1.6,18,-3],[4.2,20.6,7],'n'),'x',22.5,(3,19,7)),c([11.8,18.4,3],[14.4,21,9],'n')]+[girado(k,'x',22.5,(3,19,7)) for k in(c([2.4,13,-4.4],[3.4,26,-3.4],'m'),c([2.4,25.4,-3.8],[3.4,30,-2.2],'m'),c([2.4,9,-3.8],[3.4,13.6,-2.2],'m'),c([2.6,19,-9],[3.2,19.6,8],'m'))]+[c([10.4,10,10.6],[13.4,21,12.6],'r')])
+piquero=soldado(0,[c([12.6,12,3.4],[15,20,9],'n'),c([13.4,0,3],[14.6,32,4.2],'m'),c([1,12,3],[3.8,20,9],'n')]+pavesa(4.6,1,2.4))
+estampa('batallador',{'t':'sobreveste','n':'malla','b':'barro_seco','f':'hierro_viejo','h':'hondon','m':'roble_negro','r':'jiron','e':'paves_0'},[huye,carga_c,arquero,piquero])
+# lo que se lleva por delante a la gente: caballo suelto, caballo caído, carro volcado y barril de flechas
+patas=lambda x,z,g:[girado(c([x,0,z],[x+2.4,13,z+2.6],'t'),'x',g,(x+1,12,z+1))]
+caballo=patas(3.6,-3,-45)+patas(10,-1,-22.5)+patas(3.6,17,45)+patas(10,15,22.5)+[c([3,11,-4],[13,20,20],'t'),c([2.6,12,3],[13.4,20.6,14],'r'),girado(c([5,16,-11],[11,28,-3],'t'),'x',22.5,(8,18,-4)),girado(c([5.6,22,-15.6],[10.4,27,-5],'t'),'x',-22.5,(8,24,-6)),c([5.4,24.6,-10],[5.8,26,-8.4],'l'),c([10.2,24.6,-10],[10.6,26,-8.4],'l'),girado(c([7.2,17,-3],[8.8,29,1],'h'),'x',22.5,(8,18,-4)),girado(c([7,8,19],[9,19,21.4],'h'),'x',-22.5,(8,18,20))]
+caido=[c([-3,0,3],[19,8,14],'t'),c([4,1,2.6],[13,8.6,14.4],'r'),girado(c([-12,0,5],[-2,5.6,11],'t'),'y',22.5,(-2,2,8)),c([-15,0,8.6],[-9,4.4,13],'t')]+[girado(c([x,1.4,-7],[x+2.2,3.8,4],'t'),'y',g,(x,2,4)) for x,g in((0,22.5),(4,-22.5),(13,22.5),(16.4,-22.5))]+[c([19,1,7],[28,2.4,9],'h')]
+def rueda_c(x,y,z,r): return [k for g in(-45,0,45) for k in(girado(c([x-.8,y-r,z-1],[x+.8,y+r,z+1],'m'),'x',g,(x,y,z)),)]+[c([x-1.4,y-1.2,z-1.2],[x+1.4,y+1.2,z+1.2],'f'),c([x-.9,y-r,z-r*.7],[x+.9,y-r+1.4,z+r*.7],'m'),c([x-.9,y+r-1.4,z-r*.7],[x+.9,y+r,z+r*.7],'m'),c([x-.9,y-r*.7,z-r],[x+.9,y+r*.7,z-r+1.4],'m'),c([x-.9,y-r*.7,z+r-1.4],[x+.9,y+r*.7,z+r],'m')]
+carro=[girado(k,'z',22.5,(0,2,8)) for k in(c([-6,2,-6],[22,3.6,22],'w'),c([-6,3.6,-6],[22,9,-4.6],'w'),c([-6,3.6,20.6],[22,9,22],'w'),c([20.6,3.6,-4.6],[22,9,20.6],'w'))]+rueda_c(24,8,1,7)+rueda_c(24,8,16,7)+[c([-10,0,2],[-4,4,8],'r'),c([-12,0,12],[-7,2,19],'w')]
+barril=[c([3,0,3],[13,13,13],'w'),c([2.6,2,2.6],[13.4,3.4,13.4],'f'),c([2.6,9.6,2.6],[13.4,11,13.4],'f')]+[girado(c([x,8,z],[x+.8,22,z+.8],'m'),e,g,(x,10,z)) for x,z,e,g in((5,5,'x',0),(8,6,'z',22.5),(10,9,'x',22.5),(6,10,'z',-22.5),(8,9,'x',-22.5))]+[c([4.4,20,4.4],[6.4,24,6.4],'p'),c([7,21.4,7],[9,25,9],'p')]
+estampa('montura',{'t':'pelaje','r':'jiron','h':'hondon','l':'pabilo','m':'roble_negro','f':'hierro_viejo','w':'tosca','p':'sobreveste'},[caballo,caido,carro,barril])

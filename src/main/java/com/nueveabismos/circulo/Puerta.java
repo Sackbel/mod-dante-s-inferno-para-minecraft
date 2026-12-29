@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Lo que cierra un camino, o un puente que aparece y desaparece. Abierta siempre quiere decir que se puede pasar. */
 final class Puerta {
-    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA }
+    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA, FILA }
 
     final String id;
     final Tipo tipo;
@@ -39,6 +39,8 @@ final class Puerta {
 
     /** Con lo que está hecha: de una columna, solo la base. */
     BlockState bloque(boolean abierta) {
+        // gente hombro con hombro: una sola celda de alto
+        if (tipo == Tipo.FILA) return abierta ? Blocks.AIR.defaultBlockState() : Registros.BATALLADOR.get().de(net.minecraft.core.Direction.NORTH, 3);
         return (switch (tipo) {
             case PUENTE -> abierta ? Registros.PUENTE.get() : Blocks.AIR;
             case TABLERO -> abierta ? Blocks.DARK_OAK_PLANKS : Blocks.AIR;
@@ -57,6 +59,7 @@ final class Puerta {
             case CUAJO -> abierta ? Registros.COSTRA.get() : Registros.HIRVIENTE.get();
             case RAMA -> abierta ? Blocks.AIR : Registros.RAMA.get();
             case MADERA -> abierta ? Blocks.AIR : Blocks.DARK_OAK_PLANKS;
+            case FILA -> throw new IllegalStateException();
             case ROCA -> abierta ? Blocks.AIR : Blocks.COBBLED_DEEPSLATE;
         }).defaultBlockState();
     }

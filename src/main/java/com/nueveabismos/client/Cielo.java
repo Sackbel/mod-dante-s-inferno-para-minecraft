@@ -67,6 +67,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.REMANSO, new Luz(0xC4C8C0, 0x6E7470, 1.05F, 0xA4ACA6, 14, 84, 0x7E8C94, 0xA0AAA8, 0xF0E0C8, 0, 10, 0, 0));
         LUCES.put(Ambiente.TALA, new Luz(0xC09468, 0x7C6654, 1.5F, 0x4A3220, 22, 112, 0x120C0A, 0x3E281A, 0xD07A30, 0, 5, 0, 0));
         LUCES.put(Ambiente.YERMO, new Luz(0x8A94AC, 0x545C70, 1.4F, 0x1E2432, 24, 120, 0x05070E, 0x161C2C, 0x8CA0C0, -1, 13, 0, 0));
+        LUCES.put(Ambiente.BATALLA, new Luz(0xF0E0C0, 0x7C7470, 1.1F, 0xBCAE92, 26, 120, 0x5C7C98, 0xA0AEAC, 0xFFE0A0, 1, 20, 40, 0));
+        LUCES.put(Ambiente.RETIRADA, new Luz(0xC8805C, 0x6C5252, 1.35F, 0x6E3A28, 18, 108, 0x1E1826, 0x6A3430, 0xFF7830, 1, 7, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -103,7 +105,7 @@ final class Cielo extends DimensionSpecialEffects {
         });
         bus.addListener((ClientTickEvent.Post e) -> {
             if (actual == Ambiente.GRASA && activo() && !Minecraft.getInstance().isPaused()) gotas();
-            if ((actual == Ambiente.REMANSO || actual == Ambiente.TALA) && activo() && !Minecraft.getInstance().isPaused()) posan(actual == Ambiente.TALA);
+            if ((actual == Ambiente.REMANSO || actual == Ambiente.TALA || actual == Ambiente.BATALLA || actual == Ambiente.RETIRADA) && activo() && !Minecraft.getInstance().isPaused()) posan(actual != Ambiente.REMANSO);
             if (desde == null) return;
             if (++pasando >= PASO) desde = mezclada = null;
             else mezclada = entre(desde, LUCES.get(actual), pasando / (float) PASO);

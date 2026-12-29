@@ -1,0 +1,33 @@
+# Nivel 17, tercera parte: los cinco sitios de la mañana, de uno en uno.
+1: /nivel 17
+espera 100
+1: /zona 13
+espera 110
+1: /sala vanguardia 0 -19 0
+2: /sala vanguardia -2 4 -30
+espera 70
+foto i1
+1: /zona 14
+espera 100
+1: /sala carga 0 -32 0
+2: /sala carga 4 -20 60
+espera 60
+foto i2
+1: /zona 15
+espera 100
+1: /sala choque 0 -22 0
+2: /sala choque 2 0 -70
+espera 60
+foto i3
+1: /zona 16
+espera 100
+1: /sala palenque 0 -20 0
+2: /sala palenque 0 14 0
+espera 60
+foto i4
+1: /zona 17
+espera 100
+1: /sala loma 0 -14 0
+2: /sala loma 0 2 0
+espera 60
+foto i5

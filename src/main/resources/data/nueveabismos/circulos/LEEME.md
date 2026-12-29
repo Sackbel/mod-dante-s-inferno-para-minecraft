@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -145,6 +145,11 @@ Bloques: `na:paves` (escudos), `na:corteza`, `na:rama` y, con `tipo`, `na:panopl
 `java flores sala x z sala x z...` (lo primero, donde se dejan; lo demás, una flor para Daniel y otra para David, por turnos: cada uno solo ve brillar las del otro; `circulo/Flores.java`) y
 `java tronzador columna sala x z` (la sierra de dos: tiran por turnos, uno a cada lado, y a compás corta el doble; `circulo/Tronzador.java`). La columna se escribe en ese mismo sitio con `serrada` al final: es de madera, no la derriba el Badajo y cae de puente; detrás, `abrir columna`.
 `zarpar` sirve también sin barca: entonces no suena a agua. Bloques: `na:veta` (madera cortada, con `axis`), `na:sierra` y, con `tipo`, `na:tajadera` y `na:fosal`. Adorno `ladera`: terreno bajo que sube alrededor de una sala al raso, de tocones o de cruces. Todo en `circulo/Talas.java`. Para verlo: `nivel17f.txt` a `h`.
+`java saetas sala x z [puerta puerta...]` (tiran por turnos desde los dos lados: tapa algo macizo por ese lado, la guardia propia o la de un hermano a menos de 2,6 bloques; las puertas son `compuerta` de lado a lado que apartan
+a golpes el sepulturero y el campanero, una cada uno; detrás, `abrir` con las mismas; en una pelea, sin datos, y también hiere a los enemigos; `circulo/Saetas.java`) y `java retirada sala x z` (una multitud corre hacia -Z por una sala larga:
+arrastra a quien va solo, y se abre si van a menos de 2,4 bloques o hay algo macizo delante; en cada oleada, un caballo que hay que esquivar; en una pelea, sin datos; `circulo/Retirada.java`). La gente es `circulo/Gentio.java`: figuras que solo se ven, 36 como mucho.
+Puerta `fila` (gente hombro con hombro) para una `compuerta` de un bloque de alto. Bloques con `tipo`: `na:batallador` y `na:montura`. Piezas `mantelete` (tapa por los lados) y `parapeto` (tapa por delante). Adorno `huestes`: las dos laderas con sus ejércitos, solo entre las salas de `Huestes.SALAS`.
+Todo en `circulo/Huestes.java`. Para verlo: `nivel17i.txt` a `l`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

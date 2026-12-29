@@ -27,7 +27,9 @@ public enum Ambiente {
     /** Junto a la sangre que hierve, con una batalla a lo lejos; y en un bosque que se cierra por arriba. */
     SANGRE, BOSQUE,
     /** Una calma que no parece de aquí; un claro talado, entre serrín; y el campo de noche, cuando ya no queda nadie en pie. */
-    REMANSO, TALA, YERMO;
+    REMANSO, TALA, YERMO,
+    /** La batalla: por la mañana, entre polvo dorado; por la tarde, con el sol caído y todo ardiendo. */
+    BATALLA, RETIRADA;
 
     private static final Ambiente[] TODOS = values();
 

@@ -32,14 +32,14 @@ final class Talas {
     }
 
     private static BlockState tajadera(int x, int z, int tipo) { return Registros.TAJADERA.get().de(cualquiera(x, z), tipo); }
-    private static BlockState fosal(Direction d, int tipo) { return Registros.FOSAL.get().de(d, tipo); }
-    private static BlockState tumbado(Block que, Direction.Axis eje) { return b(que).trySetValue(BlockStateProperties.AXIS, eje); }
-    private static boolean borde(Sala s, int x, int z) { return !(s.dentro(x + 1, z) && s.dentro(x - 1, z) && s.dentro(x, z + 1) && s.dentro(x, z - 1)); }
+    static BlockState fosal(Direction d, int tipo) { return Registros.FOSAL.get().de(d, tipo); }
+    static BlockState tumbado(Block que, Direction.Axis eje) { return b(que).trySetValue(BlockStateProperties.AXIS, eje); }
+    static boolean borde(Sala s, int x, int z) { return !(s.dentro(x + 1, z) && s.dentro(x - 1, z) && s.dentro(x, z + 1) && s.dentro(x, z - 1)); }
 
-    private interface Suelo { void en(int x, int z, double borde); }
+    interface Suelo { void en(int x, int z, double borde); }
 
     /** Cada casilla de la sala que tenga suelo a su altura. */
-    private static void suelo(Obra o, Sala s, Suelo que) {
+    static void suelo(Obra o, Sala s, Suelo que) {
         for (int x = s.x - s.ancho; x <= s.x + s.ancho; x++) for (int z = s.z - s.largo; z <= s.z + s.largo; z++)
             if (s.dentro(x, z) && Lienzo.alto(o.hay(x, s.y, z)) == 1) que.en(x, z, s.borde(x, z));
     }
@@ -165,7 +165,7 @@ final class Talas {
             hueco(o, ancho ? x + k : x + a, y + h, ancho ? z + a : z + k, b(Registros.CORTEZA.get()));
     }
 
-    private static void lanzas(Obra o, int x, int y, int z) {
+    static void lanzas(Obra o, int x, int y, int z) {
         for (int k = 0; k < 4; k++) {
             int px = x + azar(k, x, 621, 5) - 2, pz = z + azar(z, k, 622, 5) - 2;
             for (int h = 1; h <= 2 + azar(px, pz, 623, 3); h++) hueco(o, px, y + h, pz, b(Blocks.DARK_OAK_FENCE));
@@ -173,13 +173,13 @@ final class Talas {
     }
 
     /** Un asta con lo que queda de una bandera que ya no dice de quién era. */
-    private static void estandarte(Obra o, int x, int y, int z) {
+    static void estandarte(Obra o, int x, int y, int z) {
         for (int k = 1; k <= 8; k++) o.bloque(x, y + k, z, b(k < 8 ? Blocks.DARK_OAK_FENCE : Blocks.STRIPPED_DARK_OAK_LOG));
         for (int a = 1; a <= 4; a++) for (int k = 5; k <= 7; k++) if (Tema.azar(x + a, k, z, 624, 6) > a - (k - 5)) hueco(o, x + a, y + k, z, b(k == 6 ? Blocks.GRAY_WOOL : Blocks.LIGHT_GRAY_WOOL));
     }
 
     /** Una hoguera pequeña, que se ve de lejos. */
-    private static void fuego(Obra o, int x, int y, int z) {
+    static void fuego(Obra o, int x, int y, int z) {
         o.bloque(x, y, z, b(Registros.RESCOLDO.get()));
         o.bloque(x, y + 1, z, b(Registros.LLAMA.get()));
     }
@@ -361,7 +361,7 @@ final class Talas {
     }
 
     /** La orilla de tierra que rodea el campo, con lanzas rotas: más alta de lo que se salta. */
-    private static void ribazo(Obra o, Sala s) {
+    static void ribazo(Obra o, Sala s) {
         suelo(o, s, (x, z, f) -> {
             double m = Math.sin(x * 0.27 + s.z) + Math.sin(z * 0.31 - x * 0.14);
             if (m > 1.35) o.bloque(x, s.y, z, b(azar(x, z, 681, 4) == 0 ? Blocks.RED_TERRACOTTA : Blocks.BROWN_TERRACOTTA));

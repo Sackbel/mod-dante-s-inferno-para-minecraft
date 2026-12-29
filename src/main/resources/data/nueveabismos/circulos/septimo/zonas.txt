@@ -185,10 +185,118 @@ zona tajo segundas
   abrir salida_tajo
   llegar hondonada 0 -6 5
     pista septimo.hondonada
-  java zarpar hondonada regreso 0 -6
-    pista septimo.humo
 
-# ---- 14. El campo ----
+# ---- 14. La vanguardia ----
+zona vanguardia segundas
+  punto hondonada 0 -6 0
+  ambiente batalla
+  titulo septimo.vanguardia
+  llegar vanguardia 0 -14 5
+    pista septimo.salir_trinchera
+  punto vanguardia 0 -14 0
+  prender almenara_real
+    pista campanero septimo.almenara_real
+    pista sepulturero septimo.almenara_espera
+  abrir salida_real
+  llegar carga 0 -31 4
+    pista septimo.salida_real
+
+# ---- 15. La carga ----
+zona carga segundas
+  punto carga 0 -31 0
+  ambiente batalla
+  titulo septimo.carga
+  java saetas carga 0 30 estacada_uno estacada_dos estacada_tres
+    pista septimo.carga
+  abrir estacada_uno estacada_dos estacada_tres
+  llegar choque 0 -20 4
+    pista septimo.al_choque
+
+# ---- 16. El choque ----
+zona choque segundas
+  punto choque 0 -20 0
+  ambiente batalla
+  titulo septimo.choque
+  llegar choque 0 0 6
+    pista septimo.choque
+  derribar brecha
+    pista campanero septimo.brecha
+    pista sepulturero septimo.brecha_espera
+  llegar palenque 0 -20 4
+    pista septimo.pasar_brecha
+
+# ---- 17. El palenque ----
+zona palenque segundas
+  punto palenque 0 -20 0
+  ambiente batalla
+  titulo septimo.palenque
+  llegar palenque 0 -3 6
+    pista septimo.palenque
+  derribar poste_uno
+    pista campanero septimo.poste
+    pista sepulturero septimo.poste_tira
+  derribar poste_dos
+    pista campanero septimo.poste
+    pista sepulturero septimo.poste_tira
+  abrir cadenas
+  llegar loma 0 -14 4
+    pista septimo.pabellon
+
+# ---- 18. La loma ----
+zona loma segundas
+  punto loma 0 -14 0
+  ambiente batalla
+  titulo septimo.loma
+  tarea accion loma 3 1 septimo.cuerno 4
+    pista septimo.cuerno
+  llegar tropel 0 -33 4
+    pista septimo.bajar_loma
+
+# ---- 19. La retirada ----
+zona tropel segundas
+  punto tropel 0 -33 0
+  ambiente retirada
+  titulo septimo.tropel
+  java retirada tropel 0 32
+    pista septimo.tropel
+  llegar fila 0 -20 4
+    pista septimo.a_la_fila
+
+# ---- 20. La fila ----
+zona fila segundas
+  punto fila 0 -20 0
+  ambiente retirada
+  titulo septimo.fila
+  llegar fila 0 -2 6
+    pista septimo.fila
+  separados
+    sepulturero
+      llegar fila 1 3 3
+        pista septimo.hueco_espera
+    campanero
+      llegar fila 0 6 1
+        pista septimo.hueco
+  tarea accion fila 0 5 septimo.soltarse 4
+    pista campanero septimo.soltarse
+    pista sepulturero septimo.sacarlo
+  abrir formacion
+  llegar despojos 0 -19 4
+    pista septimo.tras_fila
+
+# ---- 21. Los despojos ----
+zona despojos segundas
+  punto despojos 0 -19 0
+  ambiente retirada
+  titulo septimo.despojos
+  llegar despojos 0 0 6
+    pista septimo.despojos
+  tarea accion despojos 0 19 septimo.atasco 5
+    pista septimo.atasco
+  abrir atasco
+  llegar regreso 0 -6 5
+    pista septimo.a_la_trinchera
+
+# ---- 22. El campo ----
 zona yermo segundas
   punto regreso 0 -6 0
   ambiente yermo
@@ -204,7 +312,7 @@ zona yermo segundas
   llegar fosa 0 -22 4
     pista septimo.verja
 
-# ---- 15. La fosa ----
+# ---- 23. La fosa ----
 zona fosa segundas
   punto fosa 0 -22 0
   ambiente yermo

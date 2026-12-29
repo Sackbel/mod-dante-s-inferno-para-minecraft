@@ -535,6 +535,7 @@ public final class Efectos {
             }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case OLA -> new Ola(new Vec3(p.x, suelo(p), p.z), e.ticks(), f, e.giro() > 0);
+            case SAETAS -> new Saetas(new Vec3(p.x, suelo(p), p.z), e.ticks(), f, e.giro());
             case CHARCO -> new Charco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
@@ -1366,6 +1367,48 @@ public final class Efectos {
                 // la punta del dibujo va por delante: cae algo inclinada
                 float lx = p.derecha.x * 0.10F, lz = p.derecha.z * 0.10F;
                 p.eje(gx, gy, gz, lx, 0, lz, -0.075F, -0.42F, 0);
+            }
+        }
+    }
+
+    /** Flechas que salen todas de un lado, suben, caen seguidas y se quedan clavadas un rato. */
+    private static final class Saetas extends Trazo {
+        private static final int CUANTAS = 120, SIGUEN = 42, CLAVADAS = 40;
+        private static final float LEJOS = 46, SUBE = 17;
+        private final int tarda;
+        private final float radio, lado;
+
+        Saetas(Vec3 c, int tarda, float radio, float lado) {
+            super(c.x, c.y, c.z, tarda + SIGUEN + CLAVADAS);
+            this.tarda = tarda;
+            this.radio = radio;
+            this.lado = lado;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            if (edad > tarda && edad < tarda + SIGUEN && edad % 2 == 0) mota(Mota.POLVO, x + azar(radio), y + 0.1, z + azar(radio), 0, 0.02, 0, 0.7F);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            p.casilla(Pincel.CHISPA);
+            for (int i = 0; i < CUANTAS; i++) {
+                float sale = i * SIGUEN / (float) CUANTAS, f = (t - sale) / tarda;
+                if (f <= 0) continue;
+                float g = Lluvia.azarDe(i, 3, 0) * Mth.TWO_PI, r = radio * Mth.sqrt(Lluvia.azarDe(i, 3, 1));
+                float gx = px + Mth.cos(g) * r, gz = pz + Mth.sin(g) * r, gy = py + 0.35F, ex = -lado * 0.5F, ey = -0.85F, a = Math.min(1, (vida - t) / 12);
+                if (f < 1) {
+                    float q = 1 - f;
+                    gx += lado * LEJOS * q;
+                    gy += 4 * SUBE * f * q + 5 * q;
+                    // la punta va hacia donde vuela
+                    float vy = 4 * SUBE * (1 - 2 * f) - 5, l = Mth.sqrt(LEJOS * LEJOS + vy * vy);
+                    ex = -lado * LEJOS / l;
+                    ey = vy / l;
+                }
+                p.color(f < 1 ? 0xF0DCB4 : 0xA8927A, a * p.visible(gx, gy, gz, 0.3F), false);
+                p.eje(gx, gy, gz, p.derecha.x * 0.12F, 0, p.derecha.z * 0.12F, ex * 0.85F, ey * 0.85F, 0);
             }
         }
     }

@@ -11,13 +11,13 @@ foto g1
 2: /sala hondonada 2 8 180
 espera 60
 foto g2
-1: /zona 13
+1: /zona 21
 espera 120
 1: /sala yermo 0 -21 0
 2: /sala yermo 8 -2 40
 espera 70
 foto g3
-1: /zona 14
+1: /zona 22
 espera 120
 1: /sala fosa 0 -22 0
 2: /sala fosa 0 3 0
