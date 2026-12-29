@@ -7,6 +7,10 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
+## Versión 0.38.1
+
+- Al actualizar el mod, quien haya llegado al final de lo que había sigue por la parte nueva.
+
 ## Contenido de la versión 0.38.0 (fase 8, cuarto círculo: escenas y conversaciones)
 
 - **Nueve escenas en el cuarto círculo,** repartidas por todo el recorrido, con decorado, sonido y cámara propios.
@@ -65,7 +69,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.38.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.38.1.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

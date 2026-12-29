@@ -1740,11 +1740,13 @@ public final class PruebasCirculos {
                 en(el, o.add(6, 0, 0));
                 en(otro, o.add(-6, 0, 0));
             };
-            // se la llevan hasta él
+            // se la llevan hasta él, que aquí no se mueve: con su embestida podría apartarse justo a tiempo
+            Vec3 sitio = m.position();
             for (int i = 0; i < 700 && m.accion() != EnemigoAbismo.Accion.ATURDIDO; i++) {
                 enPie(el, otro);
-                en(el, m.position().add(1, 0, 0));
-                en(otro, m.position().add(-1, 0, 0));
+                m.moveTo(sitio);
+                en(el, sitio.add(1, 0, 0));
+                en(otro, sitio.add(-1, 0, 0));
                 avanzar(c, 1);
             }
             prueba.assertTrue(m.accion() == EnemigoAbismo.Accion.ATURDIDO, "si le cae a él, queda vendido");
