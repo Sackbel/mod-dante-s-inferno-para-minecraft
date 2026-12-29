@@ -1,0 +1,21 @@
+# Peleas del nivel 16: con muchos a la vez, con el fuego en marcha, con la regla nueva y la del sitio sin suelo.
+1: /nivel 16
+espera 150
+1: /pelea nave
+espera 200
+foto b1
+1: /pelea ardientes
+espera 190
+foto b2
+1: /pelea pulpitos
+espera 150
+foto b3
+1: /pelea cereria
+espera 175
+foto b4
+espera 40
+foto b5
+# «/pelea triforio» los dejaría sobre el hueco
+1: /zona 12
+espera 200
+foto b6

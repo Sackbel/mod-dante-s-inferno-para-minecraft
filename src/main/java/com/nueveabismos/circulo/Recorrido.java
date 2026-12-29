@@ -125,9 +125,9 @@ public final class Recorrido {
     private void hacer(Orden o, List<Hermano> quienes) {
         ordenes++;
         for (Meta m : metas(o, quienes)) {
-            ir(o.nodo(), m.quien, aqui.get(m.quien), m.celdas, m.que, true);
-            // en plena pelea se vuelve junto al hermano; en lo demás, andando desde el punto
-            LongOpenHashSet l = o.tipo() == Orden.Tipo.PELEA ? m.celdas : ir(o.nodo(), m.quien, vuelta.get(m.quien), m.celdas, m.que + ", tras caerse y volver al punto", true);
+            LongOpenHashSet alcance = ir(o.nodo(), m.quien, aqui.get(m.quien), m.celdas, m.que, true);
+            // en plena pelea se vuelve junto al hermano, y nadie cruza un hueco peleando; en lo demás, andando desde el punto
+            LongOpenHashSet l = o.tipo() == Orden.Tipo.PELEA ? alcance : ir(o.nodo(), m.quien, vuelta.get(m.quien), m.celdas, m.que + ", tras caerse y volver al punto", true);
             aqui.put(m.quien, cercana(l, m.centro));
         }
         switch (o.tipo()) {

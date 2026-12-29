@@ -77,7 +77,9 @@ hermanos; hacen falta los dos) y `lecho` (pesado: agarra); del tercero, `boca` (
 del cuarto, `acunado` (ligero: al caer suelta monedas, y otro que las recoja crece), `tasador` (élite: pone precio a un hermano, y solo el otro lo hiere bien) y `arca` (pesado:
 cerrada no le duele; la abren un parry, los golpes fuertes o sus propios ataques, y se traga las monedas sueltas para curarse); del quinto, `furioso` (ligero: la ira le crece
 si no lo golpean, y cualquier golpe se la quita), `atizador` (élite: su tambor los enfurece; se lo corta un golpe fuerte o la campanada) y `ancla` (pesado: lanza el ancla y queda atado;
-si un hermano se planta encima no la arranca y se rinde. Al volver barre lo que haya entre los dos, también a los suyos: necesita sitio, de 5 a 12 bloques).
+si un hermano se planta encima no la arranca y se rinde. Al volver barre lo que haya entre los dos, también a los suyos: necesita sitio, de 5 a 12 bloques);
+del sexto, `predicador` (ligero: su sermón cura a los demás; lo corta cualquier golpe; cuatro como mucho por oleada), `penitente` (élite: si acaba de azotarse, devuelve parte de lo que le pegan de
+cara; a la espalda, no) y `relicario` (pesado: tres reliquias que rompen los hermanos por turnos; vacío le duele más, hasta que recoge los huesos. También los hace brotar bajo los pies de los dos).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
@@ -130,6 +132,7 @@ Bloques: `na:rescoldo`, `na:llama` (solo se ve: ni quema ni alumbra), `na:sello`
 `pon hachero x z`, y entre uno y otro de 22 a 36 bloques; `circulo/Candela.java`) y `java celosias sala x z` (los `na:confesionario` de la sala se encienden al pasar; `circulo/Celosias.java`). Puerta `madera` para una unión.
 Bloques con `tipo`: `na:nicho`, `na:confesionario`, `na:tubo` (órgano) y `na:cruzado` (gente de ceniza). Adornos de `circulo/Presbiterio.java` para cualquier sala cerrada: `nichos` y `arcos_bajos`. `fachada` pone torres y rosetón por fuera. Para verlo: `nivel16d.txt` a `f`.
 Los nombres de adornos, acciones y escenas son de todos los círculos: si uno se repite, el juego lo dice al arrancar. En un `suelo`, nada de `mud`: es más bajo y deja la sala sin sitio para pelear ni atrezo.
+Solo de pelea: `java culpa cada` (a un hermano le cae encima; si el otro se le arrima un par de segundos, tumba a los enemigos de alrededor, y si no, le duele; `circulo/Culpa.java`). `java filas`, sin datos, también vale dentro de una pelea en `ardientes`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

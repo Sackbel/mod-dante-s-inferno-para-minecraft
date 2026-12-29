@@ -9,10 +9,19 @@ zona explanada segundas
   llegar portico 0 -16 5
     pista sexto.escalinata
   punto portico 0 -16 0
+  pelea portico
+    java leccion 60 predicador
+    oleada predicador olvidado*5
+    oleada predicador*2 olvidado*6 rastrero*4
+    oleada dura escribano predicador*3 olvidado*9
   java rostros portico 0 5
     pista sexto.portico
   pisar duda_uno duda_dos
     pista sexto.duda
+  punto portico 0 2 0
+  pelea portico
+    oleada cantero*3 olvidado*6 predicador*2
+    oleada dura lapidario olvidado*8 rastrero*3 predicador*3
   abrir porton
   llegar nave 0 -22 4
     pista sexto.porton
@@ -21,6 +30,11 @@ zona explanada segundas
 zona nave segundas
   punto nave 0 -22 0
   titulo sexto.nave
+  pelea nave
+    java leccion 60 penitente rojo
+    oleada penitente olvidado*5
+    oleada penitente predicador*2 rastrero*6
+    oleada dura penitente*2 predicador*2 olvidado*9
   java guia nave 0 24 nave -13 -8
     pista sexto.sello
   abrir sello_nave
@@ -31,6 +45,10 @@ zona nave segundas
 zona hileras segundas
   punto ardientes 0 -31 0
   titulo sexto.hileras
+  pelea ardientes
+    java filas
+    oleada predicador*2 olvidado*8
+    oleada dura penitente predicador*2 olvidado*8 rastrero*4
   java guia ardientes 0 33 ardientes 13 -30 ardientes -13 -30 filas
     pista sexto.sello
   abrir sello_fuego
@@ -43,6 +61,11 @@ zona hileras segundas
 zona pulpitos segundas
   punto pulpitos 0 -14 0
   titulo sexto.pulpitos
+  pelea pulpitos
+    java leccion 60 relicario rojo
+    oleada relicario olvidado*4
+    oleada predicador*3 cantero*3 olvidado*6
+    oleada dura relicario penitente predicador*2 olvidado*8
   tarea golpe pulpitos 0 0 sexto.callar 5
     pista sexto.callar
   separados
@@ -61,6 +84,9 @@ zona sacristia segundas
   punto sacristia 0 -8 0
   ambiente archivo
   titulo sexto.sacristia
+  pelea sacristia
+    oleada penitente rastrero*5
+    oleada dura penitente*2 predicador*2 olvidado*6
   tarea accion sacristia 0 4 sexto.registrar 4
     pista sexto.registrar
   separados
@@ -93,6 +119,10 @@ zona crucero segundas
   punto crucero 0 0 0
   ambiente archivo
   titulo sexto.crucero
+  pelea crucero
+    java velados
+    oleada olvidado*6 rastrero*4
+    oleada dura relicario predicador*2 olvidado*8
   java velado oculto cereria 0 -20
     pista sepulturero sexto.oculto
     pista campanero sexto.oculto.otro
@@ -103,12 +133,21 @@ zona cereria segundas
   punto cereria 0 -20 0
   ambiente cereria
   titulo sexto.cereria
+  pelea cereria
+    java culpa 420
+    oleada penitente olvidado*6 predicador
+    oleada penitente*2 predicador*2 olvidado*6
+    oleada dura relicario penitente olvidado*9 predicador*2
   tarea golpe cereria 13 -4 sexto.molde 5
     pista sexto.molde
   abrir molde_uno
   tarea golpe cereria -13 6 sexto.molde 5
     pista sexto.molde_dos
   abrir molde_dos
+  punto cereria 0 6 0
+  pelea cereria
+    oleada relicario predicador*2 rastrero*5
+    oleada dura relicario*2 cantero*3 predicador*3 olvidado*6
   java guia cereria 0 21 cereria 13 -2 cereria -13 8
     pista sexto.sello
   abrir sello_cera
@@ -158,9 +197,31 @@ zona cripta segundas
   punto cripta 0 -18 0
   ambiente cripta
   titulo sexto.cripta
+  pelea cripta
+    si vinculo 55
+    java culpa 380
+    oleada relicario olvidado*8
+    oleada penitente*2 predicador*2 olvidado*8
+    oleada dura relicario*2 predicador*3 olvidado*9
+  pelea cripta
+    si vinculo -54
+    java llamado
+    oleada penitente*2 olvidado*7
+    oleada relicario predicador*2 rastrero*8
+    oleada dura relicario penitente*2 predicador*2 olvidado*9
   tocar difuntos mientras peso
     pista sepulturero sexto.peso
     pista campanero sexto.difuntos
+  punto cripta 0 4 0
+  pelea cripta
+    si vinculo 55
+    oleada penitente rastrero*6 olvidado*5
+    oleada dura relicario penitente cantero*3 olvidado*9 predicador*2
+  pelea cripta
+    si vinculo -54
+    java tapar 2 11 4 -11 4
+    oleada penitente olvidado*7
+    oleada dura relicario penitente predicador*2 olvidado*9
   abrir verja_cripta
   llegar procesional 0 -20 4
     pista sexto.verja_cripta
@@ -170,8 +231,28 @@ zona procesional segundas
   punto procesional 0 -20 0
   ambiente cripta
   titulo sexto.procesional
+  pelea procesional
+    si vinculo 55
+    oleada predicador*3 olvidado*9
+    oleada dura escribano penitente*2 predicador*2 olvidado*10
+  pelea procesional
+    si vinculo -54
+    java velados
+    oleada penitente olvidado*8
+    oleada dura escribano relicario predicador*2 olvidado*10
   java candela procesional 0 -17 procesional 17 -3 procesional -17 2 procesional 0 18
     pista sexto.candela
+  punto procesional 0 4 0
+  pelea procesional
+    si vinculo 55
+    java culpa 360
+    oleada penitente*2 rastrero*8
+    oleada dura relicario*2 penitente predicador*3 olvidado*10
+  pelea procesional
+    si vinculo -54
+    java culpa 320
+    oleada relicario olvidado*8 predicador*2
+    oleada dura lapidario relicario penitente*2 predicador*2 olvidado*9
   abrir verja_luces
   llegar columbario 0 -15 4
     pista sexto.verja_luces
@@ -181,6 +262,15 @@ zona columbario segundas
   punto columbario 0 -15 0
   ambiente cripta
   titulo sexto.columbario
+  pelea columbario
+    si vinculo 55
+    oleada relicario predicador*2 olvidado*7
+    oleada dura relicario penitente*2 rastrero*5 predicador*2 olvidado*6
+  pelea columbario
+    si vinculo -54
+    java llamado
+    oleada penitente predicador*2 rastrero*8
+    oleada dura penitente*3 predicador*3 olvidado*8
   separados
     sepulturero
       java guia columbario 15 6 columbario 5 -13
@@ -200,6 +290,9 @@ zona columbario segundas
 zona triforio segundas
   punto triforio 0 -22 0
   titulo sexto.triforio
+  pelea triforio
+    oleada penitente@0,-13 olvidado@-8,-14 olvidado@8,-18 olvidado@-8,-20 rastrero@7,-14 predicador@-3,-11
+    oleada dura relicario@0,-14 olvidado@-9,-12 olvidado@9,-15 olvidado@-9,-18 olvidado@9,-21 olvidado@-6,-22 rastrero@-4,-12 rastrero@8,-12 predicador@-9,-15 predicador@9,-18
   derribar contrafuerte
     pista sepulturero sexto.contrafuerte.tira
     pista campanero sexto.contrafuerte.golpea
@@ -216,8 +309,17 @@ zona triforio segundas
 zona coro segundas
   punto coro 0 -18 0
   titulo sexto.coro
+  pelea coro
+    java culpa 380
+    oleada penitente predicador*3 olvidado*8
+    oleada relicario penitente cantero*3 olvidado*8
+    oleada dura relicario*2 predicador*4 olvidado*10
   pisar fuelle_uno fuelle_dos
     pista sexto.fuelles
+  punto coro 0 4 0
+  pelea coro
+    oleada escribano penitente*2 rastrero*7 predicador*2
+    oleada dura relicario*2 penitente*2 predicador*3 olvidado*9
   abrir trascoro
   llegar nave_mayor 0 -32 4
     pista sexto.trascoro

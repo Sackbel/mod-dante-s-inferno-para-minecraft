@@ -49,7 +49,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí | Círculo 6: repartirlo en piezas | Sonnet |
 | Sí (0.47.0) | Círculo 6: escenario y recorrido, primera parte (zonas 1 a 4, con la mejora de arma) | Opus |
 | Sí (0.48.0) | Círculo 6: escenario y recorrido, segunda parte (zonas 5 a 8) | Opus |
-| | Círculo 6: enemigos y peleas | Opus |
+| Sí (0.49.0) | Círculo 6: enemigos y peleas | Opus |
 | | Círculo 6: jefes menores | Opus |
 | | Círculo 6: escenas y conversaciones | Opus |
 | | Círculo 6: la escena grande de la zona 5 (pieza propia) | Opus |
@@ -96,10 +96,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
 - Círculo 6 (nivel 16): diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/sexto/` (`tramo1` a `tramo8`, dieciséis zonas de archivo para las ocho del guion), `circulo/Sexto.java` y
   `Presbiterio.java` (adornos de la segunda mitad). Acaba en `altar_mayor` y lleva al 17, que no existe.
-- Las peleas del 6 aún no están. En qué salas caben, dónde van los jefes y dónde encajan las escenas que faltan: al final de `guion/circulo-6.md`.
+- Peleas del 6: diecisiete, en `sexto/zonas.txt`; las tres que faltan son los dos jefes menores y el jefe. Dónde van y qué queda libre: al final de `guion/circulo-6.md`.
+- Enemigos del 6 en `entidad/`: `Predicador`, `Penitente` y `Relicario`. Regla `java culpa cada`, en `circulo/Culpa.java`.
+- Dos peleas seguidas en la misma sala con `si vinculo 55` y `si vinculo -54`: sale una u otra. Entre dos peleas distintas de una sala, un `punto`.
+- `oleada tipo@x,z` pone a cada uno en su sitio: obligado en las salas con huecos.
 - Mecánicas del 6: `guia`, `filas`, `rostros`, `candela` y `celosias` (`circulos/LEEME.md`, «Del sexto círculo»). Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas. `filas` y `Rostros` dejan la sala como estaba.
-- Del 6 falta en Java: peleas que cambian según un valor guardado (el `vinculo` de `Progreso`; `Condicion` ya lo conoce).
-- Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad). La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
+- Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad), `peleas16.txt` y `peleas16b.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 
 ## Ideas del usuario
@@ -171,6 +173,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   que lo guiado se vea fluido en las dos pantallas, y que las salas más grandes no cuesten fluidez.
 - El sexto círculo, segunda mitad: con retraso de red, que dé tiempo a pasarse lo que llevan entre los dos sin que sobre, que se entienda a la primera, que en el tramo por separado nadie espere mucho al otro,
   y que las salas con las paredes más recargadas no cuesten fluidez.
+- Las peleas del sexto círculo: dificultad con dieciséis enemigos a la vez, que se entienda a la primera a quién le toca golpear y desde dónde, que dé tiempo a juntarse con la regla nueva con retraso de red,
+  y que las peleas que cambian según cómo se lleven los hermanos sean igual de difíciles.
 - El cierre del quinto círculo junta a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

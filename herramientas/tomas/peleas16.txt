@@ -1,0 +1,34 @@
+# Los tres enemigos del nivel 16 de cerca, en sus golpes («/gesto»).
+1: /nivel 16
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala portico 5 -9 0
+2: /sala portico -5 -9 0
+espera 20
+mira 0 12
+1: /gesto predicador nada
+2: /gesto predicador conjurar
+espera 46
+foto a1
+1: /gesto predicador ataque
+2: /gesto predicador ataque_largo
+espera 18
+foto a2
+1: /gesto penitente nada
+2: /gesto penitente conjurar
+espera 33
+foto a3
+1: /gesto penitente ataque
+2: /gesto penitente ataque_imparable
+espera 21
+foto a4
+1: /gesto relicario nada
+2: /gesto relicario ataque_imparable
+espera 30
+foto a5
+1: /gesto relicario carga
+2: /gesto relicario ataque
+espera 25
+foto a6
+1: /gesto predicador nada

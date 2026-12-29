@@ -118,6 +118,9 @@ prólogo.
 ## Cómo ha quedado el escenario (para las piezas que faltan)
 
 - **Peleas:** caben en `portico`, `nave`, `ardientes`, `pulpitos`, `crucero`, `cereria`, `cripta`, `procesional`, `columbario` y `coro`. `triforio` tiene huecos: solo antes de cruzarlos.
+- **Peleas hechas (0.49.0), diecisiete:** `portico` dos, `nave`, `ardientes`, `pulpitos`, `sacristia`, `crucero`, `cereria` dos, `cripta` dos, `procesional` dos, `columbario`, `triforio` y `coro` dos. Con los dos jefes menores y el jefe suman las veinte.
+  Las cinco de las criptas tienen dos versiones, con `si vinculo 55` y `si vinculo -54`. El Inquisidor va en `tribunal`, sin pelea normal delante; el Coro, en `coro`, tras la segunda (antes de `abrir trascoro`).
+- **Enemigos:** `Predicador`, `Penitente` y `Relicario`; regla de pelea `java culpa cada` (`circulo/Culpa.java`), que sirve para el jefe.
 - **Inquisidor de Cera:** `tribunal` (radio 23). **El Coro:** `coro`, con sitiales a los lados y el órgano al fondo.
 - **Papa de Ceniza:** `altar_mayor`, radio 30, con cuatro braseros (`ascua_uno` a `ascua_cuatro`) y el trono con su tiara al fondo, a cinco de alto.
 - **El confesionario:** sala `confesionario`, Daniel a la izquierda (+X) y David a la derecha, con las puertas ya cerradas y `rejilla` en medio. La escena (`cita ... aparte`) va tras los dos `arrodillarse` y antes de `abrir rejilla`.

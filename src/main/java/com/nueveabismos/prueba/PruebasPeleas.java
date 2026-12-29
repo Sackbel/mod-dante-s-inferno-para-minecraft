@@ -12,6 +12,9 @@ import com.nueveabismos.entidad.Ancla;
 import com.nueveabismos.entidad.Arca;
 import com.nueveabismos.entidad.Atizador;
 import com.nueveabismos.entidad.Furioso;
+import com.nueveabismos.entidad.Penitente;
+import com.nueveabismos.entidad.Predicador;
+import com.nueveabismos.entidad.Relicario;
 import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.Boca;
@@ -893,6 +896,129 @@ public final class PruebasPeleas {
             prueba.assertTrue(a[0].getHealth() > vida[0] + 5, "las monedas la curan: " + a[0].getHealth());
             a[0].discard();
             fin(prueba, el);
+        });
+    }
+
+    // --- Sexto círculo ---------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "fe1", timeoutTicks = 4000)
+    public static void elSermonCuraYCualquierGolpeLoCorta(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 13600);
+        Predicador[] p = new Predicador[1];
+        Olvidado[] h = new Olvidado[1];
+        float[] vida = new float[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 0);
+            p[0] = solo(poner(prueba, Registros.PREDICADOR.get(), o, 0, 16));
+            h[0] = solo(poner(prueba, Registros.OLVIDADO.get(), o, 5, 16));
+            p[0].goalSelector.removeAllGoals(g -> true);
+            h[0].goalSelector.removeAllGoals(g -> true);
+            p[0].setTarget(el);
+        }, 200, () -> {
+            prueba.assertFalse(p[0].predicando(), "sin heridos no predica");
+            h[0].setHealth(vida[0] = 5);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(h[0] != null && h[0].getHealth() > vida[0] && vida[0] > 0, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(p[0].predicando(), "lo cura el sermón");
+            herir(p[0], el, 1);
+            prueba.assertTrue(p[0].accion() == Accion.TAMBALEO, "el golpe más leve lo atraganta");
+            vida[0] = h[0].getHealth();
+        }).thenIdle(60).thenExecute(() -> {
+            prueba.assertValueEqual(h[0].getHealth(), vida[0], "y se acabó la cura");
+            p[0].discard();
+            h[0].discard();
+            fin(prueba, el);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "fe2", timeoutTicks = 4000)
+    public static void elPenitenteDevuelveLoQueLePeganDeCara(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 14000);
+        Penitente[] p = new Penitente[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 4);
+            ir(otro, o, 0, 16);
+            p[0] = solo(poner(prueba, Registros.PENITENTE.get(), o, 0, 10));
+            p[0].goalSelector.removeAllGoals(g -> true);
+            p[0].setTarget(el);
+        }, 1, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(p[0] != null && p[0].azotandose() && p[0].tiempoAccion() > 20, "aún no"))
+                .thenExecute(() -> p[0].perderAguante(1, true)).thenIdle(50).thenExecute(() -> {
+                    prueba.assertFalse(p[0].mortificado(), "un golpe fuerte le corta la penitencia");
+                }).thenWaitUntil(() -> prueba.assertTrue(p[0].mortificado(), "aún no")).thenExecute(() -> {
+                    for (ServerPlayer j : List.of(el, otro)) {
+                        Combate.proteger(j, 0);
+                        j.setHealth(j.getMaxHealth());
+                        j.invulnerableTime = 0;
+                    }
+                    prueba.assertTrue(p[0].cubierto(el) && !p[0].cubierto(otro), "el que está delante y el que está detrás");
+                    float antes = p[0].getHealth();
+                    herir(p[0], el, 10);
+                    prueba.assertTrue(p[0].getHealth() < antes - 9, "el golpe entra entero");
+                    prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "pero le duele a quien se lo da");
+                    herir(p[0], otro, 10);
+                    prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "por la espalda, no");
+                    el.setHealth(1);
+                    herir(p[0], el, 20);
+                    prueba.assertTrue(el.isAlive() && el.getHealth() >= 1, "nunca mata");
+                    p[0].perderAguante(1000, true);
+                    prueba.assertFalse(p[0].mortificado(), "aturdido, se le pasa");
+                    p[0].discard();
+                    fin(prueba, el, otro);
+                });
+    }
+
+    @GameTest(template = "vacio", batch = "fe3", timeoutTicks = 4000)
+    public static void lasReliquiasSeRompenPorTurnos(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 14400);
+        Relicario[] r = new Relicario[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -5, 6);
+            ir(otro, o, 5, 6);
+            r[0] = solo(poner(prueba, Registros.RELICARIO.get(), o, 0, 12));
+            r[0].goalSelector.removeAllGoals(g -> true);
+        }, 5, () -> {
+            for (int i = 0; i < Relicario.RELIQUIAS; i++) {
+                ServerPlayer suya = r[0].turno() == Hermano.SEPULTURERO ? el : otro, no = suya == el ? otro : el;
+                prueba.assertTrue(r[0].cubierto(no) && !r[0].cubierto(suya), "a cada uno le toca la suya");
+                for (int k = 0; k < 6; k++) herir(r[0], no, 10);
+                prueba.assertValueEqual(r[0].reliquias(), Relicario.RELIQUIAS - i, "la del otro no la rompe");
+                for (int k = 0; k < 2; k++) herir(r[0], suya, Relicario.DURA * r[0].dificultad().vida / 2 + 0.1F);
+                prueba.assertValueEqual(r[0].reliquias(), Relicario.RELIQUIAS - i - 1, "la suya, sí");
+            }
+            prueba.assertTrue(!r[0].cubierto(el) && !r[0].cubierto(otro), "vacío, vale cualquiera");
+            float antes = r[0].getHealth();
+            herir(r[0], el, 10);
+            prueba.assertTrue(antes - r[0].getHealth() > 13, "y le duele más");
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(r[0] != null && r[0].recogiendo(), "aún no")).thenExecute(() -> {
+            herir(r[0], el, Relicario.ESTORBO / 2);
+            prueba.assertTrue(r[0].recogiendo(), "un golpe no basta");
+            herir(r[0], otro, Relicario.ESTORBO / 2);
+            prueba.assertTrue(!r[0].recogiendo() && r[0].reliquias() == 0, "a golpes no se rehace");
+        }).thenWaitUntil(() -> prueba.assertTrue(r[0].reliquias() > 0, "si lo dejan, sí")).thenExecute(() -> {
+            prueba.assertValueEqual(r[0].reliquias(), Relicario.RELIQUIAS - 1, "con una menos");
+            // los huesos salen donde estaban al señalarlos, no donde están
+            ir(el, o, -5, 6);
+            ir(otro, o, 5, 6);
+            r[0].setTarget(el);
+            r[0].iniciar(Accion.CARGA);
+        }).thenIdle(20).thenExecute(() -> {
+            ir(otro, o, 11, 6);
+            for (ServerPlayer j : List.of(el, otro)) {
+                Combate.proteger(j, 0);
+                j.setHealth(j.getMaxHealth());
+                j.invulnerableTime = 0;
+            }
+        }).thenIdle(22).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien se queda le brotan debajo");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien se aparta, no");
+            // sin su hermano en pie, nadie se queda sin poder romperlas
+            r[0].discard();
+            fin(prueba, el, otro);
         });
     }
 

@@ -508,6 +508,11 @@ es.update({'entity.nueveabismos.furioso':'Ahogado Furioso','entity.nueveabismos.
 'item.nueveabismos.huevo_furioso':'Generar Ahogado Furioso','item.nueveabismos.huevo_atizador':'Generar Atizador','item.nueveabismos.huevo_ancla':'Generar Ancla'})
 en.update({'entity.nueveabismos.furioso':'Furious Drowned','entity.nueveabismos.atizador':'Stoker','entity.nueveabismos.ancla':'Anchor',
 'item.nueveabismos.huevo_furioso':'Spawn Furious Drowned','item.nueveabismos.huevo_atizador':'Spawn Stoker','item.nueveabismos.huevo_ancla':'Spawn Anchor'})
+# --- 0.49.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.predicador':'Predicador Sin Rostro','entity.nueveabismos.penitente':'Penitente','entity.nueveabismos.relicario':'Relicario',
+'item.nueveabismos.huevo_predicador':'Generar Predicador Sin Rostro','item.nueveabismos.huevo_penitente':'Generar Penitente','item.nueveabismos.huevo_relicario':'Generar Relicario'})
+en.update({'entity.nueveabismos.predicador':'Faceless Preacher','entity.nueveabismos.penitente':'Penitent','entity.nueveabismos.relicario':'Reliquary',
+'item.nueveabismos.huevo_predicador':'Spawn Faceless Preacher','item.nueveabismos.huevo_penitente':'Spawn Penitent','item.nueveabismos.huevo_relicario':'Spawn Reliquary'})
 # --- 0.37.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.tuerto':'Gil el Tuerto','entity.nueveabismos.yelmo':'El Caballero del Yelmo Cerrado'})
 en.update({'entity.nueveabismos.tuerto':'One-Eyed Gil','entity.nueveabismos.yelmo':'The Knight of the Closed Helm'})

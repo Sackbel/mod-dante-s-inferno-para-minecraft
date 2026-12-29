@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.48.0
+
+- **El sexto círculo ya se puede recorrer entero:** nueve salas nuevas en ocho zonas, con dos luces nuevas y mucho atrezo propio.
+- **Mecánica nueva:** algo que hay que llevar de un sitio a otro y que nadie aguanta solo: los hermanos se lo van pasando.
+- **Más tramos por separado,** en los que cada uno tiene su tarea, y pilares que se derriban entre los dos para abrir camino.
+- Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.47.0
 
 - **La primera mitad del sexto círculo se puede recorrer:** once salas nuevas en ocho zonas, con cielo, luz y atrezo propios.
