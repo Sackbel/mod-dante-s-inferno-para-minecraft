@@ -1175,3 +1175,61 @@ rendido=[c([3,0,5],[13,4,14],'a'),c([4,4,6],[12,10,13],'a'),brilla(c([5,8,2.6],[
 estampa('minero',{'a':'anima','k':'anima_capucha','q':'anima_cara','h':'hierro_viejo','s':'silla'},[minero(0),minero(1),minero(2),rendido])
 # oro fundido: se ve de lejos y se atraviesa
 textura('colada',liquido((236,158,44),(255,232,140),255)); charca('colada',14,15)
+
+# --- 0.35.0: segunda mitad del cuarto círculo ----------------------------------------------------
+def cajetines(im):
+    noise(im,0,0,16,16,(40,34,34),4)
+    for x0 in(0,8):
+        for y0 in(0,4,8,12):
+            d=random.randint(-6,10)
+            for x in range(1,7):
+                for y in range(1,4): px(im,x0+x,y0+y,[k+d for k in((86,68,44) if y<3 else (56,44,30))])
+            px(im,x0+3,y0+2,OROC); px(im,x0+4,y0+2,ORO)
+textura('cajetines',cajetines)
+bloque('cajetines',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/cajetines'}})
+def cara_real(n):
+    """De perfil, con corona: la misma en todas las monedas."""
+    im=Image.new('RGBA',(n,n)); noise(im,0,0,n,n,(150,110,44),8); k=n/16
+    def zona(x0,y0,x1,y1,c):
+        for x in range(int(x0*k),int(x1*k)):
+            for y in range(int(y0*k),int(y1*k)): d=random.randint(-6,6); px(im,x,y,[v+d for v in c])
+    for x in range(n):
+        for y in range(n):
+            r=math.hypot(x+.5-n/2,y+.5-n/2)/(n/2)
+            if r>.96: px(im,x,y,(58,46,40))
+            elif r>.86: px(im,x,y,OROC if (x//max(1,int(k*.6))+y//max(1,int(k*.6)))%2 else OROS)
+    zona(5,5.6,10.6,11,OROC); zona(10.6,7.4,11.6,9,OROC); zona(6,11,9,13,OROC)
+    zona(5,4,10.6,5.6,ORO)
+    for x in(5,7.4,9.8): zona(x,2.8,x+.9,4,ORO)
+    zona(8.6,6.8,9.8,7.6,(70,44,18)); zona(8.8,9.6,10.6,10.2,(70,44,18)); zona(5,6,6,10.4,OROS)
+    return im
+cara_real(16).save(A+'textures/block/cuno.png'); cara_real(64).save(A+'textures/block/cuno_grande.png')
+lisa={k:{'uv':[0,0,16,16],'texture':'#h'} for k in('north','south','east','west','down')}
+bloque('cuno',{'parent':'minecraft:block/cube_all','textures':{'all':'nueveabismos:block/cuno'}})
+# la prensa se dibuja siete veces mayor: la placa, con la cara por debajo, y el vástago
+def plancha(im):
+    noise(im,0,0,64,64,(70,64,66),7)
+    for x in range(64):
+        for y in(0,1,62,63,30): px(im,x,y,(38,34,36))
+    for x in range(4,64,8):
+        for y in(6,24,38,56): px(im,x,y,(156,120,56)); px(im,x+1,y,(110,82,38)); px(im,x,y+1,(110,82,38))
+im=Image.new('RGBA',(64,64)); plancha(im); im.save(A+'textures/block/prensa.png')
+def pieza_prensa(a,b,t):
+    f={}
+    for k in('north','south','east','west','up','down'):
+        w=(b[0]-a[0]) if k in('north','south','up','down') else (b[2]-a[2]); h=(b[2]-a[2]) if k in('up','down') else (b[1]-a[1])
+        f[k]={'uv':[0,0,min(16,w),min(16,h)],'texture':'#'+t}
+    return {'from':a,'to':b,'faces':f}
+placa=pieza_prensa([0,1,0],[16,6,16],'p'); sello=pieza_prensa([1,0,1],[15,1,15],'o'); sello['faces']['down']={'uv':[0,0,16,16],'texture':'#c'}
+bloque('prensa',{'ambientocclusion':False,'textures':{'p':'nueveabismos:block/prensa','o':'nueveabismos:block/oro_viejo','c':'nueveabismos:block/cuno_grande','particle':'nueveabismos:block/prensa'},
+ 'elements':[placa,sello,pieza_prensa([4,6,4],[12,8,12],'o'),pieza_prensa([5.5,8,5.5],[10.5,24,10.5],'p'),pieza_prensa([5.5,24,5.5],[10.5,32,10.5],'p')]})
+# recuerdos en su urna: cuatro postes de oro y, dentro, algo pequeño y con luz propia
+textura('prado',lambda im:noise(im,0,0,16,16,(82,122,54),12)); textura('agua_quieta',lambda im:noise(im,0,0,16,16,(74,128,168),10)); textura('cal',lambda im:noise(im,0,0,16,16,(206,196,176),8))
+urna=[c([1,0,1],[15,1.6,15],'o'),c([1,14.6,1],[15,16,15],'o'),c([6,16,6],[10,17.6,10],'o')]+[c([x,1.6,z],[x+1,14.6,z+1],'o') for x in(1,14) for z in(1,14)]
+mini=lambda a,b,t,l=8:brilla(c(a,b,t),l)
+figurita=lambda x,z,h:[mini([x,2.6,z],[x+1.6,2.6+h*.66,z+1.6],'s'),mini([x+.1,2.6+h*.66,z+.1],[x+1.5,2.6+h,z+1.5],'k')]
+recuerdo=[urna+[mini([2,1.6,2],[14,2.6,14],'g'),mini([5,2.6,5.6],[11,7.4,11],'c'),girado(mini([3.6,7,5.2],[8.8,8.2,11.4],'s'),'z',22.5,(8,8.6,8)),girado(mini([7.2,7,5.2],[12.4,8.2,11.4],'s'),'z',-22.5,(8,8.6,8)),mini([6,4,5.3],[7.4,5.6,5.6],'l',15),mini([8.8,2.6,5.3],[10.2,5.6,5.6],'s'),mini([9.6,8,8.6],[10.8,11,9.8],'c')],
+ urna+[mini([2,1.6,2],[14,2.6,14],'s'),mini([4.6,4,5.4],[11.4,5,10.6],'s'),mini([4.6,5,5.4],[5.2,8.4,10.6],'s'),mini([10.8,5,5.4],[11.4,7.4,10.6],'s'),mini([5.2,5,5.4],[10.8,6.6,6],'s'),mini([5.2,5,10],[10.8,6.6,10.6],'s'),mini([5.2,5,6],[10.8,6.2,10],'c'),mini([5.4,6.2,7],[7.2,7.4,9],'k'),mini([5,2.6,4.6],[5.8,4,11.4],'s'),mini([10.2,2.6,4.6],[11,4,11.4],'s'),mini([12,2.6,11.6],[13,6,12.6],'c'),mini([12.2,6,11.8],[12.8,7.2,12.4],'l',15)],
+ urna+[mini([2,1.6,2],[8,2.6,14],'g'),mini([8,1.6,2],[14,2.2,14],'w',10)]+figurita(5.6,5,5.6)+figurita(8.6,7.6,3.4)+[mini([3,2.6,10.4],[4,7,11.4],'s'),mini([2,6.6,9.4],[5.4,9.8,12.4],'g')],
+ urna+[mini([2,1.6,2],[14,2.6,14],'c'),mini([3.6,2.6,7.2],[4.8,11.6,8.8],'s'),mini([11.2,2.6,7.2],[12.4,11.6,8.8],'s'),mini([3,11.6,7],[13,12.8,9],'s'),mini([6.4,8.6,6.4],[9.6,11.4,9.6],'b'),mini([5.6,7,5.6],[10.4,8.6,10.4],'b'),mini([7.5,6,7.5],[8.5,7,8.5],'b')]+figurita(4.6,4,3.4)]
+estampa('recuerdo',{'o':'oro_viejo','g':'prado','s':'silla','c':'cal','l':'llama','k':'saco','w':'agua_quieta','b':'campana'},recuerdo)

@@ -1,0 +1,43 @@
+# Nivel 14: las dos mecánicas de la segunda mitad, en marcha. El jugador 1 es Daniel.
+1: /nivel 14
+espera 50
+1: /zona 7
+espera 80
+1: /sala acueducto 6 -33 22
+2: /sala acueducto -6 -30 0
+espera 40
+1: /mecanica avenida
+espera 20
+1: mira 22 -9
+espera 6
+1: pulsa key.nueveabismos.especial 3
+espera 12
+foto e1
+espera 30
+2: /sala acueducto -5 -14 -90
+espera 10
+2: pulsa key.nueveabismos.rematar 3
+espera 8
+2: pulsa key.nueveabismos.rematar 3
+espera 80
+1: /sala acueducto 6 -20 180
+2: /sala acueducto -6 -20 180
+espera 60
+foto e2
+1: /zona 8
+espera 70
+1: /sala crisol 0 -17 0
+2: /sala prensas 0 -18 0
+espera 40
+1: mira 0 -12
+espera 5
+foto e3
+1: /mecanica prensas
+1: /sala prensas 0 -17 0
+2: /sala prensas 0 -5 0
+espera 34
+1: mira 0 -6
+espera 3
+foto e4
+espera 12
+foto e5

@@ -1,0 +1,121 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. La ceca: el crisol, las prensas y la pasarela.
+sala crisol
+  en 0 -94 1068
+  forma redonda 22 22
+  tema ceca
+  muro 16
+  techo
+  pilares 0
+  hondo 4
+  palanca cuchara 15 6 8
+  brasero tobera -15 6 7
+  adorno crisol
+  esparce molde 5 2
+  esparce lingotes 3 1
+
+# las prensas van donde dice circulo/Prensas.java
+sala prensas
+  en 0 -96 1124
+  forma rectangular 13 21
+  tema ceca
+  muro 14
+  techo
+  pilares 0
+  adorno prensas
+
+sala pasarela
+  en 0 -98 1184
+  forma rectangular 9 24
+  tema ceca
+  muro 0
+  hondo 2
+  pilares 0
+  losa contrapeso 5 18
+  campana aviso -5 18
+  adorno pasarela
+  adorno ciudad
+
+# 7. La bóveda, con sus dos cámaras: Daniel por la izquierda y David por la derecha.
+sala precios
+  en 0 -98 1246
+  forma rectangular 15 20
+  tema boveda
+  muro 14
+  techo
+  pilares 0
+  adorno precios
+  adorno calderilla
+
+sala camara_uno
+  en 36 -100 1298
+  forma rectangular 12 15
+  tema boveda
+  muro 11
+  techo
+  pilares 0
+  palanca cerrojo 0 11 7
+  adorno camara
+  esparce lingotes 3 1
+  adorno calderilla
+
+sala camara_dos
+  en -36 -100 1298
+  forma rectangular 12 15
+  tema boveda
+  muro 11
+  techo
+  pilares 0
+  brasero lacre 0 11 7
+  adorno camara
+  esparce arcon 3 1
+  adorno calderilla
+
+sala boveda
+  en 0 -102 1352
+  forma redonda 26 26
+  tema boveda
+  muro 20
+  techo
+  pilares 0
+  hondo 4
+  altar 15 -10
+  losa llave_uno 9 15
+  losa llave_dos -9 15
+  adorno boveda_oro
+  adorno calderilla
+
+# 8. El tesoro.
+sala tesoro
+  en 0 -112 1440
+  forma redonda 35 35
+  tema tesoro
+  muro 26
+  techo
+  pilares 0
+  hondo 5
+  adorno tesoro
+
+union crisol prensas pasillo
+  puerta crisol_sale principio
+union prensas pasarela pasillo
+  ancho 6
+  puerta prensas_sale medio
+union pasarela precios puente puente_ceca
+  ancho 6
+union precios camara_uno pasillo
+  por 36 1246
+  puerta precios_uno principio
+union precios camara_dos pasillo
+  por -36 1246
+  puerta precios_dos principio
+union camara_uno boveda pasillo
+  por 36 1336
+  puerta camara_uno_sale principio
+union camara_dos boveda pasillo
+  por -36 1336
+  puerta camara_dos_sale principio
+union boveda tesoro pasillo
+  ancho 9
+  alto 9
+  puerta caudal oro principio

@@ -1,0 +1,31 @@
+# Nivel 14, segunda mitad: de las prensas al final. El jugador 1 es Daniel.
+1: /nivel 14
+espera 50
+1: /zona 8
+espera 80
+1: /sala prensas 0 -19 0
+2: /sala prensas 4 -19 0
+espera 20
+foto d1
+espera 40
+foto d2
+1: /zona 9
+espera 60
+1: /sala pasarela 0 -21 0
+2: /sala pasarela 0 14 0
+espera 40
+foto d3
+1: /sala precios 0 -17 0
+2: /sala camara_uno 0 -12 0
+espera 60
+foto d4
+1: /sala boveda 0 -18 0
+2: /sala boveda 0 8 0
+espera 50
+foto d5
+1: /sala tesoro 0 -29 0
+2: /sala tesoro 0 0 90
+espera 60
+1: mira 0 -8
+espera 6
+foto d6

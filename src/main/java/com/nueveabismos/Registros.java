@@ -274,6 +274,12 @@ public final class Registros {
     public static final DeferredBlock<Estampa> VAGONETA = BLOQUES.registerBlock("vagoneta", p -> new Estampa(p, 13, 17, 17, 19), pieza(MapColor.METAL).noOcclusion());
     /** Pico en alto, pico en la veta, empujando y rendido. */
     public static final DeferredBlock<Estampa> MINERO = BLOQUES.registerBlock("minero", p -> new Estampa(p, 24, 24, 24, 12), pieza(MapColor.COLOR_LIGHT_GRAY).noOcclusion());
+    /** Paredes de cajones con su cerradura, el cuño que deja la misma cara en todo, y la prensa que lo golpea. */
+    public static final DeferredBlock<Block> CAJETINES = BLOQUES.registerBlock("cajetines", Block::new, pieza(MapColor.COLOR_BLACK).sound(SoundType.GILDED_BLACKSTONE));
+    public static final DeferredBlock<Block> CUNO = BLOQUES.registerBlock("cuno", Block::new, pieza(MapColor.GOLD).lightLevel(e -> 3).sound(SoundType.NETHERITE_BLOCK));
+    public static final DeferredBlock<Block> PRENSA = BLOQUES.registerBlock("prensa", Block::new, pieza(MapColor.METAL).noOcclusion().sound(SoundType.NETHERITE_BLOCK));
+    /** Lo que alguien empeñó, en su urna: una casa, una cuna, dos junto a un río y una campana. */
+    public static final DeferredBlock<Estampa> RECUERDO = BLOQUES.registerBlock("recuerdo", p -> new Estampa(p, 16), pieza(MapColor.GOLD).noOcclusion().lightLevel(e -> 9));
     /** Oro fundido. No sostiene a nadie: quien cae en él vuelve a su punto. */
     public static final DeferredBlock<Block> COLADA = BLOQUES.registerBlock("colada", com.nueveabismos.juego.Liquido::new,
             pieza(MapColor.GOLD).noCollission().noOcclusion().lightLevel(e -> 14).sound(SoundType.HONEY_BLOCK));

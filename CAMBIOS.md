@@ -2,6 +2,15 @@
 
 La última está en el [README](README.md).
 
+## 0.34.0
+
+- **La primera mitad del cuarto círculo se puede recorrer:** once salas nuevas en seis zonas, con cielo, luz y atrezo propios.
+- **La Segadora mejora:** Daniel puede tirar de palancas lejanas con la tecla del especial.
+- **Mecánicas nuevas:** un peligro que cruza una sala y que se puede detener un rato, caminos separados que se abren el uno al otro
+  y un viaje en marcha para los dos, con algo que hacer cada uno.
+- La cámara acompaña a los hermanos cuando algo los lleva.
+- Todavía sin la segunda mitad, peleas, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.33.0
 
 - **El jefe del tercer círculo,** con aspecto, animaciones y ataques propios.

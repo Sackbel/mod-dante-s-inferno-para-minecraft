@@ -1,0 +1,33 @@
+# Nivel 14, segunda mitad: de la tienda a la bajada. El jugador 1 es Daniel.
+1: /nivel 14
+espera 50
+1: /zona 6
+espera 80
+1: /sala escaparate 0 -15 0
+2: /sala recuerdos 0 -19 0
+espera 60
+foto c1
+1: /sala recuerdos 0 -3 -45
+2: /sala recuerdos 0 -3 45
+espera 30
+foto c2
+1: /sala tasacion 0 -19 0
+2: /sala toma 0 -13 0
+espera 50
+1: mira 0 -12
+espera 6
+foto c3
+1: /zona 7
+espera 60
+1: /sala acueducto 0 -37 0
+2: /sala acueducto 0 -37 0
+espera 40
+2: mira -35 5
+espera 5
+foto c4
+1: /sala partidor 0 -17 0
+2: /sala crisol 0 -17 0
+espera 50
+2: mira 0 -15
+espera 6
+foto c5

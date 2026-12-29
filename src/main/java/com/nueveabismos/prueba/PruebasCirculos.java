@@ -6,6 +6,8 @@ import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.combate.Arma;
 import com.nueveabismos.circulo.Acarreo;
+import com.nueveabismos.circulo.Avenida;
+import com.nueveabismos.circulo.Prensas;
 import com.nueveabismos.circulo.Tren;
 import com.nueveabismos.juego.Palanca;
 import com.nueveabismos.circulo.Cebo;
@@ -1918,6 +1920,9 @@ public final class PruebasCirculos {
         Progreso p = Progreso.leer(datos(Circulos.BASE + 4, 4));
         Circulo[] c = new Circulo[1];
         BlockPos sitio = prueba.absolutePos(new BlockPos(2, 2, 12)), lejos = prueba.absolutePos(new BlockPos(2, 2, 40));
+        // la prueba puede caer al borde de lo cargado: que lo que cruza la Segadora esté en marcha
+        var trozos = net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(el.blockPosition()), new net.minecraft.world.level.ChunkPos(sitio)).toList();
+        for (var t : trozos) prueba.getLevel().setChunkForced(t.x, t.z, true);
         prueba.startSequence().thenIdle(LISTO).thenWaitUntil(() -> {
             for (BlockPos q : List.of(el.blockPosition(), sitio)) prueba.assertTrue(prueba.getLevel().isPositionEntityTicking(q), "aún no");
         }).thenExecute(() -> {
@@ -1943,6 +1948,7 @@ public final class PruebasCirculos {
             c[0].reiniciarZona();
             prueba.assertFalse(prueba.getLevel().getBlockState(lugar(c[0], "cargadero", 6, 0, 8)).getValue(Palanca.TIRADA), "al reiniciar vuelve a su sitio");
             for (BlockPos q : List.of(sitio, lejos)) prueba.getLevel().removeBlock(q, false);
+            for (var t : trozos) prueba.getLevel().setChunkForced(t.x, t.z, false);
             fin(prueba, el, otro);
         });
     }
@@ -2030,6 +2036,97 @@ public final class PruebasCirculos {
             prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "sin nada pendiente");
         });
     }
+    @GameTest(template = "vacio", batch = "circulo63", timeoutTicks = 600)
+    public static void elOroLosArrastraJuntosYLasEsclusasVanPorTurnos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 4, "cuarto", Progreso.leer(datos(Circulos.BASE + 4, 7)), List.of(el, otro));
+            c.levantarCerca("acueducto");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Avenida a = new Avenida();
+            a.empezar(c, List.of("acueducto", "0", "37"));
+            enPie(el, otro);
+            en(el, a.meta(c, Hermano.SEPULTURERO));
+            en(otro, a.meta(c, Hermano.CAMPANERO));
+            a.tick(c, todos);
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO) == null && a.pide(c) != null, "primero tira Daniel");
+            BlockPos otra = lugar(c, "acueducto", 0, 3, 0).subtract(c.origen());
+            a.palanca(c, otra);
+            prueba.assertValueEqual(a.abiertas(), 0, "la de más allá todavía no vale");
+            a.palanca(c, a.pide(c));
+            prueba.assertTrue(a.abiertas() == 1 && c.abierta("esclusa_uno") && !c.abierta("esclusa_dos") && a.pide(c) == null, "se abre la de David, y ahora le toca a él");
+            // si se quedan quietos, el oro llega, quema a uno, deja a los dos juntos y no mata por muchas veces que pase
+            for (int vez = 0; vez < 8; vez++) {
+                int i = 0;
+                en(el, c.en("acueducto", 6, 0, -30));
+                en(otro, c.en("acueducto", -6, 0, -26));
+                while (el.position().distanceTo(c.en("acueducto", 6, 0, -30)) < 1 && i++ < 2000) a.tick(c, todos);
+                prueba.assertTrue(i > 60 && i < 2000, "alcanza, y da tiempo: " + i);
+                prueba.assertTrue(el.position().distanceTo(c.en("acueducto", 6, 0, -35)) < 1 && otro.position().distanceTo(c.en("acueducto", -6, 0, -35)) < 1, "cada uno al principio de su canal");
+                prueba.assertTrue(a.abiertas() == 0 && !c.abierta("esclusa_uno") && a.frente() < -35, "y el tramo empieza de nuevo");
+            }
+            prueba.assertTrue(el.getHealth() >= 3.9F && el.getHealth() < el.getMaxHealth() && otro.getHealth() == otro.getMaxHealth(), "quema solo al que alcanza: " + el.getHealth());
+            // y haciéndolo bien, se llega sin que toque a nadie
+            enPie(el, otro);
+            boolean fin = false;
+            for (int i = 0; i < 1500 && !fin; i++) {
+                en(el, a.meta(c, Hermano.SEPULTURERO));
+                en(otro, a.meta(c, Hermano.CAMPANERO));
+                if (i % 40 == 0 && a.pide(c) != null) a.palanca(c, a.pide(c));
+                var f = c.faena(Hermano.CAMPANERO);
+                if (i % 10 == 0 && f != null && f.alcanza(otro)) f.alPulsar().accept(otro);
+                fin = a.tick(c, todos);
+            }
+            prueba.assertTrue(fin && el.getHealth() == el.getMaxHealth(), "se cruza");
+            a.acabar(c);
+            for (int z = -32; z <= 32; z++) prueba.assertFalse(prueba.getLevel().getBlockState(lugar(c, "acueducto", 6, 0, z)).is(Registros.COLADA.get()), "no queda oro en el canal");
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO) == null, "ni nada pendiente");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo64", timeoutTicks = 400)
+    public static void enCadaGolpeUnaPrensaSeQuedaArriba(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 4, "cuarto", Progreso.leer(datos(Circulos.BASE + 4, 8)), List.of(el, otro));
+            c.levantarCerca("prensas");
+            List<ServerPlayer> todos = List.of(el, otro);
+            Prensas a = new Prensas();
+            a.empezar(c, List.of("prensas", "0", "17"));
+            java.util.Set<Integer> libres = new java.util.HashSet<>();
+            for (int golpe = 0; golpe < 6; golpe++) {
+                while (a.abajo(0)) a.tick(c, todos);
+                enPie(el, otro);
+                el.invulnerableTime = otro.invulnerableTime = 0;
+                float sano = el.getHealth();
+                // justo antes de caer ya se sabe cuál no baja
+                int i = 0;
+                en(el, c.en("prensas", 0, 0, -5));
+                en(otro, c.en("prensas", 0, 0, -5));
+                while (!a.abajo(0) && i++ < 200) {
+                    int libre = a.libre(0);
+                    en(el, c.en("prensas", (libre - 1) * 8, 0, -10));
+                    en(otro, c.en("prensas", ((libre + 1) % 3 - 1) * 8, 0, -10));
+                    a.tick(c, todos);
+                }
+                libres.add(a.libre(0));
+                prueba.assertTrue(el.getHealth() == sano, "debajo de la que se queda no pasa nada");
+                prueba.assertTrue(otro.getHealth() < sano, "debajo de las otras, sí");
+            }
+            prueba.assertValueEqual(libres.size(), 3, "y va cambiando");
+            enPie(el, otro);
+            for (ServerPlayer j : todos) en(j, c.en("prensas", 0, 0, -5));
+            otro.invulnerableTime = 0;
+            for (int i = 0; i < Prensas.CADA * 2; i++) a.tick(c, todos);
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "entre fila y fila se está a salvo");
+            for (ServerPlayer j : todos) en(j, a.meta(c, Hermano.SEPULTURERO));
+            prueba.assertTrue(a.tick(c, todos), "al otro lado, pasado");
+            a.acabar(c);
+        });
+    }
+
+    @BeforeBatch(batch = "circulo63") public static void previo63(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo63") public static void posterior63(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo64") public static void previo64(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo64") public static void posterior64(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo60") public static void previo60(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo60") public static void posterior60(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo61") public static void previo61(ServerLevel n) { limpiar(n); }

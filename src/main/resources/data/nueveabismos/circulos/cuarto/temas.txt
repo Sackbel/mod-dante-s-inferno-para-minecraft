@@ -75,3 +75,58 @@ tema mina
   luz lantern
   escalon blackstone_slab
   baranda dark_oak_fence
+
+tema empenos
+  suelo dark_oak_planks*4 polished_blackstone*3 na:oronegro
+  hondo blackstone*2 polished_blackstone_bricks
+  muro polished_blackstone_bricks*3 na:cajetines*3 na:oronegro*2
+  pilar stripped_dark_oak_log
+  remate gilded_blackstone
+  techo dark_oak_planks*4 polished_blackstone_bricks
+  luz ochre_froglight
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema canal
+  suelo polished_blackstone_bricks*5 cracked_polished_blackstone_bricks*3 gilded_blackstone
+  hondo blackstone*3 polished_blackstone_bricks*2
+  muro polished_blackstone_bricks*4 na:oronegro*2 basalt*2
+  pilar polished_basalt
+  remate gilded_blackstone
+  techo blackstone*3 polished_blackstone_bricks*2
+  luz shroomlight
+  escalon polished_blackstone_brick_slab
+  baranda polished_blackstone_wall
+
+tema ceca
+  suelo polished_deepslate*4 deepslate_tiles*3 cracked_deepslate_tiles*2
+  hondo basalt*2 blackstone
+  muro deepslate_bricks*4 polished_basalt*2 na:oronegro*2 chiseled_deepslate
+  pilar polished_basalt
+  remate gilded_blackstone
+  techo deepslate_tiles*3 basalt
+  luz shroomlight
+  escalon polished_deepslate_slab
+  baranda polished_deepslate_wall
+
+tema boveda
+  suelo polished_blackstone*4 na:oronegro*2 polished_deepslate*2
+  hondo blackstone*2 polished_blackstone_bricks
+  muro na:cajetines*5 na:oronegro*2 polished_blackstone_bricks
+  pilar gold_block
+  remate gilded_blackstone
+  techo polished_blackstone_bricks*3 na:oronegro
+  luz ochre_froglight
+  escalon polished_blackstone_slab
+  baranda polished_blackstone_wall
+
+tema tesoro
+  suelo raw_gold_block*3 gold_block*2 gilded_blackstone*3 polished_blackstone*2
+  hondo blackstone*2 raw_gold_block
+  muro blackstone*3 polished_blackstone_bricks*3 na:mena*2 gilded_blackstone
+  pilar polished_basalt
+  remate gilded_blackstone
+  techo blackstone*3 polished_blackstone_bricks
+  luz ochre_froglight
+  escalon polished_blackstone_slab
+  baranda polished_blackstone_wall

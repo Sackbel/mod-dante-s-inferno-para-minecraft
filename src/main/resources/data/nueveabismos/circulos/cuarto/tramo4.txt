@@ -1,0 +1,43 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. La casa de empeños: la tienda, el almacén de lo que ya nadie recuerda y la sala de tasar.
+sala escaparate
+  en 0 -56 748
+  forma rectangular 17 18
+  tema empenos
+  muro 13
+  techo
+  pilares 0
+  adorno empenos
+  adorno calderilla
+  pon cartel 6 -12
+  pon cartel -6 -12 2
+
+sala recuerdos
+  en 0 -58 802
+  forma rectangular 20 23
+  tema empenos
+  muro 15
+  techo
+  pilares 0
+  palanca escala 16 14 8
+  adorno recuerdos
+  adorno calderilla
+
+sala tasacion
+  en 0 -60 862
+  forma redonda 23 23
+  tema empenos
+  muro 17
+  techo
+  pilares 0
+  hondo 4
+  adorno tasacion
+  esparce arcon 4 2
+  adorno calderilla
+
+union fondo escaparate pasillo
+  puerta fondo_sale principio
+union escaparate recuerdos pasillo
+  puerta escaparate_sale principio
+union recuerdos tasacion pasillo
+  puerta recuerdos_sale principio

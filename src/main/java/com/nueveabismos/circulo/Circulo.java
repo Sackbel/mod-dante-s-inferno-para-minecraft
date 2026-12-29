@@ -176,13 +176,28 @@ public final class Circulo extends Mapa {
     public void hablar(String... frases) { voces.decir(q -> {}, frases); }
     /** Desde ahora se vuelve a ese sitio al caer: lo pide lo que se los lleva lejos. */
     void puntoEn(Vec3 p, float giro) {
-        for (Hermano x : List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO)) {
-            puntos.put(x, alLado(p, giro, x == Hermano.SEPULTURERO ? -0.9 : 0.9));
-            giros.put(x, giro);
-        }
+        for (Hermano x : List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO)) puntoEn(x, alLado(p, giro, x == Hermano.SEPULTURERO ? -0.9 : 0.9), giro);
+    }
+    /** Lo mismo, pero solo para uno. */
+    void puntoEn(Hermano x, Vec3 p, float giro) {
+        puntos.put(x, p);
+        giros.put(x, giro);
     }
     /** Trae enemigos de más a la pelea en marcha. */
     public void refuerzo(net.minecraft.world.entity.EntityType<? extends EnemigoAbismo> tipo, Vec3 local) { aparecer(tipo, local); }
+
+    /** Para las pruebas: da por hecho lo de la zona hasta esa mecánica de Java, y la empieza. */
+    public boolean saltarAJava(String nombre) {
+        List<Orden> l = zonaActual().ordenes;
+        for (int i = 0; i < l.size(); i++) {
+            if (l.get(i).tipo() != Orden.Tipo.JAVA || !l.get(i).nombre().equals(nombre)) continue;
+            reiniciarZona();
+            for (Orden o : l.subList(0, i)) if (o.tipo() == Orden.Tipo.ABRIR) o.claves().forEach(this::abrir);
+            principal.i = i;
+            return true;
+        }
+        return false;
+    }
 
     // --- Lo que pregunta la partida ------------------------------------------------------------
 
@@ -299,6 +314,7 @@ public final class Circulo extends Mapa {
             case CARNE -> SoundEvents.SLIME_BLOCK_BREAK;
             case PUENTE -> abierta ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE;
             case TABLERO -> SoundEvents.WOOD_PLACE;
+            case ORO -> SoundEvents.NETHERITE_BLOCK_BREAK;
         };
         sonido(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c), s, 1.6F, p.tipo == Puerta.Tipo.PUENTE ? 0.8F : 0.5F);
     }

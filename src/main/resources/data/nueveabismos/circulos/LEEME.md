@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -91,7 +91,9 @@ sala cerrada: `boveda`, `anillos`, `colmillos`, `tendones` y `babas`. La bóveda
 
 Del cuarto círculo: `java acarreo sala x z` (vagonetas que cruzan por los carriles del adorno `carriles`; si en la sala hay una palanca, las para un rato; en una pelea, sin datos)
 y `java tren sala sala x z` (los lleva en marcha de una sala a otra; la vía la tiende el adorno `via` de la primera, que va la última del archivo, y su ruta está en `circulo/Tren.java`).
-Puerta `tablero` (tablones que aparecen) para una `compuerta`. Bloques: `na:oronegro`, `na:mena`, `na:colada` (no sostiene), y con `tipo`: `na:monedas`, `na:genero`, `na:postor`, `na:vagoneta` y `na:minero`.
+`java avenida sala x z` (dos canales con oro fundido detrás; Daniel y David se abren las esclusas por turnos; la sala lleva seis `compuerta` y tres `palanca` con los nombres y sitios de
+`circulo/Avenida.java`, y detrás va `abrir` con las seis) y `java prensas sala x z` (tres filas de tres prensas: en cada golpe una se queda arriba; las bancadas, del adorno `prensas`; en una
+pelea, sin datos). Puertas `tablero` (tablones que aparecen) para una `compuerta` y `oro` para una unión. Bloques: `na:oronegro`, `na:mena`, `na:colada` (no sostiene), y con `tipo`: `na:monedas`, `na:genero`, `na:postor`, `na:vagoneta`, `na:minero` y `na:recuerdo`; y `na:cajetines` y `na:cuno`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.
 Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.retomar.quien`).

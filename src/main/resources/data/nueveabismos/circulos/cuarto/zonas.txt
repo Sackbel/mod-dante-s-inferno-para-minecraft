@@ -1,6 +1,5 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Primera mitad del círculo. «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
-# «ESCENA» marca las citas del guion. Al añadir la segunda mitad, «salida» se cambia por «llegar» a la sala siguiente.
+# «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes. «ESCENA» marca las citas del guion.
 
 # ---- 1. La aduana ----
 zona aduana segundas
@@ -126,4 +125,143 @@ zona tren segundas
     campanero
       prender horno
         pista cuarto.horno
-  salida fondo 0 12
+  abrir fondo_sale
+  llegar escaparate
+
+# ---- 7. La casa de empeños ----
+zona empenos segundas
+  punto escaparate 0 -15 0
+  ambiente empenos
+  titulo cuarto.empenos
+  # PELEA escaparate
+  tarea accion escaparate 0 5 cuarto.timbre 3
+    pista cuarto.timbre
+  abrir escaparate_sale
+  llegar recuerdos 0 -19 4
+  punto recuerdos 0 -19 0
+  # PELEA recuerdos. ESCENA la decisión secreta, en 0 4
+  llegar recuerdos 0 8 5
+    pista cuarto.recuerdos
+  separados
+    sepulturero
+      tirar escala
+        pista cuarto.escala
+    campanero
+      tarea golpe recuerdos -14 15 cuarto.candado 6
+        pista cuarto.candado
+  abrir recuerdos_sale
+  llegar tasacion 0 -18 5
+  punto tasacion 0 -18 0
+  # PELEA tasacion, jefe menor. ESCENA el acuerdo
+  tarea golpe tasacion 0 17 cuarto.trampilla 5
+    pista cuarto.trampilla
+  abrir tasacion_sale
+  llegar toma
+
+# ---- 8. Los acueductos ----
+zona acueducto segundas
+  punto toma 0 -12 0
+  titulo cuarto.acueducto
+  # PELEA toma
+  tarea accion toma 0 11 cuarto.toma 4
+    pista cuarto.toma
+  abrir toma_sale
+  llegar acueducto 0 -36 4
+  punto acueducto 0 -36 0
+  java avenida acueducto 0 37
+  abrir esclusa_uno esclusa_dos esclusa_tres esclusa_cuatro esclusa_cinco esclusa_seis acueducto_sale
+  punto acueducto 0 37 0
+  llegar partidor
+  punto partidor 0 -16 0
+  # PELEA partidor
+  pisar rebose_uno rebose_dos
+    pista cuarto.rebose
+  abrir sumidero
+  llegar crisol
+    pista cuarto.sumidero
+
+# ---- 9. La ceca ----
+zona ceca segundas
+  punto crisol 0 -16 0
+  ambiente ceca
+  titulo cuarto.ceca
+  # PELEA crisol
+  separados
+    sepulturero
+      tirar cuchara
+        pista cuarto.cuchara
+    campanero
+      prender tobera
+        pista cuarto.tobera
+  abrir crisol_sale
+  llegar prensas 0 -18 4
+  punto prensas 0 -18 0
+  # PELEA prensas, con «java prensas»
+  java prensas prensas 0 17
+    pista cuarto.prensas
+  punto prensas 0 17 0
+  java puntal prensas_sale prensas 0 19 pasarela 0 -22
+    pista cuarto.puntal
+  abrir prensas_sale
+  llegar pasarela 0 -20 5
+
+# ---- 10. La pasarela ----
+zona pasarela segundas
+  punto pasarela 0 -20 0
+  titulo cuarto.pasarela
+  # PELEA pasarela, jefe menor. ESCENA el silbido, antes, y el puente, después
+  llegar pasarela 0 13 5
+    pista cuarto.pasarela
+  tocar aviso mientras contrapeso tiende puente_ceca 500
+    pista campanero cuarto.aviso
+    pista sepulturero cuarto.contrapeso
+  llegar precios
+    pista cuarto.puente
+
+# ---- 11. La bóveda ----
+zona boveda segundas
+  punto precios 0 -16 0
+  ambiente empenos
+  titulo cuarto.boveda
+  # PELEA precios
+  tarea accion precios 0 6 cuarto.libro 4
+    pista cuarto.libro
+  abrir precios_uno precios_dos
+  separados
+    sepulturero
+      llegar camara_uno
+        pista cuarto.camara_uno
+      punto camara_uno 0 -11 0
+      tirar cerrojo
+        pista cuarto.cerrojo
+      abrir camara_dos_sale
+      llegar boveda 14 -14 6
+        pista cuarto.junta
+    campanero
+      llegar camara_dos
+        pista cuarto.camara_dos
+      punto camara_dos 0 -11 0
+      prender lacre
+        pista cuarto.lacre
+      abrir camara_uno_sale
+      llegar boveda -14 -14 6
+        pista cuarto.junta
+  punto boveda 0 -15 0
+  cerrar camara_uno_sale camara_dos_sale
+  # PELEA boveda. ESCENA la visión de uno solo
+  pisar llave_uno llave_dos
+    pista cuarto.llaves
+  tarea golpe boveda 0 20 cuarto.caudal 6
+    pista cuarto.caudal
+  abrir caudal
+  llegar tesoro 0 -29 5
+
+# ---- 12. El tesoro ----
+zona tesoro segundas
+  punto tesoro 0 -29 0
+  ambiente tesoro
+  titulo cuarto.tesoro
+  # PELEA tesoro, el jefe. ESCENA el cierre
+  llegar tesoro 0 0 6
+    pista cuarto.tesoro
+  salida tesoro 0 22

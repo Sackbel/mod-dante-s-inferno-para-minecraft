@@ -376,7 +376,7 @@ public final class Tren implements Ganchos.Accion {
     }
 
     /** Un golpe del camino nunca deja a nadie en el suelo: desde ahí no podrían levantarlo. */
-    private static void herir(Circulo c, ServerPlayer j, float cuanto) {
+    static void herir(Circulo c, ServerPlayer j, float cuanto) {
         float d = Math.min(cuanto * c.progreso().dificultad().dano, j.getHealth() - 4);
         if (d <= 0) return;
         j.invulnerableTime = 0;

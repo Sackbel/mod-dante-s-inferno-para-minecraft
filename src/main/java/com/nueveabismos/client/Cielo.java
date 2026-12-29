@@ -56,6 +56,9 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.TRIPAS, new Luz(0x9A6A5C, 0x74504A, 1.35F, 0x32120F, 14, 92, 0x140506, 0x260C0C, 0x7A2E22, 0, 6, 0, 0));
         LUCES.put(Ambiente.ORO, new Luz(0xB08A5C, 0x4A3C3E, 1.25F, 0x3A2A20, 26, 116, 0x08060C, 0x241824, 0xD08A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.MINA, new Luz(0x7C6C70, 0x64545A, 1.6F, 0x1E1512, 16, 100, 0x080506, 0x130D0D, 0x3A2410, 0, 4, 0, 0));
+        LUCES.put(Ambiente.EMPENOS, new Luz(0x947A60, 0x766452, 1.5F, 0x1A1210, 22, 104, 0x080506, 0x140D0A, 0x3A2410, 0, 4, 0, 0));
+        LUCES.put(Ambiente.CECA, new Luz(0xA0704E, 0x7C6054, 1.6F, 0x2A140C, 18, 100, 0x0A0504, 0x1C0D08, 0x6A3010, 0, 4, 0, 0));
+        LUCES.put(Ambiente.TESORO, new Luz(0xB08C54, 0x7C6644, 1.5F, 0x2E2010, 30, 120, 0x0A0704, 0x1E1408, 0x8A5C18, 0, 4, 0, 0));
     }
     /** Entre los de un mismo círculo se pasa poco a poco, en estos ticks. */
     private static final int PASO = 60;

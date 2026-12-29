@@ -1,0 +1,57 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. Los acueductos. Daniel va por el canal de la izquierda (+X) y David por el de la derecha.
+sala toma
+  en 0 -62 914
+  forma ochavada 19 16
+  tema canal
+  muro 12
+  roto 4
+  pilares 0
+  hondo 4
+  adorno toma
+  adorno ciudad
+  esparce lingotes 3 2
+
+# las esclusas y las palancas van donde dice circulo/Avenida.java
+sala acueducto
+  en 0 -64 984
+  forma rectangular 9 40
+  tema canal
+  muro 0
+  hondo 2
+  pilares 0
+  vacio -2 -32 2 33
+  palanca tiro_uno 0 -21 4
+  palanca tiro_dos 0 0 4
+  palanca tiro_tres 0 21 4
+  compuerta esclusa_uno -8 -24 -4 -24 3
+  compuerta esclusa_dos 4 -14 8 -14 3
+  compuerta esclusa_tres -8 -3 -4 -3 3
+  compuerta esclusa_cuatro 4 7 8 7 3
+  compuerta esclusa_cinco -8 18 -4 18 3
+  compuerta esclusa_seis 4 28 8 28 3
+  adorno acueducto
+  adorno ciudad
+
+sala partidor
+  en 0 -66 1056
+  forma redonda 21 21
+  tema canal
+  muro 11
+  roto 4
+  pilares 0
+  hondo 4
+  losa rebose_uno 12 2
+  losa rebose_dos -12 2
+  adorno partidor
+  adorno ciudad
+
+union tasacion toma pasillo
+  puerta tasacion_sale principio
+union toma acueducto pasillo
+  puerta toma_sale principio
+union acueducto partidor pasillo
+  puerta acueducto_sale principio
+union partidor crisol caida 0 8
+  ancho 7
+  puerta sumidero

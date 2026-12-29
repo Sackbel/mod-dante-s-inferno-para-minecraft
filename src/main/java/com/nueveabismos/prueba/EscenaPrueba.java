@@ -202,6 +202,9 @@ public final class EscenaPrueba {
             hastaPaso = IntegerArgumentType.getInteger(x, "n");
             return 1;
         })));
+        // «mecanica nombre»: en la zona de ahora, empieza ya esa mecánica de Java
+        e.getDispatcher().register(Commands.literal("mecanica").then(Commands.argument("nombre", StringArgumentType.word()).executes(x ->
+                Partida.nivel() instanceof com.nueveabismos.circulo.Circulo c && c.saltarAJava(StringArgumentType.getString(x, "nombre")) ? 1 : 0)));
         // «cuantas»: al registro, las entidades de cada tipo
         e.getDispatcher().register(Commands.literal("cuantas").executes(x -> {
             var hay = new java.util.TreeMap<String, Integer>();

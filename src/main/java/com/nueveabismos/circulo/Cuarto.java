@@ -46,16 +46,17 @@ final class Cuarto {
         Ganchos.adorno("grua", Cuarto::grua);
         Ganchos.adorno("filon", Cuarto::filon);
         Ganchos.adorno("calderilla", Cuarto::calderilla);
+        Hondura.apuntar();
     }
 
-    private static BlockState estampa(DeferredBlock<Estampa> e, Direction d, int tipo) { return e.get().de(d, tipo); }
-    private static Direction cualquiera(int x, int z) { return Direction.from2DDataValue(azar(x, z, 210, 4)); }
-    private static BlockState oro(int x, int y, int z) {
+    static BlockState estampa(DeferredBlock<Estampa> e, Direction d, int tipo) { return e.get().de(d, tipo); }
+    static Direction cualquiera(int x, int z) { return Direction.from2DDataValue(azar(x, z, 210, 4)); }
+    static BlockState oro(int x, int y, int z) {
         int t = Tema.azar(x, y, z, 211, 9);
         return b(t < 5 ? Blocks.GOLD_BLOCK : t < 8 ? Blocks.RAW_GOLD_BLOCK : Blocks.GILDED_BLACKSTONE);
     }
     /** Suelo entero, sin nada encima y donde no estorba. */
-    private static boolean sitio(Obra o, Sala s, int x, int z, int radio) {
+    static boolean sitio(Obra o, Sala s, int x, int z, int radio) {
         return s.borde(x, z) <= -1 && Lienzo.alto(o.hay(x, s.y, z)) == 1 && o.hay(x, s.y + 1, z).isAir() && o.libreDePaso(x, s.y, z, radio);
     }
 
@@ -194,7 +195,7 @@ final class Cuarto {
     }
 
     /** Lámpara de aro, de oro, con velas. */
-    private static void araña(Obra o, int x, int techo, int z, int largo) {
+    static void araña(Obra o, int x, int techo, int z, int largo) {
         for (int k = 0; k < largo; k++) hueco(o, x, techo - k, z, b(Blocks.CHAIN));
         int y = techo - largo;
         for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) {
@@ -309,7 +310,7 @@ final class Cuarto {
     }
 
     /** Por ahí se baja al ruedo: la grada se abre delante de cada camino. */
-    private static boolean escalera(Obra o, Sala s, int x, int z) {
+    static boolean escalera(Obra o, Sala s, int x, int z) {
         for (Union u : o.uniones) if ((u.a == s || u.b == s) && u.cerca(x, z)[0] <= u.mitad() + 1.5) return true;
         return false;
     }
@@ -444,7 +445,7 @@ final class Cuarto {
         });
     }
 
-    private static boolean sitio2(Obra o, Sala s, BlockPos p) { return Lienzo.alto(o.hay(p.getX(), s.y, p.getZ())) == 1 && o.hay(p.getX(), s.y + 1, p.getZ()).isAir() && o.libreDePaso(p.getX(), s.y, p.getZ(), 2); }
+    static boolean sitio2(Obra o, Sala s, BlockPos p) { return Lienzo.alto(o.hay(p.getX(), s.y, p.getZ())) == 1 && o.hay(p.getX(), s.y + 1, p.getZ()).isAir() && o.libreDePaso(p.getX(), s.y, p.getZ(), 2); }
 
     /** Los raíles que cruzan la sala, y a cada lado la boca negra por la que salen las vagonetas. */
     private static void carriles(Obra o, Sala s) {

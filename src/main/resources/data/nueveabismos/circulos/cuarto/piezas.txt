@@ -47,3 +47,34 @@ pieza cofre_roto
 pieza rendido
   letra r na:minero[facing=north,tipo=3]
   capa r
+
+pieza vitrina
+  letra o na:oronegro
+  letra r na:recuerdo[facing=north,tipo=0]
+  capa o
+  capa r
+
+pieza otra_vitrina
+  letra o na:oronegro
+  letra r na:recuerdo[facing=north,tipo=2]
+  capa o
+  capa r
+
+pieza lingotes
+  letra g gold_block
+  letra s smooth_stone_slab
+  letra m na:monedas[facing=north,tipo=0]
+  capa .gg|ggg|.g.
+  capa .m.|.gm|...
+
+pieza molde
+  letra b polished_blackstone_slab
+  letra c na:cuno
+  capa bcb
+
+pieza arcon
+  letra b barrel
+  letra g gold_block
+  letra m na:monedas[facing=north,tipo=1]
+  capa gbg
+  capa .m.

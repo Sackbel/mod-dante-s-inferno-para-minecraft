@@ -13,7 +13,9 @@ public enum Ambiente {
     /** Por dentro, y donde se digiere. */
     TRIPAS, BILIS,
     /** Entre oro negro, y bajo tierra. */
-    ORO, MINA;
+    ORO, MINA,
+    /** Entre vitrinas, junto al metal fundido y donde acaba todo lo que se paga. */
+    EMPENOS, CECA, TESORO;
 
     private static final Ambiente[] TODOS = values();
 
