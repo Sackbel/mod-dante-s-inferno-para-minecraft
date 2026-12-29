@@ -9,7 +9,10 @@ import com.nueveabismos.entidad.Celosa;
 import com.nueveabismos.entidad.Escribano;
 import com.nueveabismos.entidad.Juez;
 import com.nueveabismos.entidad.Lapidario;
+import com.nueveabismos.entidad.Boca;
+import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
+import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.Inseparable;
 import com.nueveabismos.entidad.Novia;
@@ -98,6 +101,18 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Lecho>> LECHO =
             ENTIDADES.register("lecho", () -> EntityType.Builder.of(Lecho::new, MobCategory.MONSTER)
                     .sized(1.7F, 1.9F).eyeHeight(1.4F).clientTrackingRange(8).build("lecho"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Boca>> BOCA =
+            ENTIDADES.register("boca", () -> EntityType.Builder.of(Boca::new, MobCategory.MONSTER)
+                    .sized(0.95F, 0.95F).eyeHeight(0.6F).clientTrackingRange(8).build("boca"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Trinchante>> TRINCHANTE =
+            ENTIDADES.register("trinchante", () -> EntityType.Builder.of(Trinchante::new, MobCategory.MONSTER)
+                    .sized(0.85F, 2.6F).eyeHeight(2.3F).clientTrackingRange(8).build("trinchante"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Cebado>> CEBADO =
+            ENTIDADES.register("cebado", () -> EntityType.Builder.of(Cebado::new, MobCategory.MONSTER)
+                    .sized(1.8F, 2.6F).eyeHeight(2.2F).clientTrackingRange(8).build("cebado"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Partera>> PARTERA =
             ENTIDADES.register("partera", () -> EntityType.Builder.of(Partera::new, MobCategory.MONSTER)
@@ -272,6 +287,15 @@ public final class Registros {
     public static final DeferredItem<DeferredSpawnEggItem> HUEVO_LECHO =
             OBJETOS.register("huevo_lecho",
                     () -> new DeferredSpawnEggItem(LECHO, 0x4A2C20, 0x7A222E, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_BOCA =
+            OBJETOS.register("huevo_boca",
+                    () -> new DeferredSpawnEggItem(BOCA, 0xB07062, 0xE2D4B0, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_TRINCHANTE =
+            OBJETOS.register("huevo_trinchante",
+                    () -> new DeferredSpawnEggItem(TRINCHANTE, 0xBAAC8E, 0x6E2420, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_CEBADO =
+            OBJETOS.register("huevo_cebado",
+                    () -> new DeferredSpawnEggItem(CEBADO, 0xD49E88, 0xCEB884, new Item.Properties()));
 
     /** Personaje de cada jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Hermano>> HERMANO =
@@ -321,6 +345,9 @@ public final class Registros {
                     salida.accept(HUEVO_AMANTE);
                     salida.accept(HUEVO_CELOSA);
                     salida.accept(HUEVO_LECHO);
+                    salida.accept(HUEVO_BOCA);
+                    salida.accept(HUEVO_TRINCHANTE);
+                    salida.accept(HUEVO_CEBADO);
                     salida.accept(HUEVO_LAPIDARIO);
                 }).build());
     }
@@ -331,6 +358,7 @@ public final class Registros {
     public static boolean esEnemigo(EntityType<?> t) {
         return t == OLVIDADO.get() || t == RASTRERO.get() || t == CANTERO.get() || t == ESCRIBANO.get() || t == LAPIDARIO.get()
                 || t == AMANTE.get() || t == CELOSA.get() || t == LECHO.get()
+                || t == BOCA.get() || t == TRINCHANTE.get() || t == CEBADO.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == REINA.get() || t == CONSORTE.get();
     }
@@ -368,6 +396,9 @@ public final class Registros {
             e.put(AMANTE.get(), Amante.crearAtributos().build());
             e.put(CELOSA.get(), Celosa.crearAtributos().build());
             e.put(LECHO.get(), Lecho.crearAtributos().build());
+            e.put(BOCA.get(), Boca.crearAtributos().build());
+            e.put(TRINCHANTE.get(), Trinchante.crearAtributos().build());
+            e.put(CEBADO.get(), Cebado.crearAtributos().build());
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(PARTERA.get(), Partera.crearAtributos().build());
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());

@@ -50,7 +50,11 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Un anillo por el suelo, esperando a que lo aplasten. */
         SORTIJA(true),
         /** Cuánto le queda de paciencia ({@code giro}, de 0 a 1), y el ramo que lleva un hermano ({@code giro}: lo que falta; {@code fuerza}: cuántas veces ha cambiado de manos, de 0 a 1). Se repiten. */
-        DESPECHO(true), RAMO(true);
+        DESPECHO(true), RAMO(true),
+        /** La cadena de un garfio ({@code fuerza}: la entidad del enganchado, o -1 si solo llega hasta ese punto y vuelve). */
+        CADENA(true),
+        /** Quien se hincha hasta reventar ({@code fuerza}: hasta dónde llegará), lo que deja al hacerlo y una arcada hacia donde mira. */
+        HINCHADO(true), REVENTON, VOMITO;
 
         private static final Clase[] TODAS = values();
         public final boolean dura;
@@ -89,6 +93,11 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
     }
 
     public static void sobre(Entity e, Clase c, float fuerza) { sobre(e, c, 0, fuerza, 0); }
+
+    /** De alguien hasta un punto. */
+    public static void hasta(Entity e, Clase c, Vec3 p, float fuerza, int ticks) {
+        if (e.level() instanceof ServerLevel mundo) enviar(mundo, new Efecto(c, e.getId(), (float) p.x, (float) p.y, (float) p.z, 0, fuerza, ticks));
+    }
 
     static void cesar(ServerPlayer j, Clase c) { sobre(j, c, 0, 0, 0); }
 

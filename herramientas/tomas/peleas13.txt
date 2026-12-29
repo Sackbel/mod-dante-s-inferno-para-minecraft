@@ -1,0 +1,49 @@
+# Los tres enemigos del nivel 13 de cerca, en sus golpes («/gesto»), y una pelea en marcha.
+1: /nivel 13
+espera 150
+1: /sala corral 5 -9 0
+2: /sala corral -5 -9 0
+espera 20
+mira 0 12
+1: /gesto boca nada
+2: /gesto boca ataque_largo
+espera 19
+foto a1
+1: /gesto trinchante nada
+2: /gesto trinchante ataque_imparable
+espera 29
+foto a2
+1: /gesto trinchante ataque_largo
+2: /gesto cebado nada
+espera 31
+foto a3
+1: /gesto cebado ataque_largo
+2: /gesto cebado ataque
+espera 25
+foto a4
+espera 5
+foto a5
+1: /gesto cebado ataque_imparable
+2: /gesto boca conjurar
+espera 36
+foto a6
+1: /gesto cebado cambiar
+2: /gesto boca aturdido
+espera 55
+foto a7
+espera 12
+foto a8
+espera 12
+foto a9
+1: /gesto trinchante nada
+# sin «/inmunes»: a quien no puede recibir daño, los enemigos no lo ven
+1: /pelea seberia
+espera 130
+foto b1
+espera 30
+foto b2
+1: /pelea comedor
+espera 120
+foto b3
+espera 40
+foto b4

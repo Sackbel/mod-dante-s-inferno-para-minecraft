@@ -1,5 +1,5 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «PELEA» marca dónde va lo que falta; en las peleas, la puerta por la que se entra se cerrará antes.
+# «PELEA» marca dónde van los jefes menores que faltan.
 # «ESCENA» marca las citas del guion.
 
 # ---- 1. La lluvia ----
@@ -11,11 +11,20 @@ zona lluvia farol
   punto vado 0 -21 0
   java cienaga vado 0 20
     pista tercero.vado
+  punto vado 0 18 0
+  pelea vado
+    java leccion 60 boca
+    java cienaga
+    oleada boca*2
+    oleada boca*3 olvidado*2
+    oleada dura boca*4 olvidado*3
   abrir vado_sale
-  # PELEA vado (en la otra orilla) o corral
   llegar corral
   punto corral 0 -11 0
-  # PELEA corral
+  cerrar vado_sale
+  pelea corral
+    oleada boca*3 olvidado*3
+    oleada boca*3 cantero*2 rastrero*2
   tarea accion corral 2 11 tercero.corral 4
     pista tercero.corral
   abrir corral_sale
@@ -26,11 +35,19 @@ zona arbol farol
   punto secaderos 0 -11 0
   titulo tercero.arbol
   java arquero arbol 0 -8 0
-  # PELEA secaderos
+  cerrar corral_sale
+  pelea secaderos
+    java leccion 60 trinchante rojo
+    oleada trinchante boca*2
+    oleada olvidado*4 cantero*2
+    oleada dura trinchante boca*4 rastrero*2
   abrir secaderos_sale
   llegar arbol
   punto arbol -12 -12 -45
-  # PELEA arbol
+  cerrar secaderos_sale
+  pelea arbol
+    oleada boca*4 olvidado*3
+    oleada dura trinchante*2 cantero*2 rastrero*3
   # ESCENA el arco: de momento se le quita con una tarea
   separados
     sepulturero
@@ -62,7 +79,12 @@ zona ceniza segundas
       llegar seberia
         pista cruza
   punto seberia 0 -14 0
-  # PELEA seberia
+  cerrar costillar
+  pelea seberia
+    java cebo 160
+    oleada boca*4
+    oleada trinchante boca*4
+    oleada dura trinchante*2 boca*4
   separados
     sepulturero
       tarea accion seberia -4 4 tercero.fuelle 6
@@ -78,7 +100,12 @@ zona mesa segundas
   punto comedor 0 -25 0
   ambiente comilona
   titulo tercero.mesa
-  # PELEA comedor
+  cerrar seberia_sale
+  pelea comedor
+    java leccion 60 cebado rojo
+    oleada cebado olvidado*3
+    oleada trinchante boca*4 cantero*2
+    oleada dura cebado trinchante boca*4
   llegar comedor 10 16 5
     pista tercero.mesa
   tarea accion comedor 13 21 tercero.despensa 4
@@ -95,7 +122,11 @@ zona mantel segundas
   punto platos 0 -30 0
   ambiente comilona
   titulo tercero.mantel
-  # PELEA platos (con «java cuchilla» o sin ella)
+  cerrar panera_sale
+  pelea platos
+    java cuchilla
+    oleada olvidado*4 boca*3
+    oleada dura trinchante boca*4 cantero*2
   java cuchilla platos 0 29
     pista tercero.cuchilla
   punto platos 0 28 0
@@ -119,14 +150,20 @@ zona sobremesa segundas
 zona cueva segundas
   punto boca 0 -17 0
   titulo tercero.cueva
-  # PELEA boca
+  pelea boca
+    oleada boca*6
+    oleada dura cebado boca*4 rastrero*2
   llegar boca 0 13 5
   java puntal bocado boca 0 17 muelas 0 -9
     pista tercero.bocado
   abrir bocado
   llegar muelas
   punto muelas 0 -8 0
-  # PELEA muelas
+  cerrar bocado
+  pelea muelas
+    java desprendimiento 120
+    oleada trinchante rastrero*4
+    oleada dura cebado trinchante boca*3
   tarea golpe muelas 0 10 tercero.muelas 5
     pista tercero.muelas
   abrir muelas_sale
@@ -144,7 +181,10 @@ zona garganta segundas
   punto gaznate 0 -9 0
   ambiente tripas
   titulo tercero.garganta
-  # PELEA gaznate
+  pelea gaznate
+    oleada boca*4 cantero*2
+    oleada trinchante*2 olvidado*3
+    oleada dura cebado boca*5
   tarea accion gaznate 0 9 tercero.gaznate 3
     pista tercero.gaznate
   abrir gaznate_sale
@@ -160,7 +200,10 @@ zona garganta segundas
       llegar cardias 0 -8 4
         pista tercero.corre
   punto cardias 0 -10 0
-  # PELEA cardias
+  pelea cardias
+    java cebo 180
+    oleada cebado boca*3
+    oleada dura trinchante boca*5 rastrero*2
   separados
     sepulturero
       tarea golpe cardias 0 14 tercero.cardias 8
@@ -179,18 +222,31 @@ zona estomago segundas
   ambiente bilis
   titulo tercero.estomago
   # ESCENA la del guion en el pueblo
-  # PELEA playa
+  cerrar cardias_sale
+  pelea playa
+    oleada cebado olvidado*4
+    oleada trinchante boca*4 cantero*2
+    oleada dura cebado trinchante boca*3
   abrir playa_sale
   llegar pueblo 0 -27 5
   punto pueblo 0 -28 0
-  # PELEA pueblo (con «java marea» o sin ella)
+  cerrar playa_sale
+  pelea pueblo
+    java marea
+    oleada boca*4 olvidado*3
+    oleada trinchante cebado olvidado*3
+    oleada dura trinchante*2 boca!*2 boca*3
   java marea pueblo 0 28
     pista tercero.marea
   punto pueblo 0 27 0
   abrir pueblo_sale
   llegar ermita
   punto ermita 0 -15 0
-  # PELEA ermita
+  cerrar pueblo_sale
+  pelea ermita
+    java llamado
+    oleada escribano boca*4
+    oleada dura cebado escribano boca!*2 olvidado*3
   java feretro ermita 0 -7 ermita 0 9
     pista tercero.ermita
   tarea accion ermita 0 16 tercero.ermita 3
@@ -203,7 +259,10 @@ zona laberinto segundas
   punto nudo 0 -10 0
   ambiente tripas
   titulo tercero.laberinto
-  # PELEA nudo
+  cerrar ermita_sale
+  pelea nudo
+    oleada cebado boca*4
+    oleada dura trinchante*2 boca*4 rastrero*2
   abrir nudo_izquierda nudo_derecha
   separados
     sepulturero
@@ -238,7 +297,12 @@ zona laberinto segundas
       llegar compuertas
         pista tercero.salida
   punto compuertas 0 -9 0
-  # PELEA compuertas
+  cerrar asa_tres_sale asa_cuatro_sale
+  pelea compuertas
+    java cebo 200
+    oleada trinchante boca*5
+    oleada cebado*2 olvidado*3
+    oleada dura cebado escribano trinchante boca*4
   # ESCENA la decisión de las dos compuertas; la de solo David puede ir en asa_dos o aquí
   abrir compuertas_sale
   llegar nido 0 -19 5

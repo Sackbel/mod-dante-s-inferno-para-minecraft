@@ -71,7 +71,8 @@ De `circulo/ReglasPalacio.java`: `java rafagas [campana]` (viento de lado que ta
 solo en zonas con `farol`) y `java baile cada` (los dos en el aro de luz los embelesan; si no, los Amantes se desatan). Al `cerrar` la puerta de entrada, antes un `punto` dentro.
 
 Enemigos: `olvidado`, `rastrero` y `cantero` (ligeros), `escribano` (élite), `lapidario` (pesado); del segundo, `amante` (ligero, mejor en número par), `celosa` (élite: cose a los
-hermanos; hacen falta los dos) y `lecho` (pesado: agarra).
+hermanos; hacen falta los dos) y `lecho` (pesado: agarra); del tercero, `boca` (ligera: come caídos y crece, si no la interrumpe un golpe fuerte),
+`trinchante` (élite: arrastra con un garfio y lo parte el otro hermano) y `cebado` (pesado: por la espalda duele más; al morir se hincha y revienta, y se le puede empujar).
 
 Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (hay que llegar allí con ráfagas de lado) y
 `java velado puente sala x z` (el puente solo existe junto al Farol; debajo, `abrir puente`). Una zona con `farol` da la segunda arma solo al Sepulturero.
@@ -79,11 +80,11 @@ Del segundo círculo, fuera de las peleas: `java vendaval sala x z [campana]` (h
 (lo que grita la compañía desde el Farol: la primera en ese tick, y luego una por minuto).
 
 Del tercer círculo: `java cienaga sala x z` (cruzar los dos sin quedarse en el `na:cienaga`: al que se hunde lo saca su hermano; en una pelea, sin datos),
-`java cuchilla sala x z` (cruzar una sala mientras una hoja la corta de lado a lado) y `java arquero sala x z variante`. `na:lodo` frena al andar. Las puertas también
+`java cuchilla sala x z` (cruzar una sala mientras una hoja la corta de lado a lado; en una pelea, sin datos, y también corta a los enemigos) y `java arquero sala x z variante`. `na:lodo` frena al andar. Las puertas también
 pueden ser de `sebo`, `dientes` o `carne`. La segunda arma de David llega con `segundas`. El adorno `valle` levanta el terreno de alrededor de una sala al raso.
 `java puntal puerta sala x z sala x z` (uno la aguanta mientras pasa el otro, y al revés; detrás va `abrir puerta`), `java saliva sala meta x z [sala x z]...` (una riada que
 persigue hacia +Z; los sitios del final son nervios que la paran a golpes) y `java marea sala x z` (ácido que sale de las charcas de `na:acido` y cubre el suelo llano: a salvo, un
-bloque más alto; en una pelea, sin datos). Bloques: `na:mucosa`, `na:tripa`, `na:muela`, `na:saliva` y `na:acido`. Adornos de `circulo/Entranas.java` que valen para cualquier
+bloque más alto; en una pelea, sin datos). Solo de pelea: `java cebo cada` (cae carne, y las `boca` van a comérsela). Bloques: `na:mucosa`, `na:tripa`, `na:muela`, `na:saliva` y `na:acido`. Adornos de `circulo/Entranas.java` que valen para cualquier
 sala cerrada: `boveda`, `anillos`, `colmillos`, `tendones` y `babas`. La bóveda y las paredes ocupan sitio: en esas salas, `pon` en vez de `esparce`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

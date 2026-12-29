@@ -6,7 +6,11 @@ import static com.nueveabismos.prueba.PruebasFase2.hacer;
 import static com.nueveabismos.prueba.PruebasFase2.ir;
 import static com.nueveabismos.prueba.PruebasFase2.jugador;
 
+import com.nueveabismos.almas.Almas;
+import com.nueveabismos.entidad.Boca;
+import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
+import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Celosa;
 import com.nueveabismos.entidad.Amante;
 import com.nueveabismos.NueveAbismos;
@@ -630,6 +634,141 @@ public final class PruebasPeleas {
             prueba.assertTrue(Rastrero.sujeto(el), "lo tiene");
             l[0].discard();
             prueba.assertFalse(Rastrero.sujeto(el), "libre");
+            fin(prueba, el);
+        });
+    }
+
+    /** Quieto hasta que se le diga. */
+    private static <T extends EnemigoAbismo> T solo(T e) {
+        e.setNoAi(false);
+        e.targetSelector.removeAllGoals(g -> true);
+        return e;
+    }
+
+    private static void herir(EnemigoAbismo e, ServerPlayer j, float dano) {
+        e.invulnerableTime = 0;
+        e.hurt(j.damageSources().playerAttack(j), dano);
+    }
+
+    @GameTest(template = "vacio", batch = "bocas1", timeoutTicks = 4000)
+    public static void laBocaSeComeAlCaidoYQuedaHartaSiNadieSeLoQuita(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 9600);
+        Boca[] b = new Boca[2];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -10, -2);
+            b[0] = solo(poner(prueba, Registros.BOCA.get(), o, -6, 6));
+            b[1] = solo(poner(prueba, Registros.BOCA.get(), o, 6, 16));
+            for (Boca x : b) {
+                x.setHealth(10);
+                herir(solo(poner(prueba, Registros.OLVIDADO.get(), o, x.getX() - o.getX() + 3, x.getZ() - o.getZ())), el, 1000);
+            }
+        }, 30, () -> {});
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(b[1] != null && b[0].comiendo() && b[1].comiendo(), "las dos van a comer"))
+                .thenExecute(() -> b[1].perderAguante(1, true)).thenIdle(Boca.TICKS_COMER + 10).thenExecute(() -> {
+                    prueba.assertTrue(b[0].harta() && b[0].getHealth() == b[0].getMaxHealth() && b[0].getMaxHealth() > 40 && b[0].getScale() > 1.3F, "la primera acaba, y crece");
+                    prueba.assertTrue(!b[1].harta() && !b[1].comiendo() && b[1].getHealth() <= 10, "a la otra se lo han quitado de la boca");
+                    prueba.assertFalse(b[0].ofrecer(b[0].position(), null), "harta ya no quiere más");
+                    for (Boca x : b) x.discard();
+                    fin(prueba, el);
+                });
+    }
+
+    /** Un Trinchante que va a soltarle el garfio al primero en 28 ticks. */
+    private static Trinchante garfio(GameTestHelper prueba, BlockPos o, ServerPlayer j) {
+        Trinchante t = solo(poner(prueba, Registros.TRINCHANTE.get(), o, 0, 12));
+        t.goalSelector.removeAllGoals(g -> true);
+        ir(j, o, 0, 4);
+        t.setTarget(j);
+        t.setYRot(180);
+        t.yBodyRot = t.yHeadRot = 180;
+        t.iniciar(Accion.ATAQUE_LARGO);
+        return t;
+    }
+
+    @GameTest(template = "vacio", batch = "bocas2", timeoutTicks = 4000)
+    public static void elOtroHermanoParteLaCadenaDelGarfio(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 10000);
+        Trinchante[] t = new Trinchante[1];
+        enMarcha(prueba, o, () -> {
+            ir(otro, o, 6, 12);
+            t[0] = garfio(prueba, o, el);
+        }, 34, () -> {
+            prueba.assertTrue(t[0].accion() == Accion.AGARRAR && Rastrero.sujeto(el), "enganchado: " + t[0].accion());
+            herir(t[0], el, 1);
+            prueba.assertTrue(Rastrero.sujeto(el), "él solo no se suelta de un golpe");
+            herir(t[0], otro, 1);
+            prueba.assertTrue(!Rastrero.sujeto(el) && t[0].accion() == Accion.TAMBALEO && t[0].aguante() < 0.6F, "con el del hermano, sí, y lo deja tocado");
+            t[0].iniciar(Accion.NINGUNA);
+            // ahora lo trae hasta el cuchillo
+            t[0].setTarget(el);
+            t[0].iniciar(Accion.ATAQUE_LARGO);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(t[0] != null && t[0].aguante() < 0.6F && t[0].accion() == Accion.AGARRAR, "enganchado otra vez")).thenExecute(() -> ir(el, o, 0, 10.4)).thenIdle(3).thenExecute(() -> {
+            prueba.assertTrue(!Rastrero.sujeto(el) && t[0].accion() == Accion.ATAQUE, "al llegar lo suelta y da un tajo que se puede parar: " + t[0].accion());
+            t[0].iniciar(Accion.NINGUNA);
+            ir(el, o, 0, 4);
+            t[0].iniciar(Accion.ATAQUE_LARGO);
+        }).thenIdle(34).thenExecute(() -> {
+            prueba.assertTrue(Rastrero.sujeto(el), "y otra");
+            t[0].discard();
+            prueba.assertFalse(Rastrero.sujeto(el), "si desaparece, no deja a nadie clavado");
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "bocas3", timeoutTicks = 4000)
+    public static void elGarfioPasaDeLargoSiSeApartan(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 10400);
+        Trinchante[] t = new Trinchante[1];
+        float[] vida = new float[1];
+        enMarcha(prueba, o, () -> {
+            t[0] = garfio(prueba, o, el);
+            vida[0] = el.getHealth();
+        }, Trinchante.GARFIO - 2, () -> ir(el, o, 2.5, 4));
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(t[0] != null && t[0].accion() == Accion.NINGUNA, "aún no ha acabado")).thenExecute(() -> {
+            prueba.assertTrue(!Rastrero.sujeto(el) && el.getHealth() >= vida[0], "ni herido ni enganchado");
+            t[0].discard();
+            fin(prueba, el);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "bocas4", timeoutTicks = 4000)
+    public static void elCebadoSeHinchaRuedaYRevientaEntreLosSuyos(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5);
+        BlockPos o = explanada(prueba, 10800);
+        Cebado[] c = new Cebado[1];
+        Olvidado[] v = new Olvidado[2];
+        double[] z = new double[1];
+        float[] vida = new float[1];
+        int[] almas = new int[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 6);
+            c[0] = solo(poner(prueba, Registros.CEBADO.get(), o, 0, 8));
+            c[0].goalSelector.removeAllGoals(g -> true);
+            v[0] = poner(prueba, Registros.OLVIDADO.get(), o, 0, 14);
+            v[1] = poner(prueba, Registros.OLVIDADO.get(), o, 0, 23);
+            for (Olvidado x : v) solo(x).goalSelector.removeAllGoals(g -> true);
+            almas[0] = Almas.de(el);
+            herir(c[0], el, 1000);
+            prueba.assertTrue(c[0].isAlive() && c[0].hinchado(), "no se muere: se hincha");
+            c[0].iniciar(Accion.NINGUNA);
+            c[0].perderAguante(1000, true);
+            prueba.assertTrue(c[0].hinchado(), "y nada lo para");
+            z[0] = c[0].getZ();
+            herir(c[0], el, 5);
+        }, 15, () -> {
+            prueba.assertTrue(c[0].getZ() > z[0] + 1.5, "un golpe lo aleja: " + (c[0].getZ() - z[0]));
+            vida[0] = el.getHealth();
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(c[0] != null && !c[0].isAlive(), "aún no")).thenExecute(() -> {
+            prueba.assertFalse(v[0].isAlive(), "el que tenía al lado cae con él");
+            prueba.assertTrue(v[1].isAlive() && v[1].getHealth() == v[1].getMaxHealth(), "el de lejos, no");
+            prueba.assertValueEqual(el.getHealth(), vida[0], "ni a quien se ha apartado");
+            prueba.assertTrue(Almas.de(el) - almas[0] >= c[0].almas() + v[0].almas(), "y las almas son suyas: " + (Almas.de(el) - almas[0]));
+            v[1].discard();
             fin(prueba, el);
         });
     }

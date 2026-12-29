@@ -2,6 +2,14 @@
 
 La última está en el [README](README.md).
 
+## 0.29.0
+
+- **El tercer círculo ya se puede recorrer entero:** veinte salas nuevas, con sitios muy distintos entre sí y de la primera mitad.
+- **Bloques, luces y puertas propios,** con mucho detalle en cada sala.
+- **Tres mecánicas nuevas:** una puerta que se aguanta por turnos, una huida cuesta abajo en la que cada hermano tiene su tarea y un peligro que sube y baja.
+- **Un tramo por separado,** en el que lo que hace cada uno le abre camino al otro.
+- Todavía sin peleas, escenas ni jefe: llegan en las próximas versiones.
+
 ## 0.28.0
 
 - **La primera mitad del tercer círculo se puede recorrer:** doce salas nuevas, al raso y bajo techo, que no se parecen a nada de lo anterior.

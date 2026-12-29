@@ -4,6 +4,7 @@ import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Efecto;
+import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.juego.Hermano;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -18,13 +19,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * «java cuchilla sala x z»: mientras no llegan los dos allí, una hoja enorme parte la mesa de lado a lado, cada vez por donde va uno de los dos.
- * Una fila de sombras avisa de por dónde. En los extremos de la sala no cae.
+ * Una fila de sombras avisa de por dónde. En los extremos de la sala no cae. En una pelea, sin datos: dura lo que ella, y también parte a los enemigos.
  */
 public final class Cuchilla implements Ganchos.Accion {
     public static final int CADA = 74, AVISO = 36;
     private static final int BAJA = 5, QUEDA = 16;
     private static final double RADIO = 4, GRUESO = 1.5, ALTO = 26, MARGEN = 8;
-    private static final float DANO = 6;
+    private static final float DANO = 6, DANO_ENEMIGO = 18;
 
     private Sala s;
     private Vec3 meta;
@@ -35,13 +36,13 @@ public final class Cuchilla implements Ganchos.Accion {
 
     @Override
     public void empezar(Circulo c, List<String> datos) {
-        s = c.obra().salas.get(datos.get(0));
-        meta = c.en(s.id, Double.parseDouble(datos.get(1)), 0, Double.parseDouble(datos.get(2)));
+        s = datos.isEmpty() ? c.campo() : c.obra().salas.get(datos.get(0));
+        if (datos.size() > 2) meta = c.en(s.id, Double.parseDouble(datos.get(1)), 0, Double.parseDouble(datos.get(2)));
     }
 
     @Override
     public boolean tick(Circulo c, List<ServerPlayer> todos) {
-        if (todos.size() >= 2 && todos.stream().allMatch(j -> j.position().distanceTo(meta) <= RADIO)) return true;
+        if (meta != null && todos.size() >= 2 && todos.stream().allMatch(j -> j.position().distanceTo(meta) <= RADIO)) return true;
         int t = ++reloj % CADA;
         if (t == 0) apuntar(c, todos);
         if (reloj < CADA) return false;
@@ -96,6 +97,14 @@ public final class Cuchilla implements Ganchos.Accion {
         for (ServerPlayer j : todos)
             if (Math.abs(j.getZ() - p.z) < GRUESO && Math.abs(j.getY() - p.y) < 8 && !Caidos.caido(j) && !Combate.esquivando(j))
                 j.hurt(j.damageSources().generic(), DANO * c.progreso().dificultad().dano);
+        if (todos.isEmpty()) return;
+        for (EnemigoAbismo e : List.copyOf(c.enemigos())) {
+            if (!e.isAlive() || Math.abs(e.getZ() - p.z) >= GRUESO + e.getBbWidth() / 2 || Math.abs(e.getY() - p.y) >= 8) continue;
+            e.invulnerableTime = 0;
+            if (!e.hurt(e.damageSources().playerAttack(todos.get(0)), DANO_ENEMIGO) || !e.isAlive()) continue;
+            e.perderAguante(20, true);
+            e.derribar();
+        }
     }
 
     private void quitar() {

@@ -601,7 +601,14 @@ public abstract class EnemigoAbismo extends Monster {
         }
         if (!level().isClientSide && reforzado()) perderRefuerzo();
         super.die(fuente);
+        if (!level().isClientSide && dejaCuerpo()) Boca.oler(this);
     }
+
+    /** Si queda algo de él que las Bocas puedan comerse. */
+    protected boolean dejaCuerpo() { return true; }
+
+    /** El lodo y el ácido solo frenan a los hermanos. */
+    @Override protected float getBlockSpeedFactor() { return 1; }
 
     /** Cae y se hunde en la tierra, en vez de volcarse y esfumarse. */
     @Override

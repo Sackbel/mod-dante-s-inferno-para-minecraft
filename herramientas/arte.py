@@ -488,6 +488,11 @@ es.update({'entity.nueveabismos.amante':'Amante','entity.nueveabismos.celosa':'C
 'item.nueveabismos.huevo_amante':'Generar Amante','item.nueveabismos.huevo_celosa':'Generar Celosa','item.nueveabismos.huevo_lecho':'Generar Lecho'})
 en.update({'entity.nueveabismos.amante':'Lover','entity.nueveabismos.celosa':'Jealous One','entity.nueveabismos.lecho':'Deathbed',
 'item.nueveabismos.huevo_amante':'Spawn Lover','item.nueveabismos.huevo_celosa':'Spawn Jealous One','item.nueveabismos.huevo_lecho':'Spawn Deathbed'})
+# --- 0.30.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.boca':'Boca Reptante','entity.nueveabismos.trinchante':'Trinchante','entity.nueveabismos.cebado':'Cebado',
+'item.nueveabismos.huevo_boca':'Generar Boca Reptante','item.nueveabismos.huevo_trinchante':'Generar Trinchante','item.nueveabismos.huevo_cebado':'Generar Cebado'})
+en.update({'entity.nueveabismos.boca':'Crawling Maw','entity.nueveabismos.trinchante':'Carver','entity.nueveabismos.cebado':'Glutted One',
+'item.nueveabismos.huevo_boca':'Spawn Crawling Maw','item.nueveabismos.huevo_trinchante':'Spawn Carver','item.nueveabismos.huevo_cebado':'Spawn Glutted One'})
 # los de cada círculo van en su carpeta: «clave = español | inglés», sin «nueveabismos»
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
