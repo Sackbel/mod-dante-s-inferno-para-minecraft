@@ -1,0 +1,43 @@
+# La segunda pelea especial del nivel 14, y los finales de las dos. Con «/inmunes», porque nadie se defiende.
+1: /nivel 14
+espera 130
+1: /solas
+1: /pelea pasarela
+espera 45
+1: /inmunes
+2: /inmunes
+espera 20
+1: /bajar
+espera 230
+foto b1
+2: mira -90 5
+espera 20
+foto b2
+1: /inmunes
+2: /inmunes
+1: /bajar
+espera 70
+foto b3
+espera 170
+foto b4
+espera 55
+foto b5
+espera 55
+foto b6
+espera 12
+foto b7
+espera 40
+foto b8
+1: /pelea tasacion
+espera 45
+1: /inmunes
+2: /inmunes
+1: /bajar
+espera 70
+1: /inmunes
+2: /inmunes
+1: /bajar
+espera 220
+foto c1
+espera 70
+foto c2

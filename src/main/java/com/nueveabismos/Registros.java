@@ -17,6 +17,8 @@ import com.nueveabismos.entidad.Boca;
 import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Lecho;
 import com.nueveabismos.entidad.Tenia;
+import com.nueveabismos.entidad.Tuerto;
+import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.Garganta;
@@ -157,6 +159,14 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Maestresala>> MAESTRESALA =
             ENTIDADES.register("maestresala", () -> EntityType.Builder.of(Maestresala::new, MobCategory.MONSTER)
                     .sized(1.2F, 3.2F).eyeHeight(2.7F).clientTrackingRange(8).build("maestresala"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Tuerto>> TUERTO =
+            ENTIDADES.register("tuerto", () -> EntityType.Builder.of(Tuerto::new, MobCategory.MONSTER)
+                    .sized(1.3F, 2.8F).eyeHeight(2.3F).clientTrackingRange(8).build("tuerto"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Yelmo>> YELMO =
+            ENTIDADES.register("yelmo", () -> EntityType.Builder.of(Yelmo::new, MobCategory.MONSTER)
+                    .sized(1.05F, 2.95F).eyeHeight(2.6F).clientTrackingRange(8).build("yelmo"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Tenia>> TENIA =
             ENTIDADES.register("tenia", () -> EntityType.Builder.of(Tenia::new, MobCategory.MONSTER)
@@ -437,7 +447,7 @@ public final class Registros {
                 || t == BOCA.get() || t == TRINCHANTE.get() || t == CEBADO.get()
                 || t == ACUNADO.get() || t == TASADOR.get() || t == ARCA.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
-                || t == MAESTRESALA.get() || t == TENIA.get()
+                || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
                 || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get();
     }
 
@@ -486,6 +496,8 @@ public final class Registros {
             e.put(PRETENDIENTE.get(), Pretendiente.crearAtributos().build());
             e.put(NOVIAS.get(), Novia.crearAtributos().build());
             e.put(MAESTRESALA.get(), Maestresala.crearAtributos().build());
+            e.put(TUERTO.get(), Tuerto.crearAtributos().build());
+            e.put(YELMO.get(), Yelmo.crearAtributos().build());
             e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());
             e.put(CONSORTE.get(), Inseparable.crearAtributos().build());

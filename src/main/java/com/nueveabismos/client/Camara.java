@@ -16,6 +16,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class Camara {
     private static final float CAMPO = 0.86F, RETRASO_MAXIMO = 0.45F;
     private static boolean encendida = true;
+    private static final float GRADOS = 7;
+    private static float ladeo, quedaLadeo, ladeado;
     private static float distancia = 2.3F, hombro = 0.8F, sacudida;
     private static Vec3 seguida, anterior;
     private static Vec3 retraso = Vec3.ZERO;
@@ -79,6 +81,12 @@ public final class Camara {
         Minecraft.getInstance().options.setCameraType(si ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
     }
 
+    /** El suelo se vence hacia +x (1) o hacia -x (-1) durante esos segundos; con 0, se endereza. */
+    static void ladear(float lado, float segundos) {
+        ladeo = lado;
+        quedaLadeo = segundos;
+    }
+
     static void sacudir(Fuerza f) {
         sacudida = Math.max(sacudida, switch (f) {
             case LEVE -> 0.6F; case BLOQUEADO -> 0.9F; case FUERTE, PARRY -> 1.8F; case REMATE -> 2.8F; case COMBINADO -> 3.6F; });
@@ -122,6 +130,15 @@ public final class Camara {
         } else if (libre) {
             e.setYaw(giro);
             e.setPitch(inclinacion);
+        }
+        // el suelo inclinado se nota según hacia dónde se mire
+        float hacia = quedaLadeo > 0 ? ladeo : 0;
+        quedaLadeo -= dt;
+        ladeado += (hacia - ladeado) * Math.min(1, dt * 2.5F);
+        if (Math.abs(ladeado) > 0.005F && !EscenaCliente.conCamara()) {
+            float g = e.getYaw() * Mth.DEG_TO_RAD, k = ladeado * GRADOS * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+            e.setRoll(e.getRoll() + k * Mth.cos(g));
+            e.setPitch(e.getPitch() - k * 0.5F * Mth.sin(g));
         }
         if (sacudida < 0.01F) return;
         // respeta el ajuste de accesibilidad "efectos de distorsión"

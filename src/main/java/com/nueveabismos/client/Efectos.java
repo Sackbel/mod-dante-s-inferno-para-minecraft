@@ -505,6 +505,10 @@ public final class Efectos {
                 for (Trazo t : TRAZOS) if (t instanceof Hedor) t.cesar();
                 yield null;
             }
+            case LADEO -> {
+                Camara.ladear(e.giro(), e.ticks() / 20F);
+                yield null;
+            }
             case SOMBRA -> new Sombra(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case CHARCO -> new Charco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case FOSA -> new Fosa(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);

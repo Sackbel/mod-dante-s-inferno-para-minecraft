@@ -51,6 +51,8 @@ import com.nueveabismos.entidad.Pretendiente;
 import com.nueveabismos.entidad.Rastrero;
 import com.nueveabismos.entidad.Reina;
 import com.nueveabismos.entidad.Tenia;
+import com.nueveabismos.entidad.Tuerto;
+import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.escena.Escenas;
 import com.nueveabismos.escena.Lectura;
 import com.nueveabismos.juego.Hermano;
@@ -280,7 +282,7 @@ public final class PruebasCirculos {
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela").contains(sala) ? 0 : 1), "y hay con quién");
         // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
         for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
@@ -2160,6 +2162,208 @@ public final class PruebasCirculos {
             prueba.assertTrue(r.sitio() == null, "al acabar la pelea se retira");
         });
     }
+
+    // --- Los jefes menores del cuarto ----------------------------------------------------------------
+
+    /** Juega sin fallar la escena que cierra una pelea, y devuelve si ha acabado bien. */
+    private static boolean rematarEscena(Circulo c, EnemigoAbismo jefe, ServerPlayer el, ServerPlayer otro) {
+        for (int i = 0; i < 300 && !Escenas.activa(); i++) {
+            enPie(el, otro);
+            en(el, jefe.position().add(1.5, 0, 0));
+            en(otro, jefe.position().add(-1.5, 0, 0));
+            for (ServerPlayer j : List.of(el, otro)) Escenas.pulsar(j, com.nueveabismos.escena.PaquetesEscena.Pulsa.CITA, com.nueveabismos.escena.Paso.Boton.ACCION, true);
+            c.tick();
+        }
+        if (!Escenas.activa()) return false;
+        for (int i = 0; i < 4000 && Escenas.activa(); i++) {
+            int n = Escenas.marcha().numero();
+            for (ServerPlayer j : List.of(el, otro)) {
+                Escenas.latido(j);
+                if (!Escenas.activa()) break;
+                for (var k : Escenas.marcha().cuadro(Hermano.de(j)).teclas()) if (k.tuyo() && Escenas.activa()) Escenas.pulsar(j, n, k.boton(), i % 2 == 0);
+                if (!Escenas.activa()) break;
+            }
+            if (Escenas.activa()) Escenas.tick();
+        }
+        return !Escenas.activa();
+    }
+
+    @GameTest(template = "vacio", batch = "circulo66", timeoutTicks = 600)
+    public static void leRobaElQueNoVeYLasDeudasSePaganALaVez(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "cuarto", 6, "tasacion", el, otro);
+            Tuerto t = (Tuerto) c.enemigos().get(0);
+            levantar(c);
+            Vec3 o = c.en("tasacion", 0, 0, 0);
+            prueba.assertTrue(t.bolsas() == Tuerto.CUANTAS && herir(t, el, 20) < 8, "con bolsas paga por los golpes");
+            Vec3 frente = Vec3.directionFromRotation(0, t.yBodyRot), izquierda = Vec3.directionFromRotation(0, t.yBodyRot - 90);
+            en(el, t.position().add(izquierda.scale(2.5)));
+            en(otro, t.position().add(frente.scale(2.5)));
+            prueba.assertTrue(t.parcheIzquierdo() && t.ciegoPara(el) && !t.ciegoPara(otro), "de ese lado no ve");
+            en(el, t.position().subtract(izquierda.scale(2.5)));
+            prueba.assertFalse(t.ciegoPara(el), "del otro sí");
+            boolean[] roba = new boolean[2];
+            for (int i = 0; i < 2500 && t.bolsas() > 0; i++) {
+                enPie(el, otro);
+                int antes = t.bolsas();
+                ServerPlayer mira = t.getTarget() == otro ? otro : el, ladron = mira == el ? otro : el;
+                en(mira, t.position().add(Vec3.directionFromRotation(0, t.yBodyRot).scale(2.5)));
+                en(ladron, t.position().add(Vec3.directionFromRotation(0, t.yBodyRot + (t.parcheIzquierdo() ? -110 : 110)).scale(2.5)));
+                var f = c.faena(Hermano.de(ladron));
+                if (f != null) f.alPulsar().accept(ladron);
+                avanzar(c, 1);
+                if (t.bolsas() < antes) roba[ladron == el ? 0 : 1] = true;
+            }
+            prueba.assertTrue(t.bolsas() == 0 && t.accion() == EnemigoAbismo.Accion.ATURDIDO, "sin bolsas queda vendido: " + t.bolsas() + " " + t.accion());
+            prueba.assertTrue(roba[0] && roba[1], "y han robado los dos, por turnos");
+            prueba.assertTrue(herir(t, el, 20) >= 19, "y le duele entero");
+            for (int i = 0; i < 260 && t.bolsas() == 0; i++) {
+                enPie(el, otro);
+                avanzar(c, 1);
+            }
+            prueba.assertValueEqual(t.bolsas(), Tuerto.CUANTAS, "al levantarse saca más");
+            t.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            t.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(t.fase(), 2, "cambia de fase");
+            var puestas = new java.util.LinkedHashSet<Vec3>();
+            Consumer<Efecto> antes = Efecto.alEnviar;
+            Efecto.alEnviar = e -> { if (e.clase() == Efecto.Clase.PLATO) puestas.add(new Vec3(e.x(), e.y(), e.z())); };
+            boolean pagada = false, vencida = false, cambio = false, lado = t.parcheIzquierdo();
+            try {
+                for (int vez = 0; vez < 2; vez++) {
+                    puestas.clear();
+                    for (int i = 0; i < 2500 && puestas.size() < 4; i++) {
+                        enPie(el, otro);
+                        en(el, o.add(3, 0, 0));
+                        en(otro, o.add(-3, 0, 0));
+                        avanzar(c, 1);
+                        cambio |= lado != t.parcheIzquierdo();
+                    }
+                    List<Vec3> l = List.copyOf(puestas);
+                    prueba.assertValueEqual(l.size(), 4, "hay cuatro ventanillas");
+                    for (int a = 0; a < 4 && vez == 0; a++) for (int b = 0; b < 4; b++) for (int i = 0; a != b && i < 25 && t.accion() != EnemigoAbismo.Accion.ATURDIDO; i++) {
+                        enPie(el, otro);
+                        en(el, l.get(a));
+                        en(otro, l.get(b));
+                        c.tick();
+                    }
+                    if (vez == 0) {
+                        pagada = t.accion() == EnemigoAbismo.Accion.ATURDIDO && t.bolsas() == 0;
+                        t.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                        continue;
+                    }
+                    enPie(el, otro);
+                    en(el, o);
+                    en(otro, o);
+                    for (int i = 0; i < 360 && !vencida; i++) {
+                        for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
+                        c.tick();
+                        vencida = el.getHealth() < el.getMaxHealth() && otro.getHealth() < otro.getMaxHealth();
+                    }
+                }
+            } finally {
+                Efecto.alEnviar = antes;
+            }
+            prueba.assertTrue(pagada, "pagando los dos a la vez, se arruina");
+            prueba.assertTrue(vencida, "si no pagan, les duele a los dos");
+            prueba.assertTrue(cambio, "y se cambia el parche de ojo");
+            t.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            t.setHealth(1);
+            int almas = Almas.de(el);
+            prueba.assertTrue(rematarEscena(c, t, el, otro), "la escena se juega entera");
+            for (int i = 0; i < 60 && c.peleando(); i++) c.tick();
+            prueba.assertTrue(!c.peleando() && t.isRemoved() && Almas.de(el) >= almas + t.almas(), "y la pelea se da por ganada");
+            prueba.assertTrue(c.faena(Hermano.CAMPANERO) == null || !c.enemigos().contains(t), "sin nada suyo por medio");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo67", timeoutTicks = 600)
+    public static void soloDanielLeAbreLaGuardiaYElCableSeTensa(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 4, "cuarto", 9, "pasarela", el, otro);
+            Yelmo y = (Yelmo) c.enemigos().get(0);
+            levantar(c);
+            Vec3 o = c.en("pasarela", 0, 0, 0);
+            Runnable delante = () -> {
+                enPie(el, otro);
+                Vec3 f = Vec3.directionFromRotation(0, y.yBodyRot).scale(2.5);
+                en(el, y.position().add(f));
+                en(otro, y.position().add(f));
+            };
+            delante.run();
+            prueba.assertTrue(y.cubierto(el) && y.cubierto(otro) && herir(y, el, 20) < 6, "de frente va cubierto");
+            for (int i = 0; i < 4; i++) y.factorDano(Movimiento.BADAJO1, otro);
+            prueba.assertTrue(!y.abierto() && y.accion() == EnemigoAbismo.Accion.NINGUNA, "los dos primeros de David no hacen nada");
+            prueba.assertTrue(y.factorDano(Movimiento.BADAJO3, otro) < 0.1F && y.accion() == EnemigoAbismo.Accion.ATAQUE_DOBLE && !y.abierto(), "el tercero se lo devuelve");
+            y.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            for (int i = 0; i < Yelmo.FUERTES; i++) y.factorDano(Movimiento.PESADO, el);
+            prueba.assertTrue(y.abierto() && !y.cubierto(otro) && herir(y, otro, 20) > 20, "Daniel sí se la abre");
+            for (int i = 0; i < Yelmo.DURA_ABIERTO + 20 && y.abierto(); i++) avanzar(c, 1);
+            prueba.assertFalse(y.abierto(), "al rato se cubre");
+            y.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            y.sufrirParry(otro);
+            prueba.assertFalse(y.abierto(), "un parry de David no basta");
+            y.sufrirParry(el);
+            prueba.assertTrue(y.abierto(), "uno de Daniel, sí");
+            // el reto: se aparta y queda vendido, sin salirse nunca de la pasarela
+            boolean carga = false;
+            for (int i = 0; i < 1800 && !(carga && y.abierto() && y.accion() != EnemigoAbismo.Accion.CARGA); i++) {
+                enPie(el, otro);
+                if (y.accion() != EnemigoAbismo.Accion.CARGA) {
+                    if (carga) break;
+                    en(el, o.add(6, 0, -12));
+                    en(otro, o.add(0, 0, 14));
+                } else {
+                    // en el último momento: antes, lo sigue con la mirada
+                    carga = true;
+                    // y su hermano, fuera del camino: también se lo llevaría
+                    if (y.tiempoAccion() >= 24) for (ServerPlayer j : List.of(el, otro)) en(j, y.position().add(Vec3.directionFromRotation(0, y.yBodyRot).scale(-4)));
+                }
+                avanzar(c, 1);
+            }
+            prueba.assertTrue(carga && y.abierto(), "si embiste y no pilla a nadie, se queda sin guardia: " + carga + " " + y.accion() + " " + y.position().subtract(o));
+            prueba.assertTrue(y.isAlive() && Math.abs(y.getZ() - o.z) < 25 && y.getY() > o.y - 1, "y no se cae: " + y.position().subtract(o));
+            y.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            y.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(y.fase(), 2, "cambia de fase");
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 2500 && c.faena(Hermano.SEPULTURERO) == null; i++) {
+                    enPie(el, otro);
+                    en(el, o.add(4, 0, 6));
+                    en(otro, o.add(-4, 0, 6));
+                    avanzar(c, 1);
+                }
+                prueba.assertTrue(c.faena(Hermano.SEPULTURERO) != null && c.faena(Hermano.CAMPANERO) != null, "corta un cable, y cualquiera puede tirar");
+                Vec3 cabo = c.faena(Hermano.SEPULTURERO).donde();
+                int tarda = 0;
+                for (; tarda < 420 && c.faena(Hermano.SEPULTURERO) != null; tarda++) {
+                    enPie(el, otro);
+                    y.moveTo(o.add(0, 0, cabo.z > o.z ? -10 : 10));
+                    y.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    en(el, cabo);
+                    en(otro, cabo.add(0, 0, 1));
+                    if (vez == 0) c.faena(Hermano.SEPULTURERO).alPulsar().accept(el);
+                    c.tick();
+                }
+                prueba.assertTrue(vez == 0 ? tarda < 100 && y.abierto() : tarda > 300 && !y.abierto(), "si lo tensan, le abre la guardia; si no, se endereza solo: " + tarda + " " + y.abierto());
+                prueba.assertTrue(el.isAlive() && !Caidos.caido(el) && c.faena(Hermano.CAMPANERO) == null, "y sin tareas pendientes");
+                for (int i = 0; i < Yelmo.DURA_ABIERTO + 30 && y.abierto(); i++) avanzar(c, 1);
+            }
+            y.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            y.setHealth(1);
+            prueba.assertTrue(y.getHealth() > y.getMaxHealth() * 0.4F, "se va con casi media vida");
+            prueba.assertTrue(rematarEscena(c, y, el, otro), "la escena se juega entera");
+            for (int i = 0; i < 60 && c.peleando(); i++) c.tick();
+            prueba.assertTrue(!c.peleando() && y.isRemoved(), "y la pelea se da por ganada");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo66") public static void previo66(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo66") public static void posterior66(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo67") public static void previo67(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo67") public static void posterior67(ServerLevel n) { limpiar(n); }
 
     @BeforeBatch(batch = "circulo65") public static void previo65(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo65") public static void posterior65(ServerLevel n) { limpiar(n); }

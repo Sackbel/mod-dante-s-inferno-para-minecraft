@@ -96,6 +96,7 @@ y `java tren sala sala x z` (los lleva en marcha de una sala a otra; la vía la 
 `java avenida sala x z` (dos canales con oro fundido detrás; Daniel y David se abren las esclusas por turnos; la sala lleva seis `compuerta` y tres `palanca` con los nombres y sitios de
 `circulo/Avenida.java`, y detrás va `abrir` con las seis) y `java prensas sala x z` (tres filas de tres prensas: en cada golpe una se queda arriba; las bancadas, del adorno `prensas`; en una
 pelea, sin datos). Puertas `tablero` (tablones que aparecen) para una `compuerta` y `oro` para una unión. Bloques: `na:oronegro`, `na:mena`, `na:colada` (no sostiene), y con `tipo`: `na:monedas`, `na:genero`, `na:postor`, `na:vagoneta`, `na:minero` y `na:recuerdo`; y `na:cajetines` y `na:cuno`.
+Las dos peleas especiales, `java tuerto` y `java yelmo`, están en `circulo/JefesCuarto.java`; la segunda inclina el suelo (`Efecto.Clase.LADEO`, que ladea la cámara, y `Paquetes.Empuje`).
 Solo de pelea: `java puja cada` (sale un lote y se lo lleva quien junte más gente encima: los dos hermanos ganan siempre; `circulo/Puja.java`). Las monedas del suelo son `entidad/Calderilla.java`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

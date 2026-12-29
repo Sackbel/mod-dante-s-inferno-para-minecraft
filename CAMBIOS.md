@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.36.0
+
+- **Dieciséis peleas en el cuarto círculo,** repartidas por todo el recorrido y cada vez más exigentes.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios. Se ayudan entre sí: lo que deja uno le sirve a otro, si no se lo quitan antes.
+- **Una regla de pelea nueva,** que se gana mucho mejor si van los dos a la vez. Los peligros del recorrido entran también en algunos combates.
+- Todavía sin jefes ni escenas en este círculo: llegan en las próximas versiones.
+
 ## 0.35.0
 
 - **El cuarto círculo se puede recorrer entero:** catorce salas más en seis zonas, con luz y atrezo propios.

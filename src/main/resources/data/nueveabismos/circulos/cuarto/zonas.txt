@@ -1,5 +1,5 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# «PELEA» marca dónde van los jefes que faltan. «ESCENA» marca las citas del guion.
+# «PELEA» marca dónde va el jefe que falta. «ESCENA» marca las citas del guion.
 
 # ---- 1. La aduana ----
 zona aduana segundas
@@ -195,7 +195,11 @@ zona empenos segundas
   abrir recuerdos_sale
   llegar tasacion 0 -18 5
   punto tasacion 0 -18 0
-  # PELEA tasacion, jefe menor. ESCENA el acuerdo
+  cerrar recuerdos_sale
+  pelea tasacion
+    java tuerto
+    oleada tuerto@0,5
+  # ESCENA el acuerdo
   tarea golpe tasacion 0 17 cuarto.trampilla 5
     pista cuarto.trampilla
   abrir tasacion_sale
@@ -266,7 +270,12 @@ zona ceca segundas
 zona pasarela segundas
   punto pasarela 0 -20 0
   titulo cuarto.pasarela
-  # PELEA pasarela, jefe menor. ESCENA el silbido, antes, y el puente, después
+  # ESCENA el silbido
+  cerrar prensas_sale
+  pelea pasarela
+    java yelmo
+    oleada yelmo@0,4
+  # ESCENA el puente cortado y la muñeca
   llegar pasarela 0 13 5
     pista cuarto.pasarela
   tocar aviso mientras contrapeso tiende puente_ceca 500

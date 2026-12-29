@@ -503,6 +503,9 @@ es.update({'entity.nueveabismos.acunado':'Acuñado','entity.nueveabismos.tasador
 'item.nueveabismos.huevo_acunado':'Generar Acuñado','item.nueveabismos.huevo_tasador':'Generar Tasador','item.nueveabismos.huevo_arca':'Generar Arca'})
 en.update({'entity.nueveabismos.acunado':'Coined One','entity.nueveabismos.tasador':'Appraiser','entity.nueveabismos.arca':'Walking Chest','entity.nueveabismos.calderilla':'Coins',
 'item.nueveabismos.huevo_acunado':'Spawn Coined One','item.nueveabismos.huevo_tasador':'Spawn Appraiser','item.nueveabismos.huevo_arca':'Spawn Walking Chest'})
+# --- 0.37.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.tuerto':'Gil el Tuerto','entity.nueveabismos.yelmo':'El Caballero del Yelmo Cerrado'})
+en.update({'entity.nueveabismos.tuerto':'One-Eyed Gil','entity.nueveabismos.yelmo':'The Knight of the Closed Helm'})
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):
