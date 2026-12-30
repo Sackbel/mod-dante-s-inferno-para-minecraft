@@ -144,7 +144,7 @@ public final class EscenaPrueba {
         e.getDispatcher().register(Commands.literal("sala").then(Commands.argument("c", StringArgumentType.greedyString()).executes(x -> {
             String[] c = StringArgumentType.getString(x, "c").split(" ");
             if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) {
-                Vec3 p = n.en(c[0], Integer.parseInt(c[1]), 0, Integer.parseInt(c[2]));
+                Vec3 p = n.en(c[0], Integer.parseInt(c[1]), c.length > 4 ? Integer.parseInt(c[4]) : 0, Integer.parseInt(c[2]));
                 ServerPlayer j = x.getSource().getPlayerOrException();
                 j.teleportTo(j.serverLevel(), p.x, p.y, p.z, c.length > 3 ? Float.parseFloat(c[3]) : 0, 0);
             }

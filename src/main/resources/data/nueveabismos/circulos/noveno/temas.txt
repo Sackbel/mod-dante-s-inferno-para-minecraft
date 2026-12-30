@@ -31,3 +31,14 @@ tema nevada
   luz sea_lantern
   escalon deepslate_brick_slab
   baranda deepslate_brick_wall
+
+tema nevada_lena
+  suelo na:escarcha
+  hondo na:hielo_negro
+  muro na:hielo_negro
+  pilar dark_oak_wood
+  remate stripped_dark_oak_wood
+  techo na:hielo_negro
+  luz sea_lantern
+  escalon deepslate_brick_slab
+  baranda deepslate_brick_wall

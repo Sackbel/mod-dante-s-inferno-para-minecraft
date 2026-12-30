@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.70.0
+
+- **«Saltar al siguiente punto de control», en el menú de pausa,** por si se quedan atascados. Pide confirmación y lleva a los dos.
+- **No se salta la historia:** si antes hay una escena, los deja en ella. Las conversaciones que quedaban por el camino se oyen al llegar.
+- **Con un jefe,** el salto les ahorra la pelea, pero no su final: se rinde y empieza su escena.
+- Hacen falta los dos jugadores, y no funciona en mitad de una escena.
+
 ## 0.69.0
 
 - **La primera parte del noveno círculo se puede recorrer:** nueve salas nuevas en nueve zonas, con cielo, luz y atrezo propios.

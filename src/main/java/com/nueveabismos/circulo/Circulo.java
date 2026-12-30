@@ -1050,8 +1050,10 @@ public final class Circulo extends Mapa {
         return a == null ? null : a.pide(this);
     }
     /** La flecha o el mazazo que pide ahora una acción, dados por David. */
-    void imitarDeJava(Hermano h) {
+    void imitarDeJava(ServerPlayer j) {
+        Hermano h = Hermano.de(j);
         Ganchos.Accion a = principal.de(h).accion;
+        if (a != null) a.imitar(this, j);
         if (a == null || h != Hermano.CAMPANERO) return;
         BlockPos prende = a.prende(this), golpea = a.golpea(this);
         if (prende != null) flecha(prende);

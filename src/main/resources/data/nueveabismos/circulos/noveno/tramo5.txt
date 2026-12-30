@@ -1,0 +1,28 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. El espejo: la sala partida, en la que uno hace de reflejo del otro, y las dos lunas.
+sala espejo
+  en 0 -8 732
+  forma rectangular 14 24
+  tema caverna
+  muro 14
+  techo
+  pilares 0
+  adorno azogue
+
+sala luna
+  en 0 -8 788
+  forma redonda 17 17
+  tema caverna
+  muro 17
+  techo
+  pilares 0
+  altar 0 -9
+  losa luna_uno 6 2
+  losa luna_dos -6 2
+  adorno dos_lunas
+  adorno carambanos
+
+union eras espejo pasillo
+  puerta azogada reja medio
+union espejo luna pasillo
+  puerta vaho hielo principio

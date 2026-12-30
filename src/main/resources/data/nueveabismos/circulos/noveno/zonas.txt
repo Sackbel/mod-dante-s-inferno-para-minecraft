@@ -129,4 +129,90 @@ zona grieta segundas
   punto grieta 0 -16 0
   ambiente ventisca
   titulo noveno.grieta
-  salida grieta 0 15
+  llegar grieta 0 15 4
+    pista noveno.surcos
+  llegar surcos 0 -23 4
+    pista noveno.surcos
+
+# ---- 10. Los surcos ----
+zona surcos segundas
+  punto surcos 0 -23 0
+  ambiente ventisca
+  titulo noveno.surcos
+  tarea accion surcos 0 -20 noveno.grilletes 2
+    pista noveno.grilletes
+  java grilletes surcos poste_uno valla_0 poste_dos valla_1 poste_tres valla_2
+  abrir poste_uno valla_0 poste_dos valla_1 poste_tres valla_2 cancela
+  llegar eras 0 -16 4
+    pista noveno.eras
+
+# ---- 11. La era ----
+zona eras segundas
+  punto eras 0 -16 0
+  ambiente ventisca
+  titulo noveno.eras
+  llegar eras 0 0 6
+    pista noveno.argolla
+  abrir azogada
+  llegar espejo 0 -20 3
+    pista noveno.espejo
+
+# ---- 12. El espejo ----
+zona espejo segundas
+  punto espejo 0 -20 0
+  ambiente hielo
+  titulo noveno.espejo
+  java reflejo espejo
+  abrir vaho
+  llegar luna 0 -13 3
+    pista noveno.luna
+
+# ---- 13. Las dos lunas ----
+zona luna segundas
+  punto luna 0 -13 0
+  ambiente hielo
+  titulo noveno.luna
+  pisar luna_uno luna_dos
+    pista noveno.lunas
+  pausa 60
+  abrir luna_rota
+  llegar plumas 0 -21 4
+    pista noveno.plumas
+
+# ---- 14. Las plumas ----
+zona plumas segundas
+  punto plumas 0 -21 0
+  ambiente ventisca
+  titulo noveno.plumas
+  llegar plumas 0 18 5
+    pista noveno.subir
+  llegar barranca 0 -20 4
+    pista noveno.subir
+
+# ---- 15. La sima ----
+zona barranca segundas
+  punto barranca 0 -20 0
+  ambiente ventisca
+  titulo noveno.barranca
+  java cordada barranca
+  abrir peldanos
+  punto barranca 0 19 0
+  llegar cornisa 0 -33 3
+    pista noveno.cornisa
+
+# ---- 16. El filo ----
+zona cornisa segundas
+  punto cornisa 0 -33 0
+  ambiente ventisca
+  titulo noveno.cornisa
+  java vendaval cornisa 0 33
+    pista noveno.filo
+  llegar percha 0 -20 4
+    pista noveno.percha
+
+# ---- 17. Donde nace el ala ----
+zona percha segundas
+  punto percha 0 -20 0
+  ambiente ventisca
+  titulo noveno.percha
+  salida percha 0 18

@@ -2,9 +2,7 @@ package com.nueveabismos.circulo;
 
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Caidos;
-import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Efecto;
-import com.nueveabismos.combate.Movimiento;
 import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.escena.Faena;
 import com.nueveabismos.escena.Paso.Boton;
@@ -27,10 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * Luego se cambian los papeles, y al final saludan los dos a la vez.
  */
 public final class Publico implements Ganchos.Accion {
-    private enum Gesto { GOLPE, SALTO, GUARDIA, ESQUIVA }
-
     /** Tirones de cada soga y ticks entre uno y otro; lo que gusta algo nuevo y algo repetido; lo que se tolera entre los dos saludos. */
-    public static final int TIRONES = 6, ENTRE = 9, NUEVO = 22, REPETIDO = 4, JUNTOS = 16, ESPERA = 12;
+    public static final int TIRONES = 6, ENTRE = 9, NUEVO = 22, REPETIDO = 4, JUNTOS = 16, ESPERA = Gestos.ESPERA;
     /** Por debajo empiezan a volverse. */
     public static final int ABURRE = 45;
     private static final double GASTA = 0.42, FUERA = 1.3, TIRON = 2;
@@ -46,10 +42,9 @@ public final class Publico implements Ganchos.Accion {
     private record Uno(Display d, Vec3 en) {}
 
     private final List<Uno> todos = new ArrayList<>();
-    private final Map<Hermano, Gesto> hizo = new EnumMap<>(Hermano.class);
-    private final Map<Hermano, Integer> desde = new EnumMap<>(Hermano.class), saludo = new EnumMap<>(Hermano.class);
-    private final Map<Hermano, Double> alto = new EnumMap<>(Hermano.class);
-    private final Map<Hermano, Movimiento> movia = new EnumMap<>(Hermano.class);
+    private final Map<Hermano, Gestos.Gesto> hizo = new EnumMap<>(Hermano.class);
+    private final Map<Hermano, Integer> saludo = new EnumMap<>(Hermano.class);
+    private final Gestos gestos = new Gestos();
     private Sala s;
     private int reloj, acto, soga, tirones, ultimo = -99, pillados;
     private double gusto = 100;
@@ -80,7 +75,7 @@ public final class Publico implements Ganchos.Accion {
         if (dos.size() < 2) return false;
         if (acto == SOGAS.length) return saludar(c, dos);
         if (reloj % 4 == 0) for (ServerPlayer j : dos) foco(c, j, tablas(c), actor(), sale && dentro(c, actua), 24);
-        Gesto g = gesto(actua);
+        Gestos.Gesto g = gestos.de(actua, reloj);
         boolean esta = dentro(c, actua);
         // hasta que no sale a escena no hay prisa
         if (!sale) {
@@ -132,22 +127,6 @@ public final class Publico implements Ganchos.Accion {
 
     private static void foco(Circulo c, ServerPlayer j, Vec3 p, Hermano de, boolean lleno, int ticks) {
         Paquetes.enviar(j, new Efecto(Efecto.Clase.FOCO, de == Hermano.SEPULTURERO ? 1 : 2, (float) p.x, (float) p.y + 0.1F, (float) p.z, lleno ? 1 : 0, FOCO, ticks));
-    }
-
-    /** Lo que empieza a hacer en este tick, si es algo que se vea desde las butacas. */
-    private Gesto gesto(ServerPlayer j) {
-        Hermano h = Hermano.de(j);
-        Movimiento m = Combate.movimiento(j), antes = movia.put(h, m);
-        double y = j.getY(), previo = alto.getOrDefault(h, y);
-        alto.put(h, y);
-        Gesto g = null;
-        if (m != antes && m == Movimiento.BLOQUEO) g = Gesto.GUARDIA;
-        else if (m != antes && (m == Movimiento.ESQUIVA || m == Movimiento.PASO)) g = Gesto.ESQUIVA;
-        else if (m != antes && m != Movimiento.NINGUNO && m != Movimiento.CARGANDO && m != Movimiento.PARRY) g = Gesto.GOLPE;
-        else if (y > previo + 0.15 && !j.onGround()) g = Gesto.SALTO;
-        if (g == null || reloj - desde.getOrDefault(h, -99) < ESPERA) return null;
-        desde.put(h, reloj);
-        return g;
     }
 
     private void ofrecer(Circulo c) {

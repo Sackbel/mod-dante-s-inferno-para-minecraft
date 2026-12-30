@@ -41,6 +41,8 @@ public final class Ganchos {
         default net.minecraft.core.BlockPos prende(Circulo c) { return null; }
         /** Lo que hay que golpear ahora con el Badajo, o null. Lo usan las pruebas. */
         default net.minecraft.core.BlockPos golpea(Circulo c) { return null; }
+        /** Hace por él lo que se le pide con el cuerpo, si no es ir a un sitio ni pulsar algo. Lo usan las pruebas. */
+        default void imitar(Circulo c, ServerPlayer j) {}
         /** El arma que ha de llevar en la mano para que acabe, o null si da igual. Lo usan las pruebas. */
         default com.nueveabismos.combate.Arma empuna(Hermano h) { return null; }
         /** Los enemigos que lleva por su cuenta, fuera de una pelea. Lo usan las pruebas. */

@@ -1,0 +1,51 @@
+# Nivel 19, segunda parte: la subida.
+1: /nivel 19
+espera 150
+1: /zona 13
+espera 130
+1: /sala plumas 0 -22 0
+2: /sala plumas 6 6 150
+espera 60
+foto e1
+espera 30
+1: /zona 14
+espera 130
+1: /sala barranca 0 -16 0
+2: /sala barranca 3 0 0 -12
+espera 60
+foto e2
+espera 20
+1: /mecanica cordada
+1: /sala barranca -5 1 0 -12
+2: /sala barranca -3 11 170 -4
+espera 60
+foto e3
+espera 20
+1: /zona 15
+espera 130
+1: /sala cornisa 0 -34 0
+2: /sala cornisa 0 0 20
+espera 60
+foto e4
+espera 30
+1: /zona 16
+espera 130
+1: /sala percha 0 -21 0
+2: /sala percha 6 4 150
+espera 60
+foto e5
+espera 30
+1: /zona 10
+espera 120
+1: /sala eras 0 -14 0
+2: /sala eras 0 6 180
+espera 60
+foto e6
+espera 30
+1: /zona 12
+espera 120
+1: /sala luna 0 -11 0
+2: /sala luna 0 4 -90
+espera 60
+foto e7
+espera 30

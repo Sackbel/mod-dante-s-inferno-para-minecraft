@@ -1,0 +1,24 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. Los dos hermanos: el campo helado, que se cruza encadenados, y la era.
+sala surcos
+  en 0 -8 603
+  forma irregular 22 28
+  tema nevada_lena
+  muro 0
+  columna poste_uno 0 -14 0 8 encima serrada
+  columna poste_dos 0 0 0 8 encima serrada
+  columna poste_tres 0 14 0 9 encima serrada
+  adorno surcos
+  adorno banquisa
+
+sala eras
+  en 0 -8 668
+  forma redonda 21 21
+  tema nevada
+  muro 0
+  adorno era_quijada
+  adorno banquisa
+
+union grieta surcos sendero
+union surcos eras sendero
+  puerta cancela roca principio

@@ -65,9 +65,12 @@ import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.circulo.Arrastre;
 import com.nueveabismos.circulo.Comediantes;
 import com.nueveabismos.circulo.Contrapeso;
+import com.nueveabismos.circulo.Cordada;
 import com.nueveabismos.circulo.Dobles;
 import com.nueveabismos.circulo.Faltas;
 import com.nueveabismos.circulo.Focos;
+import com.nueveabismos.circulo.Grilletes;
+import com.nueveabismos.circulo.Reflejo;
 import com.nueveabismos.circulo.Quiebra;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
@@ -6138,6 +6141,172 @@ public final class PruebasCirculos {
             a.acabar(c);
             prueba.assertTrue(!c.abierta("tempanos") && c.mundo().getBlockState(BlockPos.containing(c.en("canal", 0, 0, 6)).below()).isAir(), "a medias, todo vuelve a su sitio");
             prueba.assertTrue(c.mundo().getBlockState(BlockPos.containing(Arrastre.centro(c, "canal", 3, -1)).above(1).east()).is(Registros.HIELO_CLARO.get()), "los bloques también");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo162") public static void previo162(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo162") public static void posterior162(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo163") public static void previo163(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo163") public static void posterior163(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo164") public static void previo164(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo164") public static void posterior164(ServerLevel n) { limpiar(n); }
+
+    @GameTest(template = "vacio", batch = "circulo162", timeoutTicks = 600)
+    public static void encadenadosTumbanLosPostesTirandoALaVez(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 9)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Grilletes a = new Grilletes();
+            a.empezar(c, List.of("surcos", "poste_uno", "valla_0", "poste_dos", "valla_1", "poste_tres", "valla_2"));
+            enPie(el, otro);
+            Vec3 p = a.poste(c, 0);
+            // por el mismo lado, o sin tensarla, no hace nada
+            en(el, p.add(3, 0, 0));
+            en(otro, p.add(3, 0, 6));
+            for (int i = 0; i < 100; i++) a.tick(c, todos);
+            prueba.assertTrue(!a.tensa() && a.fuerza() == 0, "por el mismo lado, no");
+            en(el, p.add(2.2, 0, 0));
+            en(otro, p.add(-2.2, 0, 0));
+            for (int i = 0; i < 100; i++) a.tick(c, todos);
+            prueba.assertTrue(!a.tensa() && a.fuerza() == 0, "floja, tampoco");
+            // tirante aguanta lo suyo; si aflojan, lo pierden poco a poco
+            en(el, p.add(3.4, 0, 0));
+            en(otro, p.add(-3.4, 0, 0));
+            for (int i = 0; i < Grilletes.AGUANTA[0] - 5; i++) a.tick(c, todos);
+            prueba.assertTrue(a.tensa() && a.van() == 0 && !c.abierta("valla_0"), "aún aguanta");
+            en(otro, p.add(-1.8, 0, 0));
+            for (int i = 0; i < 20; i++) a.tick(c, todos);
+            prueba.assertTrue(a.fuerza() < Grilletes.AGUANTA[0] - 10, "al aflojar se pierde");
+            for (int i = 0; i < 3; i++) {
+                Vec3 q = a.poste(c, i);
+                en(el, q.add(3.4, 0, 0));
+                en(otro, q.add(-3.4, 0, 0));
+                for (int k = 0; k < 220 && a.van() == i; k++) a.tick(c, todos);
+                prueba.assertTrue(a.van() == i + 1 && c.abierta("valla_" + i), "cae el " + i);
+            }
+            prueba.assertTrue(a.tick(c, todos), "y se acaba");
+            // a medias, todo en pie otra vez
+            Grilletes otra = new Grilletes();
+            otra.empezar(c, List.of("surcos", "poste_uno", "valla_0", "poste_dos", "valla_1"));
+            otra.acabar(c);
+            prueba.assertTrue(!c.abierta("valla_0") && !c.abierta("valla_1"), "si se corta, vuelve a su sitio");
+            c.reiniciarZona();
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo163", timeoutTicks = 600)
+    public static void elReflejoRepiteLosGestosDelOtro(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 11)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Reflejo a = new Reflejo();
+            a.empezar(c, List.of("espejo"));
+            enPie(el, otro);
+            Runnable alSitio = () -> { en(el, a.sitio(c, Hermano.de(el))); en(otro, a.sitio(c, Hermano.de(otro))); el.setOnGround(true); otro.setOnGround(true); };
+            // en la primera se puede esperar al otro lo que haga falta
+            en(el, a.sitio(c, Hermano.de(el)));
+            en(otro, c.en("espejo", 0, 0, -20));
+            for (int i = 0; i < 200; i++) a.tick(c, todos);
+            prueba.assertTrue(!a.puestos() && a.fallos() == 0 && a.marca() == 0, "sin prisa");
+            alSitio.run();
+            a.tick(c, todos);
+            prueba.assertTrue(a.puestos() && a.guia() == Hermano.CAMPANERO, "empieza David");
+            // un salto de verdad: el guía salta, y el otro también
+            Runnable quietos = () -> { for (int i = 0; i < 16; i++) { alSitio.run(); a.tick(c, todos); } };
+            java.util.function.Consumer<ServerPlayer> salta = j -> { en(j, j.position().add(0, 0.4, 0)); j.setOnGround(false); a.tick(c, todos); };
+            quietos.run();
+            salta.accept(el);
+            prueba.assertTrue(!a.repite(), "el que no guía no cuenta");
+            quietos.run();
+            salta.accept(otro);
+            prueba.assertTrue(a.repite(), "el salto de David");
+            quietos.run();
+            salta.accept(el);
+            prueba.assertTrue(a.marca() == 1 && a.fallos() == 0, "Daniel lo repite");
+            // en las demás, si uno llega mucho antes, se vuelve a la anterior
+            en(el, a.sitio(c, Hermano.de(el)));
+            en(otro, c.en("espejo", -6, 0, -11));
+            for (int i = 0; i < Reflejo.PAR + 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.marca() == 0 && a.fallos() == 1, "se empaña");
+            // y si tarda en repetir, otra vez el guía
+            alSitio.run();
+            quietos.run();
+            salta.accept(otro);
+            for (int i = 0; i < Reflejo.REPITE + 2; i++) { alSitio.run(); a.tick(c, todos); }
+            prueba.assertTrue(!a.repite() && a.fallos() == 2 && a.marca() == 0, "tarde");
+            boolean fin = false;
+            for (int i = 0; i < 200 && !fin; i++) { alSitio.run(); if (a.puestos()) for (ServerPlayer j : todos) a.imitar(c, j); fin = a.tick(c, todos); if (a.marca() == Reflejo.CUANTOS.length) break; }
+            prueba.assertTrue(a.marca() == Reflejo.CUANTOS.length && a.fallos() == 2, "hasta el final: " + a.marca());
+            a.acabar(c);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo164", timeoutTicks = 600)
+    public static void laParedSoloSeSubeEntreLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 14)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Cordada a = new Cordada();
+            a.empezar(c, List.of("barranca"));
+            enPie(el, otro);
+            Hermano yo = Hermano.de(el), suyo = Hermano.de(otro);
+            en(el, a.pie(c, 0));
+            en(otro, a.pie(c, 0));
+            a.tick(c, todos);
+            prueba.assertTrue(c.faena(suyo) != null && c.faena(yo) == null, "primero pone las manos David");
+            c.faena(suyo).alPulsar().accept(otro);
+            a.tick(c, todos);
+            prueba.assertTrue(a.manos() && c.faena(yo) != null && c.faena(yo).alcanza(el), "y Daniel puede subir");
+            // se aparta: se acabó
+            en(otro, a.pie(c, 0).add(-5, 0, -2));
+            a.tick(c, todos);
+            prueba.assertTrue(!a.manos(), "si se aparta, no");
+            en(otro, a.pie(c, 0));
+            a.tick(c, todos);
+            c.faena(suyo).alPulsar().accept(otro);
+            a.tick(c, todos);
+            c.faena(yo).alPulsar().accept(el);
+            prueba.assertTrue(el.getDeltaMovement().y > 0.8 && el.hurtMarked, "sale hacia arriba");
+            // aunque el retraso se coma el salto, acaba arriba
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            prueba.assertTrue(a.nivel(yo) == 1 && el.position().distanceTo(a.borde(c, 0)) < 1, "arriba");
+            // para izarlo hacen falta los dos a la vez
+            en(el, a.borde(c, 0));
+            a.tick(c, todos);
+            c.faena(yo).alPulsar().accept(el);
+            for (int i = 0; i < Cordada.JUNTOS + 3; i++) a.tick(c, todos);
+            c.faena(suyo).alPulsar().accept(otro);
+            prueba.assertTrue(a.izados() == 0, "tarde");
+            c.faena(yo).alPulsar().accept(el);
+            prueba.assertTrue(a.izados() == 1, "a la vez, sí");
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            prueba.assertTrue(a.nivel(suyo) == 1, "los dos en el primer escalón");
+            // en el siguiente se cambian los papeles
+            en(el, a.pie(c, 1));
+            en(otro, a.pie(c, 1));
+            a.tick(c, todos);
+            prueba.assertTrue(c.faena(yo) != null && c.faena(suyo) == null, "ahora las pone Daniel");
+            // el que se cae vuelve a estar abajo, y el otro se lo encuentra todo como antes
+            en(otro, a.pie(c, 0));
+            a.tick(c, todos);
+            prueba.assertTrue(a.nivel(suyo) == 0 && c.faena(yo) != null && c.faena(suyo) != null, "se le vuelve a izar");
+            // el viento llega, y quien pone las manos no se mueve
+            boolean sopla = false;
+            for (int i = 0; i < Cordada.CALMA + Cordada.AVISO + 5; i++) { a.tick(c, todos); sopla |= a.sopla(); }
+            prueba.assertTrue(sopla && !a.sujeto(el), "sopla");
+            boolean fin = false;
+            for (int i = 0; i < 900 && !fin; i++) {
+                for (ServerPlayer j : todos) {
+                    Vec3 m = a.meta(c, Hermano.de(j));
+                    if (m != null) en(j, m);
+                    j.setOnGround(true);
+                    var f = c.faena(Hermano.de(j));
+                    if (f != null && f.alcanza(j)) f.alPulsar().accept(j);
+                }
+                fin = a.tick(c, todos);
+            }
+            prueba.assertTrue(fin && a.nivel(yo) == 3 && a.nivel(suyo) == 3, "los dos arriba");
+            a.acabar(c);
         });
     }
 }

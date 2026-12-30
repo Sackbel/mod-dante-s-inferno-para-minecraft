@@ -1,0 +1,31 @@
+# Nivel 19, segunda parte: las plumas de cerca, el filo y la era.
+1: /nivel 19
+espera 150
+1: /zona 13
+espera 130
+1: /sala plumas 0 -22 0
+2: /sala plumas 6 6 150
+espera 60
+foto f1
+espera 20
+1: /zona 15
+espera 130
+1: /sala cornisa 0 -34 0
+2: /sala cornisa 0 0 20
+espera 60
+foto f4
+espera 20
+1: /zona 16
+espera 130
+1: /sala percha 0 -21 0
+2: /sala percha 6 4 150
+espera 60
+foto f5
+espera 20
+1: /zona 10
+espera 120
+1: /sala eras 0 -14 0
+2: /sala eras 0 6 180
+espera 60
+foto f6
+espera 20

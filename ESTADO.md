@@ -74,7 +74,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí | Círculo 9: repartirlo en piezas | Sonnet |
 | Sí (0.69.0) | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
 | Sí (0.70.0) | Saltar al siguiente punto de control, en el menú (pedido por el usuario) | Opus |
-| | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
+| Sí (0.71.0) | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
 | | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
 | | Círculo 9: enemigos y peleas | Opus |
 | | Círculo 9: jefes menores | Opus |
@@ -93,9 +93,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Saltar (`Circulo.saltar`): se para solo en `cita`, `salida`, jefes con escena (los que heredan de `Pelea`) y acciones con `historia()`. Al hacer piezas nuevas: el jefe que hable al empezar dice cuánto en `habla()`, y una acción que decide algo o coloca a alguien de golpe devuelve `alInstante()`. `PruebasSaltos` recorre todos los círculos y avisa si algo se pierde.
 - Todas las pruebas juntas pasan de 10 minutos: lanzarlas en segundo plano, o en dos mitades con una copia del proyecto.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
-- Hecho del 9: `circulos/noveno/` (`tramo1` a `tramo3`, nueve zonas de archivo, de la 0 a la 8, para las tres primeras del guion), `circulo/Noveno.java` (adornos), `Quiebra` y `Arrastre`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `c`. Lleva al 20, que no existe.
-- Lo siguiente del 9 sigue desde `grieta` (0, -8, 536; redonda de 21, al raso, tema `nevada`), que hoy acaba en `salida`: quitarla, seguir en `tramo4.txt` y numerar los nombres desde `zona.19.9`.
+- Hecho del 9: `circulos/noveno/` (`tramo1` a `tramo6`, diecisiete zonas de archivo, de la 0 a la 16, para las seis primeras del guion), `circulo/Noveno.java` y `Alas.java` (adornos), y las mecánicas `Quiebra`, `Arrastre`, `Grilletes`, `Reflejo` y `Cordada`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `f`. Lleva al 20, que no existe.
+- Lo siguiente del 9 sigue desde `percha` (0, 14, 1075; redonda de 24, sobre el vacío, tema `nevada`), que hoy acaba en `salida`: quitarla, seguir en `tramo7.txt` y numerar los nombres desde `zona.19.17`. El adorno `banquisa` pone terreno alrededor a la altura de su sala; si el camino sube, mirar `Alas.monte`.
 - Peleas del 9: hay sitio en `orilla`, `desertores`, `claro` (con el suelo ya limpio), `camino` y `grieta`. En `lago` y `canal`, no. En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar.
+  De la segunda parte: `eras` (para el jefe menor de la zona 4; `java grilletes` sin datos encadena a los hermanos en plena pelea), `luna`, `plumas` y `percha` (para el de la zona 6). En `surcos`, `espejo`, `barranca` y `cornisa`, no caben. La escena de la zona 5 va en `luna`, entre `pisar` y `abrir luna_rota`.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
@@ -307,3 +308,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   Los golpes de la primera fase, sobre todo los que se saltan. El sonido, y las escenas de entrada, final y cierre, a su ritmo.
 - La escena grande del octavo círculo: si el paseo se hace largo o corto, si da tiempo a leer a la vez lo que sube por la pantalla y lo que se dice, si se encuentra solo lo escondido, y si la música cansa y se nota cómo cambia (aquí no hay sonido).
 - Saltar al siguiente punto de control: que se entienda el aviso, y que con retraso de red los dos aparezcan bien colocados.
+- El noveno círculo, segunda parte: con retraso de red, que la cadena no dé tirones raros ni maree, que se vean bien los gestos del otro a través del hielo y den tiempo a repetirse (10 segundos), que al subir la pared no se note el salto, y que se entienda cómo
+  aguantar el aletazo. El cruce con viento de después, si hay sitio de sobra. El sonido de las tres.

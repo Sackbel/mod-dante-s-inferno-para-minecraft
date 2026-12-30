@@ -22,6 +22,7 @@ final class Noveno {
     static void apuntar() {
         Ganchos.accion("quiebra", Quiebra::new);
         Ganchos.accion("arrastre", Arrastre::new);
+        Alas.apuntar();
         Ganchos.adorno("banquisa", Noveno::banquisa);
         Ganchos.adorno("orilla_helada", Noveno::orilla);
         Ganchos.adorno("hielo_fino", Noveno::hieloFino);
@@ -48,12 +49,13 @@ final class Noveno {
 
     // --- Al raso --------------------------------------------------------------------------------------------
 
-    private static boolean nevada(Sala s) { return s.tema.id().equals("nevada"); }
+    private static boolean nevada(Sala s) { return s.tema.id().startsWith("nevada"); }
 
     private static int altura(Sala s, int x, int z, double d) {
         // crestas de placas montadas unas en otras: la de la orilla corta el paso, y otras, lejos, rompen el llano
         double cresta = Math.max(0, 2.4 - Math.abs(d - 15 - 4 * Math.sin(x * 0.09 + z * 0.05)));
-        return s.y + 2 + (int) Math.round((d < 3 ? azar(x / 2, z / 2, 910, 3) * 0.7 : 0) + cresta * (0.6 + azar(x / 3, z / 3, 911, 3) * 0.4) + (nevada(s) ? Math.min(5, d * 0.14) + Math.sin(x * 0.15) * 0.8 : 0));
+        // junto al camino, nunca menos de dos: no se sube
+        return Alas.monte(s, z) + 2 + Math.max(d < 3 ? 0 : -1, (int) Math.round((d < 3 ? azar(x / 2, z / 2, 910, 3) * 0.7 : 0) + cresta * (0.6 + azar(x / 3, z / 3, 911, 3) * 0.4) + (nevada(s) ? Math.min(5, d * 0.14) + Math.sin(x * 0.15) * 0.8 : 0)));
     }
 
     /** Alrededor de una sala al raso: el lago, que no se acaba, con placas levantadas, agujas lejanas y gente que asoma. Todo bajo y macizo, para que no pese. */
@@ -62,15 +64,15 @@ final class Noveno {
         boolean nevada = nevada(s);
         for (int x = s.x - s.ancho - r; x <= s.x + s.ancho + r; x++) for (int z = s.z - s.largo - r; z <= s.z + s.largo + r; z++) {
             double d = Septimo.lejania(o, x, z);
-            if (d < 1 || d > r || techado(o, x, z)) continue;
+            if (d < 1 || d > r || techado(o, x, z) || Alas.ajeno(s, z)) continue;
             int alto = altura(s, x, z, d);
-            for (int y = alto - (d < 3 ? 7 : 2); y <= alto; y++) hueco(o, x, y, z, y == alto && (nevada ? azar(x, z, 912, 9) != 0 : azar(x / 3, z / 4, 913, 5) == 0 || d < 3 && azar(x, z, 914, 3) == 0) ? nieve() : d < 3 && azar(x, z, 915, 3) == 0 ? firme() : negro());
+            for (int y = alto - (d < 3 ? 7 : Alas.enCuesta(s) ? 4 : 2); y <= alto; y++) hueco(o, x, y, z, y == alto && (nevada ? azar(x, z, 912, 9) != 0 : azar(x / 3, z / 4, 913, 5) == 0 || d < 3 && azar(x, z, 914, 3) == 0) ? nieve() : d < 3 && azar(x, z, 915, 3) == 0 ? firme() : negro());
         }
         int cada = 7;
         for (int x = Math.ceilDiv(s.x - s.ancho - r + 4, cada) * cada; x <= s.x + s.ancho + r - 4; x += cada) for (int z = Math.ceilDiv(s.z - s.largo - r + 4, cada) * cada; z <= s.z + s.largo + r - 4; z += cada) {
             int px = x + azar(x, z, 916, 5) - 2, pz = z + azar(z, x, 917, 5) - 2, que = azar(px, pz, 918, 20);
             double d = Septimo.lejania(o, px, pz);
-            if (d < 3 || d > r - 3 || techado(o, px, pz)) continue;
+            if (d < 3 || d > r - 3 || techado(o, px, pz) || Alas.ajeno(s, pz)) continue;
             int y = altura(s, px, pz, d);
             if (o.hay(px, y, pz).isAir() || !o.hay(px, y + 1, pz).isAir()) continue;
             if (nevada) {
@@ -90,7 +92,7 @@ final class Noveno {
     }
 
     /** Una losa de hielo clavada de punta: ancha abajo, y arriba se queda en un filo hacia un lado. */
-    private static void aguja(Obra o, int x, int y, int z, int alto) {
+    static void aguja(Obra o, int x, int y, int z, int alto) {
         boolean enX = azar(x, z, 921, 2) == 0;
         int hacia = azar(z, x, 922, 2) * 2 - 1, ancho = 1 + alto / 4;
         for (int a = -ancho; a <= ancho; a++) {

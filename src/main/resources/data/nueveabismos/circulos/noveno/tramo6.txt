@@ -1,0 +1,41 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. El viento de las alas: las plumas caídas, la sima, el filo del ala y donde se arranca del cuerpo.
+sala plumas
+  en 0 -8 850
+  forma irregular 23 26
+  tema nevada
+  muro 0
+  altar 10 -14
+  adorno plumas
+  adorno banquisa
+
+sala barranca
+  en 0 0 919
+  forma irregular 17 25
+  tema nevada
+  muro 0
+  adorno sima_ala
+  adorno banquisa
+
+sala cornisa
+  en 0 8 998
+  forma rectangular 11 36
+  tema nevada
+  muro 0
+  adorno cornisa_ala
+
+sala percha
+  en 0 14 1075
+  forma redonda 24 24
+  tema nevada
+  muro 0
+  altar 12 -12
+  adorno percha_ala
+
+union luna plumas pasillo
+  puerta luna_rota hielo medio
+union plumas barranca sendero
+union barranca cornisa sendero
+  baranda
+union cornisa percha sendero
+  baranda

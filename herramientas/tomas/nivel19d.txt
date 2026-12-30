@@ -1,0 +1,37 @@
+# Nivel 19, segunda parte: del campo a la sala partida.
+1: /nivel 19
+espera 150
+1: /zona 9
+espera 130
+1: /sala surcos 0 -24 0
+2: /sala surcos 5 -17 30
+espera 60
+foto d1
+espera 20
+1: /mecanica grilletes
+1: /sala surcos -3 -15 -60
+2: /sala surcos 4 -15 60
+espera 40
+foto d2
+espera 30
+1: /zona 10
+espera 120
+1: /sala eras 0 -18 0
+2: /sala eras 9 6 150
+espera 60
+foto d3
+espera 30
+1: /zona 11
+espera 120
+1: /sala espejo -6 -11 0
+2: /sala espejo 6 -11 0
+espera 50
+foto d4
+espera 30
+1: /zona 12
+espera 120
+1: /sala luna 0 -14 0
+2: /sala luna 4 0 -90
+espera 60
+foto d5
+espera 30

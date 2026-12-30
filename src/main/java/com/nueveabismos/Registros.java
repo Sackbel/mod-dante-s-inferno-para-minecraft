@@ -546,6 +546,10 @@ public final class Registros {
     /** A la vera del camino: una pala, un hito, una cruz y un farolillo. */
     public static final DeferredBlock<Estampa> JORNADA = BLOQUES.registerBlock("jornada", p -> new Estampa(p, 24, 22, 24, 18),
             pieza(MapColor.WOOD).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 3 ? 13 : 0));
+    /** Lo primero que se ofreció: una gavilla y un cordero, los dos helados; el arado y una quijada. */
+    public static final DeferredBlock<Estampa> OFRENDA = BLOQUES.registerBlock("ofrenda", p -> new Estampa(p, 20, 9, 12, 7), pieza(MapColor.ICE).noOcclusion());
+    /** Plumas de hielo, grandes como hombres: clavada, caída, un montón y el cañón partido. */
+    public static final DeferredBlock<Estampa> PLUMA = BLOQUES.registerBlock("pluma", p -> new Estampa(p, 24, 4, 7, 14), pieza(MapColor.ICE).noOcclusion());
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

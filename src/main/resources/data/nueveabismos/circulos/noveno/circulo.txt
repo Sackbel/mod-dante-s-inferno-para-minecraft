@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Noveno círculo: un lago helado. El silencio (tramo 1: la orilla, el lago y los que huyeron), el hielo claro (tramo 2: el suelo que se limpia, la nave y el canal) y los tres días de camino (tramo 3: el camino, la puerta y la grieta).
-incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt zonas.txt
+# Noveno círculo: un lago helado. El silencio (tramo 1: la orilla, el lago y los que huyeron), el hielo claro (tramo 2: el suelo que se limpia, la nave y el canal) los tres días de camino (tramo 3: el camino, la puerta y la grieta), los dos hermanos (tramo 4), el espejo (tramo 5) y la subida (tramo 6).
+incluye temas.txt piezas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt tramo6.txt zonas.txt
 altura 120
 ambiente silencio
 siguiente 20

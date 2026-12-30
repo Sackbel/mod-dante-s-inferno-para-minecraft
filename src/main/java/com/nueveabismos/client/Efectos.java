@@ -912,6 +912,10 @@ public final class Efectos {
             Vec3 c = cuerpo(quien, p, t), d = cuerpo(a, p, t);
             float lejos = (float) c.distanceTo(d), a1 = presencia(t), hasta = modo == 2 ? Math.min(1, t / largo) : 1;
             float comba = gasa ? -0.35F : modo == 1 || modo == 3 ? 0 : -Math.max(0, 6.5F - lejos) * 0.16F, y0 = gasa || modo != 2 ? 1.15F : quien.getBbHeight() * 0.6F;
+            if (modo >= 4) {
+                hierro(p, c, d, lejos, a1, t);
+                return;
+            }
             int color = gasa ? 0xF2C8D0 : modo == 3 ? ORO : modo == 1 ? 0xFF5A50 : 0xD8303C;
             for (int i = 0; i < 14; i++) {
                 float f = i / 13F * hasta;
@@ -933,6 +937,28 @@ public final class Efectos {
             }
             for (Vec3 v : new Vec3[] {c, d}) p.aro(Pincel.ONDA, (float) v.x, (float) v.y + 1.12F, (float) v.z, 0.42F, -0.05F, 0.42F, 0.05F, t * 0.08F, Mth.TWO_PI, 2, color, a1, true);
         }
+
+        /** Grilletes: una cadena que arrastra por el suelo si van cerca y se tensa según se separan. */
+        private void hierro(Pincel p, Vec3 c, Vec3 d, float lejos, float a1, float t) {
+            boolean tensa = modo == 5;
+            float cae = tensa ? 0 : Math.min(0.95F, Math.max(0, 7.5F - lejos) * 0.28F), tiembla = tensa ? 0.03F : 0;
+            for (int i = 0; i < 14; i++) {
+                float f = i / 13F;
+                PUNTOS[i * 3] = (float) Mth.lerp(f, c.x, d.x);
+                PUNTOS[i * 3 + 1] = hierroY(f, c, d, cae) + Mth.sin(f * 40 + t * 2.6F) * tiembla;
+                PUNTOS[i * 3 + 2] = (float) Mth.lerp(f, c.z, d.z);
+            }
+            if (tensa) cinta(p, PUNTOS, 14, 0.26F, 0xBFE4FF, a1 * 0.3F, true);
+            cinta(p, PUNTOS, 14, 0.13F, 0x20242A, a1 * 0.9F, false);
+            cinta(p, PUNTOS, 14, 0.06F, 0xA8B4BE, a1, false);
+            int n = Math.min(26, (int) (lejos / 0.38F));
+            for (int i = 1; i < n; i++) {
+                float f = i / (float) n, r = i % 2 == 0 ? 0.14F : 0.09F;
+                p.aro(Pincel.ONDA, (float) Mth.lerp(f, c.x, d.x), hierroY(f, c, d, cae), (float) Mth.lerp(f, c.z, d.z), r, -0.05F, r, 0.05F, 0, Mth.TWO_PI, 1, tensa ? 0xD4ECFA : 0x8C98A2, a1, false);
+            }
+        }
+
+        private static float hierroY(float f, Vec3 c, Vec3 d, float cae) { return (float) Mth.lerp(f, c.y, d.y) + 1.05F - Mth.sin(f * Mth.PI) * cae; }
     }
 
     /** Sale disparada, y sigue al enganchado o se recoge si no ha cogido nada. */
