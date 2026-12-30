@@ -179,6 +179,7 @@ y `titiritero` (pesado: levanta a los ligeros que caen de un golpe flojo, y mien
 Jefes menores del octavo (`circulo/JefesOctavo.java`): `java comicos` con tres `comico` (una vida y una careta para los tres: solo le duele al que la lleva; uno se la quita con golpes fuertes o un parry y la coge al caer el otro;
 en la segunda fase, solo quien la quita ve dónde cae) y `java madre` con una `madre` (casi no le duele hasta que se le sueltan las puntadas: uno aguanta el tirón de una silla y el otro corta el hilo; en la segunda fase los cose juntos y tropieza si pasa por en medio
 con el hilo tirante). Un tirón a un jugador: `Paquetes.Empuje` cada tick. Para verlos: `peleas28.txt` a `peleas28c.txt`.
+Escenas del octavo: `circulo/EscenasOctavo.java`. Un golpe dentro de una escena que duele y nunca mata: `Marcha.herir`. Para verlas: `escenas18a.txt` a `d`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

@@ -68,7 +68,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.63.0) | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
 | Sí (0.64.0) | Círculo 8: enemigos y peleas | Opus |
 | Sí (0.65.0) | Círculo 8: jefes menores | Opus |
-| | Círculo 8: escenas y conversaciones | Opus |
+| Sí (0.66.0) | Círculo 8: escenas y conversaciones | Opus |
 | | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
 | | Círculo 8: jefe | Opus |
 | | Añadir aquí las piezas del círculo 9, ajustadas a lo aprendido y a «Ideas del usuario» | Sonnet |
@@ -160,11 +160,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Dentro de un `separados` no puede ir una `pelea`: para eso está `java asalto` (`Asalto.java`), una pelea para uno solo. Una acción que lleve enemigos por su cuenta los da en `Accion.suyos()`, para las pruebas.
 - La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`; la pelea de `villa` es de la zona de archivo siguiente (`plaza`).
 - Jefes menores del 8 en `circulo/JefesOctavo.java`, `Comico` y `Madre`: `java comicos` en `corral`, al acabar `java focos` y la tarea del lienzo, y `java madre` en `casa_grande`, nada más llegar.
-  El segundo lee la decisión `octavo.cena` de cada hermano (`quedarse` o cualquier otra): sin ella empieza normal. La escena de la mesa la tiene que guardar con `Paso.secreto` y ese nombre (`JefesOctavo.Cena.CENA`).
+  El segundo lee la decisión `octavo.cena` de cada hermano, que guarda la escena de la mesa.
 - Guiones de fotos del 8: `peleas18.txt` (gestos), `peleas18b.txt` y `c` (peleas y la regla nueva), `peleas28.txt` (gestos de los especiales), `peleas28b.txt` y `c` (las dos peleas; `/careta` quita la careta sin pelear).
   Con `/inmunes` un jefe tampoco persigue a nadie: para verlo pelear, no usarlo.
 - El jefe del 8 va en `escenario` (30 por 26, con el centro despejado: 20 a cada lado y todo lo largo; techo a 34). La `salida` está en su centro: pasarla al final. Al empezar, `cerrar telon_mayor`, que da al `patio`.
-- La escena de la mesa del 8 va en `casa_grande` (mesa puesta en (0, 7)), entre el `llegar` y la `pelea`; la del reencuentro, en `espejos` (0, 15), tras `java dobles`.
+- Escenas del 8 en `circulo/EscenasOctavo.java`; decisiones, al final de `guion/circulo-8.md`: **leerlo antes de la escena grande y del jefe** (hay una condición nueva que decide cómo empieza la pelea, y uno más en la cuenta del cierre).
+  Guiones: `escenas18a.txt` a `d`. En `ver.py`, `toma n` espera un paso de al menos n ticks: si el paso es más corto, se queda colgado hasta el límite.
+- Las claves de `textos.txt` ya usadas en otros círculos (`mesa`, `papel`, `tablas`...) hacen parar `arte.py`: buscar antes con grep.
 - En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
 - El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
 
@@ -270,3 +272,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las peleas del octavo círculo: dificultad con dieciséis enemigos a la vez y a solas en los tramos separados, que se entienda a la primera a quién le toca pegar y con qué golpe, que con retraso de red lo repentino no maree
   y dé tiempo a apartarse, y que la regla nueva deje sitio para salir. El sonido de los tres enemigos.
 - Los dos combates especiales del octavo círculo: vida y tiempos, que dé tiempo a llegar a donde uno avisa y el otro no ve, y que el tirón y el paso entre los dos se sientan bien con retraso de red.
+- Las escenas del octavo círculo: si da tiempo a leer, si la función se hace larga con tantas decisiones detrás, si se entiende cómo salir bien del tramo a solas, si las conversaciones se cruzan con las tareas y las peleas, y la escena con
+  una pantalla distinta para cada uno, en dos PC de verdad. La melodía de una de ellas, que no suena igual para los dos (aquí no hay sonido).

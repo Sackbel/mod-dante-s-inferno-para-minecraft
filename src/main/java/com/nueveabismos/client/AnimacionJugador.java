@@ -203,6 +203,7 @@ public final class AnimacionJugador {
                 {0, -16, 0, 4, -16, 0, -4, 0, 4, 0}, {14, -58, -10, 0, -52, 12, 0, 0, 48, 0}, {54, -54, -12, 0, -50, 14, 0, 4, 50, 0}, {70, -8, 0, 4, -8, 0, -4, 0, 2, 0}});
         CLAVES.put(Movimiento.SUJETAR, new float[][] {
                 {0, -40, 0, 0, -10, 0, -6, 10, 0, 0}, {3, -92, -6, 0, 10, 0, -14, -26, 10, 0}, {8, -84, 10, 0, 14, 0, -16, 14, -8, 0}, {18, -84, 10, 0, 10, 0, -14, 12, -6, 0}, {26, -10, 0, 0, -4, 0, 0, 0, 0, 0}});
+        CLAVES.put(Movimiento.A_LA_MESA, new float[][] {{0, -48, -8, 0, -48, 8, 0, 0, 5, 0}, {1, -48, -8, 0, -48, 8, 0, 0, 5, 0}});
         CLAVES.put(Movimiento.SENTADO, new float[][] {{0, -48, -8, 0, -48, 8, 0, 0, 5, 0}, {1, -48, -8, 0, -48, 8, 0, 0, 5, 0}});
         CLAVES.put(Movimiento.DORMIDO, new float[][] {{0, -26, -26, 0, -26, 26, 0, 0, 0, 0}, {1, -26, -26, 0, -26, 26, 0, 0, 0, 0}});
         CLAVES.put(Movimiento.DESPIERTO, CLAVES.get(Movimiento.DORMIDO));
@@ -322,7 +323,7 @@ public final class AnimacionJugador {
         d.caido = Caidos.caido(j);
         // ni tumbado ni sentado gira el cuerpo tras la cabeza
         if (a.movimiento.duracion == 100000) j.yBodyRot = j.yBodyRotO = j.getYRot();
-        d.sentado = a.movimiento == Movimiento.SENTADO ? 1 : 0;
+        d.sentado = a.movimiento.sentado() ? 1 : 0;
         d.ojos = a.movimiento == Movimiento.DORMIDO ? 1 : a.movimiento == Movimiento.DESPIERTO ? 2 : 0;
         double x = j.getX() - j.xo, z = j.getZ() - j.zo, largo = Math.sqrt(x * x + z * z);
         d.subida = (float) (j.getY() - j.yo);

@@ -1,0 +1,62 @@
+# Nivel 18: escenas del recorrido, tercera parte.
+1: /nivel 18
+espera 200
+1: /solas
+1: /decide octavo.secreto/sepulturero contar
+1: /decide octavo.secreto/campanero contar
+1: /decide octavo.falso/sepulturero prueba
+1: /decide octavo.falso/campanero pasar
+1: /escena octavo.falso
+espera 60
+1: /salta 0
+espera 10
+toma 50
+foto fal0
+espera 16
+1: /salta 2
+espera 10
+toma 20
+foto fal2
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto fal3
+espera 16
+1: /salta 7
+espera 10
+toma 60
+foto fal7
+espera 16
+1: /salta 18
+espera 10
+toma 120
+foto fal18
+espera 16
+1: /escena octavo.reencuentro
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto ree0
+espera 16
+1: /salta 4
+espera 10
+toma 20
+foto ree4
+espera 16
+1: /salta 8
+espera 10
+toma 20
+foto ree8
+espera 16
+1: /salta 10
+espera 10
+toma 20
+foto ree10
+espera 16
+1: /salta 14
+espera 10
+toma 20
+foto ree14
+espera 16

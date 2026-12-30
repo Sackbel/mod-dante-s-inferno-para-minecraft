@@ -84,7 +84,9 @@ public enum Movimiento {
     CAER(100000, -1, 0, 0, 0, 0, 0, 0, 0),
     DE_RODILLAS(100000, -1, 0, 0, 0, 0, 0, 0, 0),
     /** Ya sin armas en las manos: de pie, y abrazando a alguien. Solo en las escenas. */
-    MANOS_VACIAS(100000, -1, 0, 0, 0, 0, 0, 0, 0), ABRAZAR(100000, -1, 0, 0, 0, 0, 0, 0, 0);
+    MANOS_VACIAS(100000, -1, 0, 0, 0, 0, 0, 0, 0), ABRAZAR(100000, -1, 0, 0, 0, 0, 0, 0, 0),
+    /** Como {@link #SENTADO}, sin armas que tapen la cara: para hablar sentados. */
+    A_LA_MESA(100000, -1, 0, 0, 0, 0, 0, 0, 0);
 
     public enum Reaccion { NINGUNA, LATERAL, DERRIBO, LANZAR, BATEAR }
 
@@ -132,7 +134,9 @@ public enum Movimiento {
     /** Se suelta con {@link Disparos}, en vez de golpear a quien esté delante. */
     public boolean esDisparo() { return ordinal() >= FAROL1.ordinal() && ordinal() <= LLUVIA.ordinal(); }
 
-    public boolean sinArmas() { return this == MANOS_VACIAS || this == ABRAZAR; }
+    public boolean sinArmas() { return this == MANOS_VACIAS || this == ABRAZAR || this == A_LA_MESA; }
+
+    public boolean sentado() { return this == SENTADO || this == A_LA_MESA; }
 
     public boolean tumbado() { return this == DORMIDO || this == DESPIERTO; }
 

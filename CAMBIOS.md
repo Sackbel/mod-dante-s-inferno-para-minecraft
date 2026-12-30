@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.65.0
+
+- **Dos combates especiales** en el octavo círculo, con personajes nuevos, animaciones propias y dos fases cada uno.
+- **Cada uno con su regla, y siempre para dos:** en uno, lo que consigue un hermano solo lo puede rematar el otro; en el otro, uno aguanta mientras el otro lo libra.
+- **Cambian según lo que hayan decidido antes** los hermanos, y cada uno acaba con su propia escena de botones.
+- Todavía sin conversaciones ni el jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.64.0
 
 - **Las peleas del octavo círculo:** diecisiete, con hasta dieciséis enemigos a la vez, y cuatro de ellas a solas, cada hermano por su lado.

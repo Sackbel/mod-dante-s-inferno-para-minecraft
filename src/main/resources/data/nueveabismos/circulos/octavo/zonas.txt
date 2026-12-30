@@ -29,6 +29,7 @@ zona plaza segundas
   titulo octavo.plaza
   pelea villa
     java leccion 60 impostor parry
+    java avisa 420 susurro.1.apuntador
     oleada impostor*3 olvidado*2
     oleada impostor*5 rastrero*3
     oleada dura impostor*7 amante*2
@@ -56,6 +57,7 @@ zona bajotablas segundas
     java bastidor 420
     oleada impostor*6 furioso*3
     oleada dura tramoyista impostor*6 rastrero*4
+  hablar carton.1.daniel carton.2.david carton.3.daniel
   abrir elevador
   llegar telar 0 -22 4
     pista octavo.telar
@@ -64,6 +66,7 @@ zona bajotablas segundas
 zona telar segundas
   punto telar 0 -22 0
   titulo octavo.telar
+  hablar soga.1.daniel soga.2.david
   java contrapeso telar 0 22
   abrir contrapeso_0 contrapeso_1 contrapeso_2 contrapeso_3
   llegar almacen 0 -17 4
@@ -79,6 +82,7 @@ zona almacen segundas
     oleada mesnadero*7 predicador
   punto almacen 0 -17 0
   java comediantes almacen 0 17 -7,-9 7,-9 -3,-3 4,1 -7,5 7,7 -4,11 0,6
+  cita octavo.vecinos almacen 0 10 sola
   abrir atadura
   llegar bambalinas 0 -24 4
     pista octavo.bambalinas
@@ -87,6 +91,7 @@ zona almacen segundas
 zona bambalinas segundas
   punto bambalinas 0 -24 0
   titulo octavo.bambalinas
+  hablar lados.1.david lados.2.daniel
   separados
     sepulturero
       llegar bambalinas 3 -9 4
@@ -119,18 +124,21 @@ zona ensayo segundas
   titulo octavo.ensayo
   pelea ensayo
     java bastidor 440
+    java avisa 420 susurro.2.apuntador susurro.3.apuntador
     oleada mesnadero*8 predicador*2
     oleada tramoyista impostor*7 mesnadero*3
     oleada dura titiritero impostor*7 mesnadero*4
   punto ensayo 0 0 0
   tarea accion ensayo 0 7 octavo.reparto 3
     pista octavo.reparto
+  hablar disfraz.1.daniel disfraz.2.david disfraz.3.daniel disfraz.4.david
   abrir reparto
   llegar corral 0 -22 4
     pista octavo.corral
 
 # ---- 9. El corral ----
 zona corral segundas
+  charla corral 0 -14 6 palco.1.daniel palco.2.david palco.3.daniel
   punto corral 0 -22 0
   ambiente funcion
   titulo octavo.corral
@@ -139,6 +147,7 @@ zona corral segundas
   punto corral 0 -4 0
   pelea corral
     java bastidor 420
+    java avisa 420 susurro.4.apuntador
     oleada impostor*7 furioso*3
     oleada tramoyista impostor*5 amante*4
     oleada dura titiritero tramoyista impostor*7
@@ -147,6 +156,7 @@ zona corral segundas
   abrir acto_fin
   tarea golpe corral 0 12 octavo.lienzo 5
     pista octavo.lienzo
+  cita octavo.comedia corral 0 -7 sola
   cerrar acto_fin
   punto corral 0 -12 0
   pelea corral
@@ -164,6 +174,8 @@ zona camerinos segundas
   titulo octavo.camerinos
   pisar nombre_uno nombre_dos
     pista octavo.nombres
+  hablar dintel.1.daniel dintel.2.david dintel.3.david dintel.4.daniel
+  escuchar
   abrir camerino_uno camerino_dos
   separados
     sepulturero
@@ -173,6 +185,16 @@ zona camerinos segundas
       java asalto tocador_uno -11 11 impostor*2 / impostor*3 olvidado*2
       tarea accion tocador_uno 5 0 octavo.vaho 4
         pista octavo.vaho
+    campanero
+      llegar tocador_dos 0 -8 4
+        pista octavo.tu_puerta
+      punto tocador_dos 0 -9 0
+      java asalto tocador_dos -11 11 impostor*2 / impostor*3 olvidado*2
+      tarea accion tocador_dos -5 0 octavo.vaho 4
+        pista octavo.vaho
+  cita octavo.falso tocador_uno 0 0 aparte
+  separados
+    sepulturero
       llegar vestuario_uno 0 -13 3
         pista octavo.vestuario
       punto vestuario_uno 0 -14 0
@@ -186,12 +208,6 @@ zona camerinos segundas
         pista octavo.espejos
       punto espejos 8 -14 0
     campanero
-      llegar tocador_dos 0 -8 4
-        pista octavo.tu_puerta
-      punto tocador_dos 0 -9 0
-      java asalto tocador_dos -11 11 impostor*2 / impostor*3 olvidado*2
-      tarea accion tocador_dos -5 0 octavo.vaho 4
-        pista octavo.vaho
       llegar vestuario_dos 0 -13 3
         pista octavo.vestuario
       punto vestuario_dos 0 -14 0
@@ -208,9 +224,11 @@ zona camerinos segundas
   abrir cristal_uno cristal_dos fondo_uno fondo_dos
   llegar espejos 0 15 3
     pista octavo.reunirse
+  cita octavo.reencuentro espejos 0 15 sola
 
 # ---- 11. El guardarropa ----
 zona guardarropa segundas
+  charla guardarropa 0 -9 6 trajes.1.daniel trajes.2.david trajes.3.daniel
   punto espejos 0 15 0
   ambiente tramoya
   titulo octavo.guardarropa
@@ -225,22 +243,33 @@ zona guardarropa segundas
   punto guardarropa 0 0 0
   tarea accion guardarropa 0 14 octavo.armario 4
     pista octavo.armario
+  hablar armario.1.beltran armario.2.daniel armario.3.beltran armario.4.david armario.5.beltran armario.6.daniel armario.7.beltran armario.8.david armario.9.beltran
+    si sexto.beltran desacuerdo
+  hablar armario.10.daniel armario.11.david
+    si sexto.beltran perdonar
+  hablar armario.12.daniel armario.13.david armario.14.daniel
+    si sexto.beltran dejar
+  escuchar
   abrir armario
   llegar calleja 0 -15 4
     pista octavo.dentro_armario
 
 # ---- 12. La calle ----
 zona calleja segundas
+  charla calleja 0 -9 6 acera.1.daniel acera.2.david acera.3.daniel
   punto calleja 0 -15 0
   ambiente nocturno
   titulo octavo.calleja
   llegar calleja 0 4 6
     pista octavo.calleja
   pelea calleja
+    java avisa 420 susurro.5.apuntador
     oleada mesnadero*7 impostor*4
     oleada titiritero impostor*5 furioso*4
     oleada dura tramoyista*2 impostor*8
   punto calleja 0 4 0
+  hablar acera.4.ines
+    si tercero.ines ines
   tarea accion calleja 0 15 octavo.llamar 3
     pista octavo.llamar
   abrir puerta_casa
@@ -252,8 +281,11 @@ zona casa segundas
   punto casa_una 0 -5 0
   ambiente hogar
   titulo octavo.casa
+  hablar puchero.1.daniel puchero.2.david puchero.3.daniel puchero.4.david
   tarea accion casa_una 2 -1 octavo.velas 1
     pista octavo.velas
+  hablar cabos.1.ines cabos.2.daniel cabos.3.ines
+    si tercero.ines ines desacuerdo
   abrir puerta_dos velas_una
   llegar casa_dos 0 -4 3
     pista octavo.puerta_dos
@@ -264,6 +296,7 @@ zona otra segundas
   ambiente hogar
   titulo octavo.otra
   java faltas casa_dos
+  hablar orden.1.daniel orden.2.david
   abrir puerta_tres
   llegar casa_grande 0 -21 4
     pista octavo.puerta_tres
@@ -275,6 +308,7 @@ zona casa_grande segundas
   titulo octavo.casa_grande
   llegar casa_grande 0 0 7
     pista octavo.casa_grande
+  cita octavo.cena casa_grande 0 0 sola
   punto casa_grande 0 -4 0
   pelea casa_grande
     java madre
@@ -293,6 +327,9 @@ zona trasera segundas
   punto trasera 0 -4 0
   ambiente tramoya
   titulo octavo.trasera
+  hablar puntales.1.daniel puntales.2.david puntales.3.daniel puntales.4.david
+  hablar puntales.5.urraca
+    si septimo.leonor seguir
   tarea accion trasera 5 1 octavo.pasador 4
     pista octavo.pasador
   abrir escotillon
@@ -306,6 +343,7 @@ zona remedos segundas
   titulo octavo.remedos
   derribar falso_muro
     pista octavo.falso_muro
+  hablar vitrina.1.daniel vitrina.2.david vitrina.3.daniel
   llegar remedos 0 3 7
     pista octavo.remedos
   punto remedos 0 3 0
@@ -324,6 +362,7 @@ zona tintes segundas
   punto tintes 0 -19 0
   ambiente cimientos
   titulo octavo.tintes
+  hablar tinte.1.daniel tinte.2.david tinte.3.daniel tinte.4.david
   java ceniza tintes 0 19 borbotones
   abrir cuajo_tintes
   llegar concha 0 -13 4
@@ -342,6 +381,7 @@ zona concha segundas
     oleada titiritero impostor*6 mesnadero*3
   punto concha 0 0 0
   java apuntador concha
+  hablar concha.1.daniel concha.2.apuntador concha.3.david
   abrir verso
   llegar orquesta 0 -9 4
     pista octavo.verso
@@ -362,6 +402,7 @@ zona orquesta segundas
   punto orquesta 0 0 0
   tarea golpe orquesta 0 8 octavo.entrada 5
     pista octavo.entrada
+  hablar solfa.1.daniel solfa.2.david solfa.3.daniel solfa.4.david
   abrir musicos
   llegar ambigu 0 -6 4
     pista octavo.musicos
@@ -371,6 +412,9 @@ zona ambigu segundas
   punto ambigu 0 -6 0
   ambiente gala
   titulo octavo.ambigu
+  llegar ambigu 9 7 3
+    pista octavo.cartel
+  cita octavo.cartel ambigu 9 7 sola
   tarea accion ambigu 0 6 octavo.cordon 3
     pista octavo.cordon
   abrir gala
@@ -391,11 +435,17 @@ zona patio segundas
     oleada titiritero@0,24 impostor@-6,14 impostor@6,14 impostor@-10,20 impostor@10,20 mesnadero@-13,24 mesnadero@13,24 mesnadero@-4,12 mesnadero@4,12
   punto patio 0 20 180
   java publico patio
+  hablar aplauso.1.daniel aplauso.2.david
   punto patio 0 20 180
   pelea patio
     java bastidor 380
+    java avisa 420 susurro.6.apuntador
     oleada tramoyista@-8,24 tramoyista@8,24 impostor@-6,14 impostor@6,14 impostor@-12,18 impostor@12,18 impostor@-4,25 impostor@4,25 predicador@0,26
     oleada dura titiritero@-6,24 titiritero@6,24 impostor@-6,13 impostor@6,13 impostor@-12,18 impostor@12,18 furioso@-13,24 furioso@13,24 mesnadero@0,26 mesnadero@-3,12 mesnadero@3,12
+  hablar telon.1.daniel telon.2.david telon.3.daniel
+    si vinculo 50
+  hablar telon.4.daniel telon.5.david
+    si vinculo -49
   abrir telon_mayor
   llegar escenario 0 -21 5
     pista octavo.telon_mayor

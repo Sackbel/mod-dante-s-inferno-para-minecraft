@@ -1,0 +1,64 @@
+# Nivel 18: escenas del recorrido, segunda parte.
+1: /nivel 18
+espera 200
+1: /solas
+1: /decide segundo.mencia baile
+1: /decide sexto.confesion/campanero confesar
+1: /decide septimo.tome llevar
+1: /decide tercero.ines nueve
+1: /escena octavo.comedia
+espera 60
+1: /salta 11
+espera 10
+toma 30
+foto com11
+espera 16
+1: /salta 33
+espera 10
+toma 30
+foto com33
+espera 16
+1: /salta 39
+espera 10
+toma 30
+foto com39
+espera 16
+1: /salta 44
+espera 10
+toma 60
+foto com44
+espera 16
+1: /escena octavo.vecinos
+espera 60
+1: /salta 15
+espera 10
+toma 30
+foto vec15
+espera 16
+1: /escena octavo.cartel
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto car0
+espera 16
+1: /salta 1
+espera 10
+toma 56
+foto car1
+espera 16
+1: /salta 11
+espera 10
+toma 30
+foto car11
+espera 16
+1: /salta 13
+espera 10
+toma 20
+foto car13
+espera 16
+1: /salta 16
+espera 10
+toma 20
+foto car16
+espera 16

@@ -323,8 +323,9 @@ public final class JefesOctavo {
         @Override
         protected void pelear(Circulo c, List<ServerPlayer> todos) {
             Foro.soltar(jefe);
+            String cenaron = todos.stream().allMatch(j -> c.progreso().es(CENA, Hermano.de(j), QUEDARSE)) ? "madre.6" : "madre.1";
             if (reloj == 21) for (ServerPlayer j : todos)
-                Voces.decir(j, c.progreso().es(EscenasCuarto.EMPENO, Hermano.de(j), EscenasCuarto.VOZ) ? "madre.1.quien" : "madre.1.madre");
+                Voces.decir(j, c.progreso().es(EscenasCuarto.EMPENO, Hermano.de(j), EscenasCuarto.VOZ) ? cenaron + ".quien" : cenaron + ".madre");
             boolean dos = Reglas.enPie(todos);
             jefe.arropar(dos);
             if (!dos || jefe.accion() == Accion.CAMBIAR || jefe.sePuedeRematar() || jefe.accion() == Accion.REMATADO || preso != null && !todos.contains(preso)) {

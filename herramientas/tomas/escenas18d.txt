@@ -1,0 +1,54 @@
+# Nivel 18: escenas del recorrido, cuarta parte.
+1: /nivel 18
+espera 200
+1: /solas
+1: /decide cuarto.empeno/sepulturero voz
+1: /decide octavo.cena/sepulturero quedarse
+1: /decide octavo.cena/campanero quedarse
+1: /escena octavo.cena
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto cen0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto cen1
+espera 16
+1: /salta 6
+espera 10
+toma 20
+foto cen6
+espera 16
+1: /salta 9
+espera 10
+toma 20
+foto cen9
+espera 16
+1: /salta 28
+espera 10
+toma 30
+foto cen28
+espera 16
+1: /salta 30
+espera 10
+toma 20
+foto cen30
+espera 16
+1: /salta 39
+espera 10
+toma 30
+foto cen39
+espera 16
+1: /salta 41
+espera 10
+toma 40
+foto cen41
+espera 16
+1: /salta 44
+espera 10
+toma 20
+foto cen44
+espera 16

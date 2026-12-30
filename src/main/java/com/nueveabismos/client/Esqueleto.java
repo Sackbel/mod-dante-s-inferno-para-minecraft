@@ -181,7 +181,7 @@ final class Esqueleto {
             case DE_RODILLAS -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.8F; oHundido = 6; oAvanzado = 2.5F; }
             case MANOS_VACIAS -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.95F; }
             case ABRAZAR -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oAvanzado = 2.5F; }
-            case SENTADO, DORMIDO, DESPIERTO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.76F; oHundido = 0; oAvanzado = 0; oAbierto = 0.6F; }
+            case SENTADO, A_LA_MESA, DORMIDO, DESPIERTO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.76F; oHundido = 0; oAvanzado = 0; oAbierto = 0.6F; }
             case CAER -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oAbierto = 3; oRecogido = 0.35F; }
             case BALANCEO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 1; oRecogido = 0.25F; }
             case BADAJO_CARGADO -> { oRecogido = 0.7F * suave((t - 3) / 3) * (1 - suave((t - 10) / 3)); oAbierto = 3; }

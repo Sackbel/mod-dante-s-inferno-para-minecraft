@@ -117,3 +117,17 @@ Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
 - **Jefes menores hechos (0.65.0):** La Compañía (`Comico`, tres cuerpos) y La Madre (`Madre`), en `circulo/JefesOctavo.java`. Sus escenas de botones, `octavo.comicos` y `octavo.madre`, no guardan decisiones.
   La Compañía se burla de Mencía si bailaron con ella, y dice que ha quitado la escena de la niña si la dejaron. A quien empeñó la voz en el 4, La Madre le habla como una desconocida; si fue David, al final no sabe si se parecía.
   La cena empieza ella sola al llegar a la mesa; falta la decisión `octavo.cena` (`quedarse` o levantarse), que la pelea ya lee: si se queda uno, empieza sentado; si se quedan los dos, con media vida.
+
+## Decisiones guardadas (hechas en la 0.66.0)
+
+- **Escenas,** en `circulo/EscenasOctavo.java`: `vecinos` (los muñecos del almacén; el de Daniel está tumbado en una caja), `comedia` (la Compañía representa sus decisiones), `falso` (los dos tocadores, a la vez), `reencuentro`, `cena` (8.1) y `cartel`
+  (el del descanso que estaba en blanco). El falso final de la zona 1 sigue pendiente: es la pieza siguiente, y la charla `carton.*`, al acabar en `bajotablas`, ya cuenta con que arriba olía a pan.
+- **`octavo.secreto/sepulturero` y `/campanero`:** `contar` (+4) o `callar` (−2), lo que se le dice al falso y **el otro oye tras el espejo**. Daniel cuenta que tiene frío desde enero. David cuenta lo de enero si aún no lo había dicho; si ya lo dijo, que teme
+  volver solo.
+- **Daniel sabe que se murió** si se cumple `EscenasOctavo.sabeQueMurio(memoria)`: lo dijo David en el confesionario o lo ha oído aquí. **Lo mira la entrada del jefe:** si es falso, lo dice la Serpiente y resta 12; si es cierto, Daniel la interrumpe.
+  Oído aquí no cuenta como confesar en voz propia para los finales (se lo decía a un muñeco): en la vigilia del 9 aún puede decírselo de cara.
+- **`octavo.falso/hermano`:** `pasar`, `ceder` o `prueba` («No te mueras»; solo esta lo descubre sin puñalada). En la comedia ya se oye la respuesta falsa, «Nunca»: es la pista.
+- **`octavo.cena/hermano`:** `quedarse` o `levantarse`. Si cenan los dos, La Madre cuenta lo del gallo que tocó a misa. Hay un cuarto plato, para el padre: «Vendrá más tarde». Sirve para Martín, en el 9.
+- **El cartel:** «El entierro. Comedia en nueve actos», con David, Daniel y Urraca (vacante, si se quedó con Leonor), el difunto en blanco y «Autor: Nadie». Es el plan entero, a la vista. No nombrarlo más hasta el 9.
+- **Fray Beltrán,** con `sexto.beltran` = `desacuerdo`, estaba escondido en el armario del guardarropa y se ha ido a dormir: **en el cierre entra en la cuenta** (uno más). Con `dejar`, no.
+- «EL APUNTADOR» susurra en las peleas y, al acabar en la concha, dice que quien dicta es «Nadie». Puede volver en la pelea con la Serpiente.

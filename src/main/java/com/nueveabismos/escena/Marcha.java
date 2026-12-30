@@ -127,6 +127,12 @@ public final class Marcha implements Memoria {
         j.resetFallDistance();
     }
 
+    /** Un golpe que forma parte de la historia: duele, pero nunca acaba con nadie. */
+    public void herir(Hermano h, float dano) {
+        float d = Math.min(dano * dificultad.dano, jugador(h).getHealth() - 2);
+        if (d > 0) Escenas.castigar(jugador(h), d);
+    }
+
     /** Hace el movimiento sin golpear a nadie. */
     public void representar(Hermano h, Movimiento m) {
         gestos.removeIf(f -> f.j == jugador(h));
