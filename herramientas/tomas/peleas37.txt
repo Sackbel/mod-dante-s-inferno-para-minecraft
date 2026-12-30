@@ -1,0 +1,38 @@
+# Nivel 17: la última pelea: el duelo, la fila y sin defensa.
+1: /nivel 17
+espera 120
+1: /inmunes
+2: /inmunes
+1: /salta 60
+1: /pelea fosa
+espera 200
+1: /salta 0
+2: /sala fosa -2 1 0
+1: /sala fosa 9 -3 60
+1: mira 60 2
+2: mira -30 2
+espera 60
+2: /sala fosa -2 1 0
+espera 40
+foto p1
+2: /sala fosa -2 1 0
+espera 60
+foto p2
+1: /bajar
+espera 90
+1: /sala fosa 3 7 0
+2: /sala fosa -9 6 -20
+1: mira 12 -4
+2: mira -24 0
+espera 330
+foto p3
+espera 40
+foto p4
+1: /bajar
+espera 100
+1: /sala fosa 2 1 0
+2: /sala fosa -4 0 -40
+espera 60
+foto p5
+espera 70
+foto p6

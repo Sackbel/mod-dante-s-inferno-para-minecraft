@@ -526,6 +526,7 @@ es.update({'entity.nueveabismos.viejos':'Los Viejos del Banco','entity.nueveabis
 en.update({'entity.nueveabismos.viejos':'The Old Men of the Bench','entity.nueveabismos.manojo':'The Tide of Hands'})
 # --- 0.46.0 ----------------------------------------------------------------------------------
 es['entity.nueveabismos.barquero']='El Barquero Hundido'; en['entity.nueveabismos.barquero']='The Sunken Ferryman'
+es['entity.nueveabismos.tome']='Tomé del Molino'; en['entity.nueveabismos.tome']='Tomé of the Mill'
 es['entity.nueveabismos.papa']='El Papa de Ceniza'; en['entity.nueveabismos.papa']='The Pope of Ash'
 # --- 0.50.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.inquisidor':'El Inquisidor de Cera','entity.nueveabismos.voz':'El Coro'})

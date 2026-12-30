@@ -154,6 +154,8 @@ Puerta `fila` (gente hombro con hombro) para una `compuerta` de un bloque de alt
 Todo en `circulo/Huestes.java`. Para verlo: `nivel17i.txt` a `l`.
 Solo de pelea: `java pendon cada` (sale un pendón que se cae: uno lo sostiene sin pegar y todos van a por él, y el otro lo defiende; si aguanta, tumba a los de alrededor y los cura; si no, se crecen; `circulo/Pendon.java`).
 Las dos peleas especiales, `java minotauro` (en `coso`: pone y quita sus cuatro escudos, a 12 y 8 del centro) y `java verdugo` (en `tajo`), están en `circulo/JefesSeptimo.java`. Para verlas, `/pelea minotauro` y `/pelea verdugo`.
+El jefe, `java tome` (`circulo/TomeSeptimo.java`): en la sala `fosa`, con la zanja de `na:hirviente` del adorno `fosa_comun`, que la pelea cruza con `Ceniza` y a veces tapa entera con `na:paves` (y destapa al acabar).
+Un `mesnadero` con `escudar(true)` se queda clavado en su puesto y solo cede al Badajo o por la espalda. Para verlo: `/pelea fosa`, `tomas/peleas37.txt`, `escenas37a.txt` (entrada), `escenas37b.txt` y `c` (final) y `cierre37.txt`.
 `java descansa sala` (tras la escena del sitio apartado: deja allí a quien se quede, según lo decidido; `circulo/EscenasSeptimo.java`). Para verlo: `escenas17a.txt` a `d`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 

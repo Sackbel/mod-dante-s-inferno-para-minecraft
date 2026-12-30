@@ -54,6 +54,12 @@ public final class Automata {
     public static Vec3 anima(Circulo c) { return c.mecanica(PapaSexto.class).anima(); }
     public static Hermano maldito(Circulo c) { return c.mecanica(PapaSexto.class).maldito(); }
 
+    /** En la última pelea del séptimo: a quién ha retado, cuántos golpes le han respondido, cuántos escudos quedan en la fila, y si hacen de puente. */
+    public static Hermano retado(Circulo c) { return c.mecanica(TomeSeptimo.class).retado(); }
+    public static int toques(Circulo c) { return c.mecanica(TomeSeptimo.class).toques(); }
+    public static int escudos(Circulo c) { return c.mecanica(TomeSeptimo.class).escudos(); }
+    public static boolean tendido(Circulo c) { return c.mecanica(TomeSeptimo.class).tendido(); }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 

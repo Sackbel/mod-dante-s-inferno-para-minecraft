@@ -1,0 +1,38 @@
+# Nivel 17: la entrada de la última pelea.
+1: /nivel 17
+espera 120
+1: /decide tercero.ines ines
+1: /pelea fosa
+espera 90
+toma 14
+foto e01
+toma 14
+foto e02
+toma 14
+foto e03
+toma 14
+foto e04
+toma 14
+foto e05
+toma 14
+foto e06
+toma 14
+foto e07
+toma 14
+foto e08
+toma 14
+foto e09
+toma 14
+foto e10
+toma 14
+foto e11
+toma 14
+foto e12
+toma 14
+foto e13
+toma 14
+foto e14
+toma 14
+foto e15
+toma 14
+foto e16

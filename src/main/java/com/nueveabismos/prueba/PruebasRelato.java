@@ -494,7 +494,7 @@ public final class PruebasRelato {
             Escenas.latido(x);
             Escenas.votar(x, n, x == j.daniel ? j.a.deDaniel : j.a.deDavid);
             if (!Escenas.activa()) return;
-            for (PaquetesEscena.Tecla k : Escenas.marcha().cuadro(Hermano.de(x)).teclas()) if (k.tuyo()) Escenas.pulsar(x, n, k.boton(), i % 2 == 0);
+            for (PaquetesEscena.Tecla k : Escenas.marcha().cuadro(Hermano.de(x)).teclas()) if (k.tuyo()) Escenas.pulsar(x, n, k.boton(), k.gesto() == Paso.Gesto.MANTENER || i % 2 == 0);
             if (!Escenas.activa()) return;
         }
         Escenas.tick();
@@ -1763,4 +1763,141 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato54") public static void tras54(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato55") public static void antes55(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato55") public static void tras55(ServerLevel n) { limpiar(n); }
+
+    private static final int FOSA = 22;
+
+    private static void hastaRendirATome(Juego j) {
+        j.p.anotar(Map.of(), 0, "septimo.haba.escena");
+        rendir(j, "fosa", com.nueveabismos.entidad.Tome.class, "septimo.tome.fin");
+    }
+
+    /** Lo que se dice hasta que acaba la escena, acertando todos los botones. */
+    private static String dichoAcertando(Juego j) {
+        StringBuilder s = new StringBuilder();
+        int n = -1;
+        j.a.salta = false;
+        for (int i = 0; i < 40_000 && Escenas.activa(); i++) {
+            if (n != Escenas.marcha().numero()) {
+                n = Escenas.marcha().numero();
+                s.append(Escenas.marcha().cuadro(Hermano.CAMPANERO).vista());
+            }
+            acertar(j, i);
+        }
+        j.prueba.assertFalse(Escenas.activa(), "se acaba");
+        return s.toString();
+    }
+
+    @GameTest(template = "vacio", batch = "relato56", timeoutTicks = 2400)
+    public static void loDeTomeDependeDeLosDosYDeSuHija(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, FOSA, primero -> {
+            String[] ines = {"ines", "ines", "nueve", Paso.DESACUERDO, "ines", "nueve"}, sabe = {Paso.CONFESAR, Paso.CALLAR, Paso.CONFESAR, Paso.CALLAR, Paso.CALLAR, Paso.CALLAR};
+            int[][] votos = {{0, 0}, {1, 1}, {0, 0}, {0, 0}, {0, 1}, {1, 0}};
+            // lo último que se dice en cada final
+            String[] acaba = {"molinera.13.ines", "molinera.26.daniel", "molinera.8.daniel", "molinera.18.ines", "molinera.31.david", "molinera.8.daniel"}, cierra = {"retal.6.david", "retal.10.david", "retal.10.david", "retal.6.david", "retal.8.david", "retal.10.david"};
+            for (int k = 0; k < votos.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEPTIMO, FOSA);
+                j.p.anotar(Map.of("tercero.ines", ines[k], "sexto.confesion/sepulturero", sabe[k], "septimo.leonor", k % 2 == 0 ? "seguir" : "quedarse", "cuarto.gil", "pagar", "sexto.beltran", "perdonar", "segundo.mencia", "verdad"), 0, null);
+                for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("fosa")); i++) j.a.tick();
+                for (int i = 0; i < 500 && !Escenas.activa(); i++) {
+                    j.daniel.moveTo(j.c.en("fosa", -1, 0, -4));
+                    j.david.moveTo(j.c.en("fosa", 1, 0, -4));
+                    for (EnemigoAbismo e : j.c.enemigos()) if (e.surgiendo()) e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                    j.c.tick();
+                }
+                prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("septimo.haba.escena"), "se presenta");
+                int v = j.p.vinculo();
+                String dicho = dichoAcertando(j);
+                boolean dijo = sabe[k].equals(Paso.CONFESAR);
+                prueba.assertTrue(dicho.contains("negra.9.daniel") == dijo && dicho.contains("negra.15.daniel") != dijo, "lo confiesa o lo descubren, en " + k);
+                prueba.assertTrue(dicho.contains("negra.4.nadie") == !ines[k].equals("nueve"), "tapa el Farol si va en él");
+                prueba.assertValueEqual(j.p.vinculo() - v, dijo ? 0 : -12, "y lo que separa");
+                prueba.assertValueEqual(j.p.decision("septimo.haba"), dijo ? "confesada" : "descubierta", "queda apuntado");
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertTrue(!e.isNoAi(), "y pelea");
+                j.a.deDaniel = votos[k][0];
+                j.a.deDavid = votos[k][1];
+                j.a.salta = true;
+                hastaRendirATome(j);
+                dicho = dichoAcertando(j);
+                for (String d : List.of(acaba)) prueba.assertTrue(dicho.contains(d) == d.equals(acaba[k]), "el final que toca: " + d + " en " + k);
+                j.a.salta = true;
+                for (int i = 0; i < 60; i++) if (!Escenas.activa()) j.a.tick();
+                prueba.assertTrue(enemigosVivos(j).isEmpty(), "no queda nadie de la pelea");
+                if (!Escenas.activa()) j.hasta("septimo.cierre");
+                prueba.assertValueEqual(Escenas.marcha().escena.id(), "septimo.cierre", "y después, el cierre");
+                j.a.salta = false;
+                int t = 0, suma = ines[k].equals("ines") ? 76 : ines[k].equals("nueve") ? 84 : 81;
+                StringBuilder s = new StringBuilder();
+                int n = -1;
+                while (Escenas.activa()) {
+                    if (n != Escenas.marcha().numero()) {
+                        n = Escenas.marcha().numero();
+                        s.append(Escenas.marcha().cuadro(Hermano.CAMPANERO).vista());
+                    }
+                    j.a.tick();
+                    t = Math.max(t, (int) j.vecinos().stream().filter(x -> x.postura() == Vecino.Postura.TUMBADO).count());
+                }
+                prueba.assertValueEqual(t, suma, "los que duermen en " + k);
+                prueba.assertTrue(s.toString().contains("retal.n" + suma + ".david"), "y David los cuenta");
+                for (String d : List.of("retal.6.david", "retal.8.david", "retal.10.david")) prueba.assertTrue(s.toString().contains(d) == d.equals(cierra[k]), "lo que dicen de él: " + d + " en " + k);
+                prueba.assertTrue(s.toString().contains("retal.3.urraca") == (k % 2 == 0) && s.toString().contains("retal.13.david") != dijo, "y lo demás, en " + k);
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "fosa") == 0, "y no queda nada: " + objetos(j, "fosa"));
+                j.c.reiniciarZona();
+            }
+            for (int n = 69; n <= 84; n++) prueba.assertTrue(com.nueveabismos.escena.Lectura.existe("retal.n" + n + ".david"), "falta la cuenta " + n);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato57", timeoutTicks = 2400)
+    public static void cortarOFallarElFinalDelSeptimoNoDejaNada(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, FOSA, j -> {
+            var luz = j.c.ambiente();
+            j.p.anotar(Map.of("tercero.ines", "ines"), 0, null);
+            for (int paso : new int[] {1, 3, 5, 8, 11, 13, 15, 19, 26, 31}) {
+                hastaRendirATome(j);
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                for (int i = 0; i < 30; i++) if (Escenas.activa()) acertar(j, 1);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && j.c.ambiente() == luz && objetos(j, "fosa") == 0, "nada al cortar en " + paso + ": " + objetos(j, "fosa"));
+            }
+            double suelo = j.c.en("fosa", 0, 0, 0).y;
+            for (int fallo = 1; fallo <= 6; fallo++) {
+                if (!j.c.peleando()) hastaRendirATome(j);
+                else rendir(j, "fosa", com.nueveabismos.entidad.Tome.class, "septimo.tome.fin");
+                for (int i = 0, bien = 1, n = -1; Escenas.activa(); i++) {
+                    boolean pide = !Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() || !Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty();
+                    if (pide && Escenas.marcha().numero() != n) {
+                        n = Escenas.marcha().numero();
+                        if (bien++ >= (fallo == 1 ? 1 : 2)) break;
+                    }
+                    acertar(j, i);
+                }
+                for (int i = 0; i < 400 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                for (EnemigoAbismo e : enemigosVivos(j)) prueba.assertTrue(!e.isNoAi() && Math.abs(e.getY() - suelo) < 0.6 && !(e instanceof com.nueveabismos.entidad.Tome p && p.sinEspada()), "y vuelve a pelear, con su espada");
+                prueba.assertTrue(j.c.peleando() && objetos(j, "fosa") == 0, "no se da por ganada, y no queda nada montado: " + objetos(j, "fosa"));
+            }
+            rendir(j, "fosa", com.nueveabismos.entidad.Tome.class, "septimo.tome.fin");
+            for (int i = 0; i < 20_000 && Escenas.activa(); i++) acertar(j, i);
+            j.hasta("septimo.cierre");
+            j.a.salta = false;
+            for (int i = 0; i < 240; i++) j.a.tick();
+            Escenas.cortar();
+            j.c.reiniciarZona();
+            prueba.assertTrue(j.vecinos().isEmpty() && j.c.ambiente() == luz && objetos(j, "fosa") == 0, "ni del cierre");
+        });
+    }
+
+    @BeforeBatch(batch = "relato56") public static void antes56(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato56") public static void tras56(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato57") public static void antes57(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato57") public static void tras57(ServerLevel n) { limpiar(n); }
 }

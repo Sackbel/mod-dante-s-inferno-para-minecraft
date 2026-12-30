@@ -2,12 +2,16 @@
 
 La última está en el [README](README.md).
 
+## 0.59.1
+
+- **Cruzar por las raíces ya no cuenta como caerse:** al balancearse sobre el vacío, el juego tomaba la roca de la que cuelgan por el suelo.
+
 ## 0.59.0
 
 - **Las escenas del séptimo círculo:** siete por el camino, una de ellas con una pantalla distinta para cada hermano.
 - **Decisiones que se recuerdan,** para los dos, para uno solo o en secreto. Algunas cambian lo que se oye el resto del camino, y varias escenas tienen en cuenta lo decidido en círculos anteriores.
 - **Conversaciones por el camino** en casi todas las zonas, y voces en mitad de las peleas.
-- Falta el jefe de este círculo: llega en la próxima versión.
+- Todavía sin jefe en este círculo: llega en la versión siguiente.
 
 ## 0.58.0
 

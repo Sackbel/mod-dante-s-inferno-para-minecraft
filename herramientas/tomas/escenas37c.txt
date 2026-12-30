@@ -1,0 +1,67 @@
+# Nivel 17: el final de la última pelea, desde que la acaban.
+1: /nivel 17
+espera 120
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /decide tercero.ines ines
+1: /salta 60
+1: /pelea fosa
+espera 200
+1: /salta 0
+espera 40
+1: /sala fosa 0 1 0
+2: /sala fosa 2 1 0
+1: /bajar
+espera 80
+1: /bajar
+espera 90
+1: /sala fosa 0 2 0
+1: /bajar
+espera 60
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 5
+toma 14
+foto g01
+toma 14
+foto g02
+toma 14
+foto g03
+toma 14
+foto g04
+toma 14
+foto g05
+toma 14
+foto g06
+toma 14
+foto g07
+toma 14
+foto g08
+toma 14
+foto g09
+toma 14
+foto g10
+toma 14
+foto g11
+toma 14
+foto g12
+toma 14
+foto g13
+toma 14
+foto g14
+toma 14
+foto g15
+toma 14
+foto g16

@@ -30,6 +30,13 @@ public class Mesnadero extends EnemigoAbismo {
     private static final int[] DOS = {15, 29};
     private static final EntityDataAccessor<Boolean> PASADO = SynchedEntityData.defineId(Mesnadero.class, EntityDataSerializers.BOOLEAN);
 
+    /** Tras un escudo, clavado en su puesto de una fila. */
+    private static final EntityDataAccessor<Boolean> ESCUDO = SynchedEntityData.defineId(Mesnadero.class, EntityDataSerializers.BOOLEAN);
+    private static final double ANDA = 0.26;
+    private static final float DE_FRENTE = 100;
+
+    /** Sin nadie que se lo rompa de frente, vale cualquier golpe fuerte. */
+    private boolean blando;
     private int queda, descanso;
     private Player autor;
 
@@ -38,7 +45,7 @@ public class Mesnadero extends EnemigoAbismo {
     public static AttributeSupplier.Builder crearAtributos() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 46)
-                .add(Attributes.MOVEMENT_SPEED, 0.26)
+                .add(Attributes.MOVEMENT_SPEED, ANDA)
                 .add(Attributes.ATTACK_DAMAGE, 4.5)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
                 .add(Attributes.FOLLOW_RANGE, 26);
@@ -48,6 +55,7 @@ public class Mesnadero extends EnemigoAbismo {
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(PASADO, false);
+        datos.define(ESCUDO, false);
     }
 
     /** Pelea del lado de los hermanos. */
@@ -72,12 +80,37 @@ public class Mesnadero extends EnemigoAbismo {
         }
     }
 
+    // --- El escudo de la fila ----------------------------------------------------------------------
+
+    public boolean escudado() { return entityData.get(ESCUDO); }
+    public void ablandar(boolean si) { blando = si; }
+
+    public void escudar(boolean si) {
+        entityData.set(ESCUDO, si);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(si ? 0 : ANDA);
+        if (si) getNavigation().stop();
+    }
+
+    @Override
+    public boolean cubierto(Player j) { return escudado() && Math.abs(net.minecraft.util.Mth.wrapDegrees(Efecto.hacia(position(), j.position()) - yBodyRot)) < DE_FRENTE; }
+
+    /** De frente solo lo parte el Badajo; por la espalda, cualquier golpe fuerte. */
+    @Override
+    public float factorDano(com.nueveabismos.combate.Movimiento golpe, Player j) {
+        if (escudado() && golpe.esFuerte() && !surgiendo() && (golpe.esDeBadajo() || blando || !cubierto(j))) {
+            escudar(false);
+            playSound(SoundEvents.SHIELD_BREAK, 1.6F, 0.6F);
+            Efecto.sobre(this, Efecto.Clase.PIEDRA_ROTA, 1);
+        }
+        return 1;
+    }
+
     // --- El cambio de bando -----------------------------------------------------------------------
 
     @Override
     public void perderAguante(float cantidad, boolean fuerte) {
         super.perderAguante(cantidad, fuerte);
-        if (fuerte && !level().isClientSide && isAlive() && !indefenso() && !surgiendo() && !pasado() && descanso == 0 && lastHurtByPlayer != null && presa() != null) pasarse(lastHurtByPlayer);
+        if (fuerte && !level().isClientSide && isAlive() && !indefenso() && !surgiendo() && !escudado() && !pasado() && descanso == 0 && lastHurtByPlayer != null && presa() != null) pasarse(lastHurtByPlayer);
     }
 
     public void pasarse(Player j) {
@@ -120,6 +153,10 @@ public class Mesnadero extends EnemigoAbismo {
 
     @Override
     public boolean hurt(DamageSource fuente, float dano) {
+        if (fuente.getEntity() instanceof Player j && cubierto(j) && !fuente.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            playSound(SoundEvents.SHIELD_BLOCK, 1, 0.7F);
+            return false;
+        }
         if (!super.hurt(fuente, dano)) return false;
         if (pasado() && isAlive() && queda < DURA - MARGEN && fuente.getEntity() instanceof Player) acordarse();
         return true;

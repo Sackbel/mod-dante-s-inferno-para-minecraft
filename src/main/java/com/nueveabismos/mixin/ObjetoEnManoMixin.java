@@ -23,7 +23,7 @@ abstract class ObjetoEnManoMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void nueveabismos$ocultar(LivingEntity e, ItemStack objeto, ItemDisplayContext contexto, HumanoidArm brazo,
                                       PoseStack pose, MultiBufferSource buffer, int luz, CallbackInfo ci) {
-        if (e instanceof Player j && brazo == j.getMainArm() && (FueraDeLaMano.es(j) || Caidos.caido(j))) ci.cancel();
+        if (e instanceof Player j && brazo == j.getMainArm() && (FueraDeLaMano.es(j) || Caidos.caido(j) || AnimacionJugador.sinArmas(j))) ci.cancel();
     }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",

@@ -61,7 +61,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.57.0) | Círculo 7: enemigos y peleas | Opus |
 | Sí (0.58.0) | Círculo 7: jefes menores | Opus |
 | Sí (0.59.0) | Círculo 7: escenas y conversaciones | Opus |
-| | Círculo 7: jefe | Opus |
+| Sí (0.60.0) | Círculo 7: jefe | Opus |
 | | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
@@ -139,7 +139,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Guiones: `nivel17i.txt` a `nivel17l.txt`.
 - Escenas del 7 en `circulo/EscenasSeptimo.java`; decisiones, al final de `guion/circulo-7.md`: **leerlo antes del jefe**, porque una de ellas pone una condición a casi todas las frases que
   se escriban desde ahora. `java avisa` no admite `si` dentro de una pelea. Guiones: `escenas17a.txt` a `d`.
-- El jefe del 7 va en `fosa`; los dos llegan de `yermo` con la escena `septimo.hoyo` recién vista. Se crea copiando `PapaSexto`, `EscenasPapa` y `CierreSexto`.
+- El séptimo círculo está entero. El jefe y sus escenas, en las clases que dice `circulos/LEEME.md`, «Del séptimo círculo» (al final); el cierre, `CierreSeptimo` (sus cuentas y decisiones, al final de `guion/circulo-7.md`: **leerlo antes de repartir el 8**, porque una de ellas
+  se da por sabida desde ahora y otra queda pendiente para allí). El cierre siguiente parte de `CierreSeptimo.suma()` y pide a los de antes `delSeptimo()` y `sexto().delSexto()`. En la plaza ya no queda sitio para muchos: antes de colocar a los del
+  8, ver si caben fuera del corro.
+- `Circulo.bloque` cambia también el plano (`lienzo`): lo que tape bloques en plena pelea ha de recordar cuáles eran para devolverlos.
+- Soltar las armas en una escena: `Movimiento.MANOS_VACIAS` y `ABRAZAR`. Un jefe puede tener posturas solo para las escenas: mirar `Papel` en el del 7. Guiones: `peleas37.txt`, `escenas37a.txt` a `c` y `cierre37.txt`.
+- `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
 
 ## Ideas del usuario
 
@@ -229,6 +234,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las escenas del séptimo círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y la escena con una pantalla distinta para cada uno, en dos PC de verdad.
 - Los dos combates especiales del séptimo círculo: vida, tiempos de cada regla y que se entiendan a la primera. Con retraso de red, que dé tiempo a apartarse de la carrera y a encadenar las dos llamadas (6,5 segundos), que
   quedarse quieto de verdad cuente como quieto, que el reparto del ruido se note sin leer el texto (aquí no hay sonido) y que ninguno de los dos papeles se haga pasivo.
-- Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
+- El jefe del séptimo círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que en la primera parte el que mira no se aburra, que cruzar con retraso de red no se haga pesado, que en la tercera se entienda
+  sin leer que hay que dejar de pegar, y que las escenas de botones salgan bien en dos PC de verdad.
+- Los cierres del quinto, del sexto y del séptimo círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

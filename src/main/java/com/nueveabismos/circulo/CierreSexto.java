@@ -71,6 +71,16 @@ final class CierreSexto {
         return new Escena(ID, l);
     }
 
+    /** Los de esta página cuando ya ha pasado; al cura, si no lo perdonaron, se lo ve de pie. */
+    List<Vecino> delSexto() {
+        List<Vecino> l = new ArrayList<>();
+        for (int i = 0; i < AHORA.length; i++) l.add(antes.vecino(i % 2 == 0 ? Quien.HOMBRE : Quien.MUJER, AHORA[i][0], AHORA[i][1], 180 + i * 41 % 50 - 25, Postura.TUMBADO));
+        l.add(antes.vecino(Quien.BELTRAN, BELTRAN[0], BELTRAN[1], 177, perdonado ? Postura.TUMBADO : Postura.EN_VELA));
+        return l;
+    }
+
+    CierreQuinto quinto() { return quinto; }
+
     /** Esta es de ceniza: se junta sola en el aire, y los nombres son lo que aún arde. */
     private void saleLaPagina(List<Paso> l) {
         Plano arriba = s.entre(0, 1.8, -5.4, 0, 1, 0.4, 0, 2.1, -4.6, 0, 1.7, 0.4), nombres = s.entre(0, 2, -2.9, 0, 1.7, 0.4, 0, 2, -2.5, 0, 1.7, 0.4), dos = s.fijo(0, 2.2, -4.8, 0, 1.5, 0), farol = s.fijo(-1, 1.5, -2.6, -2.2, 1.2, -0.6);

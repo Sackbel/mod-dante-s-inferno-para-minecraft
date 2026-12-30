@@ -207,6 +207,8 @@ public final class AnimacionJugador {
         CLAVES.put(Movimiento.DORMIDO, new float[][] {{0, -26, -26, 0, -26, 26, 0, 0, 0, 0}, {1, -26, -26, 0, -26, 26, 0, 0, 0, 0}});
         CLAVES.put(Movimiento.DESPIERTO, CLAVES.get(Movimiento.DORMIDO));
         CLAVES.put(Movimiento.DE_RODILLAS, new float[][] {{0, -44, -12, 0, -44, 14, 0, 0, 22, 0}, {1, -44, -12, 0, -44, 14, 0, 0, 22, 0}});
+        CLAVES.put(Movimiento.MANOS_VACIAS, new float[][] {{0, -6, 0, 5, -6, 0, -5, 0, 2, 0}, {1, -6, 0, 5, -6, 0, -5, 0, 2, 0}});
+        CLAVES.put(Movimiento.ABRAZAR, new float[][] {{0, -30, 0, 20, -30, 0, -20, 0, 2, 0}, {8, -84, -26, 6, -76, 28, -6, 0, 12, 0}, {30, -84, -26, 6, -76, 28, -6, 0, 12, 0}});
         CLAVES.put(Movimiento.CAER, new float[][] {{0, -30, 0, 40, -30, 0, -40, 0, 10, 0}, {8, -140, 0, 60, -120, 0, -66, 6, 24, 0}, {60, -120, 0, 70, -146, 0, -54, -8, 30, 0}, {200, -140, 0, 58, -120, 0, -70, 6, 24, 0}});
     }
 
@@ -288,6 +290,9 @@ public final class AnimacionJugador {
         return a == null ? Movimiento.NINGUNO : a.movimiento;
     }
 
+    /** En una escena, las ha soltado. */
+    public static boolean sinArmas(Player j) { return movimiento(j).sinArmas(); }
+
     static float tiempo(Player j) {
         Anim a = ACTIVAS.get(j.getId());
         return a == null ? 0 : a.tiempo(j.tickCount);
@@ -303,7 +308,7 @@ public final class AnimacionJugador {
         if (a.movimiento.esGesto() && a.tiempo(edad) >= a.movimiento.duracion) iniciar(j, Movimiento.NINGUNO, 0, 1);
         Esqueleto.Datos d = a.datos;
         d.hermano = m.hermano;
-        d.arma = FueraDeLaMano.es(j) || Caidos.caido(j) ? null : Arma.de(j);
+        d.arma = a.movimiento.sinArmas() || FueraDeLaMano.es(j) || Caidos.caido(j) ? null : Arma.de(j);
         d.movimiento = a.movimiento;
         d.t = a.tiempo(edad);
         d.edad = edad;
