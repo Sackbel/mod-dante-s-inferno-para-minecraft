@@ -59,7 +59,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.55.0) | Círculo 7: escenario y recorrido, segunda parte (zonas 4, 5 y 8) | Opus |
 | Sí (0.56.0) | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
 | Sí (0.57.0) | Círculo 7: enemigos y peleas | Opus |
-| | Círculo 7: jefes menores | Opus |
+| Sí (0.58.0) | Círculo 7: jefes menores | Opus |
 | | Círculo 7: escenas y conversaciones | Opus |
 | | Círculo 7: jefe | Opus |
 | | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
@@ -123,8 +123,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
 - Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/septimo/` (`tramo1` a `tramo8`, 23 zonas de archivo, de la 0 a la 22), `circulo/Septimo.java`, `Talas.java` y `Huestes.java` (adornos). Lleva al 18, que no existe.
 - La mejora de arma del 7 es `java ceniza` (`circulo/Ceniza.java`); ver `circulos/LEEME.md`, «Del séptimo círculo». Sin datos sirve en una pelea: también para el jefe, sobre `na:hirviente`.
-- `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después. `coso` (radio 23) es para un jefe menor.
-- Peleas del 7: diecisiete, en `septimo/zonas.txt`. Libres: `tajo` (redonda de 23) y `coso` (radio 23, tras su pelea normal, con un `punto` en medio), para los jefes menores, y `fosa`, para el jefe (26 por 18 llanos y, de lado a lado, una zanja de
+- `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después.
+- Jefes menores del 7 en `circulo/JefesSeptimo.java`, `Minotauro` y `Verdugo`: van en `coso` (tras la pelea normal) y `tajo`. Guiones: `peleas27b.txt` (golpes; `/gesto minotauro abierto`, de espaldas), `peleas27c.txt` y `d` (hasta el final) y
+  `peleas27e.txt` (la regla del primero, paso a paso). `/sala` solo admite números enteros. En una escena, las cámaras de lado, a z 6 o más y x 3.4 como mucho: si no, las tapa un hermano.
+- Peleas del 7: diecinueve, en `septimo/zonas.txt`. Libre: `fosa`, para el jefe (26 por 18 llanos y, de lado a lado, una zanja de
   `na:hirviente` para `java ceniza`). `apartado` no lleva: su escena va tras `java flores`, antes de `abrir cancela`.
 - Enemigos del 7 en `entidad/`: `Mesnadero`, `Centauro` y `ArbolVivo` (en `Registros`, `ARBOL_VIVO`: ya había un `ARBOL`). Regla `java pendon cada`, en `circulo/Pendon.java`. Para copiar: `Gentio.figura` con una pieza
   separada de su eje gira y se inclina entera. Las claves de `textos.txt` no se repiten entre círculos: `arte.py` lo dice. Guiones: `peleas17.txt`, `peleas17b.txt` y `pendon17.txt`.
@@ -220,6 +222,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   y que la multitud no cueste fluidez (aquí, entre 25 y 43 fotogramas por segundo, como el resto del círculo).
 - Las peleas del séptimo círculo: dificultad con dieciséis enemigos a la vez, que se entienda a la primera cuándo pegar y cuándo no, que con retraso de red dé tiempo a apartarse y a que el hermano llegue,
   y que en la regla nueva los dos papeles sean igual de entretenidos.
+- Los dos combates especiales del séptimo círculo: vida, tiempos de cada regla y que se entiendan a la primera. Con retraso de red, que dé tiempo a apartarse de la carrera y a encadenar las dos llamadas (6,5 segundos), que
+  quedarse quieto de verdad cuente como quieto, que el reparto del ruido se note sin leer el texto (aquí no hay sonido) y que ninguno de los dos papeles se haga pasivo.
 - Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

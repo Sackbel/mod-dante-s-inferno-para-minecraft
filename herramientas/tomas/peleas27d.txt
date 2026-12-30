@@ -1,0 +1,24 @@
+# Una de las peleas especiales del nivel 17, jugada sola hasta el final.
+1: /nivel 17
+espera 200
+1: /solas
+1: /pelea verdugo
+espera 130
+foto v0
+espera 60
+foto v1
+1: /bajar
+espera 80
+1: /bajar
+espera 60
+foto v2
+espera 60
+foto v3
+espera 60
+foto v4
+espera 60
+foto v5
+espera 60
+foto v6
+espera 60
+foto v7

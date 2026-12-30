@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.57.0
+
+- **Las peleas del séptimo círculo:** diecisiete, con hasta dieciséis enemigos a la vez. Una cambia según lo que hicieran antes los hermanos.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios: uno ligero, uno de élite y uno pesado. Con los tres se gana más sabiendo cuándo pegar, y cuándo no.
+- **Una regla de pelea nueva,** con un papel distinto para cada hermano: los dos hacen falta.
+- Todavía sin escenas ni jefes en este círculo: llegan en las próximas versiones.
+
 ## 0.56.0
 
 - **El séptimo círculo se recorre entero:** ocho salas más en ocho zonas, las más grandes hasta ahora, con dos cielos nuevos y atrezo propio.

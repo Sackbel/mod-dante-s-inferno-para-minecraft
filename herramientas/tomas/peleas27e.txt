@@ -1,0 +1,29 @@
+# Una de las peleas especiales del nivel 17: el escudo, la carrera y la chapa.
+1: /nivel 17
+espera 180
+1: /inmunes
+1: /pelea minotauro
+espera 20
+1: /sala coso 5 -5 -60
+2: /sala coso 12 -6 180
+espera 125
+foto r0
+2: pulsa key.nueveabismos.rematar 4
+espera 6
+2: pulsa key.nueveabismos.rematar 4
+espera 6
+2: /sala coso 4 -9 -20
+espera 30
+foto r1
+espera 14
+foto r2
+espera 20
+1: /sala coso 11 -3 180
+2: /sala coso 5 -3 -130
+espera 10
+foto r3
+1: pulsa key.attack 4
+espera 12
+1: pulsa key.attack 4
+espera 14
+foto r4

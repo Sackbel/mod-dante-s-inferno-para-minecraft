@@ -153,6 +153,7 @@ arrastra a quien va solo, y se abre si van a menos de 2,4 bloques o hay algo mac
 Puerta `fila` (gente hombro con hombro) para una `compuerta` de un bloque de alto. Bloques con `tipo`: `na:batallador` y `na:montura`. Piezas `mantelete` (tapa por los lados) y `parapeto` (tapa por delante). Adorno `huestes`: las dos laderas con sus ejércitos, solo entre las salas de `Huestes.SALAS`.
 Todo en `circulo/Huestes.java`. Para verlo: `nivel17i.txt` a `l`.
 Solo de pelea: `java pendon cada` (sale un pendón que se cae: uno lo sostiene sin pegar y todos van a por él, y el otro lo defiende; si aguanta, tumba a los de alrededor y los cura; si no, se crecen; `circulo/Pendon.java`).
+Las dos peleas especiales, `java minotauro` (en `coso`: pone y quita sus cuatro escudos, a 12 y 8 del centro) y `java verdugo` (en `tajo`), están en `circulo/JefesSeptimo.java`. Para verlas, `/pelea minotauro` y `/pelea verdugo`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

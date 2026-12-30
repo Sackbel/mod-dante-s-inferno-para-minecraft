@@ -111,4 +111,5 @@ En mitad de la batalla todo se calla para él. Oye, con el oído sordo, una camp
 
 - **Peleas hechas (0.57.0), diecisiete:** `ribera`, `islote`, `arenal`, `calles`, `coso`, `linde`, `espesura`, `umbral`, `tala`, `serreria`, `vanguardia`, `carga`, `choque`, `palenque`, `tropel`, `fila` y `despojos`. Con los dos jefes menores y el jefe suman las veinte.
   La de `umbral` tiene dos versiones, según `septimo.ramas`. En `coso` hay ya una pelea normal delante: el jefe menor va detrás, con un `punto` en medio; `tajo` está libre.
+- **Jefes menores hechos (0.58.0),** en `circulo/JefesSeptimo.java`: `java minotauro` en `coso` y `java verdugo` en `tajo`. No dejan decisiones; el Verdugo tiene en cuenta `septimo.ramas`. No nombran a Leonor ni a Tomé.
 - **Enemigos:** `Mesnadero`, `Centauro` y `ArbolVivo`; regla de pelea `java pendon cada` (`circulo/Pendon.java`), que sirve para el jefe.

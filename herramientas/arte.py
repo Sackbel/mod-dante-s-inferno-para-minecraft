@@ -530,6 +530,9 @@ es['entity.nueveabismos.papa']='El Papa de Ceniza'; en['entity.nueveabismos.papa
 # --- 0.50.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.inquisidor':'El Inquisidor de Cera','entity.nueveabismos.voz':'El Coro'})
 en.update({'entity.nueveabismos.inquisidor':'The Wax Inquisitor','entity.nueveabismos.voz':'The Choir'})
+# --- 0.58.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.minotauro':'El Minotauro de Hierro','entity.nueveabismos.verdugo':'El Verdugo del Bosque'})
+en.update({'entity.nueveabismos.minotauro':'The Iron Minotaur','entity.nueveabismos.verdugo':'The Headsman of the Wood'})
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):

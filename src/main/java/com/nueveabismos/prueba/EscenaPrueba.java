@@ -170,7 +170,7 @@ public final class EscenaPrueba {
             }
             return 1;
         })));
-        // «gesto enemigo accion»: uno quieto delante de ti, haciendo eso; «nada» para verlo en reposo. Cada jugador tiene el suyo
+        // «gesto enemigo accion»: uno quieto delante de ti, haciendo eso; «nada» para verlo en reposo; «minotauro abierto», de espaldas. Cada jugador tiene el suyo
         e.getDispatcher().register(Commands.literal("gesto").then(Commands.argument("quien", StringArgumentType.word()).then(Commands.argument("que", StringArgumentType.word()).executes(x -> {
             ServerPlayer j = x.getSource().getPlayerOrException();
             var antes = MODELOS.remove(j.getUUID());
@@ -184,7 +184,13 @@ public final class EscenaPrueba {
             j.serverLevel().addFreshEntity(v);
             String que = StringArgumentType.getString(x, "que");
             v.setTarget(j);
-            if (!que.equals("nada")) v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
+            // de espaldas y con la chapa quitada
+            if (que.equals("abierto") && v instanceof com.nueveabismos.entidad.Minotauro m) {
+                v.setTarget(null);
+                v.moveTo(v.getX(), v.getY(), v.getZ(), -30, 0);
+                v.yBodyRot = v.yHeadRot = -30;
+                m.abrir(400);
+            } else if (!que.equals("nada")) v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
             MODELOS.put(j.getUUID(), v);
             return 1;
         }))));

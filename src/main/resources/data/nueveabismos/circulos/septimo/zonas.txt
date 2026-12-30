@@ -110,6 +110,10 @@ zona coso segundas
     oleada centauro mesnadero*7
     oleada penitente mesnadero*8 cantero*2
     oleada dura centauro*2 mesnadero*10 predicador*2
+  punto coso 0 -9 0
+  pelea coso
+    java minotauro
+    oleada minotauro@0,8
   tarea golpe coso 0 18 septimo.maleza 4
     pista septimo.maleza
   abrir salida_coso
@@ -232,8 +236,12 @@ zona tajo segundas
   punto tajo 0 -19 0
   ambiente tala
   titulo septimo.tajo
-  llegar tajo 0 0 6
+  llegar tajo 0 -9 5
     pista septimo.tajo
+  punto tajo 0 -9 0
+  pelea tajo
+    java verdugo
+    oleada verdugo@0,7
   tarea golpe tajo 0 19 septimo.tranca 4
     pista septimo.tranca
   abrir salida_tajo
