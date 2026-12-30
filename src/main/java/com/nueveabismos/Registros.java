@@ -496,6 +496,9 @@ public final class Registros {
     /** Las sillas de una casa: una cualquiera, la de la toquilla, la de un niño y una caída. */
     public static final DeferredBlock<Estampa> SILLA = BLOQUES.registerBlock("silla", p -> new Estampa(p, 22, 22, 14, 11), pieza(MapColor.WOOD).noOcclusion());
 
+    /** Lo de los músicos: atril con su partitura, contrabajo, timbal y serpentón apoyado en una silla. */
+    public static final DeferredBlock<Estampa> INSTRUMENTO = BLOQUES.registerBlock("instrumento", p -> new Estampa(p, 22, 24, 14, 22), pieza(MapColor.COLOR_ORANGE).noOcclusion());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

@@ -237,4 +237,92 @@ zona trasera segundas
   punto trasera 0 -4 0
   ambiente tramoya
   titulo octavo.trasera
-  salida trasera 0 4
+  tarea accion trasera 5 1 octavo.pasador 4
+    pista octavo.pasador
+  abrir escotillon
+  llegar remedos 0 -16 5
+    pista octavo.escotillon
+
+# ---- 17. El foso ----
+zona remedos segundas
+  punto remedos 0 -16 0
+  ambiente cimientos
+  titulo octavo.remedos
+  derribar falso_muro
+    pista octavo.falso_muro
+  llegar remedos 0 3 7
+    pista octavo.remedos
+  punto remedos 0 3 0
+  tocar aviso_foso mientras peso_foso tiende pasarela_foso 500
+    pista campanero octavo.aviso_foso
+    pista sepulturero octavo.peso_foso
+  llegar tintes 0 -19 4
+    pista octavo.pasarela
+
+# ---- 18. Los tintes ----
+zona tintes segundas
+  punto tintes 0 -19 0
+  ambiente cimientos
+  titulo octavo.tintes
+  java ceniza tintes 0 19 borbotones
+  abrir cuajo_tintes
+  llegar concha 0 -13 4
+    pista octavo.concha
+
+# ---- 19. La concha ----
+zona concha segundas
+  punto concha 0 -12 0
+  ambiente cimientos
+  titulo octavo.concha
+  llegar concha 0 0 6
+    pista octavo.renglones
+  punto concha 0 0 0
+  java apuntador concha
+  abrir verso
+  llegar orquesta 0 -9 4
+    pista octavo.verso
+
+# ---- 20. Los músicos ----
+zona orquesta segundas
+  punto orquesta 0 -9 0
+  ambiente cimientos
+  titulo octavo.orquesta
+  llegar orquesta 0 0 6
+    pista octavo.orquesta
+  punto orquesta 0 0 0
+  tarea golpe orquesta 0 8 octavo.entrada 5
+    pista octavo.entrada
+  abrir musicos
+  llegar ambigu 0 -6 4
+    pista octavo.musicos
+
+# ---- 21. El ambigú ----
+zona ambigu segundas
+  punto ambigu 0 -6 0
+  ambiente gala
+  titulo octavo.ambigu
+  tarea accion ambigu 0 6 octavo.cordon 3
+    pista octavo.cordon
+  abrir gala
+  llegar patio 0 -28 4
+    pista octavo.gala
+
+# ---- 22. El patio de butacas ----
+zona patio segundas
+  punto patio 0 -28 0
+  ambiente gala
+  titulo octavo.patio
+  llegar patio 0 13 6
+    pista octavo.pasillo
+  punto patio 0 20 180
+  java publico patio
+  abrir telon_mayor
+  llegar escenario 0 -21 5
+    pista octavo.telon_mayor
+
+# ---- 23. El escenario ----
+zona escenario segundas
+  punto escenario 0 -20 0
+  ambiente funcion
+  titulo octavo.escenario
+  salida escenario 0 0

@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.62.0
+
+- **El octavo círculo sigue:** diez salas nuevas, con un tramo en el que cada hermano va por su lado, luz propia y atrezo nuevo.
+- **Dos mecánicas nuevas para dos:** en una, cada uno tiene que reconocer a su hermano por lo que hace; en la otra, ponerse de acuerdo sobre lo que recuerdan.
+- Todavía sin el final del escenario, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.61.1
 
 - **Red de seguridad en las peleas:** si un enemigo termina donde no se le puede alcanzar y lleva medio minuto sin que nadie le pegue, vuelve a salir junto a un hermano, y la pelea puede acabar.

@@ -1,6 +1,6 @@
 # ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
-# Octavo círculo: un teatro. El vestíbulo y el pueblo de mentira (tramo 1); por debajo y por detrás del escenario (tramo 2: la maquinaria, el telar, el almacén y las bambalinas) y la compañía (tramo 3: el campamento, el corral y los camerinos). Después, cada uno por su lado (tramo 4: tocadores, vestuarios, espejos y el guardarropa) y la casa (tramo 5: la calle, la cocina, otra vez la cocina, y la grande).
-incluye temas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt zonas.txt
+# Octavo círculo: un teatro. El vestíbulo y el pueblo de mentira (tramo 1); por debajo y por detrás del escenario (tramo 2: la maquinaria, el telar, el almacén y las bambalinas) y la compañía (tramo 3: el campamento, el corral y los camerinos). Después, cada uno por su lado (tramo 4: tocadores, vestuarios, espejos y el guardarropa) y la casa (tramo 5: la calle, la cocina, otra vez la cocina, y la grande). Al final, los cimientos (tramo 6: el foso, los tintes, la concha y la orquesta) y la sala (tramo 7: el ambigú, el patio de butacas y el escenario).
+incluye temas.txt tramo1.txt tramo2.txt tramo3.txt tramo4.txt tramo5.txt tramo6.txt tramo7.txt zonas.txt
 altura 120
 ambiente tramoya
 siguiente 19

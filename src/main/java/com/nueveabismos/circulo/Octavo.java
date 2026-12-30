@@ -40,6 +40,7 @@ final class Octavo {
         Ganchos.adorno("caretas", Octavo::caretas);
         Vestuario.apuntar();
         Cocina.apuntar();
+        Foso.apuntar();
     }
 
     static BlockState comediante(Direction d, int tipo) { return Registros.COMEDIANTE.get().de(d, tipo); }

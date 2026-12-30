@@ -33,7 +33,9 @@ public enum Ambiente {
     /** El teatro: un día demasiado bueno; por detrás, a oscuras y entre sogas; y con la función empezada. */
     COMEDIA, TRAMOYA, FUNCION,
     /** Una noche pintada, con su luna; y una cocina con la lumbre encendida. */
-    NOCTURNO, HOGAR;
+    NOCTURNO, HOGAR,
+    /** Los cimientos del teatro, entre brasas y cobre; y la sala encendida, toda de oro y grana. */
+    CIMIENTOS, GALA;
 
     private static final Ambiente[] TODOS = values();
 

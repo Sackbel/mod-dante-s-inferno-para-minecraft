@@ -1,0 +1,43 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7 y 8. La sala: un descanso en el ambigú, el patio de butacas («circulo/Publico.java») y el escenario, para el jefe.
+sala ambigu
+  en 0 -45 868
+  forma rectangular 14 9
+  tema gala
+  muro 11
+  techo
+  pilares 0
+  altar -9 0
+  adorno ambigu
+
+sala patio
+  en 0 -45 918
+  forma rectangular 25 32
+  tema gala
+  muro 26
+  techo
+  pilares 0
+  adorno patio
+
+sala escenario
+  en 0 -42 986
+  forma rectangular 30 26
+  tema tablado
+  muro 34
+  techo
+  pilares 0
+  hondo 4
+  adorno escenario
+  adorno peine
+
+union orquesta ambigu pasillo
+  tema gala
+  puerta musicos madera principio
+union ambigu patio pasillo
+  tema gala
+  puerta gala telon medio
+union patio escenario pasillo
+  tema tablado
+  ancho 17
+  alto 14
+  puerta telon_mayor telon principio

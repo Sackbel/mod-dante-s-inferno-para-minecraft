@@ -97,3 +97,36 @@ tema hogar
   luz shroomlight
   escalon spruce_slab
   baranda spruce_fence
+
+tema cimientos
+  suelo polished_granite*3 bricks granite
+  hondo bricks
+  muro bricks*5 mud_bricks granite
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo bricks*2 dark_oak_planks
+  luz shroomlight
+  escalon brick_slab
+  baranda dark_oak_fence
+
+tema concha
+  suelo dark_oak_planks*4 stripped_dark_oak_wood
+  hondo dark_oak_planks
+  muro purple_terracotta*4 black_concrete
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo black_concrete
+  luz shroomlight
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema gala
+  suelo dark_oak_planks*4 stripped_dark_oak_wood*2
+  hondo dark_oak_planks
+  muro red_terracotta*6 na:telon
+  pilar stripped_dark_oak_log
+  remate gold_block
+  techo dark_oak_planks*3 stripped_dark_oak_wood
+  luz ochre_froglight
+  escalon dark_oak_slab
+  baranda dark_oak_fence

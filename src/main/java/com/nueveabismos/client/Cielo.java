@@ -74,6 +74,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.FUNCION, new Luz(0xBC9478, 0x806460, 1.55F, 0x2E1418, 22, 108, 0x0A0508, 0x260E14, 0xA04A28, 0, 6, 0, 0));
         LUCES.put(Ambiente.NOCTURNO, new Luz(0x8C98B8, 0x5C6480, 1.5F, 0x10162C, 22, 112, 0x060A1C, 0x101A38, 0x2C3C68, 0, 20, 0, 0));
         LUCES.put(Ambiente.HOGAR, new Luz(0xC8A078, 0x84705C, 1.55F, 0x2A1A10, 22, 108, 0x0A0604, 0x1C1008, 0xA0602C, 0, 6, 0, 0));
+        LUCES.put(Ambiente.CIMIENTOS, new Luz(0x9C8890, 0x6A6070, 1.6F, 0x1C1220, 18, 96, 0x060409, 0x140C18, 0x583048, 0, 5, 0, 0));
+        LUCES.put(Ambiente.GALA, new Luz(0xD0A47C, 0x8A6A5E, 1.6F, 0x34161A, 28, 124, 0x0C0508, 0x2C1014, 0xC0702C, 0, 6, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -207,7 +209,7 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.SANGRE) humareda(m, ticks + parcial);
         if (actual == Ambiente.BOSQUE) ramaje(m, ticks + parcial);
         if (actual == Ambiente.COMEDIA) nubes(m, ticks + parcial);
-        if (actual == Ambiente.TRAMOYA || actual == Ambiente.FUNCION) sogas(m, ticks + parcial);
+        if (actual == Ambiente.TRAMOYA || actual == Ambiente.FUNCION || actual == Ambiente.CIMIENTOS) sogas(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);

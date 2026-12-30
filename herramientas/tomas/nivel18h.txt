@@ -1,0 +1,34 @@
+# Nivel 18, tercera parte: del descanso al escenario.
+1: /nivel 18
+espera 100
+1: /zona 20
+espera 130
+1: /sala ambigu 0 -7 0
+2: /sala ambigu 4 6 140
+espera 60
+foto h1
+espera 30
+1: /zona 21
+espera 120
+1: /sala patio 0 -29 0
+2: /sala patio 0 26 180
+espera 60
+foto h2
+1: /mecanica publico
+espera 20
+1: /sala patio 0 20 180
+2: /sala patio 0 13 180
+espera 60
+foto h3
+1: /sala patio 19 -4 30
+espera 40
+foto h4
+espera 30
+1: /abre telon_mayor
+1: /zona 22
+espera 130
+1: /sala escenario 0 -23 0
+2: /sala escenario 0 18 180
+espera 60
+foto h5
+espera 40

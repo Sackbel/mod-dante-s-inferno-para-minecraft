@@ -1,0 +1,56 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 6. Los cimientos: por una trampilla, el foso de los remedos, la tina de los tintes («circulo/Ceniza.java»), la concha del que dicta («circulo/Apuntador.java») y los músicos.
+sala remedos
+  en 0 -53 680
+  forma rectangular 17 22
+  tema cimientos
+  muro 12
+  techo
+  pilares 0
+  compuerta falso_muro -2 -7 2 -7 4 muro
+  campana aviso_foso 7 17
+  losa peso_foso -7 17
+  adorno remedos
+
+sala tintes
+  en 0 -53 738
+  forma rectangular 14 22
+  tema cimientos
+  muro 15
+  techo
+  pilares 0
+  adorno tintes
+
+sala concha
+  en 0 -53 786
+  forma redonda 17
+  tema concha
+  muro 17
+  techo
+  pilares 0
+  campana toque 10 5
+  brasero candileja 12 -4 4
+  compuerta bombo 5 11 7 11 3 muro
+  palanca cabo -12 -4 5
+  adorno concha
+
+sala orquesta
+  en 0 -53 826
+  forma rectangular 25 13
+  tema cimientos
+  muro 17
+  techo
+  pilares 0
+  adorno orquesta
+
+union trasera remedos caida 0 4
+  tema tramoya
+  puerta escotillon madera
+union remedos tintes puente pasarela_foso
+  tema tramoya
+  ancho 5
+union tintes concha pasillo
+  tema cimientos
+union concha orquesta pasillo
+  tema concha
+  puerta verso telon medio

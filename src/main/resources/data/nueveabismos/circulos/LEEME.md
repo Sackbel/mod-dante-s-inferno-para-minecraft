@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar|cimientos|gala` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -168,6 +168,10 @@ prólogo, del derecho, lo levanta `pueblo_pintado` (`circulo/PuebloPintado.java`
 de los tipos `cristal` y `telon`: los sitios, en `tramo4.txt`; detrás, `abrir` con las cuatro; `circulo/Dobles.java`) y `java faltas sala` (tres cosas de una sala con el adorno `cocina`, de 8 por 7, dejan de estar como en la primera; solo cuenta si las
 señalan los dos; `circulo/Faltas.java`; qué puede cambiar, en `Cocina.cosas`). Puerta `cristal`: no se ve (es una barrera), así que pide marco. Bloques con `tipo`: `na:percha` (ropa colgada), `na:ajuar` (puchero, plato, jarra y cesta) y `na:silla`.
 Adornos de `circulo/Vestuario.java` y `circulo/Cocina.java`. Para quitar algo con «abrir», `Obra.decorado` con aire en esas casillas (`olla`, `camerino_uno`). Para verlo: `nivel18d.txt` a `f`.
+`java apuntador sala` (a cada uno se le dicta lo que le toca hacer al otro: tocar, encender, golpear, tirar, alumbrar o cortar; tres versos, el último de dos en dos; la sala lleva la `campana toque`, el `brasero candileja`, la `compuerta bombo ... muro`,
+la `palanca cabo` y el adorno `concha`, en los sitios de `tramo6.txt`; detrás, `abrir` la puerta; `circulo/Apuntador.java`) y `java publico sala` (24 figuras miran al que actúa en el foco, y el otro suelta sogas a escondidas; repetir gesto aburre;
+dos actos con los papeles cambiados y un saludo a la vez; los sitios, en `circulo/Publico.java`, y las filas, del adorno `patio`). El adorno `tintes` prepara una sala cerrada de 14 por 22 para `java ceniza`, con su puerta `cuajo_SALA`.
+Una acción que pida una flecha o un golpe del Badajo lo dice con `Accion.prende` y `Accion.golpea`, para las pruebas. Bloque con `tipo`: `na:instrumento` (atril, contrabajo, timbal y serpentón). Adornos de `circulo/Foso.java`. Para verlo: `nivel18g.txt` a `i`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

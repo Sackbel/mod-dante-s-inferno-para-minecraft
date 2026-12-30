@@ -1,0 +1,43 @@
+# Nivel 18, tercera parte: de cerca, y la fluidez de la sala llena frente al corral.
+1: /nivel 18
+espera 100
+1: /zona 8
+espera 130
+1: /sala corral 0 -20 0
+2: /sala corral 0 -10 0
+espera 60
+foto i0
+espera 30
+1: /zona 16
+espera 100
+1: /sala remedos 0 -20 0
+2: /sala remedos -2 5 -60
+espera 60
+foto i1
+espera 30
+1: /zona 19
+espera 90
+1: /sala orquesta 0 -11 0
+2: /sala orquesta 0 -9 50
+espera 60
+foto i2
+espera 30
+1: /zona 20
+espera 90
+1: /sala ambigu 0 -7 0
+2: /sala ambigu 4 6 140
+espera 50
+foto i3
+espera 30
+1: /zona 21
+espera 100
+1: /mecanica publico
+espera 20
+1: /sala patio 0 13 180
+2: /sala patio 19 -4 90
+espera 60
+foto i4
+2: pulsa key.use 40
+espera 30
+foto i5
+espera 30

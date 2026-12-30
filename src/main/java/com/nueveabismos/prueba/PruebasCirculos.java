@@ -55,6 +55,7 @@ import static com.nueveabismos.prueba.PruebasFase2.jugador;
 import com.nueveabismos.NueveAbismos;
 import com.nueveabismos.Registros;
 import com.nueveabismos.almas.Almas;
+import com.nueveabismos.circulo.Apuntador;
 import com.nueveabismos.circulo.Automata;
 import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
@@ -65,6 +66,7 @@ import com.nueveabismos.circulo.Faltas;
 import com.nueveabismos.circulo.Focos;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
+import com.nueveabismos.circulo.Publico;
 import com.nueveabismos.circulo.Recorrido;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
@@ -5425,6 +5427,161 @@ public final class PruebasCirculos {
             d.tick(c, todos);
             d.acabar(c);
             prueba.assertTrue(foto.get().equals(antes) && c.faena(Hermano.SEPULTURERO) == null, "no deja rastro");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo133") public static void previo133(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo133") public static void posterior133(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo134") public static void previo134(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo134") public static void posterior134(ServerLevel n) { limpiar(n); }
+
+    /** Hace, con las armas o sin ellas, lo que sea ese papel. */
+    private static void papel(Circulo c, Apuntador a, Apuntador.Papel p, ServerPlayer daniel, List<ServerPlayer> todos) {
+        BlockPos q = BlockPos.containing(a.donde(c, p)).subtract(c.origen());
+        switch (p) {
+            case CAMPANA -> a.campana(c, q);
+            case LLAMA -> a.flecha(c, q);
+            case BOMBO -> a.mazazo(c, q);
+            case GARFIO -> a.palanca(c, q);
+            case SOGA -> c.faena(Hermano.SEPULTURERO).alPulsar().accept(daniel);
+            case FAROL -> {
+                empuna(daniel, Arma.FAROL);
+                en(daniel, a.donde(c, p));
+                for (int i = 0; i < Apuntador.ALUMBRA + 1; i++) a.tick(c, todos);
+                empuna(daniel, Arma.SEGADORA);
+                en(daniel, c.en("concha", 0, 0, 0));
+            }
+        }
+    }
+
+    @GameTest(template = "vacio", batch = "circulo133", timeoutTicks = 600)
+    public static void elPapelDeCadaUnoLoSabeElOtro(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 18)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) {
+                Combate.proteger(j, 0);
+                en(j, c.en("concha", 0, 0, 0));
+            }
+            enPie(el, otro);
+            ServerPlayer daniel = Hermano.de(el) == Hermano.SEPULTURERO ? el : otro;
+            Apuntador a = new Apuntador();
+            a.empezar(c, List.of("concha"));
+            Runnable dicta = () -> { for (int i = 0; i < 90 && a.pide(Hermano.SEPULTURERO) == null && a.pide(Hermano.CAMPANERO) == null; i++) a.tick(c, todos); };
+            dicta.run();
+            Hermano toca = a.pide(Hermano.SEPULTURERO) != null ? Hermano.SEPULTURERO : Hermano.CAMPANERO, dice = toca == Hermano.SEPULTURERO ? Hermano.CAMPANERO : Hermano.SEPULTURERO;
+            prueba.assertTrue(a.pide(dice) == null, "en el primer verso, de uno en uno");
+            prueba.assertTrue(a.aviso(c, toca).endsWith(".pregunta") && a.aviso(c, dice).contains(".dile."), "a quien le toca no se le dice qué, y a su hermano sí");
+            // lo que haga aquel al que no le toca nada no cuenta
+            for (Apuntador.Papel p : Apuntador.Papel.values()) if (p.de == dice) {
+                papel(c, a, p, daniel, todos);
+                break;
+            }
+            prueba.assertTrue(a.fallos() == 0 && a.van() == 0, "no le tocaba");
+            papel(c, a, a.pide(toca), daniel, todos);
+            prueba.assertTrue(a.van() == 1 && a.fallos() == 0, "acierta");
+            // equivocarse duele y vuelve al principio del verso
+            dicta.run();
+            Hermano ahora = a.pide(Hermano.SEPULTURERO) != null ? Hermano.SEPULTURERO : Hermano.CAMPANERO;
+            for (Apuntador.Papel p : Apuntador.Papel.values()) if (p.de == ahora && p != a.pide(ahora) && p != Apuntador.Papel.FAROL) {
+                papel(c, a, p, daniel, todos);
+                break;
+            }
+            prueba.assertTrue(a.fallos() == 1 && a.van() == 0 && el.getHealth() < el.getMaxHealth() && !Caidos.caido(el), "falla, y se repite el verso");
+            // quedarse en blanco también, pero sin daño
+            enPie(el, otro);
+            dicta.run();
+            for (int i = 0; i < Apuntador.TIEMPO + 5 && a.fallos() == 1; i++) a.tick(c, todos);
+            prueba.assertTrue(a.fallos() == 2 && el.getHealth() == el.getMaxHealth(), "se acaba el tiempo");
+            boolean juntos = false, fin = false;
+            for (int i = 0; i < 40 && !fin; i++) {
+                for (int k = 0; k < 90 && !fin && a.pide(Hermano.SEPULTURERO) == null && a.pide(Hermano.CAMPANERO) == null; k++) fin = a.tick(c, todos);
+                juntos |= a.pide(Hermano.SEPULTURERO) != null && a.pide(Hermano.CAMPANERO) != null;
+                for (Hermano h : Hermano.values()) if (a.pide(h) != null) papel(c, a, a.pide(h), daniel, todos);
+            }
+            prueba.assertTrue(fin && juntos && a.fallos() == 2, "se acaba, y al final les tocaba a los dos a la vez");
+            prueba.assertTrue(!c.palancaTirada("cabo"), "la palanca vuelve a su sitio");
+            a.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null, "no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo134", timeoutTicks = 600)
+    public static void unoEntretieneMientrasElOtroSeCuela(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 21)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            enPie(el, otro);
+            ServerPlayer daniel = Hermano.de(el) == Hermano.SEPULTURERO ? el : otro, david = daniel == el ? otro : el;
+            Publico a = new Publico();
+            a.empezar(c, List.of("patio"));
+            en(daniel, c.en("patio", 0, 0, 24));
+            en(david, c.en("patio", 0, 0, 24));
+            for (int i = 0; i < 60; i++) a.tick(c, todos);
+            prueba.assertTrue(a.cuantos() > 20 && a.gusto() == 100 && c.faena(Hermano.CAMPANERO) == null, "llena, y nadie corre hasta que sale el que actúa");
+            en(daniel, a.tablas(c));
+            en(david, a.cabo(c));
+            a.tick(c, todos);
+            var f = c.faena(Hermano.CAMPANERO);
+            prueba.assertTrue(f != null && f.alcanza(david) && c.faena(Hermano.SEPULTURERO) == null, "la soga es del otro");
+            // quieto, se aburren y lo ven
+            float sano = david.getHealth();
+            f.alPulsar().accept(david);
+            prueba.assertValueEqual(a.tirones(), 1, "un tirón");
+            for (int i = 0; i < 400 && a.pillados() == 0; i++) a.tick(c, todos);
+            prueba.assertTrue(a.pillados() == 1 && a.tirones() == 0 && david.getHealth() < sano && daniel.getHealth() == daniel.getMaxHealth() && !Caidos.caido(david), "lo pillan a él, y pierde la soga");
+            // variar gusta más que repetir
+            double antes = a.gusto();
+            java.util.function.BiConsumer<Double, Integer> salto = (y, n) -> {
+                for (int i = 0; i < n; i++) {
+                    Vec3 p = a.tablas(c).add(0, y * (i + 1) / n, 0);
+                    en(daniel, p);
+                    daniel.setOnGround(false);
+                    a.tick(c, todos);
+                }
+                for (int i = 0; i < Publico.ESPERA; i++) {
+                    en(daniel, a.tablas(c));
+                    daniel.setOnGround(true);
+                    a.tick(c, todos);
+                }
+            };
+            salto.accept(0.8, 2);
+            double nuevo = a.gusto() - antes;
+            antes = a.gusto();
+            salto.accept(0.8, 2);
+            double repetido = a.gusto() - antes;
+            prueba.assertTrue(nuevo > 5 && repetido < 1, "lo mismo otra vez ya no gusta: " + nuevo + ", " + repetido);
+            // fuera del foco se cansan mucho antes
+            antes = a.gusto();
+            en(daniel, c.en("patio", 0, 0, 24));
+            for (int i = 0; i < 10; i++) a.tick(c, todos);
+            prueba.assertTrue(antes - a.gusto() > 10, "y sin nadie en el foco, menos");
+            // los dos actos, sin que los pillen
+            for (int acto = 0; acto < 2; acto++) {
+                ServerPlayer actua = acto == 0 ? daniel : david, cuela = acto == 0 ? david : daniel;
+                prueba.assertTrue(a.acto() == acto && a.actor() == Hermano.de(actua), "se cambian los papeles");
+                for (int i = 0; i < 200 && a.acto() == acto; i++) {
+                    en(actua, a.tablas(c));
+                    en(cuela, a.cabo(c));
+                    a.tick(c, todos);
+                    var g = c.faena(Hermano.de(cuela));
+                    if (g != null && g.alcanza(cuela)) g.alPulsar().accept(cuela);
+                }
+            }
+            prueba.assertTrue(a.acto() == 2 && a.pillados() == 1, "sueltas las cuatro");
+            // saludar uno solo no vale; a destiempo, tampoco
+            a.tick(c, todos);
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(daniel);
+            boolean fin = false;
+            for (int i = 0; i < Publico.JUNTOS + 2; i++) fin |= a.tick(c, todos);
+            c.faena(Hermano.CAMPANERO).alPulsar().accept(david);
+            fin |= a.tick(c, todos);
+            prueba.assertTrue(!fin, "a destiempo no");
+            c.faena(Hermano.SEPULTURERO).alPulsar().accept(daniel);
+            prueba.assertTrue(a.tick(c, todos), "a la vez, sí");
+            a.acabar(c);
+            prueba.assertTrue(a.cuantos() == 0 && c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "no queda nadie");
         });
     }
 }

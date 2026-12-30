@@ -840,6 +840,14 @@ public final class Circulo extends Mapa {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.pide(this);
     }
+    /** La flecha o el mazazo que pide ahora una acción, dados por David. */
+    void imitarDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        if (a == null || h != Hermano.CAMPANERO) return;
+        BlockPos prende = a.prende(this), golpea = a.golpea(this);
+        if (prende != null) flecha(prende);
+        if (golpea != null) mazazo(golpea);
+    }
     <A extends Ganchos.Accion> A mecanica(Class<A> cual) { return principal.accion == null ? null : principal.accion.busca(cual); }
     int palancaQueda() { return principal.accion == null ? 0 : principal.accion.queda(); }
     public BlockPos campanaDe(String nombre) { return obra.campanas.get(nombre); }

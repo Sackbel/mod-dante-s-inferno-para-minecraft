@@ -7,11 +7,11 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.62.0 (fase 12, octavo círculo: segunda parte del escenario)
+## Contenido de la versión 0.63.0 (fase 12, octavo círculo: tercera parte del escenario)
 
-- **El octavo círculo sigue:** diez salas nuevas, con un tramo en el que cada hermano va por su lado, luz propia y atrezo nuevo.
-- **Dos mecánicas nuevas para dos:** en una, cada uno tiene que reconocer a su hermano por lo que hace; en la otra, ponerse de acuerdo sobre lo que recuerdan.
-- Todavía sin el final del escenario, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+- **El octavo círculo ya se puede recorrer entero:** siete salas nuevas, con luz propia y atrezo nuevo, hasta el sitio del jefe.
+- **Dos mecánicas nuevas para dos:** en una, cada uno sabe lo que le toca hacer al otro, con todo lo que hacen las armas; en la otra, uno distrae mientras el otro trabaja, y luego al revés.
+- Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -65,7 +65,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.62.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.63.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN
