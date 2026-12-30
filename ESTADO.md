@@ -71,12 +71,27 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.66.0) | Círculo 8: escenas y conversaciones | Opus |
 | Sí (0.67.0) | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
 | Sí (0.68.0) | Círculo 8: jefe | Opus |
-| | Añadir aquí las piezas del círculo 9, ajustadas a lo aprendido y a «Ideas del usuario» | Sonnet |
+| Sí | Círculo 9: repartirlo en piezas | Sonnet |
+| | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
+| | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
+| | Círculo 9: enemigos y peleas | Opus |
+| | Círculo 9: jefes menores | Opus |
+| | Círculo 9: escenas y conversaciones | Opus |
+| | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
+| | Círculo 9: jefe, primera parte | Opus |
+| | Círculo 9: jefe, segunda parte | Opus |
+| | Círculo 9: desenlace, primera parte | Opus |
+| | Círculo 9: desenlace, segunda parte | Opus |
+| | Círculo 9: desenlace, tercera parte, y créditos | Opus |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
+- Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
+- Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
+- Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
 - `losGolpesNuncaLleganPegados…` (PruebasPeleas) se quedó una vez sin tiempo con todas las pruebas a la vez y pasa sola: si se repite, darle más margen.
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
 - Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
@@ -112,7 +127,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Guiones: `peleas35.txt`, `peleas35b.txt`, `escenas35a.txt`, `escenas35b.txt` y `cierre35.txt`. `/bajar` solo llega a 30 bloques: acercarse antes.
 - El automático de las pruebas no sabe machacar un botón `libre`: ahí, mejor mantener. Una cámara que mira a través de una reja la cruza (`LEEME.md`, «Escenas»).
 - Círculo 6 (nivel 16): diseño en `guion/circulo-6.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/sexto/` (`tramo1` a `tramo8`, dieciséis zonas de archivo para las ocho del guion), `circulo/Sexto.java` y
-  `Presbiterio.java` (adornos de la segunda mitad). Acaba en `altar_mayor` y lleva al 17, que no existe.
+  `Presbiterio.java` (adornos de la segunda mitad).
 - El sexto círculo está entero: veinte peleas, en `sexto/zonas.txt`. Jefe: `circulo/PapaSexto`, `EscenasPapa` y `CierreSexto` (sus cuentas, al final de `guion/circulo-6.md`). El cierre siguiente parte de `CierreSexto.suma()` y
   pide a los de antes `CierreCuarto` y `CierreQuinto.delQuinto()`; hará falta un `delSexto()`. En la plaza casi no caben más: calcular los sitios libres, a 2 bloques o más de los demás y a menos de 10.6 del pozo.
 - Guiones: `peleas36.txt`, `peleas36b.txt` (gestos, en `/nivel 0`: así no se cuela ninguna escena), `escenas36a.txt`, `escenas36b.txt` y `cierre36.txt`.
@@ -131,7 +146,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Mecánicas del 6: `guia`, `filas`, `rostros`, `candela` y `celosias` (`circulos/LEEME.md`, «Del sexto círculo»). Una acción que pida un arma en la mano lo dice con `Accion.empuna`, para las pruebas. `filas` y `Rostros` dejan la sala como estaba.
 - Guiones: `nivel16a.txt` a `nivel16f.txt` (`d` a `f`, la segunda mitad), `peleas16.txt` y `peleas16b.txt`. La primera foto tras `/nivel` sale lenta, mientras se levanta el mundo: medir la fluidez al final del guion.
 - Guiones: `escenas15a.txt` a `e`, `huida15.txt`, `peleas15.txt`, `peleas15b.txt`, `peleas15c.txt`, y `nivel15a.txt` a `nivel15e.txt` (`d` y `e`, la segunda mitad). `/derriba nombre` echa abajo un muro o una columna.
-- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/septimo/` (`tramo1` a `tramo8`, 23 zonas de archivo, de la 0 a la 22), `circulo/Septimo.java`, `Talas.java` y `Huestes.java` (adornos). Lleva al 18, que no existe.
+- Círculo 7 (nivel 17): diseño en `guion/circulo-7.md` (destripa); 8 zonas y 20 peleas. Escenario completo: `circulos/septimo/` (`tramo1` a `tramo8`, 23 zonas de archivo, de la 0 a la 22), `circulo/Septimo.java`, `Talas.java` y `Huestes.java` (adornos).
 - La mejora de arma del 7 es `java ceniza` (`circulo/Ceniza.java`); ver `circulos/LEEME.md`, «Del séptimo círculo». Sin datos sirve en una pelea: también para el jefe, sobre `na:hirviente`.
 - `java ramas` deja la decisión `septimo.ramas` (`cortadas` o `respetadas`): usarla en las conversaciones y peleas de después.
 - Jefes menores del 7 en `circulo/JefesSeptimo.java`, `Minotauro` y `Verdugo`: van en `coso` (tras la pelea normal) y `tajo`. Guiones: `peleas27b.txt` (golpes; `/gesto minotauro abierto`, de espaldas), `peleas27c.txt` y `d` (hasta el final) y
@@ -145,7 +160,6 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Varias partículas que piden mecánicas anteriores no se dibujan (`CRIT`, `SPLASH`, `LAVA`, `WAX_ON`, `ENCHANT`...): solo salen las de `Efectos.sustituir`. En esta versión se añadieron `END_ROD` y `CHERRY_LEAVES`. Repasar el resto en el pulido final.
 - `loma` es el sitio tranquilo entre la mañana y la tarde: al soplar el cuerno cambia la luz. En `fila`, hay un hueco en (0, 6) y una escena que va antes de `soltarse`. Ya hay figuras (`na:batallador`)
   que valen de boceto para el enemigo ligero.
-- Guiones: `nivel17i.txt` a `nivel17l.txt`.
 - Escenas del 7 en `circulo/EscenasSeptimo.java`; decisiones, al final de `guion/circulo-7.md`: **leerlo antes del jefe**, porque una de ellas pone una condición a casi todas las frases que
   se escriban desde ahora. `java avisa` no admite `si` dentro de una pelea. Guiones: `escenas17a.txt` a `d`.
 - El séptimo círculo está entero. El jefe y sus escenas, en las clases que dice `circulos/LEEME.md`, «Del séptimo círculo» (al final); el cierre, `CierreSeptimo` (sus cuentas y decisiones, al final de `guion/circulo-7.md`: **leerlo antes de repartir el 8**, porque una de ellas
