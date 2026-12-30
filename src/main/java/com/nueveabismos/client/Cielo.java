@@ -72,6 +72,8 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.COMEDIA, new Luz(0xFFF4DC, 0x6A6668, 0.9F, 0xBFDCEC, 40, 126, 0x3C86CC, 0x8EC2E8, 0xFFF0B8, 1, 52, 205, 0));
         LUCES.put(Ambiente.TRAMOYA, new Luz(0x948478, 0x6E625E, 1.55F, 0x1A1418, 18, 100, 0x060408, 0x120C10, 0x3C2A1C, 0, 5, 0, 0));
         LUCES.put(Ambiente.FUNCION, new Luz(0xBC9478, 0x806460, 1.55F, 0x2E1418, 22, 108, 0x0A0508, 0x260E14, 0xA04A28, 0, 6, 0, 0));
+        LUCES.put(Ambiente.NOCTURNO, new Luz(0x8C98B8, 0x5C6480, 1.5F, 0x10162C, 22, 112, 0x060A1C, 0x101A38, 0x2C3C68, 0, 20, 0, 0));
+        LUCES.put(Ambiente.HOGAR, new Luz(0xC8A078, 0x84705C, 1.55F, 0x2A1A10, 22, 108, 0x0A0604, 0x1C1008, 0xA0602C, 0, 6, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));

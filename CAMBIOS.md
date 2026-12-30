@@ -2,6 +2,10 @@
 
 La última está en el [README](README.md).
 
+## 0.61.1
+
+- **Red de seguridad en las peleas:** si un enemigo termina donde no se le puede alcanzar y lleva medio minuto sin que nadie le pegue, vuelve a salir junto a un hermano, y la pelea puede acabar.
+
 ## 0.61.0
 
 - **La primera parte del octavo círculo se puede recorrer:** diez salas nuevas en diez zonas, con cielo, luz y atrezo propios.

@@ -1,0 +1,34 @@
+# Nivel 18, segunda parte: del pasillo al armario, de sitio en sitio.
+1: /nivel 18
+espera 100
+1: /zona 9
+espera 120
+1: /abre camerino_uno
+1: /abre camerino_dos
+1: /sala camerinos 0 -5 0
+2: /sala tocador_uno 1 -9 0
+espera 60
+foto d1
+espera 30
+1: /sala vestuario_dos 0 -14 0
+2: /sala vestuario_uno 0 -14 0
+espera 60
+foto d2
+espera 30
+1: /mecanica dobles
+espera 20
+1: /sala espejos -8 -8 0
+2: /sala espejos 8 -8 0
+espera 40
+foto d3
+2: pulsa key.left 12
+espera 6
+foto d4
+espera 30
+1: /zona 10
+espera 100
+1: /sala guardarropa 0 -14 0
+2: /sala guardarropa -4 2 20
+espera 50
+foto d5
+espera 30

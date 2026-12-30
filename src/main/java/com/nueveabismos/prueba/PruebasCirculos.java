@@ -60,6 +60,8 @@ import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
 import com.nueveabismos.circulo.Comediantes;
 import com.nueveabismos.circulo.Contrapeso;
+import com.nueveabismos.circulo.Dobles;
+import com.nueveabismos.circulo.Faltas;
 import com.nueveabismos.circulo.Focos;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
@@ -5119,6 +5121,11 @@ public final class PruebasCirculos {
     @BeforeBatch(batch = "circulo130") public static void previo130(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo130") public static void posterior130(ServerLevel n) { limpiar(n); }
 
+    @BeforeBatch(batch = "circulo131") public static void previo131(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo131") public static void posterior131(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo132") public static void previo132(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo132") public static void posterior132(ServerLevel n) { limpiar(n); }
+
     @GameTest(template = "vacio", batch = "circulo127", timeoutTicks = 600)
     public static void lasPasarelasSeVencenSiUnoSeAdelanta(GameTestHelper prueba) {
         juntos(prueba, (el, otro) -> {
@@ -5290,4 +5297,134 @@ public final class PruebasCirculos {
 
     @BeforeBatch(batch = "circulo200") public static void previo200(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo200") public static void tras200(ServerLevel n) { limpiar(n); }
+
+    @GameTest(template = "vacio", batch = "circulo131", timeoutTicks = 600)
+    public static void soloUnDobleHaceLoQueElHermano(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 9)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            enPie(el, otro);
+            Hermano uno = Hermano.de(el), dos = Hermano.de(otro);
+            Dobles a = new Dobles();
+            a.empezar(c, List.of("espejos"));
+            Vec3 suyo = c.en("espejos", -8, 0, -3), mio = c.en("espejos", 8, 0, -3);
+            en(el, mio);
+            en(otro, suyo);
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            // en la última ronda están todos los modos
+            while (a.ronda() < 2) {
+                en(el, a.delante(c, uno, a.puesto(uno, Dobles.Modo.FIEL)));
+                en(otro, a.delante(c, dos, a.puesto(dos, Dobles.Modo.FIEL)));
+                a.tick(c, todos);
+                for (ServerPlayer j : todos) if (c.faena(Hermano.de(j)) != null) c.faena(Hermano.de(j)).alPulsar().accept(j);
+                a.tick(c, todos);
+            }
+            prueba.assertValueEqual(a.fallos(), 0, "sin fallos");
+            en(el, mio);
+            en(otro, suyo);
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            java.util.function.Function<Dobles.Modo, Vec3> donde = m -> a.figura(uno, a.puesto(uno, m));
+            Vec3 fiel = donde.apply(Dobles.Modo.FIEL), reves = donde.apply(Dobles.Modo.REVES), tarde = donde.apply(Dobles.Modo.TARDE), soso = donde.apply(Dobles.Modo.SINSALTO);
+            en(otro, suyo.add(4, 1, 0));
+            for (int i = 0; i < 4; i++) a.tick(c, todos);
+            prueba.assertTrue(donde.apply(Dobles.Modo.FIEL).x > fiel.x + 0.5 && donde.apply(Dobles.Modo.FIEL).y > fiel.y + 0.8, "el de verdad se mueve y salta con él");
+            prueba.assertTrue(donde.apply(Dobles.Modo.REVES).x < reves.x - 0.5, "otro va al revés");
+            prueba.assertTrue(donde.apply(Dobles.Modo.TARDE).equals(tarde), "otro, tarde");
+            prueba.assertTrue(donde.apply(Dobles.Modo.SINSALTO).y == soso.y && donde.apply(Dobles.Modo.SINSALTO).x > soso.x + 0.5, "y otro no salta");
+            for (int i = 0; i < Dobles.RETRASO + 2; i++) a.tick(c, todos);
+            prueba.assertTrue(donde.apply(Dobles.Modo.TARDE).x > tarde.x + 0.5, "pero llega");
+            // al fallar duele y se barajan; la señal de antes ya no vale
+            float sano = el.getHealth();
+            en(el, a.delante(c, uno, a.puesto(uno, Dobles.Modo.REVES)));
+            a.tick(c, todos);
+            var f = c.faena(uno);
+            f.alPulsar().accept(el);
+            f.alPulsar().accept(el);
+            prueba.assertTrue(a.fallos() == 1 && el.getHealth() < sano && !Caidos.caido(el) && a.ronda() == 2, "falla una vez, y sigue la ronda");
+            // con uno solo hallado no se acaba
+            boolean fin = false;
+            en(el, a.delante(c, uno, a.puesto(uno, Dobles.Modo.FIEL)));
+            a.tick(c, todos);
+            c.faena(uno).alPulsar().accept(el);
+            for (int i = 0; i < 20; i++) fin |= a.tick(c, todos);
+            prueba.assertTrue(!fin && a.hallado(uno) && c.faena(uno) == null, "espera al otro");
+            en(otro, a.delante(c, dos, a.puesto(dos, Dobles.Modo.FIEL)));
+            a.tick(c, todos);
+            c.faena(dos).alPulsar().accept(otro);
+            prueba.assertTrue(a.tick(c, todos), "y se acaba");
+            a.acabar(c);
+            prueba.assertTrue(c.faena(uno) == null && c.faena(dos) == null, "no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo132", timeoutTicks = 600)
+    public static void loQueNoEstabaAsiSeSenalaEntreLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 13)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            enPie(el, otro);
+            Vec3 o = c.en("casa_dos", 0, 0, 0);
+            for (ServerPlayer j : todos) en(j, o);
+            for (int i = 0; i < 400 && !c.levantado(); i++) c.tick();
+            c.reiniciarZona();
+            java.util.function.Supplier<List<net.minecraft.world.level.block.state.BlockState>> foto = () -> {
+                java.util.List<net.minecraft.world.level.block.state.BlockState> l = new java.util.ArrayList<>();
+                for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(o.add(-9, 0, -8)), BlockPos.containing(o.add(9, 5, 8)))) l.add(c.mundo().getBlockState(q));
+                return l;
+            };
+            var antes = foto.get();
+            Faltas a = new Faltas();
+            a.empezar(c, List.of("casa_dos"));
+            a.tick(c, todos);
+            prueba.assertTrue(a.mal().size() == Faltas.CUANTAS && !foto.get().equals(antes), "cambian tres cosas");
+            java.util.function.BiConsumer<ServerPlayer, Integer> senalar = (j, i) -> {
+                en(j, a.junto(c, i));
+                a.tick(c, todos);
+                c.faena(Hermano.de(j)).alPulsar().accept(j);
+            };
+            // uno solo no basta, y lo suyo caduca
+            int mala = a.mal().first(), otra = a.mal().last();
+            senalar.accept(el, mala);
+            for (int i = 0; i < Faltas.VALE + 2; i++) a.tick(c, todos);
+            senalar.accept(otro, mala);
+            a.tick(c, todos);
+            prueba.assertTrue(a.bien() == 0 && a.fallos() == 0, "con uno, no cuenta");
+            // cada uno una, tampoco
+            senalar.accept(el, otra);
+            a.tick(c, todos);
+            prueba.assertTrue(a.bien() == 0 && a.fallos() == 0, "si no están de acuerdo, tampoco");
+            for (int i = 0; i < Faltas.VALE + 2; i++) a.tick(c, todos);
+            senalar.accept(el, mala);
+            senalar.accept(otro, mala);
+            a.tick(c, todos);
+            prueba.assertTrue(a.bien() == 1 && !a.mal().contains(mala), "los dos, sí");
+            // señalar lo que está bien
+            float sano = el.getHealth();
+            int buena = 0;
+            while (a.mal().contains(buena)) buena++;
+            var quedaban = a.mal();
+            senalar.accept(el, buena);
+            senalar.accept(otro, buena);
+            a.tick(c, todos);
+            prueba.assertTrue(a.fallos() == 1 && el.getHealth() < sano && a.bien() == 1 && a.mal().size() == 2, "lo hallado no se pierde");
+            prueba.assertTrue(java.util.Collections.disjoint(quedaban, a.mal()), "y cambian otras");
+            boolean fin = false;
+            for (int k = 0; k < 2; k++) {
+                int i = a.mal().first();
+                senalar.accept(el, i);
+                senalar.accept(otro, i);
+                a.tick(c, todos);
+            }
+            fin = a.tick(c, todos);
+            prueba.assertTrue(fin && foto.get().equals(antes), "al final está todo como estaba");
+            // si se corta a medias, también
+            Faltas d = new Faltas();
+            d.empezar(c, List.of("casa_dos"));
+            d.tick(c, todos);
+            d.acabar(c);
+            prueba.assertTrue(foto.get().equals(antes) && c.faena(Hermano.SEPULTURERO) == null, "no deja rastro");
+        });
+    }
 }

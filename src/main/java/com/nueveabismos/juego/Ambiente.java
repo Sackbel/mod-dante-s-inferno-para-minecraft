@@ -31,7 +31,9 @@ public enum Ambiente {
     /** La batalla: por la mañana, entre polvo dorado; por la tarde, con el sol caído y todo ardiendo. */
     BATALLA, RETIRADA,
     /** El teatro: un día demasiado bueno; por detrás, a oscuras y entre sogas; y con la función empezada. */
-    COMEDIA, TRAMOYA, FUNCION;
+    COMEDIA, TRAMOYA, FUNCION,
+    /** Una noche pintada, con su luna; y una cocina con la lumbre encendida. */
+    NOCTURNO, HOGAR;
 
     private static final Ambiente[] TODOS = values();
 

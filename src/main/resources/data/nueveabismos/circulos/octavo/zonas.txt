@@ -120,9 +120,121 @@ zona corral segundas
   llegar camerinos 0 -6 4
     pista octavo.camerinos
 
-# ---- 10. Los camerinos ----
+# ---- 10. Los camerinos: cada uno por su lado hasta los espejos ----
 zona camerinos segundas
   punto camerinos 0 -6 0
   ambiente funcion
   titulo octavo.camerinos
-  salida camerinos 0 3
+  pisar nombre_uno nombre_dos
+    pista octavo.nombres
+  abrir camerino_uno camerino_dos
+  separados
+    sepulturero
+      llegar tocador_uno 0 -8 4
+        pista octavo.tu_puerta
+      punto tocador_uno 0 -9 0
+      tarea accion tocador_uno 5 0 octavo.vaho 4
+        pista octavo.vaho
+      llegar vestuario_uno 0 -13 3
+        pista octavo.vestuario
+      punto vestuario_uno 0 -14 0
+      tirar gancho
+        pista octavo.gancho
+      abrir ropa_dos
+      llegar vestuario_uno 0 13 3
+        pista octavo.ropa
+      llegar espejos 8 -14 4
+        pista octavo.espejos
+      punto espejos 8 -14 0
+    campanero
+      llegar tocador_dos 0 -8 4
+        pista octavo.tu_puerta
+      punto tocador_dos 0 -9 0
+      tarea accion tocador_dos -5 0 octavo.vaho 4
+        pista octavo.vaho
+      llegar vestuario_dos 0 -13 3
+        pista octavo.vestuario
+      punto vestuario_dos 0 -14 0
+      derribar tabique_dos
+        pista octavo.tabique
+      abrir ropa_uno
+      llegar vestuario_dos 0 13 3
+        pista octavo.ropa
+      llegar espejos -8 -14 4
+        pista octavo.espejos
+      punto espejos -8 -14 0
+  java dobles espejos
+  abrir cristal_uno cristal_dos fondo_uno fondo_dos
+  llegar espejos 0 15 3
+    pista octavo.reunirse
+
+# ---- 11. El guardarropa ----
+zona guardarropa segundas
+  punto espejos 0 15 0
+  ambiente tramoya
+  titulo octavo.guardarropa
+  llegar guardarropa 0 0 6
+    pista octavo.guardarropa
+  punto guardarropa 0 0 0
+  tarea accion guardarropa 0 14 octavo.armario 4
+    pista octavo.armario
+  abrir armario
+  llegar calleja 0 -15 4
+    pista octavo.dentro_armario
+
+# ---- 12. La calle ----
+zona calleja segundas
+  punto calleja 0 -15 0
+  ambiente nocturno
+  titulo octavo.calleja
+  llegar calleja 0 4 6
+    pista octavo.calleja
+  tarea accion calleja 0 15 octavo.llamar 3
+    pista octavo.llamar
+  abrir puerta_casa
+  llegar casa_una 0 -4 3
+    pista octavo.pasen
+
+# ---- 13. La cocina ----
+zona casa segundas
+  punto casa_una 0 -5 0
+  ambiente hogar
+  titulo octavo.casa
+  tarea accion casa_una 2 -1 octavo.velas 1
+    pista octavo.velas
+  abrir puerta_dos velas_una
+  llegar casa_dos 0 -4 3
+    pista octavo.puerta_dos
+
+# ---- 14. Otra vez la cocina: se puede volver a mirar la primera ----
+zona otra segundas
+  punto casa_dos 0 -5 0
+  ambiente hogar
+  titulo octavo.otra
+  java faltas casa_dos
+  abrir puerta_tres
+  llegar casa_grande 0 -21 4
+    pista octavo.puerta_tres
+
+# ---- 15. La cocina grande ----
+zona casa_grande segundas
+  punto casa_grande 0 -21 0
+  ambiente hogar
+  titulo octavo.casa_grande
+  llegar casa_grande 0 0 7
+    pista octavo.casa_grande
+  punto casa_grande 0 0 0
+  tirar llares
+    pista octavo.llares
+  abrir olla
+  derribar tiro
+    pista octavo.tiro
+  llegar trasera 0 -4 4
+    pista octavo.chimenea
+
+# ---- 16. Por detrás ----
+zona trasera segundas
+  punto trasera 0 -4 0
+  ambiente tramoya
+  titulo octavo.trasera
+  salida trasera 0 4

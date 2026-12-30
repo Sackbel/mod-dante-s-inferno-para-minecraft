@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -164,6 +164,10 @@ de la pasarela de enfrente; todo lo pone el adorno `pasarelas`, para una sala de
 Un decorado de quita y pon es una puerta más: `Obra.decorado(nombre, celdas)` desde un adorno, y `abrir` y `cerrar` en las zonas (los que comparten sitio, cerrar uno antes de abrir otro). Puerta `telon`, para una unión o una `compuerta`.
 Bloques: `na:telon`, `na:lona` y, con `tipo`, `na:comediante`, `na:tramoya` (saco, torno, candilejas y caretas), `na:butaca` y `na:careta` (de pared). Adornos para cualquier sala cerrada: `peine` (varas, telas y sogas) y `caretas`. El pueblo del
 prólogo, del derecho, lo levanta `pueblo_pintado` (`circulo/PuebloPintado.java`). Hacia dónde mira la cámara de cada uno: `Paquetes.vista`. Una luz que se mueve: `Efecto.Clase.FOCO`. Todo en `circulo/Octavo.java`. Para verlo: `nivel18a.txt` a `c`, y `/abre nombre` (puertas y decorados).
+`java dobles sala` (tras un cristal, cuatro que se parecen al hermano: solo uno copia lo que hace de verdad, y cada uno ha de señalar al suyo; tres rondas; la sala, de 14 por 18, la parte el adorno `espejos`, con cuatro `compuerta`
+de los tipos `cristal` y `telon`: los sitios, en `tramo4.txt`; detrás, `abrir` con las cuatro; `circulo/Dobles.java`) y `java faltas sala` (tres cosas de una sala con el adorno `cocina`, de 8 por 7, dejan de estar como en la primera; solo cuenta si las
+señalan los dos; `circulo/Faltas.java`; qué puede cambiar, en `Cocina.cosas`). Puerta `cristal`: no se ve (es una barrera), así que pide marco. Bloques con `tipo`: `na:percha` (ropa colgada), `na:ajuar` (puchero, plato, jarra y cesta) y `na:silla`.
+Adornos de `circulo/Vestuario.java` y `circulo/Cocina.java`. Para quitar algo con «abrir», `Obra.decorado` con aire en esas casillas (`olla`, `camerino_uno`). Para verlo: `nivel18d.txt` a `f`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

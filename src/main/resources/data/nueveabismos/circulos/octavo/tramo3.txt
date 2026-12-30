@@ -27,6 +27,8 @@ sala camerinos
   muro 7
   techo
   pilares 0
+  losa nombre_uno 6 6
+  losa nombre_dos -6 6
   adorno camerinos
 
 union bambalinas ensayo pasillo

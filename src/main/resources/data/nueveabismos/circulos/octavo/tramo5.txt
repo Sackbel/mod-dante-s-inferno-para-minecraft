@@ -1,0 +1,70 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 5. La casa: una calle pintada, la cocina como la recuerdan, la misma con cosas cambiadas («circulo/Faltas.java») y otra en la que todo es enorme.
+sala calleja
+  en 0 -32 526
+  forma rectangular 13 18
+  tema calleja
+  muro 15
+  techo
+  pilares 0
+  adorno calleja
+
+sala casa_una
+  en 0 -32 555
+  forma rectangular 8 7
+  tema hogar
+  muro 6
+  techo
+  pilares 0
+  adorno cocina
+
+sala casa_dos
+  en 0 -32 583
+  forma rectangular 8 7
+  tema hogar
+  muro 6
+  techo
+  pilares 0
+  adorno cocina
+
+sala casa_grande
+  en 0 -32 620
+  forma rectangular 24 24
+  tema hogar
+  muro 24
+  techo
+  pilares 0
+  hondo 4
+  altar -14 -19
+  palanca llares 8 20 7
+  adorno cocina_grande
+
+# por detrás de la chimenea: la casa era otro decorado
+sala trasera
+  en 0 -32 660
+  forma rectangular 11 8
+  tema tramoya
+  muro 14
+  techo
+  pilares 0
+  adorno trasera
+  adorno peine
+
+union guardarropa calleja pasillo
+  puerta armario madera principio
+union calleja casa_una pasillo
+  ancho 3
+  alto 3
+  puerta puerta_casa madera medio
+union casa_una casa_dos pasillo
+  ancho 3
+  alto 3
+  puerta puerta_dos madera principio
+union casa_dos casa_grande pasillo
+  ancho 3
+  alto 3
+  puerta puerta_tres madera medio
+union casa_grande trasera pasillo
+  ancho 3
+  alto 4
+  puerta tiro muro principio

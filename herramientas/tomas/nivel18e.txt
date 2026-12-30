@@ -1,0 +1,36 @@
+# Nivel 18, segunda parte: de la calle a detrás de la chimenea.
+1: /nivel 18
+espera 100
+1: /zona 11
+espera 120
+1: /sala calleja 0 -14 0
+2: /sala calleja 2 2 0
+espera 60
+foto e1
+espera 30
+1: /zona 12
+espera 90
+1: /sala casa_una 0 -6 0
+2: /sala casa_una -5 5 -140
+espera 50
+foto e2
+espera 30
+1: /zona 13
+espera 90
+1: /sala casa_dos 0 -6 0
+2: /sala casa_dos -5 4 -140
+espera 50
+foto e3
+espera 30
+1: /zona 14
+espera 100
+1: /sala casa_grande 0 -20 0
+2: /sala casa_grande 3 -5 50
+espera 60
+foto e4
+1: /abre olla
+1: /sala casa_grande 0 9 0
+2: /sala trasera 0 5 180
+espera 50
+foto e5
+espera 30

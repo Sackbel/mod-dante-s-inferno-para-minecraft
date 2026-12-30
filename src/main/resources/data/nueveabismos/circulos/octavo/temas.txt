@@ -64,3 +64,36 @@ tema corral
   luz shroomlight
   escalon spruce_slab
   baranda dark_oak_fence
+
+tema tocador
+  suelo dark_oak_planks*4 stripped_dark_oak_wood
+  hondo dark_oak_planks
+  muro red_terracotta*5 na:telon
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo dark_oak_planks
+  luz shroomlight
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema calleja
+  suelo coarse_dirt*3 packed_mud*2 rooted_dirt
+  hondo dark_oak_planks
+  muro blue_concrete*3 black_concrete
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo black_concrete*6 blue_concrete*2
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda spruce_fence
+
+tema hogar
+  suelo packed_mud*4 coarse_dirt rooted_dirt
+  hondo dirt
+  muro mud_bricks
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo spruce_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda spruce_fence

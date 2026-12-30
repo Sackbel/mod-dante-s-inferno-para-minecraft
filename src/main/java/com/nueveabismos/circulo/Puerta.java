@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Lo que cierra un camino, o un puente que aparece y desaparece. Abierta siempre quiere decir que se puede pasar. */
 final class Puerta {
-    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA, FILA, TELON, DECORADO }
+    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA, FILA, TELON, CRISTAL, DECORADO }
 
     final String id;
     final Tipo tipo;
@@ -66,6 +66,8 @@ final class Puerta {
             case RAMA -> abierta ? Blocks.AIR : Registros.RAMA.get();
             case MADERA -> abierta ? Blocks.AIR : Blocks.DARK_OAK_PLANKS;
             case TELON -> abierta ? Blocks.AIR : Registros.TELON.get();
+            // tan limpio que no se ve: lo dicen el marco y las bombillas
+            case CRISTAL -> abierta ? Blocks.AIR : Blocks.BARRIER;
             case FILA, DECORADO -> throw new IllegalStateException();
             case ROCA -> abierta ? Blocks.AIR : Blocks.COBBLED_DEEPSLATE;
         }).defaultBlockState();

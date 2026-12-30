@@ -489,6 +489,12 @@ public final class Registros {
     public static final DeferredBlock<Estampa> BUTACA = BLOQUES.registerBlock("butaca", p -> new Estampa(p, 22, 24, 24, 12), pieza(MapColor.COLOR_RED).noOcclusion());
     /** Caras colgadas de la pared: la que ríe, la que llora, la roja y una sin nada. No estorban. */
     public static final DeferredBlock<Estampa> CARETA = BLOQUES.registerBlock("careta", p -> new Estampa(p, 16), pieza(MapColor.SNOW).noOcclusion().noCollission());
+    /** Ropa colgada de su barra: un vestido, un jubón, un capote y un hábito con la capucha echada. */
+    public static final DeferredBlock<Estampa> PERCHA = BLOQUES.registerBlock("percha", p -> new Estampa(p, 24), pieza(MapColor.COLOR_BLUE).sound(SoundType.WOOL).noOcclusion());
+    /** Lo de una cocina: puchero, plato con pan, jarra y la cesta de la labor. */
+    public static final DeferredBlock<Estampa> AJUAR = BLOQUES.registerBlock("ajuar", p -> new Estampa(p, 12, 2, 11, 8), pieza(MapColor.TERRACOTTA_BROWN).noOcclusion());
+    /** Las sillas de una casa: una cualquiera, la de la toquilla, la de un niño y una caída. */
+    public static final DeferredBlock<Estampa> SILLA = BLOQUES.registerBlock("silla", p -> new Estampa(p, 22, 22, 14, 11), pieza(MapColor.WOOD).noOcclusion());
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

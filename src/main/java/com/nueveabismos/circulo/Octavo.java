@@ -38,15 +38,17 @@ final class Octavo {
         Ganchos.adorno("camerinos", Octavo::camerinos);
         Ganchos.adorno("peine", Octavo::peine);
         Ganchos.adorno("caretas", Octavo::caretas);
+        Vestuario.apuntar();
+        Cocina.apuntar();
     }
 
     static BlockState comediante(Direction d, int tipo) { return Registros.COMEDIANTE.get().de(d, tipo); }
     static BlockState tramoya(Direction d, int tipo) { return Registros.TRAMOYA.get().de(d, tipo); }
     static BlockState butaca(Direction d, int tipo) { return Registros.BUTACA.get().de(d, tipo); }
-    private static BlockState telon() { return b(Registros.TELON.get()); }
-    private static BlockState lona() { return b(Registros.LONA.get()); }
-    private static BlockState tronco(Direction.Axis eje) { return b(Blocks.STRIPPED_DARK_OAK_LOG).setValue(RotatedPillarBlock.AXIS, eje); }
-    private static void cadena(Obra o, int x, int y0, int y1, int z) { for (int y = y0; y <= y1; y++) hueco(o, x, y, z, b(Blocks.CHAIN)); }
+    static BlockState telon() { return b(Registros.TELON.get()); }
+    static BlockState lona() { return b(Registros.LONA.get()); }
+    static BlockState tronco(Direction.Axis eje) { return b(Blocks.STRIPPED_DARK_OAK_LOG).setValue(RotatedPillarBlock.AXIS, eje); }
+    static void cadena(Obra o, int x, int y0, int y1, int z) { for (int y = y0; y <= y1; y++) hueco(o, x, y, z, b(Blocks.CHAIN)); }
 
     // --- Para cualquier sala cerrada ---------------------------------------------------------------------
 
@@ -440,6 +442,10 @@ final class Octavo {
         for (int l = -1; l <= 1; l += 2) {
             for (int a = -2; a <= 2; a++) for (int y = 1; y <= 5; y++) o.bloque(s.x + l * 6 + a, s.y + y, fz, b(Math.abs(a) == 2 || y == 5 ? Blocks.OCHRE_FROGLIGHT : y == 4 && a == 0 ? Blocks.YELLOW_CONCRETE : Blocks.DARK_OAK_PLANKS));
             o.bloque(s.x + l * 6, s.y + 3, fz - 1, Registros.CARETA.get().de(Direction.NORTH, l > 0 ? 0 : 1));
+            // se abren hacia dentro, y con ellas se va la careta
+            Map<Long, BlockState> hoja = new LinkedHashMap<>();
+            for (int a = -1; a <= 1; a++) for (int y = 1; y <= 4; y++) for (int z = -1; z <= 0; z++) hoja.put(BlockPos.asLong(s.x + l * 6 + a, s.y + y, fz + z), b(Blocks.AIR));
+            o.decorado(l > 0 ? "camerino_uno" : "camerino_dos", hoja);
             hueco(o, s.x + l * 9, s.y + 1, fz - 1, comediante(Direction.NORTH, l > 0 ? 0 : 1));
             // tocadores con candilejas
             for (int z = -6; z <= 2; z += 4) {

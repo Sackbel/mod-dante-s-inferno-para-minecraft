@@ -1,0 +1,35 @@
+# Nivel 18, segunda parte: de cerca, los del cristal y lo que cuelga por arriba.
+1: /nivel 18
+espera 100
+1: /zona 9
+espera 120
+1: /mecanica dobles
+espera 20
+1: /sala espejos -8 0 0
+2: /sala espejos 8 1 0
+espera 40
+foto f1
+espera 30
+1: /zona 10
+espera 100
+1: /sala guardarropa 0 -15 0
+2: /sala guardarropa 0 6 150
+espera 30
+mira 0 -22
+espera 10
+foto f2
+espera 30
+1: /zona 13
+espera 80
+1: /sala casa_dos 2 -6 -10
+2: /sala casa_dos 4 6 150
+espera 40
+foto f3
+espera 30
+1: /zona 14
+espera 100
+1: /sala casa_grande -8 -19 -20
+2: /sala casa_grande -8 18 -140
+espera 40
+foto f4
+espera 30

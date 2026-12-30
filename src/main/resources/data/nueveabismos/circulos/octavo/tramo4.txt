@@ -1,0 +1,92 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 4. Los dos camerinos: dos caminos gemelos, uno a cada lado, hasta la sala de los espejos y el guardarropa. «uno» es el de Daniel (+x) y «dos» el de David.
+sala tocador_uno
+  en 17 -28 356
+  forma rectangular 9 12
+  tema tocador
+  muro 7
+  techo
+  pilares 0
+  adorno tocador
+
+sala tocador_dos
+  en -17 -28 356
+  forma rectangular 9 12
+  tema tocador
+  muro 7
+  techo
+  pilares 0
+  adorno tocador
+
+sala vestuario_uno
+  en 17 -28 392
+  forma rectangular 9 16
+  tema tocador
+  muro 10
+  techo
+  pilares 0
+  compuerta ropa_uno -9 5 9 5 9 telon
+  palanca gancho 6 2 4
+  adorno vestuario
+
+sala vestuario_dos
+  en -17 -28 392
+  forma rectangular 9 16
+  tema tocador
+  muro 10
+  techo
+  pilares 0
+  compuerta tabique_dos -9 -4 9 -4 9 muro
+  compuerta ropa_dos -9 5 9 5 9 telon
+  adorno vestuario
+
+# partida en dos por un tabique; cada uno mira, tras un cristal, a los que se parecen al otro («circulo/Dobles.java»)
+sala espejos
+  en 0 -28 440
+  forma rectangular 14 18
+  tema tocador
+  muro 9
+  techo
+  pilares 0
+  adorno espejos
+  compuerta cristal_uno 2 6 14 6 5 cristal
+  compuerta cristal_dos -14 6 -2 6 5 cristal
+  compuerta fondo_uno 2 11 14 11 8 telon
+  compuerta fondo_dos -14 11 -2 11 8 telon
+
+sala guardarropa
+  en 0 -32 484
+  forma ochavada 18 18
+  tema tramoya
+  muro 17
+  techo
+  pilares 0
+  altar 10 -4
+  adorno guardarropa
+  adorno peine
+
+union camerinos tocador_uno pasillo
+  por 6 326
+  por 6 340
+  por 17 340
+  ancho 3
+union camerinos tocador_dos pasillo
+  por -6 326
+  por -6 340
+  por -17 340
+  ancho 3
+union tocador_uno vestuario_uno pasillo
+  ancho 3
+union tocador_dos vestuario_dos pasillo
+  ancho 3
+union vestuario_uno espejos pasillo
+  por 17 415
+  por 8 415
+  por 8 424
+  ancho 3
+union vestuario_dos espejos pasillo
+  por -17 415
+  por -8 415
+  por -8 424
+  ancho 3
+union espejos guardarropa pasillo

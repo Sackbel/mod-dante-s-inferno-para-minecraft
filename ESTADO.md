@@ -64,7 +64,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.60.0) | Círculo 7: jefe | Opus |
 | Sí | Círculo 8: repartirlo en piezas | Sonnet |
 | Sí (0.61.0) | Círculo 8: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
-| | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
+| Sí (0.62.0) | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
 | | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
 | | Círculo 8: enemigos y peleas | Opus |
 | | Círculo 8: jefes menores | Opus |
@@ -154,10 +154,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - `Circulo.bloque` cambia también el plano (`lienzo`): lo que tape bloques en plena pelea ha de recordar cuáles eran para devolverlos.
 - Soltar las armas en una escena: `Movimiento.MANOS_VACIAS` y `ABRAZAR`. Un jefe puede tener posturas solo para las escenas: mirar `Papel` en el del 7. Guiones: `peleas37.txt`, `escenas37a.txt` a `c` y `cierre37.txt`.
 - `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
-- Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. No trae mejora de arma: la zona 6 usa las que ya hay. Hecho: `circulos/octavo/` (`tramo1` a `tramo3`, diez zonas de archivo para las tres del guion),
-  `circulo/Octavo.java` (adornos) y otra clase para el sitio más grande; mecánicas y bloques, en `circulos/LEEME.md`, «Del octavo círculo». Guiones: `nivel18a.txt` a `c`.
-- Lo siguiente del 8 sigue desde `camerinos` (0, -28, 326; 10 por 9), que ya tiene dos puertas de adorno al fondo, en x 6 y -6: abrirlas ahí para separarlos. Hoy la última zona acaba en `salida`: quitarla y seguir en `tramo4.txt`.
-- Peleas del 8: hay sitio en `villa` (radio 11), `bajotablas`, `almacen`, `ensayo` y `corral`. La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`.
+- Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. No trae mejora de arma: la zona 6 usa las que ya hay. Hecho: `circulos/octavo/` (`tramo1` a `tramo5`, dieciséis zonas de archivo para las cinco del guion),
+  `circulo/Octavo.java`, `Vestuario.java` y `Cocina.java` (adornos); mecánicas y bloques, en `circulos/LEEME.md`, «Del octavo círculo». Guiones: `nivel18a.txt` a `f`. `/zona n` cuenta desde 0.
+- Lo siguiente del 8 sigue desde `trasera` (0, -32, 660; 11 por 8, acaba en z 668). Hoy la última zona acaba en `salida`: quitarla y seguir en `tramo6.txt`.
+- Peleas del 8: hay sitio en `villa` (radio 11), `bajotablas`, `almacen`, `ensayo`, `corral`, `guardarropa` (18), `calleja` (13 por 18) y `casa_grande` (24, con las sillas en las esquinas). Dentro de un `separados` no puede ir una `pelea`: lo que
+  pase con cada uno por su lado (en `tocador_*` y `vestuario_*`) ha de ser una acción de Java. La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`.
+- La escena de la mesa del 8 va en `casa_grande` (mesa puesta en (0, 7)), entre el `llegar` y el `tirar`; la del reencuentro, en `espejos` (0, 15), tras `java dobles`.
 - En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
 - El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
 - La zona 7 pide multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas.
@@ -254,6 +256,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   sin leer que hay que dejar de pegar, y que las escenas de botones salgan bien en dos PC de verdad.
 - El octavo círculo, primera parte: con retraso de red, que ir a la par no sea incómodo (5 bloques y 2,2 segundos de margen), que se entienda quién tiene que vigilar y que lo que se ve en pantalla sea lo que cuenta, que seguir el foco
   salga natural y que en el último tramo se guíen de verdad; y que el sitio más grande no cueste fluidez (aquí, entre 18 y 25 fotogramas por segundo; el resto, de 20 a 55).
+- El octavo círculo, segunda parte: con retraso de red, que se reconozca al hermano por lo que hace (uno de los que engañan va 1,3 segundos tarde), que no sobre ninguna de las tres rondas, que se noten las cosas cambiadas sin que
+  sea ni evidente ni imposible, y que el tramo por separado no deje a uno esperando. Aquí, entre 21 y 53 fotogramas por segundo; lo más lento, la sala partida en dos.
 - Los cierres del quinto, del sexto y del séptimo círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.
