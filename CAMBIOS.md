@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.66.0
+
+- **Las escenas del octavo círculo:** seis por el camino, una de ellas con una pantalla distinta para cada hermano.
+- **Tienen en cuenta lo que hayan decidido desde el primer círculo,** y dejan decisiones nuevas, a solas o en secreto, que cambian lo que viene después.
+- **Conversaciones por el camino** en casi todas las zonas, y voces en mitad de las peleas.
+- Faltan la escena grande del principio y el jefe de este círculo: llegan en las próximas versiones.
+
 ## 0.65.0
 
 - **Dos combates especiales** en el octavo círculo, con personajes nuevos, animaciones propias y dos fases cada uno.

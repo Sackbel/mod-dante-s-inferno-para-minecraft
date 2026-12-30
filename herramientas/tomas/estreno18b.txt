@@ -1,0 +1,33 @@
+# Nivel 18, zona 1: el final de la primera escena y el paseo entero, hasta que se para.
+1: /nivel 18
+espera 160
+1: /solas
+1: /salta 18
+1: /zona 1
+espera 60
+toma 30
+foto pas0
+1: /salta 60
+espera 130
+1: /sala villa 5 -61 0
+2: /sala villa 9 -36 90
+espera 100
+foto pas1
+1: /sala villa 0 -11 0
+2: /sala villa 5 2 -90
+espera 260
+foto pas2
+1: /sala villa -1 3 90
+2: /sala villa -1 -10 -40
+espera 260
+foto pas3
+1: /sala villa 4 -2 180
+2: /sala villa 6 -2 20
+espera 1140
+foto pas4
+espera 120
+pulsa key.attack 2
+espera 14
+pulsa key.attack 2
+espera 40
+foto pas5

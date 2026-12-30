@@ -93,6 +93,7 @@ public final class Cliente {
                 e.registerBelowAll(NueveAbismos.id("combate"), Hud::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerBelow(VanillaGuiLayers.CHAT, NueveAbismos.id("interfaz"), Interfaz::dibujar));
+        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerBelow(VanillaGuiLayers.CHAT, NueveAbismos.id("creditos"), Creditos::dibujar));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(NueveAbismos.id("negro"), Interfaz::dibujarNegro));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(EscenaCliente.CAPA, EscenaCliente::dibujar));
         modBus.addListener((RegisterDimensionSpecialEffectsEvent e) ->

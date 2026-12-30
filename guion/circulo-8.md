@@ -121,7 +121,7 @@ Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
 ## Decisiones guardadas (hechas en la 0.66.0)
 
 - **Escenas,** en `circulo/EscenasOctavo.java`: `vecinos` (los muñecos del almacén; el de Daniel está tumbado en una caja), `comedia` (la Compañía representa sus decisiones), `falso` (los dos tocadores, a la vez), `reencuentro`, `cena` (8.1) y `cartel`
-  (el del descanso que estaba en blanco). El falso final de la zona 1 sigue pendiente: es la pieza siguiente, y la charla `carton.*`, al acabar en `bajotablas`, ya cuenta con que arriba olía a pan.
+  (el del descanso que estaba en blanco). La charla `carton.*`, al acabar en `bajotablas`, ya cuenta con que arriba olía a pan.
 - **`octavo.secreto/sepulturero` y `/campanero`:** `contar` (+4) o `callar` (−2), lo que se le dice al falso y **el otro oye tras el espejo**. Daniel cuenta que tiene frío desde enero. David cuenta lo de enero si aún no lo había dicho; si ya lo dijo, que teme
   volver solo.
 - **Daniel sabe que se murió** si se cumple `EscenasOctavo.sabeQueMurio(memoria)`: lo dijo David en el confesionario o lo ha oído aquí. **Lo mira la entrada del jefe:** si es falso, lo dice la Serpiente y resta 12; si es cierto, Daniel la interrumpe.
@@ -131,3 +131,13 @@ Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
 - **El cartel:** «El entierro. Comedia en nueve actos», con David, Daniel y Urraca (vacante, si se quedó con Leonor), el difunto en blanco y «Autor: Nadie». Es el plan entero, a la vista. No nombrarlo más hasta el 9.
 - **Fray Beltrán,** con `sexto.beltran` = `desacuerdo`, estaba escondido en el armario del guardarropa y se ha ido a dormir: **en el cierre entra en la cuenta** (uno más). Con `dejar`, no.
 - «EL APUNTADOR» susurra en las peleas y, al acabar en la concha, dice que quien dicta es «Nadie». Puede volver en la pelea con la Serpiente.
+
+## El falso final, como ha quedado (0.67.0)
+
+- **Tres partes:** `octavo.sol` (salen al sol; Inés los recibe, y lo que se dicen depende de `tercero.ines`), el paseo (`java estreno`) y `octavo.desgarro` (la campana y la tela). No guarda decisiones.
+- **El epílogo lo lee Nadie y no miente:** todas sus frases empiezan por su nombre («Nadie había barrido la plaza»). Conviene recordarlo en el 9.
+- **Lo que está mal:** la campana suena con David abajo, los dos hijos de Sancha son iguales y a los que rezan no se les mueven los labios. Con las tres, los créditos corren el triple.
+  Sin señalar: Mencía baila con nadie, los viejos han empatado, a nadie le debe nadie nada, y en los créditos hay despistes.
+- **Inés dice que su padre está en el molino.** David le pide perdón antes de tocar, sabiendo que no es ella. No volver a usarla de cebo con la Serpiente más que con la voz.
+- Los vecinos hablan a coro como «HONDOVALLE»: «Quedaos a cenar» anticipa a La Madre. «El Apuntador» se oye aquí por primera vez.
+- Urraca, si sigue: a ella no la ha abrazado nadie, porque no fue vendida.

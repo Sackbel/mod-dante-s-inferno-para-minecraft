@@ -63,6 +63,7 @@ final class EscenasOctavo {
     private EscenasOctavo() {}
 
     static void apuntar() {
+        EscenasEstreno.apuntar();
         Ganchos.escena("octavo.vecinos", EscenasOctavo::vecinos);
         Ganchos.escena("octavo.comedia", EscenasOctavo::comedia);
         Ganchos.escena(FALSO, EscenasOctavo::falso);
@@ -76,7 +77,7 @@ final class EscenasOctavo {
 
     // --- Ayudas ----------------------------------------------------------------------------------------------
 
-    private static final Predicate<Memoria> SIGUE = fue(EscenasSeptimo.LEONOR, EscenasSeptimo.SEGUIR), CALLADA = fue(EscenasSeptimo.LEONOR, Paso.DESACUERDO), SE_QUEDO = SIGUE.or(CALLADA).negate();
+    static final Predicate<Memoria> SIGUE = fue(EscenasSeptimo.LEONOR, EscenasSeptimo.SEGUIR), CALLADA = fue(EscenasSeptimo.LEONOR, Paso.DESACUERDO), SE_QUEDO = SIGUE.or(CALLADA).negate();
     /** Lo que ya se había contado antes de llegar aquí. */
     private static final Predicate<Memoria> SABIA = d -> Confesionario.dijo(d, CAMPANERO), NO_SABIA = SABIA.negate();
 

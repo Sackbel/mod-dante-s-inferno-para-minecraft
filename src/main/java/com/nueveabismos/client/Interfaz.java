@@ -100,6 +100,7 @@ final class Interfaz {
         publicada = junto = false;
         espera = guardado = negro = 0;
         dificultad = Dificultad.DESCENSO;
+        Creditos.limpiar();
     }
 
     /** Inventario, logros y contactos no existen en este juego. */
@@ -112,6 +113,7 @@ final class Interfaz {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         Hud.tick(mc.player);
+        Creditos.tick();
         if (espera > 0) espera--;
         if (negro > 0) negro--;
         if (guardado > 0) guardado--;

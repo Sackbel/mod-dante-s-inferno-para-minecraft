@@ -8,6 +8,7 @@ import com.nueveabismos.almas.Almas;
 import com.nueveabismos.circulo.Automata;
 import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
+import com.nueveabismos.circulo.Estreno;
 import com.nueveabismos.escena.PaquetesEscena;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.entidad.Reina;
@@ -46,7 +47,7 @@ public final class PruebasRelato {
             QUINTO = Circulos.BASE + 5, ORILLA = 0, FONDO = 3, BANCO = 6, BRAZO = 7, PARTIDOS = 8, QUILLA = 12,
             SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, PENITENCIAL = 8, COLUMBARIO = 11, NAVE_MAYOR = 14,
             SEPTIMO = Circulos.BASE + 7, RIBERA = 0, ESPESURA = 7, APARTADO = 9, LOMA17 = 17, TROPEL = 18, FILA = 19, YERMO = 21,
-            OCTAVO = Circulos.BASE + 8, ALMACEN = 5, CORRAL = 8, CAMERINOS = 9, CASA_GRANDE = 14, AMBIGU = 20;
+            OCTAVO = Circulos.BASE + 8, VILLA = 1, ALMACEN = 5, CORRAL = 8, CAMERINOS = 9, CASA_GRANDE = 14, AMBIGU = 20;
 
     private PruebasRelato() {}
 
@@ -2048,6 +2049,82 @@ public final class PruebasRelato {
         });
     }
 
+    @GameTest(template = "vacio", batch = "relato160", timeoutTicks = 2400)
+    public static void elPaseoSeAcabaEntreLosDos(GameTestHelper prueba) {
+        jugar(prueba, OCTAVO, VILLA, primero -> {
+            String[] nina = {"ines", "nueve", Paso.DESACUERDO}, dice = {"alegria.6.ines", "alegria.8.ines", "alegria.11.ines"};
+            for (int k = 0; k < 3; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, OCTAVO, VILLA);
+                j.p.anotar(Map.of("tercero.ines", nina[k], "septimo.leonor", k == 1 ? "quedarse" : "seguir"), 0, null);
+                j.hasta("octavo.sol");
+                String leido = leen(j, new int[2], new int[2])[0];
+                for (int i = 0; i < 3; i++) prueba.assertTrue(leido.contains(dice[i]) == (i == k), "lo suyo: " + dice[i] + " en " + k);
+                // a su aire: sin señalar nada, tarda lo que tiene que tardar
+                j.c.tick();
+                Estreno e = j.c.mecanica(Estreno.class);
+                j.c.tick();
+                Vec3 plaza = j.c.en("villa", 5, 0, 0);
+                for (ServerPlayer x : List.of(j.daniel, j.david)) ir(x, plaza);
+                int gente = j.vecinos().size();
+                prueba.assertTrue(gente > 15 && e.gente().size() >= gente, "está todo el pueblo: " + gente);
+                int tarda = 0;
+                if (k == 0) for (; !e.parado() && tarda < 5000; tarda++) j.c.tick();
+                else for (; !e.parado() && tarda < 5000; tarda++) j.a.tick();
+                prueba.assertValueEqual(e.vistas(), k == 0 ? 0 : 3, "lo que han señalado");
+                prueba.assertTrue(k == 0 ? Math.abs(tarda - Estreno.DURA) < 5 : tarda < Estreno.DURA / 2, "con las tres corre más: " + tarda);
+                // uno solo, por mucho que golpee, no basta
+                for (ServerPlayer x : List.of(j.daniel, j.david)) ir(x, j.c.en("villa", 5, 0, -3));
+                for (int i = 0; i < 600; i++) {
+                    var f = j.c.faena(Hermano.CAMPANERO);
+                    if (f != null && f.alcanza(j.david)) f.alPulsar().accept(j.david);
+                    j.c.tick();
+                }
+                prueba.assertTrue(e.golpes(Hermano.CAMPANERO) == Estreno.GOLPES && e.golpes(Hermano.SEPULTURERO) == 0 && !Escenas.activa(), "falta el otro");
+                j.hasta("octavo.desgarro");
+                for (Vecino v : e.gente()) prueba.assertTrue(v.distanceTo(j.david) > 2, "nadie se les echa encima");
+                leido = leen(j, new int[2], new int[2])[0];
+                prueba.assertTrue(leido.contains("desgarro.12.urraca") == (k != 1), "ella, si sigue con ellos");
+                prueba.assertTrue(j.c.abierta("cielo"), "se ha rasgado");
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "villa") == 0, "y no queda nadie");
+                for (int i = 0; i < 20_000 && j.p.zona() == VILLA; i++) j.a.tick();
+                prueba.assertTrue(j.p.zona() > VILLA, "se sigue");
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato161", timeoutTicks = 2400)
+    public static void elPaseoCortadoVuelveAEmpezar(GameTestHelper prueba) {
+        jugar(prueba, OCTAVO, VILLA, j -> {
+            for (String escena : List.of("octavo.sol", "octavo.desgarro")) for (int paso : new int[] {0, 5, 11, 14, 17}) {
+                j.c.saltarACita(escena);
+                j.hasta(escena);
+                j.a.salta = false;
+                for (int i = 0; i < 20_000 && Escenas.activa() && Escenas.marcha().indice() < paso; i++) j.a.tick();
+                prueba.assertTrue(!Escenas.activa() || Escenas.marcha().indice() >= paso, "se llega al paso " + paso + " de " + escena);
+                for (int i = 0; i < 40 && Escenas.activa(); i++) j.a.tick();
+                if (Escenas.activa()) Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "villa") == 0 && !j.c.abierta("cielo"), "no queda nada al cortar " + escena + " en " + paso);
+            }
+            // a medio paseo, y ya parado
+            for (int cuanto : new int[] {300, Estreno.DURA + 200}) {
+                j.c.saltarAJava("estreno");
+                for (ServerPlayer x : List.of(j.daniel, j.david)) ir(x, j.c.en("villa", 5, 0, -3));
+                for (int i = 0; i < cuanto; i++) j.c.tick();
+                prueba.assertTrue(j.c.mecanica(Estreno.class).parado() == (cuanto > Estreno.DURA) && !j.vecinos().isEmpty(), "en marcha");
+                j.c.reiniciarZona();
+                prueba.assertTrue(j.vecinos().isEmpty() && j.c.faena(Hermano.CAMPANERO) == null && j.c.faena(Hermano.SEPULTURERO) == null, "no queda nada tras " + cuanto);
+            }
+        });
+    }
+
+    @BeforeBatch(batch = "relato160") public static void antes160(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato160") public static void tras160(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato161") public static void antes161(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato161") public static void tras161(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato156") public static void antes156(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato156") public static void tras156(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato157") public static void antes157(ServerLevel n) { limpiar(n); }

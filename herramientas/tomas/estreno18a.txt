@@ -1,0 +1,32 @@
+# Nivel 18, zona 1: la escena del principio y lo que se recorre después.
+1: /nivel 18
+espera 160
+1: /solas
+1: /decide tercero.ines ines
+1: /escena octavo.sol
+espera 40
+1: /salta 0
+toma 50
+foto sol0
+espera 16
+1: /salta 3
+espera 10
+toma 40
+foto sol3
+espera 16
+1: /salta 5
+espera 10
+toma 24
+foto sol5
+espera 16
+1: /salta 7
+espera 10
+toma 20
+foto sol7
+espera 16
+1: /salta 16
+espera 10
+toma 30
+foto sol16
+1: /salta 60
+espera 60

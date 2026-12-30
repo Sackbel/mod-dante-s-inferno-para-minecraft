@@ -86,10 +86,16 @@ public final class Automata {
         for (ServerPlayer j : todos) {
             Escenas.latido(j);
             if (n != pulsado) Escenas.votar(j, n, Hermano.de(j) == Hermano.SEPULTURERO ? deDaniel : deDavid);
-            if (n != pulsado && Escenas.activa() && (salta || !Escenas.marcha().cuadro(Hermano.de(j)).teclas().isEmpty())) Escenas.pulsar(j, n, Boton.ACCION, true);
+            if (n != pulsado && Escenas.activa() && (salta || !Escenas.marcha().cuadro(Hermano.de(j)).teclas().isEmpty())) Escenas.pulsar(j, n, boton(j), true);
         }
         pulsado = n;
         Escenas.tick();
+    }
+
+    /** El que se le pide; mientras solo mira, el de saltar. */
+    private static Boton boton(ServerPlayer j) {
+        for (var k : Escenas.marcha().cuadro(Hermano.de(j)).teclas()) if (k.tuyo()) return k.boton();
+        return Boton.ACCION;
     }
 
     private void obrar(ServerPlayer j) {

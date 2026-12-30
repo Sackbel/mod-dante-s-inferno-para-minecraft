@@ -153,7 +153,7 @@ public final class Hondovalle {
     }
 
     /** El cerro de la iglesia, y la cuesta que baja de él. */
-    private static int loma(double z) { return Mth.clamp(CERRO - Mth.floor((z - 28) / 5), 0, CERRO); }
+    public static int loma(double z) { return Mth.clamp(CERRO - Mth.floor((z - 28) / 5), 0, CERRO); }
 
     /** Altura del suelo en esa columna; se anda un bloque por encima. */
     public int alto(int x, int z) {

@@ -1,0 +1,44 @@
+# Nivel 18, zona 1: la escena del final.
+1: /nivel 18
+espera 160
+1: /zona 1
+espera 40
+1: /solas
+1: /decide septimo.leonor seguir
+1: /sala villa 4 -2 0
+2: /sala villa 6 -2 0
+espera 60
+1: /escena octavo.desgarro
+espera 40
+1: /salta 0
+toma 30
+foto des0
+espera 16
+1: /salta 3
+espera 10
+toma 30
+foto des3
+espera 16
+1: /salta 9
+espera 10
+toma 12
+foto des9
+espera 16
+1: /salta 13
+espera 10
+toma 24
+foto des13
+espera 16
+toma 100
+foto des14
+espera 16
+toma 24
+foto des15
+espera 40
+toma 30
+foto des16
+espera 90
+toma 50
+foto des18
+1: /salta 60
+espera 60

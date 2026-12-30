@@ -15,11 +15,9 @@ zona villa segundas
   punto atrio 0 0 0
   ambiente comedia
   titulo octavo.villa
-  llegar villa 0 -8 6
-    pista octavo.villa
-  punto villa 0 -8 0
-  tarea golpe villa 5 -3 octavo.campana 5
-    pista octavo.campana
+  cita octavo.sol atrio 0 0 sola
+  java estreno villa
+  cita octavo.desgarro villa 5 -3 sola
   abrir cielo
 
 # ---- 3. La plaza ----

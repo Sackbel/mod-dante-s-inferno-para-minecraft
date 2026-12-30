@@ -202,6 +202,8 @@ public final class Circulo extends Mapa {
     public boolean abierta(String puerta) { return abiertas.get(puerta); }
     public void cita(Cita c) { citar(c); }
     public void dar(Hermano h, Faena f) { faena(h, f); }
+    /** No hay ninguna conversación en marcha. */
+    boolean callados() { return voces.calladas(); }
     public void hablar(String... frases) { voces.decir(q -> {}, frases); }
     /** Desde ahora se vuelve a ese sitio al caer: lo pide lo que se los lleva lejos. */
     void puntoEn(Vec3 p, float giro) {
