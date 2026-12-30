@@ -1,0 +1,29 @@
+# Una de las peleas especiales del nivel 18, jugada sola hasta el final.
+1: /nivel 18
+espera 170
+1: /solas
+1: /inmunes
+1: /pelea comicos
+espera 125
+foto a0
+1: /careta
+espera 30
+foto a1
+espera 24
+foto a2
+1: /bajar
+espera 160
+foto a3
+1: /careta
+espera 40
+foto a4
+espera 70
+1: /bajar
+espera 60
+foto a5
+espera 60
+foto a6
+espera 70
+foto a7
+espera 70
+foto a8

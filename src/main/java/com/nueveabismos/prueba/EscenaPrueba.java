@@ -190,6 +190,17 @@ public final class EscenaPrueba {
             j.serverLevel().addFreshEntity(v);
             String que = StringArgumentType.getString(x, "que");
             v.setTarget(j);
+            // cada vez, otro de los tres; el que espera, sin careta
+            if (v instanceof com.nueveabismos.entidad.Comico k) {
+                k.ser(j.serverLevel().random.nextInt(3));
+                k.poner(!que.equals("conjurar"));
+            }
+            if (v instanceof com.nueveabismos.entidad.Madre m && que.equals("escribir")) {
+                m.descoser();
+                m.setNoAi(true);
+                MODELOS.put(j.getUUID(), v);
+                return 1;
+            }
             // de espaldas y con la chapa quitada
             if (que.equals("abierto") && v instanceof com.nueveabismos.entidad.Minotauro m) {
                 v.setTarget(null);
@@ -239,6 +250,12 @@ public final class EscenaPrueba {
             j.teleportTo(j.serverLevel(), -1000 + a[0], j.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), a[1], (float) Math.toDegrees(Math.atan2(a[0] - b[0], b[1] - a[1])), 0);
             return 1;
         })));
+        // «careta»: a quien la lleve se la quita el que lo escribe
+        e.getDispatcher().register(Commands.literal("careta").executes(x -> {
+            ServerPlayer j = x.getSource().getPlayerOrException();
+            for (var v : j.serverLevel().getEntitiesOfClass(com.nueveabismos.entidad.Comico.class, j.getBoundingBox().inflate(50), k -> k.conCareta())) v.sufrirParry(j);
+            return 1;
+        }));
         // «solas»: las escenas se juegan solas, y a las preguntas se responde lo primero
         e.getDispatcher().register(Commands.literal("solas").executes(x -> {
             solas = true;

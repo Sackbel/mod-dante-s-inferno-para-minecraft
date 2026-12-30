@@ -148,6 +148,11 @@ zona corral segundas
   tarea golpe corral 0 12 octavo.lienzo 5
     pista octavo.lienzo
   cerrar acto_fin
+  punto corral 0 -12 0
+  pelea corral
+    java comicos
+    oleada comico@0,0 comico@-6,-1 comico@6,-1
+  punto corral 0 -4 0
   abrir telon_fondo
   llegar camerinos 0 -6 4
     pista octavo.camerinos
@@ -270,6 +275,10 @@ zona casa_grande segundas
   titulo octavo.casa_grande
   llegar casa_grande 0 0 7
     pista octavo.casa_grande
+  punto casa_grande 0 -4 0
+  pelea casa_grande
+    java madre
+    oleada madre@0,11
   punto casa_grande 0 0 0
   tirar llares
     pista octavo.llares

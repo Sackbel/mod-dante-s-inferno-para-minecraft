@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.64.0
+
+- **Las peleas del octavo círculo:** diecisiete, con hasta dieciséis enemigos a la vez, y cuatro de ellas a solas, cada hermano por su lado.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios: uno ligero, uno de élite y uno pesado. Importa quién pega, con qué golpe y en qué momento.
+- **Una regla de pelea nueva,** con un papel distinto para cada hermano: los dos hacen falta.
+- Todavía sin escenas ni jefes en este círculo: llegan en las próximas versiones.
+
 ## 0.63.0
 
 - **El octavo círculo ya se puede recorrer entero:** siete salas nuevas, con luz propia y atrezo nuevo, hasta el sitio del jefe.

@@ -852,7 +852,8 @@ public final class Circulo extends Mapa {
         if (prende != null) flecha(prende);
         if (golpea != null) mazazo(golpea);
     }
-    <A extends Ganchos.Accion> A mecanica(Class<A> cual) { return principal.accion == null ? null : principal.accion.busca(cual); }
+    /** La mecánica en marcha, si es de esa clase. */
+    public <A extends Ganchos.Accion> A mecanica(Class<A> cual) { return principal.accion == null ? null : principal.accion.busca(cual); }
     int palancaQueda() { return principal.accion == null ? 0 : principal.accion.queda(); }
     public BlockPos campanaDe(String nombre) { return obra.campanas.get(nombre); }
     /** Dónde está esa palanca, y si ya no se puede tirar de ella. */

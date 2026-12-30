@@ -67,7 +67,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.62.0) | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
 | Sí (0.63.0) | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
 | Sí (0.64.0) | Círculo 8: enemigos y peleas | Opus |
-| | Círculo 8: jefes menores | Opus |
+| Sí (0.65.0) | Círculo 8: jefes menores | Opus |
 | | Círculo 8: escenas y conversaciones | Opus |
 | | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
 | | Círculo 8: jefe | Opus |
@@ -156,13 +156,15 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
 - Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. No trae mejora de arma: la zona 6 usa las que ya hay. Escenario completo: `circulos/octavo/` (`tramo1` a `tramo7`, 23 zonas de archivo, de la 0 a la 22),
   `circulo/Octavo.java`, `Vestuario.java`, `Cocina.java` y `Foso.java` (adornos); mecánicas y bloques, en `circulos/LEEME.md`, «Del octavo círculo». Guiones: `nivel18a.txt` a `i`. `/zona n` cuenta desde 0. Lleva al 19, que no existe.
-- Peleas del 8: diecisiete, en `octavo/zonas.txt`. Libres para los jefes menores: el de la zona 3 del guion, tras la pelea de `corral` o al acabar `java focos`; el de la 5, en `casa_grande` (24, con las sillas en las esquinas), tras el `tiro`.
-  Enemigos en `entidad/`: `Impostor` (`copiar(Hermano)`, `quitarCareta()`), `Tramoyista` y `Titiritero`; colgar de un hilo está en `EnemigoAbismo` (`izar`, `cortarHilo`). Regla `java bastidor cada` (`Bastidor.java`).
+- Peleas del 8: diecisiete, en `octavo/zonas.txt`. Enemigos en `entidad/`: `Impostor` (`copiar(Hermano)`, `quitarCareta()`), `Tramoyista` y `Titiritero`; colgar de un hilo está en `EnemigoAbismo` (`izar`, `cortarHilo`). Regla `java bastidor cada` (`Bastidor.java`).
 - Dentro de un `separados` no puede ir una `pelea`: para eso está `java asalto` (`Asalto.java`), una pelea para uno solo. Una acción que lleve enemigos por su cuenta los da en `Accion.suyos()`, para las pruebas.
 - La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`; la pelea de `villa` es de la zona de archivo siguiente (`plaza`).
-- Guiones de fotos del 8: `peleas18.txt` (gestos), `peleas18b.txt` y `peleas18c.txt` (peleas y la regla nueva).
+- Jefes menores del 8 en `circulo/JefesOctavo.java`, `Comico` y `Madre`: `java comicos` en `corral`, al acabar `java focos` y la tarea del lienzo, y `java madre` en `casa_grande`, nada más llegar.
+  El segundo lee la decisión `octavo.cena` de cada hermano (`quedarse` o cualquier otra): sin ella empieza normal. La escena de la mesa la tiene que guardar con `Paso.secreto` y ese nombre (`JefesOctavo.Cena.CENA`).
+- Guiones de fotos del 8: `peleas18.txt` (gestos), `peleas18b.txt` y `c` (peleas y la regla nueva), `peleas28.txt` (gestos de los especiales), `peleas28b.txt` y `c` (las dos peleas; `/careta` quita la careta sin pelear).
+  Con `/inmunes` un jefe tampoco persigue a nadie: para verlo pelear, no usarlo.
 - El jefe del 8 va en `escenario` (30 por 26, con el centro despejado: 20 a cada lado y todo lo largo; techo a 34). La `salida` está en su centro: pasarla al final. Al empezar, `cerrar telon_mayor`, que da al `patio`.
-- La escena de la mesa del 8 va en `casa_grande` (mesa puesta en (0, 7)), entre el `llegar` y el `tirar`; la del reencuentro, en `espejos` (0, 15), tras `java dobles`.
+- La escena de la mesa del 8 va en `casa_grande` (mesa puesta en (0, 7)), entre el `llegar` y la `pelea`; la del reencuentro, en `espejos` (0, 15), tras `java dobles`.
 - En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
 - El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
 
@@ -267,3 +269,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.
 - Las peleas del octavo círculo: dificultad con dieciséis enemigos a la vez y a solas en los tramos separados, que se entienda a la primera a quién le toca pegar y con qué golpe, que con retraso de red lo repentino no maree
   y dé tiempo a apartarse, y que la regla nueva deje sitio para salir. El sonido de los tres enemigos.
+- Los dos combates especiales del octavo círculo: vida y tiempos, que dé tiempo a llegar a donde uno avisa y el otro no ve, y que el tirón y el paso entre los dos se sientan bien con retraso de red.

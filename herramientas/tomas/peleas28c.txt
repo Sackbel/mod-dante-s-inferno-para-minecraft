@@ -1,0 +1,28 @@
+# La otra pelea especial del nivel 18: cosidos, el abrazo y la silla. (Con «/inmunes» no persigue a nadie.)
+1: /nivel 18
+espera 170
+1: /pelea madre
+espera 110
+1: /sala casa_grande 5 -8 0
+2: /sala casa_grande -5 -8 0
+1: /bajar
+espera 85
+foto m0
+espera 25
+foto m1
+espera 25
+foto m2
+espera 25
+foto m3
+espera 15
+foto m4
+espera 15
+foto m5
+espera 40
+foto m6
+espera 60
+foto m7
+espera 100
+foto m8
+espera 100
+foto m9
