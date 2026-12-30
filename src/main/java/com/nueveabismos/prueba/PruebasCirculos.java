@@ -58,6 +58,9 @@ import com.nueveabismos.almas.Almas;
 import com.nueveabismos.circulo.Automata;
 import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
+import com.nueveabismos.circulo.Comediantes;
+import com.nueveabismos.circulo.Contrapeso;
+import com.nueveabismos.circulo.Focos;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
 import com.nueveabismos.circulo.Recorrido;
@@ -5075,4 +5078,184 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo125") public static void posterior125(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo126") public static void previo126(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo126") public static void posterior126(ServerLevel n) { limpiar(n); }
+
+    // --- El octavo círculo -----------------------------------------------------------------------------
+
+    @BeforeBatch(batch = "circulo127") public static void previo127(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo127") public static void posterior127(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo128") public static void previo128(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo128") public static void posterior128(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo129") public static void previo129(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo129") public static void posterior129(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo130") public static void previo130(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo130") public static void posterior130(ServerLevel n) { limpiar(n); }
+
+    @GameTest(template = "vacio", batch = "circulo127", timeoutTicks = 600)
+    public static void lasPasarelasSeVencenSiUnoSeAdelanta(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 4)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            Contrapeso a = new Contrapeso();
+            a.empezar(c, List.of("telar", "0", "22"));
+            enPie(el, otro);
+            // cada uno en la suya y a la par, no pasa nada
+            en(el, c.en("telar", 6, 0, -14));
+            en(otro, c.en("telar", -6, 0, -12));
+            for (int i = 0; i < Contrapeso.AGUANTA * 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.vuelcos() == 0 && !a.cruje(), "a la par, aguanta");
+            // el telón de Daniel lo levanta David, y no al revés
+            prueba.assertTrue(a.cual(c) == 0 && c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) != null, "el torno es del otro");
+            en(otro, a.torno(c, 0));
+            for (int i = 0; i < 60 && a.cual(c) == 0; i++) {
+                var f = c.faena(Hermano.CAMPANERO);
+                if (f != null && f.alcanza(otro)) f.alPulsar().accept(otro);
+                a.tick(c, todos);
+            }
+            prueba.assertTrue(a.cual(c) == 1, "se levanta");
+            a.tick(c, todos);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) != null && c.faena(Hermano.CAMPANERO) == null, "y ahora le toca al otro");
+            // uno se adelanta: cruje, y si no se corrige, cae
+            float sano = el.getHealth();
+            en(el, c.en("telar", 6, 0, -2));
+            en(otro, c.en("telar", -6, 0, -12));
+            for (int i = 0; i < Contrapeso.AGUANTA / 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.cruje() && a.vuelcos() == 0 && el.getHealth() == sano, "primero avisa");
+            en(otro, c.en("telar", -6, 0, -4));
+            for (int i = 0; i < Contrapeso.AGUANTA; i++) a.tick(c, todos);
+            prueba.assertTrue(!a.cruje() && a.vuelcos() == 0, "da tiempo a corregir");
+            en(otro, c.en("telar", -6, 0, -12));
+            for (int i = 0; i < Contrapeso.AGUANTA && a.vuelcos() == 0; i++) a.tick(c, todos);
+            prueba.assertTrue(a.vuelcos() == 1 && el.getHealth() < sano && !Caidos.caido(el), "se vence, y duele");
+            prueba.assertTrue(Math.abs(el.getZ() - otro.getZ()) < 0.1 && el.getX() - otro.getX() > 10, "vuelven los dos al mismo descanso, cada uno a su lado");
+            // los dos por la misma tampoco
+            en(el, c.en("telar", 6, 0, -14));
+            en(otro, c.en("telar", 6, 0, -13));
+            for (int i = 0; i < Contrapeso.AGUANTA + 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.vuelcos() == 2, "con el peso a un lado, se vence");
+            a.acabar(c);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo128", timeoutTicks = 600)
+    public static void losComediantesSoloAndanSiNadieLosMira(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 5)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            for (ServerPlayer j : todos) Combate.proteger(j, 0);
+            Comediantes a = new Comediantes();
+            a.empezar(c, List.of("almacen", "0", "17", "0,-3"));
+            enPie(el, otro);
+            Vec3 meta = c.en("almacen", 0, 0, 17);
+            // uno de espaldas, en los nudos; el otro mirando
+            el.moveTo(meta.x, meta.y, meta.z, 0, 0);
+            otro.moveTo(meta.x + 1, meta.y, meta.z - 1, 180, 0);
+            a.tick(c, todos);
+            Vec3 casa = a.donde(0);
+            for (int i = 0; i < 200; i++) a.tick(c, todos);
+            prueba.assertTrue(a.donde(0).equals(casa), "mientras lo miran, no se mueve");
+            // los dos de espaldas: viene, y pega
+            otro.moveTo(meta.x + 1, meta.y, meta.z - 1, 0, 0);
+            float sano = el.getHealth() + otro.getHealth();
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            prueba.assertTrue(a.donde(0).z > casa.z + 3, "si nadie mira, anda");
+            otro.moveTo(meta.x + 1, meta.y, meta.z - 1, 180, 0);
+            Vec3 medio = a.donde(0);
+            for (int i = 0; i < 40; i++) a.tick(c, todos);
+            prueba.assertTrue(a.donde(0).equals(medio), "y se para en cuanto se vuelven");
+            otro.moveTo(meta.x + 1, meta.y, meta.z - 1, 0, 0);
+            for (int i = 0; i < 400 && el.getHealth() + otro.getHealth() >= sano; i++) a.tick(c, todos);
+            prueba.assertTrue(el.getHealth() + otro.getHealth() < sano && !Caidos.caido(el) && !Caidos.caido(otro), "alcanza a uno");
+            prueba.assertTrue(a.donde(0).equals(casa), "y vuelve a su sitio");
+            // los nudos, uno a uno
+            otro.moveTo(meta.x + 1, meta.y, meta.z - 1, 180, 0);
+            var f = c.faena(Hermano.SEPULTURERO);
+            f.alPulsar().accept(el);
+            f.alPulsar().accept(el);
+            prueba.assertValueEqual(a.nudos(), 1, "aporrear la tecla no corre más");
+            boolean fin = false;
+            for (int i = 0; i < 400 && !fin; i++) {
+                if (c.faena(Hermano.SEPULTURERO) != null) f.alPulsar().accept(el);
+                fin = a.tick(c, todos);
+            }
+            prueba.assertTrue(fin && a.nudos() == Comediantes.NUDOS, "y se acaba");
+            a.acabar(c);
+            prueba.assertTrue(a.cuantos() == 0 && c.faena(Hermano.SEPULTURERO) == null, "no queda ninguno");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo129", timeoutTicks = 600)
+    public static void losFocosSoloAndanConLosDosDentro(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 8)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            List<String> actos = List.of("acto_uno", "acto_dos", "acto_tres");
+            Hermano uno = Hermano.de(el), dos = Hermano.de(otro);
+            enPie(el, otro);
+            Focos a = new Focos();
+            a.empezar(c, List.of("corral", "acto_uno", "acto_dos", "acto_tres"));
+            while (a.cambiando()) a.tick(c, todos);
+            prueba.assertTrue(c.abierta("acto_uno") && !c.abierta("acto_dos"), "se levanta el primero");
+            // con uno solo no anda, y mientras no han empezado no se repite nada
+            Vec3 sale = a.foco(c, uno);
+            en(el, sale);
+            en(otro, c.en("corral", 0, 0, -20));
+            for (int i = 0; i < 200; i++) a.tick(c, todos);
+            prueba.assertTrue(a.foco(c, uno).equals(sale) && a.repes() == 0, "espera al otro");
+            en(otro, a.foco(c, dos));
+            for (int i = 0; i < 20; i++) a.tick(c, todos);
+            prueba.assertFalse(a.foco(c, uno).equals(sale), "con los dos, anda");
+            // salirse un momento se perdona; mucho, no
+            en(otro, c.en("corral", 0, 0, -20));
+            Vec3 iba = a.foco(c, uno);
+            for (int i = 0; i < Focos.PERDONA - 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.repes() == 0 && a.foco(c, uno).equals(iba), "se para");
+            for (int i = 0; i < 4; i++) a.tick(c, todos);
+            prueba.assertTrue(a.repes() == 1 && a.foco(c, uno).equals(sale), "y se repite el tramo");
+            boolean fin = false, guiados = false;
+            for (int i = 0; i < 6000 && !fin; i++) {
+                if (a.acto() < 3 && !a.cambiando()) {
+                    en(el, a.foco(c, uno));
+                    en(otro, a.foco(c, dos));
+                    prueba.assertTrue(c.abierta(actos.get(a.acto())), "cada acto con su decorado");
+                    if (a.acto() == 2) {
+                        guiados = true;
+                        prueba.assertTrue(!a.ve(uno, uno) && a.ve(uno, dos) && a.ve(dos, uno) && !a.ve(dos, dos), "en el último, cada uno ve el del otro");
+                    } else prueba.assertTrue(a.ve(uno, uno) && a.ve(uno, dos), "antes, los dos");
+                }
+                fin = a.tick(c, todos);
+            }
+            prueba.assertTrue(fin && guiados && a.repes() == 1, "se acaba la función");
+            for (String q : actos) prueba.assertFalse(c.abierta(q), "todo recogido");
+            a.acabar(c);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo130", timeoutTicks = 600)
+    public static void unDecoradoSePoneYSeQuitaSinDejarRastro(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Progreso p = Progreso.leer(datos(Circulos.BASE + 8, 1));
+            Circulo c = circulo(prueba, Circulos.BASE + 8, "octavo", p, List.of(el, otro));
+            Vec3 a = c.en("villa", 0, 0, 0);
+            for (ServerPlayer j : List.of(el, otro)) en(j, a);
+            for (int i = 0; i < 400 && !c.levantado(); i++) c.tick();
+            java.util.function.Supplier<List<net.minecraft.world.level.block.state.BlockState>> foto = () -> {
+                java.util.List<net.minecraft.world.level.block.state.BlockState> l = new java.util.ArrayList<>();
+                for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(a.add(-30, 1, -30)), BlockPos.containing(a.add(30, 34, 34)))) l.add(c.mundo().getBlockState(q));
+                return l;
+            };
+            var antes = foto.get();
+            c.abrir("cielo");
+            prueba.assertFalse(foto.get().equals(antes), "aparece");
+            c.cerrar("cielo");
+            prueba.assertTrue(foto.get().equals(antes), "y vuelve lo que había");
+            c.abrir("cielo");
+            c.reiniciarZona();
+            prueba.assertFalse(c.abierta("cielo"), "al volver a empezar la zona, no está");
+            // en la siguiente ya está puesto
+            Circulo d = circulo(prueba, Circulos.BASE + 8, "octavo", Progreso.leer(datos(Circulos.BASE + 8, 2)), List.of(el, otro));
+            prueba.assertTrue(d.abierta("cielo") && !d.abierta("trampilla"), "y después se queda");
+        });
+    }
 }

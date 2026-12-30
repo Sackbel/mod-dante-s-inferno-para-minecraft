@@ -1,0 +1,30 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. La salida. El pueblo es el del prólogo: lo levanta entero el adorno de la plaza («villa»), y la iglesia es el vestíbulo.
+sala villa
+  en 0 0 0
+  forma redonda 11
+  tema pueblo
+  muro 0
+  adorno pueblo_pintado
+  campana concejo 5 -5
+
+sala zaguan
+  en 14 4 -103
+  forma rectangular 5 12
+  tema vestibulo
+  muro 9
+  techo
+  pilares 0
+  adorno zaguan
+  compuerta puerta_sol -1 11 1 11 3 madera
+
+# delante del portal, sobre el cerro
+sala atrio
+  en 14 4 -86
+  forma rectangular 4 4
+  tema pueblo
+  muro 0
+
+union villa bajotablas caida 0 7
+  ancho 5
+  puerta trampilla madera

@@ -1,0 +1,6 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# Octavo círculo: un teatro. El vestíbulo y el pueblo de mentira (tramo 1); por debajo y por detrás del escenario (tramo 2: la maquinaria, el telar, el almacén y las bambalinas) y la compañía (tramo 3: el campamento, el corral y los camerinos).
+incluye temas.txt tramo1.txt tramo2.txt tramo3.txt zonas.txt
+altura 120
+ambiente tramoya
+siguiente 19

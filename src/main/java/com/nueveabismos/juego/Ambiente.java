@@ -29,7 +29,9 @@ public enum Ambiente {
     /** Una calma que no parece de aquí; un claro talado, entre serrín; y el campo de noche, cuando ya no queda nadie en pie. */
     REMANSO, TALA, YERMO,
     /** La batalla: por la mañana, entre polvo dorado; por la tarde, con el sol caído y todo ardiendo. */
-    BATALLA, RETIRADA;
+    BATALLA, RETIRADA,
+    /** El teatro: un día demasiado bueno; por detrás, a oscuras y entre sogas; y con la función empezada. */
+    COMEDIA, TRAMOYA, FUNCION;
 
     private static final Ambiente[] TODOS = values();
 

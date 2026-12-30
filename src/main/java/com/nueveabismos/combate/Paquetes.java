@@ -164,8 +164,19 @@ public final class Paquetes {
         @Override public Type<Empuje> type() { return TIPO; }
     }
 
+    /** Cliente a servidor: hacia dónde mira la cámara, que va suelta del cuerpo. */
+    public record Vista(float giro) implements CustomPacketPayload {
+        public static final Type<Vista> TIPO = new Type<>(NueveAbismos.id("vista"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Vista> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Vista::giro, Vista::new);
+        @Override public Type<Vista> type() { return TIPO; }
+    }
+
+    private static final java.util.Map<ServerPlayer, Float> VISTAS = new java.util.WeakHashMap<>();
+    /** Hacia dónde mira la cámara de ese jugador; si no lo ha dicho, hacia donde su cuerpo. */
+    public static float vista(ServerPlayer j) { return VISTAS.getOrDefault(j, j.getYRot()); }
+
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("14");
+        var r = evento.registrar("15");
         PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
@@ -175,6 +186,9 @@ public final class Paquetes {
         });
         r.playToServer(Eleccion.TIPO, Eleccion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Partida.elegir(j, Hermano.de(p.hermano()));
+        });
+        r.playToServer(Vista.TIPO, Vista.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer j && Float.isFinite(p.giro())) VISTAS.put(j, p.giro());
         });
         r.playToClient(Espera.TIPO, Espera.CODEC, (p, c) -> alRecibirEspera.accept(p));
         r.playToClient(Caido.TIPO, Caido.CODEC, (p, c) -> alRecibirCaido.accept(p));

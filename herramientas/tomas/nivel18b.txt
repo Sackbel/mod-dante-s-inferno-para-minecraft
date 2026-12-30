@@ -1,0 +1,39 @@
+# Nivel 18, primera parte: del almacén a los camerinos.
+1: /nivel 18
+espera 100
+1: /zona 5
+espera 140
+1: /sala almacen 0 -18 0
+2: /sala almacen 5 14 160
+espera 60
+foto b1
+1: /zona 6
+espera 100
+1: /sala bambalinas 7 -21 0
+2: /sala bambalinas -7 -1 180
+espera 60
+foto b2
+1: /zona 7
+espera 100
+1: /sala ensayo 2 -14 20
+2: /sala ensayo 3 3 90
+espera 60
+foto b3
+1: /zona 8
+espera 100
+1: /sala corral 0 -20 0
+2: /sala corral 0 8 180
+espera 60
+foto b4
+1: /mecanica focos
+espera 130
+1: /sala corral 6 -5 0
+2: /sala corral -6 -5 0
+espera 60
+foto b5
+1: /zona 9
+espera 100
+1: /sala camerinos 0 -7 0
+2: /sala camerinos 0 1 30
+espera 60
+foto b6

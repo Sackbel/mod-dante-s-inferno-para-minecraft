@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Lo que cierra un camino, o un puente que aparece y desaparece. Abierta siempre quiere decir que se puede pasar. */
 final class Puerta {
-    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA, FILA }
+    enum Tipo { REJA, ZARZA, ROCA, ATAUDES, CAJONES, SEBO, DIENTES, CARNE, PUENTE, TABLERO, ORO, MURO, COLUMNA, AGUA, SELLO, CERA, MADERA, CUAJO, RAMA, FILA, TELON, DECORADO }
 
     final String id;
     final Tipo tipo;
@@ -17,6 +17,8 @@ final class Puerta {
     final LongArrayList celdas = new LongArrayList();
     /** Solo si es una columna que se echa abajo. */
     Columna columna;
+    /** Solo si es un decorado: lo que hay en cada celda antes de ponerlo, y puesto. */
+    java.util.Map<Long, BlockState> quitado, puesto;
 
     Puerta(String id, Tipo tipo, boolean deEntrada) {
         this.id = id;
@@ -26,6 +28,10 @@ final class Puerta {
 
     /** Lo que hay en cada celda suya, abierta o cerrada. */
     void cada(boolean abierta, BiConsumer<Long, BlockState> que) {
+        if (puesto != null) {
+            (abierta ? puesto : quitado).forEach(que);
+            return;
+        }
         if (columna == null) {
             for (long c : celdas) que.accept(c, bloque(abierta));
             return;
@@ -59,7 +65,8 @@ final class Puerta {
             case CUAJO -> abierta ? Registros.COSTRA.get() : Registros.HIRVIENTE.get();
             case RAMA -> abierta ? Blocks.AIR : Registros.RAMA.get();
             case MADERA -> abierta ? Blocks.AIR : Blocks.DARK_OAK_PLANKS;
-            case FILA -> throw new IllegalStateException();
+            case TELON -> abierta ? Blocks.AIR : Registros.TELON.get();
+            case FILA, DECORADO -> throw new IllegalStateException();
             case ROCA -> abierta ? Blocks.AIR : Blocks.COBBLED_DEEPSLATE;
         }).defaultBlockState();
     }

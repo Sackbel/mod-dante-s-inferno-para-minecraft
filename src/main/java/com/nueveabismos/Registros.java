@@ -478,6 +478,18 @@ public final class Registros {
     /** Lo que arrastra una batalla: un caballo suelto, otro caído, un carro volcado y un barril de flechas. */
     public static final DeferredBlock<Estampa> MONTURA = BLOQUES.registerBlock("montura", p -> new Estampa(p, 24, 8, 24, 14), pieza(MapColor.WOOD).noOcclusion());
 
+    /** El teatro: telón de terciopelo, lona pintada vista por detrás y quien actúa (dos con ropa conocida, una de luto y otro sin cara). */
+    public static final DeferredBlock<Block> TELON = BLOQUES.registerBlock("telon", Block::new, pieza(MapColor.COLOR_RED).sound(SoundType.WOOL));
+    public static final DeferredBlock<Block> LONA = BLOQUES.registerBlock("lona", Block::new, pieza(MapColor.SAND).sound(SoundType.WOOL));
+    public static final DeferredBlock<Estampa> COMEDIANTE = BLOQUES.registerBlock("comediante", p -> new Estampa(p, 24), pieza(MapColor.WOOD).noOcclusion());
+    /** Lo que mueve un teatro: saco de arena con su soga, torno, candilejas y un montón de caretas. */
+    public static final DeferredBlock<Estampa> TRAMOYA = BLOQUES.registerBlock("tramoya", p -> new Estampa(p, 16, 16, 9, 8),
+            pieza(MapColor.WOOD).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 2 ? 13 : 0));
+    /** Butacas: vacía, con alguien atento, con alguien que aplaude y rota. */
+    public static final DeferredBlock<Estampa> BUTACA = BLOQUES.registerBlock("butaca", p -> new Estampa(p, 22, 24, 24, 12), pieza(MapColor.COLOR_RED).noOcclusion());
+    /** Caras colgadas de la pared: la que ríe, la que llora, la roja y una sin nada. No estorban. */
+    public static final DeferredBlock<Estampa> CARETA = BLOQUES.registerBlock("careta", p -> new Estampa(p, 16), pieza(MapColor.SNOW).noOcclusion().noCollission());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

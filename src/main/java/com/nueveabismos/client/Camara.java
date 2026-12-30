@@ -28,7 +28,7 @@ public final class Camara {
 
     /** Cámara independiente del cuerpo: solo en tercera persona y con el arma en la mano. */
     private static boolean libre;
-    private static float giro, inclinacion;
+    private static float giro, inclinacion, dicho;
 
     private Camara() {}
 
@@ -72,6 +72,11 @@ public final class Camara {
         }
         libre = ahora;
         if (libre) j.setXRot(inclinacion);
+        // el servidor solo sabe cómo está el cuerpo: que sepa también qué se ve
+        float ve = giro(j);
+        if (j.tickCount % 4 != 0 || !Interfaz.enPartida() || Math.abs(Mth.wrapDegrees(ve - dicho)) < 2 && j.tickCount % 40 != 0) return;
+        dicho = ve;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.nueveabismos.combate.Paquetes.Vista(ve));
     }
 
     public static boolean activa() {

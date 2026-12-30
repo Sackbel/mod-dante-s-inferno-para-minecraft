@@ -1,0 +1,128 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+
+# ---- 1. El vestíbulo ----
+zona zaguan segundas
+  punto zaguan 0 -9 0
+  titulo octavo.zaguan
+  tarea accion zaguan 0 8 octavo.puerta 3
+    pista octavo.puerta
+  abrir puerta_sol
+  llegar atrio 0 0 3
+    pista octavo.fuera
+
+# ---- 2. El pueblo ----
+zona villa segundas
+  punto atrio 0 0 0
+  ambiente comedia
+  titulo octavo.villa
+  llegar villa 0 -8 6
+    pista octavo.villa
+  punto villa 0 -8 0
+  tarea golpe villa 5 -3 octavo.campana 5
+    pista octavo.campana
+  abrir cielo
+
+# ---- 3. La plaza ----
+zona plaza segundas
+  punto villa 0 -8 0
+  ambiente tramoya
+  titulo octavo.plaza
+  tarea golpe villa 0 3 octavo.trampilla 4
+    pista octavo.trampilla
+  abrir trampilla
+  llegar bajotablas 0 1 8
+    pista octavo.bajar
+
+# ---- 4. La maquinaria ----
+zona bajotablas segundas
+  punto bajotablas 0 -4 0
+  titulo octavo.bajotablas
+  tirar freno
+    pista octavo.freno
+  tarea accion bajotablas 0 13 octavo.torno 6
+    pista octavo.torno
+  abrir elevador
+  llegar telar 0 -22 4
+    pista octavo.telar
+
+# ---- 5. El telar ----
+zona telar segundas
+  punto telar 0 -22 0
+  titulo octavo.telar
+  java contrapeso telar 0 22
+  abrir contrapeso_0 contrapeso_1 contrapeso_2 contrapeso_3
+  llegar almacen 0 -17 4
+    pista octavo.almacen
+
+# ---- 6. El almacén ----
+zona almacen segundas
+  punto almacen 0 -17 0
+  titulo octavo.almacen
+  java comediantes almacen 0 17 -7,-9 7,-9 -3,-3 4,1 -7,5 7,7 -4,11 0,6
+  abrir atadura
+  llegar bambalinas 0 -24 4
+    pista octavo.bambalinas
+
+# ---- 7. Las bambalinas ----
+zona bambalinas segundas
+  punto bambalinas 0 -24 0
+  titulo octavo.bambalinas
+  separados
+    sepulturero
+      llegar bambalinas 3 -9 4
+        pista octavo.izquierda
+      llegar bambalinas 11 1 3
+        pista octavo.espera
+      tirar garrucha
+        pista octavo.garrucha
+      abrir paso_derecho
+      llegar bambalinas 5 20 4
+        pista octavo.junto
+    campanero
+      llegar bambalinas -3 -9 4
+        pista octavo.derecha
+      prender candil
+        pista octavo.candil
+      abrir paso_izquierdo
+      llegar bambalinas -5 20 4
+        pista octavo.espera
+  pisar marca_uno marca_dos
+    pista octavo.marcas
+  abrir boca
+  llegar ensayo 0 -15 4
+    pista octavo.boca
+
+# ---- 8. El campamento ----
+zona ensayo segundas
+  punto ensayo 0 -15 0
+  ambiente funcion
+  titulo octavo.ensayo
+  tarea accion ensayo 0 7 octavo.reparto 3
+    pista octavo.reparto
+  abrir reparto
+  llegar corral 0 -22 4
+    pista octavo.corral
+
+# ---- 9. El corral ----
+zona corral segundas
+  punto corral 0 -22 0
+  ambiente funcion
+  titulo octavo.corral
+  llegar corral 0 -4 5
+    pista octavo.patio
+  punto corral 0 -4 0
+  java focos corral acto_uno acto_dos acto_tres
+  abrir acto_fin
+  tarea golpe corral 0 12 octavo.lienzo 5
+    pista octavo.lienzo
+  cerrar acto_fin
+  abrir telon_fondo
+  llegar camerinos 0 -6 4
+    pista octavo.camerinos
+
+# ---- 10. Los camerinos ----
+zona camerinos segundas
+  punto camerinos 0 -6 0
+  ambiente funcion
+  titulo octavo.camerinos
+  salida camerinos 0 3

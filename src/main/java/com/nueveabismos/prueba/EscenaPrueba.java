@@ -155,6 +155,12 @@ public final class EscenaPrueba {
             if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) n.derribar(StringArgumentType.getString(x, "que"), () -> {});
             return 1;
         })));
+        // «abre nombre»: una puerta, un puente o un decorado; si ya estaba abierto, lo cierra
+        e.getDispatcher().register(Commands.literal("abre").then(Commands.argument("que", StringArgumentType.word()).executes(x -> {
+            String que = StringArgumentType.getString(x, "que");
+            if (Partida.nivel() instanceof com.nueveabismos.circulo.Circulo n) if (n.abierta(que)) n.cerrar(que); else n.abrir(que);
+            return 1;
+        })));
         // «pelea sala»: los dos a esa pelea del círculo, que empieza ya
         e.getDispatcher().register(Commands.literal("pelea").then(Commands.argument("sala", StringArgumentType.word()).executes(x -> {
             String s = StringArgumentType.getString(x, "sala");

@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.60.0
+
+- **El jefe del séptimo círculo:** tres fases, cada una con sus propias reglas, y en ninguna basta con golpear. Tiene entrada, cambios de fase y un final con escena de botones.
+- **Una decisión al acabar,** que tiene en cuenta lo hecho en círculos anteriores y se recordará más adelante.
+- **El cierre del círculo.** Con él, el séptimo queda entero, de principio a fin.
+
 ## 0.59.1
 
 - **Cruzar por las raíces ya no cuenta como caerse:** al balancearse sobre el vacío, el juego tomaba la roca de la que cuelgan por el suelo.
