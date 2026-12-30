@@ -1,0 +1,13 @@
+# El decorado del nivel 18, recién salido y con uno en la luz; y una pelea con titiritero.
+1: /nivel 18
+espera 150
+1: /inmunes
+2: /inmunes
+1: /pelea ensayo
+espera 172
+foto c1
+espera 50
+foto c2
+1: /pelea calleja
+espera 160
+foto c3

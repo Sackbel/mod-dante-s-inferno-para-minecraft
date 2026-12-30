@@ -109,3 +109,8 @@ Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
 
 ---
 
+## Cómo ha quedado
+
+- **Peleas hechas (0.64.0), diecisiete:** `villa`, `bajotablas` (dos), `almacen`, `ensayo`, `corral`, una para cada hermano en `tocador_uno` y `tocador_dos` y otra en `vestuario_uno` y `vestuario_dos`, `guardarropa`, `calleja`, `remedos`, `concha`, `orquesta` y `patio` (dos).
+  Con los dos jefes menores y el jefe suman las veinte.
+- **Enemigos:** `Impostor`, `Tramoyista` y `Titiritero`; regla de pelea `java bastidor cada` (`circulo/Bastidor.java`), que sirve para los jefes. En los tramos separados, los impostores copian al hermano que no está.

@@ -66,7 +66,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.61.0) | Círculo 8: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
 | Sí (0.62.0) | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
 | Sí (0.63.0) | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
-| | Círculo 8: enemigos y peleas | Opus |
+| Sí (0.64.0) | Círculo 8: enemigos y peleas | Opus |
 | | Círculo 8: jefes menores | Opus |
 | | Círculo 8: escenas y conversaciones | Opus |
 | | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
@@ -156,11 +156,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
 - Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. No trae mejora de arma: la zona 6 usa las que ya hay. Escenario completo: `circulos/octavo/` (`tramo1` a `tramo7`, 23 zonas de archivo, de la 0 a la 22),
   `circulo/Octavo.java`, `Vestuario.java`, `Cocina.java` y `Foso.java` (adornos); mecánicas y bloques, en `circulos/LEEME.md`, «Del octavo círculo». Guiones: `nivel18a.txt` a `i`. `/zona n` cuenta desde 0. Lleva al 19, que no existe.
-- Peleas de las zonas 6 a 8 del guion: `remedos` (tras el muro, z de -5 a 14; antes del `tocar`), `concha` (radio 9 libre; antes o después de `java apuntador`), `orquesta` (12 a cada lado, antes de la `tarea golpe`) y dos en `patio`
-  (delante de las butacas, z de 8 a 28 y 16 a cada lado: una antes y otra después de `java publico`, con un `punto` en medio; usar `oleada tipo@x,z`). `ambigu` es el descanso, con el altar: sin pelea.
+- Peleas del 8: diecisiete, en `octavo/zonas.txt`. Libres para los jefes menores: el de la zona 3 del guion, tras la pelea de `corral` o al acabar `java focos`; el de la 5, en `casa_grande` (24, con las sillas en las esquinas), tras el `tiro`.
+  Enemigos en `entidad/`: `Impostor` (`copiar(Hermano)`, `quitarCareta()`), `Tramoyista` y `Titiritero`; colgar de un hilo está en `EnemigoAbismo` (`izar`, `cortarHilo`). Regla `java bastidor cada` (`Bastidor.java`).
+- Dentro de un `separados` no puede ir una `pelea`: para eso está `java asalto` (`Asalto.java`), una pelea para uno solo. Una acción que lleve enemigos por su cuenta los da en `Accion.suyos()`, para las pruebas.
+- La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`; la pelea de `villa` es de la zona de archivo siguiente (`plaza`).
+- Guiones de fotos del 8: `peleas18.txt` (gestos), `peleas18b.txt` y `peleas18c.txt` (peleas y la regla nueva).
 - El jefe del 8 va en `escenario` (30 por 26, con el centro despejado: 20 a cada lado y todo lo largo; techo a 34). La `salida` está en su centro: pasarla al final. Al empezar, `cerrar telon_mayor`, que da al `patio`.
-- Peleas del 8: hay sitio en `villa` (radio 11), `bajotablas`, `almacen`, `ensayo`, `corral`, `guardarropa` (18), `calleja` (13 por 18) y `casa_grande` (24, con las sillas en las esquinas). Dentro de un `separados` no puede ir una `pelea`: lo que
-  pase con cada uno por su lado (en `tocador_*` y `vestuario_*`) ha de ser una acción de Java. La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`.
 - La escena de la mesa del 8 va en `casa_grande` (mesa puesta en (0, 7)), entre el `llegar` y el `tirar`; la del reencuentro, en `espejos` (0, 15), tras `java dobles`.
 - En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
 - El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
@@ -264,3 +265,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Los cierres del quinto, del sexto y del séptimo círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.
+- Las peleas del octavo círculo: dificultad con dieciséis enemigos a la vez y a solas en los tramos separados, que se entienda a la primera a quién le toca pegar y con qué golpe, que con retraso de red lo repentino no maree
+  y dé tiempo a apartarse, y que la regla nueva deje sitio para salir. El sonido de los tres enemigos.

@@ -15,6 +15,9 @@ import com.nueveabismos.entidad.Furioso;
 import com.nueveabismos.entidad.Penitente;
 import com.nueveabismos.entidad.Predicador;
 import com.nueveabismos.entidad.ArbolVivo;
+import com.nueveabismos.entidad.Impostor;
+import com.nueveabismos.entidad.Titiritero;
+import com.nueveabismos.entidad.Tramoyista;
 import com.nueveabismos.entidad.Centauro;
 import com.nueveabismos.entidad.Mesnadero;
 import com.nueveabismos.entidad.Relicario;
@@ -1158,6 +1161,157 @@ public final class PruebasPeleas {
             prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien está en la línea lo alcanzan");
             prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien está a un lado, no");
             a[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    // --- Octavo círculo --------------------------------------------------------------------------
+
+    private static void como(ServerPlayer... todos) {
+        for (ServerPlayer j : todos) {
+            Combate.proteger(j, 0);
+            j.setHealth(j.getMaxHealth());
+            j.invulnerableTime = 0;
+        }
+    }
+
+    @GameTest(template = "vacio", batch = "tablas1", timeoutTicks = 4000)
+    public static void alImpostorLeQuitaLaCaretaElHermanoAlQueNoCopia(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 16000);
+        Impostor[] m = new Impostor[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -6, 0);
+            ir(otro, o, 6, 0);
+            m[0] = solo(poner(prueba, Registros.IMPOSTOR.get(), o, 0, 18));
+            m[0].goalSelector.removeAllGoals(g -> true);
+            m[0].copiar(Hermano.SEPULTURERO);
+        }, 5, () -> {
+            float vida = m[0].getHealth();
+            herir(m[0], el, 10);
+            prueba.assertTrue(vida - m[0].getHealth() < 5, "sus propios golpes se los sabe");
+            m[0].perderAguante(3, true);
+            prueba.assertTrue(m[0].conCareta() && m[0].accion() == Accion.NINGUNA, "ni los fuertes");
+            vida = m[0].getHealth();
+            herir(m[0], otro, 10);
+            m[0].perderAguante(3, false);
+            prueba.assertTrue(vida - m[0].getHealth() > 9 && m[0].conCareta(), "los del otro, no");
+            m[0].perderAguante(3, true);
+            prueba.assertFalse(m[0].conCareta(), "y uno fuerte se la quita");
+            vida = m[0].getHealth();
+            herir(m[0], el, 8);
+            prueba.assertTrue(vida - m[0].getHealth() > 9, "sin careta le duele más de los dos");
+            m[0].discard();
+            // con el otro lejos, vale cualquiera
+            m[0] = solo(poner(prueba, Registros.IMPOSTOR.get(), o, 0, 18));
+            m[0].copiar(Hermano.SEPULTURERO);
+            ir(otro, o, 90, 0);
+            prueba.assertFalse(m[0].cubierto(el), "solo, también puede");
+            m[0].sufrirParry(el);
+            prueba.assertFalse(m[0].conCareta(), "un parry también se la quita");
+            m[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "tablas2", timeoutTicks = 4000)
+    public static void elTramoyistaLosCambiaDeSitioSiNadieLoCorta(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 16400);
+        Tramoyista[] t = new Tramoyista[1];
+        net.minecraft.world.phys.Vec3[] donde = new net.minecraft.world.phys.Vec3[2];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -6, 6);
+            ir(otro, o, 6, 10);
+            t[0] = solo(poner(prueba, Registros.TRAMOYISTA.get(), o, 0, 20));
+            t[0].goalSelector.removeAllGoals(g -> true);
+        }, 5, () -> {
+            t[0].iniciar(Accion.CONJURAR);
+            herir(t[0], el, Tramoyista.ROCE / 2);
+            prueba.assertTrue(t[0].tirando(), "un roce no lo corta");
+            herir(t[0], otro, Tramoyista.ROCE);
+            prueba.assertTrue(t[0].accion() == Accion.DERRIBADO, "entre los dos, sí: " + t[0].accion());
+            t[0].iniciar(Accion.CONJURAR);
+            herir(t[0], el, 1);
+            t[0].perderAguante(1, true);
+            prueba.assertTrue(!t[0].tirando(), "y uno fuerte, también");
+            t[0].discard();
+            t[0] = solo(poner(prueba, Registros.TRAMOYISTA.get(), o, 0, 20));
+            t[0].goalSelector.removeAllGoals(g -> true);
+            for (ServerPlayer j : List.of(el, otro)) j.setOnGround(true);
+            donde[0] = el.position();
+            donde[1] = otro.position();
+            t[0].iniciar(Accion.CONJURAR);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(donde[0] != null && el.position().distanceTo(donde[1]) < 1, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(otro.position().distanceTo(donde[0]) < 1, "cada uno donde estaba el otro");
+            prueba.assertTrue(el.getHealth() == el.getMaxHealth(), "el cambio solo no hiere");
+            Combate.proteger(el, 0);
+            Combate.proteger(otro, 0);
+            ir(otro, o, -11, 6);
+        }).thenIdle(40).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien se queda le cae el saco");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien se aparta, no");
+            t[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "tablas3", timeoutTicks = 4000)
+    public static void elTitiriteroLevantaALosQueCaenDeUnGolpeFlojo(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 16800);
+        Titiritero[] t = new Titiritero[1];
+        EnemigoAbismo[] v = new EnemigoAbismo[2];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -12, -3);
+            ir(otro, o, 12, -3);
+            t[0] = solo(poner(prueba, Registros.TITIRITERO.get(), o, 0, 22));
+            t[0].goalSelector.removeAllGoals(g -> true);
+            for (int i = 0; i < 2; i++) {
+                v[i] = solo(poner(prueba, Registros.OLVIDADO.get(), o, i * 5 - 3, 14));
+                v[i].goalSelector.removeAllGoals(g -> true);
+            }
+        }, 5, () -> {
+            float vida = t[0].getHealth();
+            herir(t[0], el, 10);
+            prueba.assertTrue(vida - t[0].getHealth() > 9, "sin nadie colgado, le entra todo");
+            for (EnemigoAbismo e : v) herir(e, el, 500);
+            prueba.assertTrue(v[0].isAlive() && v[0].colgado() && v[1].colgado() && t[0].colgados() == 2, "los recoge");
+            vida = v[0].getHealth();
+            herir(v[0], el, 500);
+            prueba.assertTrue(v[0].isAlive() && v[0].getHealth() == vida, "mientras se levanta no se le puede herir");
+            vida = t[0].getHealth();
+            herir(t[0], el, 10);
+            prueba.assertTrue(t[0].cubierto(null) && vida - t[0].getHealth() < 6, "con el telón echado, la mitad");
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(v[1] != null && v[1].colgado() && v[1].accion() == Accion.NINGUNA, "aún no")).thenIdle(3).thenExecute(() -> {
+            herir(v[0], el, 1);
+            v[0].perderAguante(1, true);
+            prueba.assertFalse(v[0].isAlive(), "un golpe fuerte corta el hilo");
+            prueba.assertTrue(v[1].isAlive(), "y el otro sigue");
+            t[0].setHealth(t[0].getMaxHealth());
+            herir(t[0], el, 1);
+            t[0].perderAguante(500, true);
+            prueba.assertTrue(t[0].accion() == Accion.ATURDIDO, "aturdido: " + t[0].accion());
+        }).thenIdle(12).thenExecute(() -> {
+            prueba.assertFalse(v[1].isAlive(), "si lo aturden, se le caen todos");
+            prueba.assertTrue(t[0].colgados() == 0, "y se queda sin nadie");
+            t[0].iniciar(Accion.NINGUNA);
+            // el lazo va a donde estaba al apuntar
+            como(el, otro);
+            ir(el, o, 0, 12);
+            ir(otro, o, 6, 12);
+            t[0].setTarget(el);
+            t[0].iniciar(Accion.CARGA);
+        }).thenIdle(40).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien está en la línea lo engancha");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien está a un lado, no");
+            // y sin él, los muertos se quedan muertos
+            t[0].discard();
+            v[0] = solo(poner(prueba, Registros.OLVIDADO.get(), o, -3, 16));
+            herir(v[0], el, 500);
+            prueba.assertFalse(v[0].isAlive(), "sin él no se levanta nadie");
             fin(prueba, el, otro);
         });
     }

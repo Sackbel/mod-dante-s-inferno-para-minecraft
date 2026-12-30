@@ -172,6 +172,10 @@ Adornos de `circulo/Vestuario.java` y `circulo/Cocina.java`. Para quitar algo co
 la `palanca cabo` y el adorno `concha`, en los sitios de `tramo6.txt`; detrás, `abrir` la puerta; `circulo/Apuntador.java`) y `java publico sala` (24 figuras miran al que actúa en el foco, y el otro suelta sogas a escondidas; repetir gesto aburre;
 dos actos con los papeles cambiados y un saludo a la vez; los sitios, en `circulo/Publico.java`, y las filas, del adorno `patio`). El adorno `tintes` prepara una sala cerrada de 14 por 22 para `java ceniza`, con su puerta `cuajo_SALA`.
 Una acción que pida una flecha o un golpe del Badajo lo dice con `Accion.prende` y `Accion.golpea`, para las pruebas. Bloque con `tipo`: `na:instrumento` (atril, contrabajo, timbal y serpentón). Adornos de `circulo/Foso.java`. Para verlo: `nivel18g.txt` a `i`.
+Solo de pelea: `java bastidor cada` (se levanta un decorado con un foco delante: al que se planta en la luz lo quieren todos, y el otro tira el decorado encima de ellos de un golpe fuerte; pide un hueco de 5 por 8; `circulo/Bastidor.java`).
+En la parte de uno de un `separados`, donde no cabe una `pelea`: `java asalto sala z0 z1 olvidado*3 [/ impostor*2 ...]` (una pelea para él solo, por tandas, entre esas alturas de la sala; siete vivos como mucho; `circulo/Asalto.java`).
+Enemigos del octavo: `impostor` (ligero: copia a un hermano, y los golpes de ese casi no le entran; uno fuerte del otro, o un parry, le quita la careta), `tramoyista` (élite: tira de un cabo, cambia de sitio a los hermanos y les suelta sacos; se corta a golpes)
+y `titiritero` (pesado: levanta a los ligeros que caen de un golpe flojo, y mientras cuelgue alguno le duele la mitad; no más de uno por oleada con muchos ligeros). Para verlos: `peleas18.txt` a `peleas18c.txt`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

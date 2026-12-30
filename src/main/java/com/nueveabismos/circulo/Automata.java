@@ -136,6 +136,10 @@ public final class Automata {
                 if (toca != null && Hermano.de(j) == Hermano.CAMPANERO) c.campana(toca);
                 if (tira != null && Hermano.de(j) == Hermano.SEPULTURERO) c.palanca(tira);
                 c.imitarDeJava(Hermano.de(j));
+                if (reloj % 30 == 0) for (EnemigoAbismo e : List.copyOf(c.enemigosDeJava(Hermano.de(j)))) {
+                    enemigos++;
+                    e.discard();
+                }
                 if (m != null) {
                     j.moveTo(m.x, m.y, m.z, 0, 0);
                     j.setOnGround(true);

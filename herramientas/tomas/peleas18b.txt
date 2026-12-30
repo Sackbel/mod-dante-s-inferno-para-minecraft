@@ -1,0 +1,17 @@
+# Peleas del nivel 18: el decorado que se puede tirar, y las primeras de cada enemigo.
+1: /nivel 18
+espera 150
+1: /inmunes
+2: /inmunes
+1: /pelea ensayo
+espera 195
+foto b1
+1: /pelea villa
+espera 130
+foto b2
+1: /pelea almacen
+espera 150
+foto b3
+1: /pelea patio
+espera 160
+foto b4

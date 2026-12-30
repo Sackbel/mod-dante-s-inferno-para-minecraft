@@ -121,6 +121,14 @@ public abstract class EnemigoAbismo extends Monster {
     public static final int ABANDONO = 600;
     private int ultimoDano;
 
+    /** Quien lo ha vuelto a levantar y lo tiene colgado de un hilo, lo que tarda en ponerse en pie y las veces que lo ha hecho. */
+    private Titiritero titere;
+    private int izando, izadas;
+    private static final int ALMAS_LIGERO = 8, IZADAS = 2;
+    private static final float VIDA_IZADO = 0.45F;
+    /** Ya no hay quien lo levante. */
+    private boolean definitivo;
+
     protected EnemigoAbismo(EntityType<? extends EnemigoAbismo> tipo, Level nivel) { super(tipo, nivel); }
 
     /** Se llama una sola vez, al crearlo. */
@@ -235,7 +243,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     @Override
     public boolean isInvulnerableTo(DamageSource fuente) {
-        return super.isInvulnerableTo(fuente) || (surgiendo() || accion() == Accion.RENDIDO) && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return super.isInvulnerableTo(fuente) || (surgiendo() || izando > 0 || accion() == Accion.RENDIDO) && !fuente.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -270,6 +278,8 @@ public abstract class EnemigoAbismo extends Monster {
         }
         if (sellado && tickCount % 20 == 5) renglones();
         if (atiende != null && getTarget() != atiende && canAttack(atiende)) setTarget(atiende);
+        if (titere != null) colgar();
+        if (!isAlive()) return;
         if (frenado > 0) frenado--;
         if (campana > 0 && --campana == 0) getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FRENO);
         // aturdido por la campana espera más entre ataques, pero los que ya ha empezado conservan su ritmo
@@ -351,7 +361,11 @@ public abstract class EnemigoAbismo extends Monster {
     /** @param fuerte los golpes fuertes interrumpen, salvo a los pesados o durante un ataque imparable */
     public void perderAguante(float cantidad, boolean fuerte) {
         ultimoGolpe = tickCount;
-        if (indefenso() || surgiendo()) return;
+        if (fuerte && colgado() && izando == 0 && !level().isClientSide) {
+            cortarHilo();
+            return;
+        }
+        if (indefenso() || surgiendo() || izando > 0) return;
         float queda = aguante() - cantidad / aguanteMaximo();
         entityData.set(AGUANTE, Math.max(0, queda));
         if (queda <= 0.001F) {
@@ -374,7 +388,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Desplaza, derriba o lanza según el golpe. Solo afecta a los enemigos ligeros. */
     public void reaccionar(Movimiento.Reaccion r, Player j) {
-        if (r == Movimiento.Reaccion.NINGUNA || esPesado() || indefenso() || surgiendo() || !isAlive() || accion() == Accion.ENRAIZADO) return;
+        if (r == Movimiento.Reaccion.NINGUNA || esPesado() || indefenso() || surgiendo() || izando > 0 || !isAlive() || accion() == Accion.ENRAIZADO) return;
         Vec3 fuera = position().subtract(j.position()).multiply(1, 0, 1).normalize();
         switch (r) {
             case LATERAL -> {
@@ -560,6 +574,44 @@ public abstract class EnemigoAbismo extends Monster {
         quedaFirma = TICKS_FIRMA;
     }
 
+    // --- Colgado de un Titiritero --------------------------------------------------------------
+
+    public boolean colgado() { return titere != null; }
+    boolean deEste(Titiritero t) { return titere == t; }
+
+    /** Los ligeros que caen de un golpe flojo. Los que ya ha levantado dos veces se le deshacen en las manos. */
+    boolean seLevanta() { return !esPesado() && !definitivo && !sellado && izadas < IZADAS && almas() <= ALMAS_LIGERO && accion() != Accion.REMATADO; }
+
+    /** En vez de morir, se queda en el suelo mientras los hilos se tensan. */
+    void izar(Titiritero t) {
+        titere = t;
+        izando = TICKS_DERRIBADO;
+        izadas++;
+        gastarMarca();
+        setHealth(getMaxHealth() * VIDA_IZADO);
+        entityData.set(AGUANTE, 1F);
+        proyectado = 0;
+        iniciar(Accion.DERRIBADO);
+    }
+
+    private void colgar() {
+        if (izando > 0) izando--;
+        if (!titere.sostiene()) cortarHilo();
+        else if (tickCount % 8 == 0) Efecto.sobre(this, Efecto.Clase.HILO, izando > 0 ? 2 : 0, titere.getId(), 12);
+    }
+
+    /** Sin hilo no se tiene en pie. */
+    void cortarHilo() {
+        Player j = lastHurtByPlayer != null ? lastHurtByPlayer : titere.lastHurtByPlayer != null ? titere.lastHurtByPlayer : level().getNearestPlayer(this, 40);
+        Efecto.sobre(this, Efecto.Clase.CHOQUE, getYRot() + 180, 1.2F, 0);
+        playSound(SoundEvents.SHEEP_SHEAR, 1.4F, 0.7F);
+        titere = null;
+        izando = 0;
+        definitivo = true;
+        if (j instanceof ServerPlayer s) vencer(s);
+        else discard();
+    }
+
     /** Lejos de la luz del Farol apenas se le ve, y los golpes lo atraviesan casi del todo. */
     public void velar(boolean si) {
         velado = si;
@@ -615,6 +667,7 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Se ha caído al vacío: si lo ha tirado un hermano, cuenta como suyo. */
     public void despenarse() {
+        definitivo = true;
         if (isAlive() && lastHurtByPlayer instanceof ServerPlayer j && !j.isRemoved()) {
             limite = 0;
             invulnerableTime = 0;
@@ -626,6 +679,7 @@ public abstract class EnemigoAbismo extends Monster {
     /** Con la mejora del Farol, la marca de un muerto salta al enemigo más cercano. */
     @Override
     public void die(DamageSource fuente) {
+        if (!level().isClientSide && Titiritero.recoger(this, fuente)) return;
         if (!level().isClientSide && marcado() && marcadoPor != null && Mejora.CONTAGIO.la(marcadoPor)) {
             ServerPlayer j = gastarMarca();
             level().getEntitiesOfClass(EnemigoAbismo.class, getBoundingBox().inflate(SALTO_MARCA), e -> e != this && e.isAlive() && !e.marcado())
@@ -714,6 +768,7 @@ public abstract class EnemigoAbismo extends Monster {
     /** Muere al acabar la escena, y sus almas son para los dos. */
     public void vencer(ServerPlayer j) {
         limite = 0;
+        definitivo = true;
         iniciar(Accion.NINGUNA);
         invulnerableTime = 0;
         hurt(damageSources().playerAttack(j), getMaxHealth() * 100);

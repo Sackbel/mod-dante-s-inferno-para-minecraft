@@ -246,22 +246,31 @@ record Orden(Tipo tipo, Nodo nodo, Sala sala, BlockPos donde, String nombre, Lis
         boolean dura = n.palabra(1, "enemigo").equals("dura");
         List<Grupo> g = new ArrayList<>();
         for (String w : n.desde(dura ? 2 : 1)) {
-            var m = java.util.regex.Pattern.compile("([a-z_]+)(!)?(?:\\*(\\d+))?(?:@(-?\\d+),(-?\\d+))?").matcher(w);
-            if (!m.matches()) throw n.fallo("no se entiende «" + w + "»: olvidado, olvidado*3, olvidado!*2 u olvidado@4,-2");
-            ResourceLocation id = com.nueveabismos.NueveAbismos.id(m.group(1));
-            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id) || !enemigo(id)) throw n.fallo("no hay ningún enemigo «" + m.group(1) + "»");
-            BlockPos donde = null;
-            if (m.group(4) != null) {
-                int x = s.x + Integer.parseInt(m.group(4)), z = s.z + Integer.parseInt(m.group(5));
-                if (!s.claros.contains(BlockPos.asLong(x, s.y + 1, z))) throw n.fallo("«" + w + "» no tiene sitio ahí");
-                donde = new BlockPos(x, s.y + 1, z);
+            try {
+                g.add(grupo(s, w));
+            } catch (IllegalArgumentException e) {
+                throw n.fallo(e.getMessage());
             }
-            @SuppressWarnings("unchecked") var tipo = (EntityType<? extends EnemigoAbismo>) BuiltInRegistries.ENTITY_TYPE.get(id);
-            g.add(new Grupo(tipo, m.group(3) == null ? 1 : Integer.parseInt(m.group(3)), donde, m.group(2) != null));
         }
         if (g.isEmpty()) throw n.fallo("una oleada sin enemigos");
         if (s.claros.size() < 20) throw n.fallo("en «" + s.id + "» no queda suelo despejado para pelear");
         return new Oleada(dura, g);
+    }
+
+    /** «olvidado», «olvidado*3», «olvidado!*2» u «olvidado@4,-2» */
+    static Grupo grupo(Sala s, String w) {
+        var m = java.util.regex.Pattern.compile("([a-z_]+)(!)?(?:\\*(\\d+))?(?:@(-?\\d+),(-?\\d+))?").matcher(w);
+        if (!m.matches()) throw new IllegalArgumentException("no se entiende «" + w + "»: olvidado, olvidado*3, olvidado!*2 u olvidado@4,-2");
+        ResourceLocation id = com.nueveabismos.NueveAbismos.id(m.group(1));
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id) || !enemigo(id)) throw new IllegalArgumentException("no hay ningún enemigo «" + m.group(1) + "»");
+        BlockPos donde = null;
+        if (m.group(4) != null) {
+            int x = s.x + Integer.parseInt(m.group(4)), z = s.z + Integer.parseInt(m.group(5));
+            if (!s.claros.contains(BlockPos.asLong(x, s.y + 1, z))) throw new IllegalArgumentException("«" + w + "» no tiene sitio ahí");
+            donde = new BlockPos(x, s.y + 1, z);
+        }
+        @SuppressWarnings("unchecked") var tipo = (EntityType<? extends EnemigoAbismo>) BuiltInRegistries.ENTITY_TYPE.get(id);
+        return new Grupo(tipo, m.group(3) == null ? 1 : Integer.parseInt(m.group(3)), donde, m.group(2) != null);
     }
 
     /** Sus atributos dicen si es de los nuestros sin tener que crear uno. */

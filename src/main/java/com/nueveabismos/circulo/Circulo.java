@@ -832,6 +832,10 @@ public final class Circulo extends Mapa {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.empuna(h);
     }
+    List<EnemigoAbismo> enemigosDeJava(Hermano h) {
+        Ganchos.Accion a = principal.de(h).accion;
+        return a == null ? List.of() : a.suyos();
+    }
     BlockPos campanaDeJava(Hermano h) {
         Ganchos.Accion a = principal.de(h).accion;
         return a == null ? null : a.toca(this);

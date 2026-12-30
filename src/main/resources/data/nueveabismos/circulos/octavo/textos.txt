@@ -205,3 +205,20 @@ faena.regla.contrapeso = Levantar el telón de tu hermano | Raise your brother's
 faena.regla.comediantes = Soltar los nudos | Untie the knots
 faena.regla.dobles = Es él | It's him
 faena.regla.faltas = Esto no estaba así | This was not like this
+
+# ---- Peleas ----
+pista.leccion.impostor = Se sabe los golpes de quien copia: el otro, uno fuerte y adiós careta | It knows the moves it copies: a heavy hit from the other breaks its mask
+pista.leccion.tramoyista = Si tira del cabo, péguenle, o los cambiará de sitio y lloverán sacos | If he hauls the rope, hit him, or he swaps you both and sacks rain down
+pista.leccion.titiritero = Levanta a los que caen de un golpe flojo: remátenlos con uno fuerte | He raises those felled by a light hit: finish them with a heavy one
+pista.regla.tramoya = ¡Va a cambiar la escena! Pégale | He is changing the scene! Hit him
+pista.regla.tramoya.cambio = ¡Cambio de escena! Apártate de la sombra | Scene change! Get off the shadow
+pista.regla.tramoya.bien = Se le ha escapado el cabo | The rope slipped from his hands
+pista.regla.titeres = Lo ha vuelto a levantar. Un golpe fuerte corta el hilo | He raised it again. A heavy hit cuts the thread
+pista.regla.titeres.bien = Ya no sostiene a nadie: ahora le duele todo | He holds no one now: every hit counts
+pista.regla.bastidor = Uno, a la luz; el otro, un golpe fuerte al decorado | One into the light; the other, a heavy hit on the scenery
+pista.regla.bastidor.cebo = Todos vienen a por ti. Aguanta, y apártate cuando cruja | They all want you. Hold, and move when it creaks
+pista.regla.bastidor.tira = Van a por tu hermano: tira el decorado de un golpe fuerte, por detrás | They want your brother: knock the scenery down from behind, hard
+pista.regla.bastidor.fuera = ¡Se cae! Sal de debajo | It's falling! Get out from under it
+pista.regla.bastidor.bien = Se les ha venido el decorado encima | The scenery came down on them
+pista.regla.bastidor.nadie = Debajo no había nadie | There was no one under it
+pista.regla.bastidor.mal = Se llevan el decorado, y ellos se crecen | They take the scenery away, and grow bolder

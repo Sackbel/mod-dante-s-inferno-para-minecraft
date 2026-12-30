@@ -43,6 +43,8 @@ public final class Ganchos {
         default net.minecraft.core.BlockPos golpea(Circulo c) { return null; }
         /** El arma que ha de llevar en la mano para que acabe, o null si da igual. Lo usan las pruebas. */
         default com.nueveabismos.combate.Arma empuna(Hermano h) { return null; }
+        /** Los enemigos que lleva por su cuenta, fuera de una pelea. Lo usan las pruebas. */
+        default List<com.nueveabismos.entidad.EnemigoAbismo> suyos() { return List.of(); }
         /** Lo que ha de leer ahora ese hermano, o null si basta con la pista del archivo. */
         default String aviso(Circulo c, Hermano h) { return null; }
         /** Si se los lleva a otra parte, dónde los deja; se dice en el archivo con «sala x z» al final. */

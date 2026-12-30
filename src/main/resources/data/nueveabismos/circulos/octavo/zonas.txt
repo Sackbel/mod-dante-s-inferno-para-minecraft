@@ -27,6 +27,12 @@ zona plaza segundas
   punto villa 0 -8 0
   ambiente tramoya
   titulo octavo.plaza
+  pelea villa
+    java leccion 60 impostor parry
+    oleada impostor*3 olvidado*2
+    oleada impostor*5 rastrero*3
+    oleada dura impostor*7 amante*2
+  punto villa 0 0 0
   tarea golpe villa 0 3 octavo.trampilla 4
     pista octavo.trampilla
   abrir trampilla
@@ -37,10 +43,19 @@ zona plaza segundas
 zona bajotablas segundas
   punto bajotablas 0 -4 0
   titulo octavo.bajotablas
+  pelea bajotablas
+    java leccion 60 tramoyista rojo
+    oleada tramoyista impostor*4
+    oleada mesnadero*6 rastrero*4
+  punto bajotablas 0 -4 0
   tirar freno
     pista octavo.freno
   tarea accion bajotablas 0 13 octavo.torno 6
     pista octavo.torno
+  pelea bajotablas
+    java bastidor 420
+    oleada impostor*6 furioso*3
+    oleada dura tramoyista impostor*6 rastrero*4
   abrir elevador
   llegar telar 0 -22 4
     pista octavo.telar
@@ -58,6 +73,11 @@ zona telar segundas
 zona almacen segundas
   punto almacen 0 -17 0
   titulo octavo.almacen
+  pelea almacen
+    java leccion 60 titiritero rojo
+    oleada titiritero impostor*4
+    oleada mesnadero*7 predicador
+  punto almacen 0 -17 0
   java comediantes almacen 0 17 -7,-9 7,-9 -3,-3 4,1 -7,5 7,7 -4,11 0,6
   abrir atadura
   llegar bambalinas 0 -24 4
@@ -97,6 +117,12 @@ zona ensayo segundas
   punto ensayo 0 -15 0
   ambiente funcion
   titulo octavo.ensayo
+  pelea ensayo
+    java bastidor 440
+    oleada mesnadero*8 predicador*2
+    oleada tramoyista impostor*7 mesnadero*3
+    oleada dura titiritero impostor*7 mesnadero*4
+  punto ensayo 0 0 0
   tarea accion ensayo 0 7 octavo.reparto 3
     pista octavo.reparto
   abrir reparto
@@ -110,6 +136,12 @@ zona corral segundas
   titulo octavo.corral
   llegar corral 0 -4 5
     pista octavo.patio
+  punto corral 0 -4 0
+  pelea corral
+    java bastidor 420
+    oleada impostor*7 furioso*3
+    oleada tramoyista impostor*5 amante*4
+    oleada dura titiritero tramoyista impostor*7
   punto corral 0 -4 0
   java focos corral acto_uno acto_dos acto_tres
   abrir acto_fin
@@ -133,11 +165,13 @@ zona camerinos segundas
       llegar tocador_uno 0 -8 4
         pista octavo.tu_puerta
       punto tocador_uno 0 -9 0
+      java asalto tocador_uno -11 11 impostor*2 / impostor*3 olvidado*2
       tarea accion tocador_uno 5 0 octavo.vaho 4
         pista octavo.vaho
       llegar vestuario_uno 0 -13 3
         pista octavo.vestuario
       punto vestuario_uno 0 -14 0
+      java asalto vestuario_uno -16 5 impostor*2 rastrero*2 / tramoyista impostor*3
       tirar gancho
         pista octavo.gancho
       abrir ropa_dos
@@ -150,11 +184,13 @@ zona camerinos segundas
       llegar tocador_dos 0 -8 4
         pista octavo.tu_puerta
       punto tocador_dos 0 -9 0
+      java asalto tocador_dos -11 11 impostor*2 / impostor*3 olvidado*2
       tarea accion tocador_dos -5 0 octavo.vaho 4
         pista octavo.vaho
       llegar vestuario_dos 0 -13 3
         pista octavo.vestuario
       punto vestuario_dos 0 -14 0
+      java asalto vestuario_dos -16 -4 impostor*3 / impostor*2 mesnadero*2 rastrero*2
       derribar tabique_dos
         pista octavo.tabique
       abrir ropa_uno
@@ -176,6 +212,12 @@ zona guardarropa segundas
   llegar guardarropa 0 0 6
     pista octavo.guardarropa
   punto guardarropa 0 0 0
+  pelea guardarropa
+    java bastidor 420
+    oleada impostor*8 amante*2
+    oleada tramoyista impostor*6 rastrero*4
+    oleada dura titiritero impostor*8 rastrero*3
+  punto guardarropa 0 0 0
   tarea accion guardarropa 0 14 octavo.armario 4
     pista octavo.armario
   abrir armario
@@ -189,6 +231,11 @@ zona calleja segundas
   titulo octavo.calleja
   llegar calleja 0 4 6
     pista octavo.calleja
+  pelea calleja
+    oleada mesnadero*7 impostor*4
+    oleada titiritero impostor*5 furioso*4
+    oleada dura tramoyista*2 impostor*8
+  punto calleja 0 4 0
   tarea accion calleja 0 15 octavo.llamar 3
     pista octavo.llamar
   abrir puerta_casa
@@ -253,6 +300,10 @@ zona remedos segundas
   llegar remedos 0 3 7
     pista octavo.remedos
   punto remedos 0 3 0
+  pelea remedos
+    oleada impostor@-3,-3 impostor@3,-3 impostor@-4,9 impostor@4,9 impostor@0,11 rastrero@-6,2 rastrero@6,2
+    oleada tramoyista@0,10 impostor@-3,-3 impostor@3,-3 impostor@-5,8 impostor@5,8 olvidado@-6,2 olvidado@6,2
+  punto remedos 0 3 0
   tocar aviso_foso mientras peso_foso tiende pasarela_foso 500
     pista campanero octavo.aviso_foso
     pista sepulturero octavo.peso_foso
@@ -277,6 +328,10 @@ zona concha segundas
   llegar concha 0 0 6
     pista octavo.renglones
   punto concha 0 0 0
+  pelea concha
+    oleada predicador impostor*7
+    oleada titiritero impostor*6 mesnadero*3
+  punto concha 0 0 0
   java apuntador concha
   abrir verso
   llegar orquesta 0 -9 4
@@ -289,6 +344,12 @@ zona orquesta segundas
   titulo octavo.orquesta
   llegar orquesta 0 0 6
     pista octavo.orquesta
+  punto orquesta 0 0 0
+  pelea orquesta
+    java bastidor 420
+    oleada impostor*6 furioso*4
+    oleada tramoyista*2 impostor*6
+    oleada dura titiritero impostor*8 furioso*3
   punto orquesta 0 0 0
   tarea golpe orquesta 0 8 octavo.entrada 5
     pista octavo.entrada
@@ -315,7 +376,17 @@ zona patio segundas
   llegar patio 0 13 6
     pista octavo.pasillo
   punto patio 0 20 180
+  pelea patio
+    java bastidor 420
+    oleada tramoyista@0,24 impostor@-6,14 impostor@6,14 impostor@-10,20 impostor@10,20 amante@-4,25 amante@4,25 impostor@-13,14 impostor@13,14
+    oleada titiritero@0,24 impostor@-6,14 impostor@6,14 impostor@-10,20 impostor@10,20 mesnadero@-13,24 mesnadero@13,24 mesnadero@-4,12 mesnadero@4,12
+  punto patio 0 20 180
   java publico patio
+  punto patio 0 20 180
+  pelea patio
+    java bastidor 380
+    oleada tramoyista@-8,24 tramoyista@8,24 impostor@-6,14 impostor@6,14 impostor@-12,18 impostor@12,18 impostor@-4,25 impostor@4,25 predicador@0,26
+    oleada dura titiritero@-6,24 titiritero@6,24 impostor@-6,13 impostor@6,13 impostor@-12,18 impostor@12,18 furioso@-13,24 furioso@13,24 mesnadero@0,26 mesnadero@-3,12 mesnadero@3,12
   abrir telon_mayor
   llegar escenario 0 -21 5
     pista octavo.telon_mayor

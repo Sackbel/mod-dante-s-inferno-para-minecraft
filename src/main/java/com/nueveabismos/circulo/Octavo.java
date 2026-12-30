@@ -26,6 +26,8 @@ final class Octavo {
         Ganchos.accion("contrapeso", Contrapeso::new);
         Ganchos.accion("comediantes", Comediantes::new);
         Ganchos.accion("focos", Focos::new);
+        Ganchos.accion("bastidor", Bastidor::new);
+        Ganchos.accion("asalto", Asalto::new);
         Ganchos.adorno("pueblo_pintado", PuebloPintado::poner);
         Ganchos.adorno("zaguan", Octavo::zaguan);
         Ganchos.adorno("maquinaria", Octavo::maquinaria);

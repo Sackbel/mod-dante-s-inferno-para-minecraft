@@ -17,6 +17,9 @@ import com.nueveabismos.entidad.Relicario;
 import com.nueveabismos.entidad.Mesnadero;
 import com.nueveabismos.entidad.Centauro;
 import com.nueveabismos.entidad.ArbolVivo;
+import com.nueveabismos.entidad.Impostor;
+import com.nueveabismos.entidad.Tramoyista;
+import com.nueveabismos.entidad.Titiritero;
 import com.nueveabismos.entidad.Arca;
 import com.nueveabismos.entidad.Atizador;
 import com.nueveabismos.entidad.Furioso;
@@ -186,6 +189,18 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<ArbolVivo>> ARBOL_VIVO =
             ENTIDADES.register("arbol", () -> EntityType.Builder.of(ArbolVivo::new, MobCategory.MONSTER)
                     .sized(1.6F, 3.2F).eyeHeight(2.8F).clientTrackingRange(8).build("arbol"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Impostor>> IMPOSTOR =
+            ENTIDADES.register("impostor", () -> EntityType.Builder.of(Impostor::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).build("impostor"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Tramoyista>> TRAMOYISTA =
+            ENTIDADES.register("tramoyista", () -> EntityType.Builder.of(Tramoyista::new, MobCategory.MONSTER)
+                    .sized(0.85F, 2.6F).eyeHeight(2.2F).clientTrackingRange(8).build("tramoyista"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Titiritero>> TITIRITERO =
+            ENTIDADES.register("titiritero", () -> EntityType.Builder.of(Titiritero::new, MobCategory.MONSTER)
+                    .sized(1.7F, 3.4F).eyeHeight(3F).clientTrackingRange(8).build("titiritero"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Arca>> ARCA =
             ENTIDADES.register("arca", () -> EntityType.Builder.of(Arca::new, MobCategory.MONSTER)
@@ -588,6 +603,15 @@ public final class Registros {
     public static final DeferredItem<DeferredSpawnEggItem> HUEVO_ARBOL =
             OBJETOS.register("huevo_arbol",
                     () -> new DeferredSpawnEggItem(ARBOL_VIVO, 0x604C3E, 0x761E1E, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_IMPOSTOR =
+            OBJETOS.register("huevo_impostor",
+                    () -> new DeferredSpawnEggItem(IMPOSTOR, 0xB8946A, 0x74482C, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_TRAMOYISTA =
+            OBJETOS.register("huevo_tramoyista",
+                    () -> new DeferredSpawnEggItem(TRAMOYISTA, 0x2C282C, 0xFFC660, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HUEVO_TITIRITERO =
+            OBJETOS.register("huevo_titiritero",
+                    () -> new DeferredSpawnEggItem(TITIRITERO, 0x8E1C24, 0xD6A846, new Item.Properties()));
 
     /** Personaje de cada jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Hermano>> HERMANO =
@@ -652,6 +676,9 @@ public final class Registros {
                     salida.accept(HUEVO_MESNADERO);
                     salida.accept(HUEVO_CENTAURO);
                     salida.accept(HUEVO_ARBOL);
+                    salida.accept(HUEVO_IMPOSTOR);
+                    salida.accept(HUEVO_TRAMOYISTA);
+                    salida.accept(HUEVO_TITIRITERO);
                     salida.accept(HUEVO_LAPIDARIO);
                 }).build());
     }
@@ -667,6 +694,7 @@ public final class Registros {
                 || t == AHOGADO.get() || t == ATIZADOR.get() || t == ANCLA.get()
                 || t == PREDICADOR.get() || t == PENITENTE.get() || t == RELICARIO.get()
                 || t == MESNADERO.get() || t == CENTAURO.get() || t == ARBOL_VIVO.get()
+                || t == IMPOSTOR.get() || t == TRAMOYISTA.get() || t == TITIRITERO.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
                 || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == MINOTAURO.get() || t == VERDUGO.get() || t == VOZ.get()
@@ -721,6 +749,9 @@ public final class Registros {
             e.put(MESNADERO.get(), Mesnadero.crearAtributos().build());
             e.put(CENTAURO.get(), Centauro.crearAtributos().build());
             e.put(ARBOL_VIVO.get(), ArbolVivo.crearAtributos().build());
+            e.put(IMPOSTOR.get(), Impostor.crearAtributos().build());
+            e.put(TRAMOYISTA.get(), Tramoyista.crearAtributos().build());
+            e.put(TITIRITERO.get(), Titiritero.crearAtributos().build());
             e.put(VECINO.get(), Vecino.createMobAttributes().build());
             e.put(PARTERA.get(), Partera.crearAtributos().build());
             e.put(ALGUACIL.get(), Alguacil.crearAtributos().build());

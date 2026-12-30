@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.63.0
+
+- **El octavo círculo ya se puede recorrer entero:** siete salas nuevas, con luz propia y atrezo nuevo, hasta el sitio del jefe.
+- **Dos mecánicas nuevas para dos:** en una, cada uno sabe lo que le toca hacer al otro, con todo lo que hacen las armas; en la otra, uno distrae mientras el otro trabaja, y luego al revés.
+- Todavía sin peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.62.0
 
 - **El octavo círculo sigue:** diez salas nuevas, con un tramo en el que cada hermano va por su lado, luz propia y atrezo nuevo.
