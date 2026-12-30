@@ -1,0 +1,59 @@
+# Nivel 18: la escena que lo cierra.
+1: /nivel 18
+espera 120
+1: /solas
+1: /salta 60
+1: /pelea escenario
+espera 330
+1: /salta 0
+1: /decide cuarto.gil pagar
+1: /decide tercero.ines ines
+1: /decide sexto.beltran desacuerdo
+1: /decide septimo.tome llevar
+1: /decide octavo.enero descubierta
+1: /escena octavo.cierre
+espera 90
+foto c01
+espera 50
+foto c02
+espera 100
+foto c03
+1: /salta 6
+espera 30
+1: /salta 0
+espera 70
+foto c04
+espera 70
+foto c05
+espera 70
+foto c06
+espera 70
+foto c07
+espera 70
+foto c08
+espera 70
+foto c09
+espera 32
+foto c10
+espera 32
+foto c11
+espera 32
+foto c12
+espera 32
+foto c13
+espera 32
+foto c14
+espera 32
+foto c15
+espera 32
+foto c16
+espera 32
+foto c17
+espera 32
+foto c18
+espera 32
+foto c19
+espera 32
+foto c20
+espera 32
+foto c21

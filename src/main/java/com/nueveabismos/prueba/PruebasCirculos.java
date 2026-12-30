@@ -89,6 +89,7 @@ import com.nueveabismos.entidad.Reina;
 import com.nueveabismos.entidad.Tenia;
 import com.nueveabismos.entidad.Tuerto;
 import com.nueveabismos.entidad.Mesnadero;
+import com.nueveabismos.entidad.Sierpe;
 import com.nueveabismos.entidad.Tome;
 import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Manojo;
@@ -345,12 +346,13 @@ public final class PruebasCirculos {
         p.anotar(java.util.Map.of(), 0, "quinto.barquero");
         p.anotar(java.util.Map.of(), 0, "sexto.papa");
         p.anotar(java.util.Map.of(), 0, "septimo.haba.escena");
+        p.anotar(java.util.Map.of(), 0, "octavo.sierpe");
         Circulo c = circulo(prueba, Circulos.BASE + cual, id, p, List.of(el, otro));
         Automata a = new Automata(c, List.of(el, otro));
         for (int i = 0; i < 3000 && !(c.peleando() && Automata.campo(c).equals(sala)); i++) a.tick();
         prueba.assertTrue(c.peleando() && Automata.campo(c).equals(sala), "se llega a la pelea de " + sala);
         for (int i = 0; i < 40; i++) c.tick();
-        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla", "tribunal", "altar_mayor", "tajo", "fosa", "casa_grande").contains(sala) ? 0 : 1), "y hay con quién");
+        prueba.assertTrue(c.enemigos().size() > (List.of("nido", "alguacil", "juzgado", "salon", "fuente", "tasacion", "pasarela", "tesoro", "quilla", "tribunal", "altar_mayor", "tajo", "fosa", "casa_grande", "escenario").contains(sala) ? 0 : 1), "y hay con quién");
         // el respiro que dan las escenas se cuenta en ticks del jugador, y a los de prueba no les pasan
         for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
         return c;
@@ -5835,4 +5837,202 @@ public final class PruebasCirculos {
             prueba.assertTrue(rematarEscena(c, m, el, otro), "la escena llega al final");
         });
     }
+
+    // --- El jefe del octavo -------------------------------------------------------------------------------
+
+    private static Sierpe sierpe(Circulo c) { return c.enemigos().stream().filter(e -> e instanceof Sierpe).map(e -> (Sierpe) e).findFirst().orElseThrow(); }
+
+    private static void aFase(GameTestHelper prueba, Circulo c, Sierpe p, int fase, ServerPlayer el, ServerPlayer otro) {
+        while (p.fase() < fase) {
+            p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            p.setHealth(1);
+            c.tick();
+            hasta(c, 80, el, otro, () -> {}, () -> p.accion() != EnemigoAbismo.Accion.CAMBIAR);
+        }
+        prueba.assertValueEqual(p.fase(), fase, "cambia de fase");
+    }
+
+    private static void sanos(ServerPlayer... todos) {
+        for (ServerPlayer j : todos) {
+            j.setHealth(j.getMaxHealth());
+            Combate.proteger(j, 0);
+        }
+    }
+
+    @GameTest(template = "vacio", batch = "circulo150", timeoutTicks = 1600)
+    public static void cadaCaretaHaceLoSuyoYLaQuitanEntreLosDos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 8, "octavo", 22, "escenario", el, otro);
+            levantar(c);
+            Sierpe p = sierpe(c);
+            empuna(el, Arma.SEGADORA);
+            empuna(otro, Arma.BADAJO);
+            Vec3 o = c.en("escenario", 0, 0, 0);
+            Vec3[] sitio = {o.add(-9, 0, 0), o.add(9, 0, 0)};
+            // no hay casi ninguna que alcance a quien hace lo que toca
+            Runnable quietos = () -> {
+                if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                p.setPos(o);
+                en(el, sitio[0]);
+                en(otro, sitio[1]);
+            };
+            java.util.Set<Integer> vistas = new java.util.HashSet<>();
+            for (int vez = 0; vez < 7; vez++) {
+                sitio[0] = o.add(-9, 0, 0);
+                sitio[1] = o.add(9, 0, 0);
+                prueba.assertTrue(hasta(c, 500, el, otro, quietos, () -> Automata.actua(c)), "se pone una, la " + vez);
+                int cara = p.cara();
+                vistas.add(cara);
+                prueba.assertTrue(p.cubierto(el) && p.cubierto(otro) && herir(p, el, 20) < 6, "con ella puesta apenas le duele");
+                sanos(el, otro);
+                // mal hecho: quietos y cada uno por su lado; en la que prohíbe pegar, pegando
+                if (cara == 4) sitio[0] = o.add(-3, 0, 0);
+                if (cara == 5) {
+                    hasta(c, 20, el, otro, quietos, () -> false);
+                    pide(el, com.nueveabismos.combate.Paquetes.Tipo.LIGERO);
+                }
+                boolean[] duele = new boolean[2];
+                hasta(c, 200, el, otro, quietos, () -> {
+                    // cada tick los deja sanos: hay que apuntarlo sobre la marcha
+                    duele[0] |= el.getHealth() < el.getMaxHealth();
+                    duele[1] |= otro.getHealth() < otro.getMaxHealth();
+                    return !Automata.actua(c);
+                });
+                prueba.assertTrue(otro.isAlive() && el.isAlive(), "ninguna mata");
+                if (cara == 4) prueba.assertTrue(!duele[0] && duele[1], "el agua solo perdona al que está con ella");
+                else if (cara == 5) prueba.assertTrue(duele[0] && !duele[1], "le arde solo al que pega");
+                else prueba.assertTrue(duele[0] && duele[1], "a quien no hace nada le duele, con la " + cara);
+                Combate.detener(el);
+                prueba.assertTrue(Automata.floja(c) && p.floja() && !p.abierto(), "y queda floja");
+                // uno solo no puede, ni los dos muy separados
+                herir(p, el, 5);
+                hasta(c, 40 + 4, el, otro, quietos, () -> false);
+                herir(p, otro, 5);
+                avanzar(c, 1);
+                prueba.assertTrue(Automata.floja(c), "uno detrás de otro, no");
+                herir(p, el, 5);
+                avanzar(c, 1);
+                prueba.assertTrue(!Automata.floja(c) && p.abierto() && p.cara() == Sierpe.NINGUNA && herir(p, el, 20) > 19, "los dos casi a la vez, sí");
+                p.setHealth(p.getMaxHealth());
+            }
+            prueba.assertValueEqual(vistas.size(), 7, "salen las siete");
+            // y si nadie se la quita, se la vuelve a sujetar
+            hasta(c, 500, el, otro, quietos, () -> Automata.actua(c));
+            hasta(c, 200, el, otro, quietos, () -> Automata.floja(c));
+            sanos(el, otro);
+            prueba.assertTrue(hasta(c, 260, el, otro, quietos, () -> !Automata.floja(c)) && !p.abierto(), "se le pasa el rato");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo151", timeoutTicks = 1200)
+    public static void cadaPantallaMienteEnLoPropio(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 8, "octavo", 22, "escenario", el, otro);
+            levantar(c);
+            Sierpe p = sierpe(c);
+            aFase(prueba, c, p, 2, el, otro);
+            Vec3 o = c.en("escenario", 0, 0, 0);
+            Vec3[] sitio = {o.add(-15, 0, -15), o.add(15, 0, -15)};
+            Runnable quietos = () -> {
+                if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                en(el, sitio[0]);
+                en(otro, sitio[1]);
+            };
+            Hermano a = Hermano.de(el), b = Hermano.de(otro);
+            for (int vez = 0; vez < 4; vez++) {
+                prueba.assertTrue(hasta(c, 600, el, otro, quietos, () -> Automata.bueno(c, a) != null), "reparte, la " + vez);
+                List<Vec3> cuatro = List.of(Automata.bueno(c, a), Automata.bueno(c, b), Automata.falso(c, a), Automata.falso(c, b));
+                for (int i = 0; i < 4; i++) for (int k = 0; k < i; k++) prueba.assertTrue(cuatro.get(i).distanceTo(cuatro.get(k)) > 5, "los cuatro, distintos y sin tocarse");
+                sanos(el, otro);
+                p.setHealth(p.getMaxHealth() * 0.6F);
+                // 0: cada uno se fía de sus ojos; 1: bien; 2: solo uno bien; 3: bien, tras un fallo
+                boolean bienA = vez != 0, bienB = vez == 1 || vez == 3;
+                sitio[0] = bienA ? cuatro.get(0) : cuatro.get(2);
+                sitio[1] = bienB ? cuatro.get(1) : cuatro.get(3);
+                prueba.assertTrue(p.cubierto(el) && p.cubierto(otro), "mientras, no se la hiere");
+                prueba.assertTrue(hasta(c, 420, el, otro, quietos, () -> Automata.bueno(c, a) == null), "y se resuelve");
+                prueba.assertTrue(el.getHealth() < el.getMaxHealth() == !bienA && otro.getHealth() < otro.getMaxHealth() == !bienB && el.isAlive() && otro.isAlive(), "solo le duele al que se equivoca, en " + vez);
+                prueba.assertTrue(p.abierto() == (bienA && bienB), "y solo con los dos se la engaña, en " + vez);
+                sitio[0] = o.add(-15, 0, -15);
+                sitio[1] = o.add(15, 0, -15);
+            }
+            // si cae uno a medias, se espera a que lo levanten
+            prueba.assertTrue(hasta(c, 600, el, otro, quietos, () -> Automata.bueno(c, a) != null), "otra más");
+            sanos(el, otro);
+            el.invulnerableTime = 0;
+            el.hurt(el.damageSources().generic(), 1000);
+            prueba.assertTrue(Caidos.caido(el), "cae uno");
+            avanzar(c, 2);
+            prueba.assertTrue(Automata.bueno(c, a) == null && !p.cubierto(otro), "y no se le pide a uno solo lo de dos");
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty(), "al reiniciar no queda nada");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo152", timeoutTicks = 1200)
+    public static void mientrasEscuchaAUnoSeOlvidaDelOtro(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, 8, "octavo", 22, "escenario", el, otro);
+            levantar(c);
+            Sierpe p = sierpe(c);
+            aFase(prueba, c, p, 3, el, otro);
+            Vec3 o = c.en("escenario", 0, 0, 0);
+            boolean[] deja = {false};
+            Vec3[] sitio = {o.add(-5, 0, 0), o.add(5, 0, 0)};
+            Runnable quietos = () -> {
+                if (!deja[0] && p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                p.setPos(o);
+                en(el, sitio[0]);
+                en(otro, sitio[1]);
+                sanos(el, otro);
+            };
+            prueba.assertTrue(p.cara() == Sierpe.DOBLE && p.cubierto(el) && p.cubierto(otro), "se cubre de los dos");
+            ServerPlayer habla = el, pega = otro;
+            for (int vez = 0; vez < 3; vez++) {
+                ServerPlayer h = habla, x = pega;
+                deja[0] = false;
+                prueba.assertTrue(hasta(c, 200, el, otro, quietos, () -> c.faena(Hermano.de(h)) != null && p.libre()), "le puede hablar, la " + vez);
+                if (vez > 0) prueba.assertTrue(c.faena(Hermano.de(pega)) == null, "y solo él: se turnan");
+                deja[0] = true;
+                c.faena(Hermano.de(h)).alPulsar().accept(h);
+                avanzar(c, 1);
+                prueba.assertTrue(p.escuchando() && p.cubierto(h) && !p.cubierto(pega) && herir(p, pega, 10) > 9 && herir(p, h, 10) < 3, "del otro se olvida");
+                if (vez == 1) {
+                    // si se va, se corta
+                    sitio[h == el ? 0 : 1] = o.add(h == el ? -16 : 16, 0, 0);
+                    hasta(c, 3, el, otro, quietos, () -> false);
+                    prueba.assertTrue(!p.escuchando() && p.cubierto(pega), "de lejos no lo oye");
+                    sitio[h == el ? 0 : 1] = o.add(h == el ? -5 : 5, 0, 0);
+                } else {
+                    prueba.assertTrue(hasta(c, Sierpe.ESCUCHA + 10, el, otro, quietos, () -> p.accion() == EnemigoAbismo.Accion.ATAQUE) && p.getTarget() == h, "se cansa, y muerde al que hablaba");
+                    prueba.assertTrue(!p.cubierto(pega), "aún se le puede pegar");
+                    prueba.assertTrue(hasta(c, 80, el, otro, quietos, () -> p.cubierto(x)), "y vuelve a cubrirse");
+                }
+                habla = pega;
+                pega = h;
+            }
+            // con uno en el suelo no hay a quién engañar: se la hiere sin más
+            hasta(c, 10, el, otro, quietos, () -> false);
+            el.invulnerableTime = 0;
+            el.hurt(el.damageSources().generic(), 1000);
+            avanzar(c, 2);
+            prueba.assertTrue(Caidos.caido(el) && !p.cubierto(otro) && c.faena(Hermano.de(otro)) == null, "con uno solo, no");
+            Caidos.ponerEnPie(el);
+            p.setHealth(1);
+            p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            for (int i = 0; i < 5; i++) c.tick();
+            prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.RENDIDO, "y se rinde: " + p.accion());
+            c.reiniciarZona();
+            prueba.assertTrue(c.enemigos().isEmpty() && c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "al reiniciar no queda nada");
+        });
+    }
+
+    @BeforeBatch(batch = "circulo150") public static void previo150(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo150") public static void posterior150(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo151") public static void previo151(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo151") public static void posterior151(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo152") public static void previo152(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo152") public static void posterior152(ServerLevel n) { limpiar(n); }
 }

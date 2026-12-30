@@ -60,6 +60,12 @@ public final class Automata {
     public static int escudos(Circulo c) { return c.mecanica(TomeSeptimo.class).escudos(); }
     public static boolean tendido(Circulo c) { return c.mecanica(TomeSeptimo.class).tendido(); }
 
+    /** En la última pelea del octavo: si la careta está floja, si aún hace lo de su cara, el sitio bueno y el falso de cada uno, y a quién acaba de oír. */
+    public static boolean floja(Circulo c) { return c.mecanica(SierpeOctavo.class).floja(); }
+    public static boolean actua(Circulo c) { return c.mecanica(SierpeOctavo.class).actua(); }
+    public static Vec3 bueno(Circulo c, Hermano h) { return c.mecanica(SierpeOctavo.class).bueno(h); }
+    public static Vec3 falso(Circulo c, Hermano h) { return c.mecanica(SierpeOctavo.class).falso(h); }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 

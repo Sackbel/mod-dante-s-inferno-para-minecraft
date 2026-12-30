@@ -141,3 +141,14 @@ Un cuerpo larguísimo cubierto con las caras de todos los que han aparecido.
 - **Inés dice que su padre está en el molino.** David le pide perdón antes de tocar, sabiendo que no es ella. No volver a usarla de cebo con la Serpiente más que con la voz.
 - Los vecinos hablan a coro como «HONDOVALLE»: «Quedaos a cenar» anticipa a La Madre. «El Apuntador» se oye aquí por primera vez.
 - Urraca, si sigue: a ella no la ha abrazado nadie, porque no fue vendida.
+
+## La Serpiente y el cierre, como han quedado (0.68.0)
+
+- **Entrada** (`octavo.sierpe`): una careta en el suelo que «se parece» a Daniel. Imita a Urraca, a Inés y a Daniel (salen como «¿URRACA?», «¿INÉS?»...) y, con la voz de David, dice lo de enero.
+- **`octavo.enero`:** `sabida` (Daniel ya lo sabía y la interrumpe) o `descubierta` (lo dice ella, −12; David: «También es por eso», por el frío). **Desde aquí Daniel lo sabe siempre.** Con lo de la haba, en el 9 ya no queda ningún secreto de los pactos entre
+  ellos, salvo lo que no se hayan dicho en voz propia: para eso, `Confesionario.dijo`.
+- **Pelea:** la careta de cada jefe anterior, con su ataque; las luces que mienten (azul, Daniel; dorada, David); y la cara de los dos, que escucha a uno mientras el otro pega. A David, en broma, le toca decirle «No te mueras»: no sabe contestar.
+- **Final** (`octavo.sierpe.fin`): dentro no hay más que una silla plegable, caliente. «¿De quién será?» «De nadie.» Los dos la conocen y ninguno lo dice. Sirve para el 9: quien se sentaba ahí acaba de irse.
+- **Cierre** (`circulo/CierreOctavo.java`, `octavo.cierre`): la página es la tabla del reparto. Quince almas siempre, y fray Beltrán si estaba escondido (`sexto.beltran` = `desacuerdo`): la suma va de 84 a 99. El último es Lope el Cojo, que finge dormirse, se
+  incorpora y se vuelve a acostar: nunca fue cojo.
+- Si lo de enero se descubrió, hablan de ello: «Me lo tenías que haber dicho tú». «Cada mañana iba a decírtelo. Y te veía levantarte.» Al acabar, David nota frío por primera vez: «¿Ahora lo notas tú también?» Es la puerta del 9.

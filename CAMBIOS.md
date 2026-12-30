@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.67.0
+
+- **La escena grande del octavo círculo:** empieza y acaba como una escena, pero lo de en medio se juega andando, cada uno por donde quiera.
+- **Premia fijarse:** hay cosas escondidas a la vista, y encontrarlas cambia el ritmo. Solo se acaba entre los dos.
+- **Tiene en cuenta lo que hayan decidido** en círculos anteriores, con su propia música y textos en pantalla.
+- Falta el jefe de este círculo: llega en la próxima versión.
+
 ## 0.66.0
 
 - **Las escenas del octavo círculo:** seis por el camino, una de ellas con una pantalla distinta para cada hermano.

@@ -236,7 +236,7 @@ Entregas: escenario y recorrido en tres partes (hechas en la 0.54.0, la 0.55.0 y
 
 ## Fase 12: octavo círculo
 
-Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.61.0; la segunda, en la 0.62.0; la tercera, en la 0.63.0), enemigos y peleas (hecha en la 0.64.0), jefes menores (hecho en la 0.65.0), escenas y conversaciones (hecho en la 0.66.0), la escena grande de la zona 1 (hecha en la 0.67.0), y jefe.
+Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.61.0; la segunda, en la 0.62.0; la tercera, en la 0.63.0), enemigos y peleas (hecha en la 0.64.0), jefes menores (hecho en la 0.65.0), escenas y conversaciones (hecho en la 0.66.0), la escena grande de la zona 1 (hecha en la 0.67.0), y jefe (hecho en la 0.68.0).
 
 ## Reglas cooperativas
 

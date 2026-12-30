@@ -453,4 +453,12 @@ zona escenario segundas
   punto escenario 0 -20 0
   ambiente funcion
   titulo octavo.escenario
+  cerrar telon_mayor
+  llegar escenario 0 -10 6
+    pista octavo.escenario
+  punto escenario 0 -10 0
+  pelea escenario
+    java sierpe
+    oleada sierpe@0,6
+  cita octavo.cierre escenario 0 -3
   salida escenario 0 0

@@ -1,0 +1,69 @@
+# Nivel 18: el final de la última pelea: hasta que la acaban.
+1: /nivel 18
+espera 120
+1: /inmunes
+2: /inmunes
+1: /solas
+1: /salta 60
+1: /pelea escenario
+espera 330
+1: /salta 0
+espera 40
+1: /sala escenario -2 0 0
+2: /sala escenario 2 0 0
+1: /bajar
+espera 80
+1: /sala escenario -2 0 0
+2: /sala escenario 2 0 0
+1: /bajar
+espera 90
+1: /sala escenario -2 0 0
+2: /sala escenario 2 0 0
+1: /bajar
+espera 60
+toma 8
+foto f01
+toma 8
+foto f02
+toma 8
+foto f03
+toma 8
+foto f04
+toma 8
+foto f05
+toma 8
+foto f06
+toma 8
+foto f07
+toma 8
+foto f08
+toma 8
+foto f09
+toma 8
+foto f10
+toma 8
+foto f11
+toma 8
+foto f12
+toma 8
+foto f13
+toma 8
+foto f14
+toma 8
+foto f15
+toma 8
+foto f16
+toma 8
+foto f17
+toma 8
+foto f18
+toma 8
+foto f19
+toma 8
+foto f20
+toma 8
+foto f21
+toma 8
+foto f22
+toma 8
+foto f23

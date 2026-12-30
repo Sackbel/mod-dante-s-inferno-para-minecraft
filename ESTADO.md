@@ -70,7 +70,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.65.0) | Círculo 8: jefes menores | Opus |
 | Sí (0.66.0) | Círculo 8: escenas y conversaciones | Opus |
 | Sí (0.67.0) | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
-| | Círculo 8: jefe | Opus |
+| Sí (0.68.0) | Círculo 8: jefe | Opus |
 | | Añadir aquí las piezas del círculo 9, ajustadas a lo aprendido y a «Ideas del usuario» | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
@@ -161,14 +161,17 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - La escena grande de la zona 1: `circulo/EscenasEstreno.java` (principio y fin) y, entre las dos, lo que se juega: `java estreno villa` (`circulo/Estreno.java`). Lo que sube por la pantalla, `client/Creditos.java` (textos `creditos.octavo.N`);
   sirve de base para los de verdad, en la fase 14 o 15. Qué se cuenta, al final de `guion/circulo-8.md`: **leerlo antes del jefe**. Guiones: `estreno18a.txt` a `c`. Para verla sin la primera escena: `/solas`, `/salta 60` y `/zona 1`.
 - El automático de las pruebas pulsa ya el botón que pida la escena, no solo el de acción.
-- Las pruebas van más deprisa en tres copias a la vez: `PruebasCirculos`, `PruebasRelato` y las demás.
+- Las pruebas van más deprisa en tres copias a la vez: `PruebasCirculos` (la más larga, unos 5 minutos), `PruebasRelato` y las demás.
 - Jefes menores del 8 en `circulo/JefesOctavo.java`, `Comico` y `Madre`: `java comicos` en `corral`, al acabar `java focos` y la tarea del lienzo, y `java madre` en `casa_grande`, nada más llegar.
   El segundo lee la decisión `octavo.cena` de cada hermano, que guarda la escena de la mesa.
 - Guiones de fotos del 8: `peleas18.txt` (gestos), `peleas18b.txt` y `c` (peleas y la regla nueva), `peleas28.txt` (gestos de los especiales), `peleas28b.txt` y `c` (las dos peleas; `/careta` quita la careta sin pelear).
   Con `/inmunes` un jefe tampoco persigue a nadie: para verlo pelear, no usarlo.
-- El jefe del 8 va en `escenario` (30 por 26, con el centro despejado: 20 a cada lado y todo lo largo; techo a 34). La `salida` está en su centro: pasarla al final. Al empezar, `cerrar telon_mayor`, que da al `patio`.
 - Escenas del 8 en `circulo/EscenasOctavo.java`; decisiones, al final de `guion/circulo-8.md`: **leerlo antes de la escena grande y del jefe** (hay una condición nueva que decide cómo empieza la pelea, y uno más en la cuenta del cierre).
   Guiones: `escenas18a.txt` a `d`. En `ver.py`, `toma n` espera un paso de al menos n ticks: si el paso es más corto, se queda colgado hasta el límite.
+- El octavo círculo está entero. El jefe y sus escenas, en las clases que dice `circulos/LEEME.md`, «Del octavo círculo» (al final); el cierre, `CierreOctavo` (sus cuentas y lo que se da por sabido desde ahora, al final de `guion/circulo-8.md`: **leerlo antes de repartir el 9**).
+  El cierre siguiente parte de `CierreOctavo.suma()` (84 a 99) y pide a los de antes `delOctavo()` y `septimo()`; si `curaAqui()`, hay que tumbar al cura aparte. Los del 8 siguen calle abajo: en la plaza no cabe nadie más, y con todos baja a 20 fotogramas aquí.
+- Guiones del jefe del 8: `peleas38.txt`, `escenas38a.txt`, `escenas38b.txt` y `cierre38.txt`. Con `/salta 60`, esperar 330 ticks tras `/pelea`: si no, la entrada empieza después. En las pruebas, `Combate.representar` solo se ve: para que pegue de verdad, `pide(j, Tipo.LIGERO)`;
+  `hasta` cura a los dos en cada tick, y `e.tick()` no mueve `tickCount`. Si un juego se queda colgado al cerrar tras la última foto, las fotos ya están en `build/tomas/client*/screenshots`.
 - Las claves de `textos.txt` ya usadas en otros círculos (`mesa`, `papel`, `tablas`...) hacen parar `arte.py`: buscar antes con grep.
 - En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
 - El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
@@ -277,4 +280,6 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Los dos combates especiales del octavo círculo: vida y tiempos, que dé tiempo a llegar a donde uno avisa y el otro no ve, y que el tirón y el paso entre los dos se sientan bien con retraso de red.
 - Las escenas del octavo círculo: si da tiempo a leer, si la función se hace larga con tantas decisiones detrás, si se entiende cómo salir bien del tramo a solas, si las conversaciones se cruzan con las tareas y las peleas, y la escena con
   una pantalla distinta para cada uno, en dos PC de verdad. La melodía de una de ellas, que no suena igual para los dos (aquí no hay sonido).
+- El jefe del octavo círculo: vida y tiempos de las tres fases, si da tiempo a contarse en voz alta lo que ve cada uno (también en los botones, con 4 y 5 segundos), si se distinguen los dos colores, y todo ello con retraso de red.
+  Los golpes de la primera fase, sobre todo los que se saltan. El sonido, y las escenas de entrada, final y cierre, a su ritmo.
 - La escena grande del octavo círculo: si el paseo se hace largo o corto, si da tiempo a leer a la vez lo que sube por la pantalla y lo que se dice, si se encuentra solo lo escondido, y si la música cansa y se nota cómo cambia (aquí no hay sonido).

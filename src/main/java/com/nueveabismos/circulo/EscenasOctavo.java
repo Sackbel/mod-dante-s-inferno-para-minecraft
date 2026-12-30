@@ -64,6 +64,7 @@ final class EscenasOctavo {
 
     static void apuntar() {
         EscenasEstreno.apuntar();
+        Ganchos.escena(CierreOctavo.ID, c -> new CierreOctavo(c).escena());
         Ganchos.escena("octavo.vecinos", EscenasOctavo::vecinos);
         Ganchos.escena("octavo.comedia", EscenasOctavo::comedia);
         Ganchos.escena(FALSO, EscenasOctavo::falso);

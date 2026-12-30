@@ -189,6 +189,9 @@ Si empieza una pelea se corta, y después se retoma con su muletilla (`dialogo.r
 Debajo de `pelea`, `hablar` o `charla`, `si` pone una condición (varias: todas): `si decisión respuesta [respuesta]`, `si visto escena`, `si vinculo 55` (al menos) o
 `si vinculo -47` (como mucho). En una pregunta de acuerdo, no entenderse deja `desacuerdo`; en las de contar, la decisión es `id/sepulturero` o `id/campanero`.
 
+El jefe, `java sierpe` (`circulo/SierpeOctavo.java`), en `escenario`: entidad `Sierpe`, escenas en `circulo/EscenasSierpe.java`. Fase 1, siete caretas (`ORDEN`), cada una con un ataque corto (`actuar`); luego queda floja (`FLOJA`) y se la
+quitan pegándole los dos con menos de `ENTRE` ticks. Fase 2, `repartir`: un sitio bueno y otro falso por hermano; `foco` manda a cada pantalla el propio falso y el ajeno verdadero. Fase 3, `hablarle`: quien le habla la distrae y el otro le hace daño, por turnos.
+
 ## Escenas
 
 Se escriben en Java, en una clase como `circulo/JefesPrimero.java` o `JefesSegundo.java`, y se apuntan con `Ganchos.escena`. Lo que saquen al mundo va con `Circulo.utileria(...)`, que lo recoge al acabar

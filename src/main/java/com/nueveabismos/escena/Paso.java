@@ -91,6 +91,14 @@ public final class Paso {
         return p;
     }
 
+    /** Con más tiempo del normal: para lo que haya que decirse en voz alta. */
+    public static Paso cadaUno(int ticks, Mando sepulturero, Mando campanero) {
+        Paso p = new Paso(ticks);
+        p.mandos.put(Hermano.SEPULTURERO, sepulturero);
+        p.mandos.put(Hermano.CAMPANERO, campanero);
+        return p;
+    }
+
     private static int ventana(Mando m) { return m.gesto == Gesto.MACHACAR ? VENTANA_LARGA : VENTANA; }
 
     public static Paso acuerdo(String id, Component pregunta, Opcion... opciones) {

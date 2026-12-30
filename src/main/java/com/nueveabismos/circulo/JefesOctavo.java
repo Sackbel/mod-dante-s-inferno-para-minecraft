@@ -44,6 +44,7 @@ public final class JefesOctavo {
     static void apuntar() {
         Ganchos.accion("comicos", Comedia::new);
         Ganchos.accion("madre", Cena::new);
+        Ganchos.accion("sierpe", SierpeOctavo::new);
     }
 
     private static double lejos(Vec3 a, Vec3 b) { return a.subtract(b).horizontalDistance(); }
