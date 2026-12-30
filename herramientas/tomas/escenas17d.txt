@@ -1,0 +1,63 @@
+# Nivel 17: escenas del recorrido, cuarta parte.
+1: /nivel 17
+espera 200
+1: /solas
+1: /decide sexto.luz/sepulturero contar
+1: /decide septimo.leonor seguir
+1: /decide septimo.bel/campanero contar
+1: /escena septimo.bel
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto bel0
+espera 16
+1: /salta 1
+espera 10
+toma 60
+foto bel1
+espera 16
+1: /salta 2
+espera 10
+toma 40
+foto bel2
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto bel3
+espera 16
+1: /salta 11
+espera 10
+toma 20
+foto bel11
+espera 16
+1: /decide tercero.ines ines
+1: /decide sexto.verdad dos
+1: /escena septimo.hoyo
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto hoy0
+espera 16
+1: /salta 6
+espera 10
+toma 30
+foto hoy6
+espera 16
+1: /salta 9
+espera 10
+toma 30
+foto hoy9
+espera 16
+1: /salta 10
+espera 10
+toma 40
+foto hoy10
+espera 16
+1: /salta 13
+espera 10
+toma 20
+foto hoy13
+espera 16

@@ -44,7 +44,8 @@ public final class PruebasRelato {
             TERCERO = Circulos.BASE + 3, LLUVIA = 0, ARBOL = 1, MESA = 3, ESTOMAGO = 8, LABERINTO = 9, LOMO = 11,
             CUARTO = Circulos.BASE + 4, ADUANA = 0, MERCADO = 1, MINAS = 3, EMPENOS = 6, ACUEDUCTO = 7, PASARELA = 9, BOVEDA = 10, TESORO = 11,
             QUINTO = Circulos.BASE + 5, ORILLA = 0, FONDO = 3, BANCO = 6, BRAZO = 7, PARTIDOS = 8, QUILLA = 12,
-            SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, PENITENCIAL = 8, COLUMBARIO = 11, NAVE_MAYOR = 14;
+            SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, PENITENCIAL = 8, COLUMBARIO = 11, NAVE_MAYOR = 14,
+            SEPTIMO = Circulos.BASE + 7, RIBERA = 0, ESPESURA = 7, APARTADO = 9, LOMA17 = 17, TROPEL = 18, FILA = 19, YERMO = 21;
 
     private PruebasRelato() {}
 
@@ -1634,4 +1635,132 @@ public final class PruebasRelato {
     @AfterBatch(batch = "relato50") public static void tras50(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato51") public static void antes51(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato51") public static void tras51(ServerLevel n) { limpiar(n); }
+
+    // --- Séptimo círculo ---------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "relato52", timeoutTicks = 1200)
+    public static void seQuedaSigueOCalla(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, APARTADO, primero -> {
+            int[][] votos = {{0, 0}, {1, 1}, {0, 1}, {1, 0}};
+            String[] queda = {"quedarse", "seguir", Paso.DESACUERDO, Paso.DESACUERDO}, dice = {"leonor.24.urraca", "leonor.31.urraca", "leonor.36.nadie", "leonor.36.nadie"};
+            int[] une = {3, 3, -4, -4};
+            for (int k = 0; k < votos.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEPTIMO, APARTADO);
+                j.a.deDaniel = votos[k][0];
+                j.a.deDavid = votos[k][1];
+                j.hasta("septimo.leonor");
+                int v = j.p.vinculo();
+                String dicho = seDice(j, Hermano.CAMPANERO);
+                prueba.assertValueEqual(j.p.decision("septimo.leonor"), queda[k], "lo decidido");
+                prueba.assertValueEqual(j.p.vinculo() - v, une[k], "lo que une o separa");
+                for (String d : List.of("leonor.24.urraca", "leonor.31.urraca", "leonor.36.nadie")) prueba.assertTrue(dicho.contains(d) == d.equals(dice[k]), "se dice lo que toca: " + d + " en " + k);
+                for (int i = 0; i < 6; i++) j.c.tick();
+                prueba.assertValueEqual(j.vecinos().stream().filter(x -> x.quien() == Vecino.Quien.URRACA && x.postura() == Vecino.Postura.SENTADO).count(), k == 0 ? 1L : 0L, "si se queda, ahí sigue sentada");
+                prueba.assertValueEqual(j.vecinos().size(), k == 0 ? 1 : 0, "y no hay nadie más");
+                j.c.reiniciarZona();
+                j.vecinos().forEach(Vecino::discard);
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato53", timeoutTicks = 1600)
+    public static void soloUnoOyeLaCampana(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, TROPEL, primero -> {
+            String[] que = {Paso.CONTAR, Paso.CALLAR, Paso.MENTIR}, finales = {"bel.9.urraca", "bel.11.ines", "bel.13.nadie", "bel.17.daniel", "bel.19.daniel", "bel.22.david"};
+            int[] une = {4, -2, -3};
+            // lo que elige David, si Daniel contó lo suyo, qué fue de Urraca y qué fue de Inés
+            Object[][] casos = {{0, true, "seguir", "ines", 0}, {0, true, "quedarse", "ines", 1}, {0, true, Paso.DESACUERDO, "nueve", 2}, {0, false, "seguir", "ines", 3}, {1, true, "seguir", "ines", 4}, {2, true, "seguir", "ines", 5}};
+            for (int k = 0; k < casos.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEPTIMO, TROPEL);
+                int elige = j.a.deDavid = (int) casos[k][0];
+                j.p.anotar(Map.of("sexto.luz/sepulturero", (boolean) casos[k][1] ? Paso.CONTAR : Paso.CALLAR, "septimo.leonor", (String) casos[k][2], "tercero.ines", (String) casos[k][3]), 0, null);
+                j.c.saltarACita("septimo.bel");
+                j.hasta("septimo.bel");
+                int v = j.p.vinculo();
+                StringBuilder dicho = new StringBuilder();
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa(); i++) {
+                    prueba.assertTrue(i < 20_000, "la escena no se acaba");
+                    var a = Escenas.marcha().cuadro(Hermano.SEPULTURERO);
+                    var b = Escenas.marcha().cuadro(Hermano.CAMPANERO);
+                    prueba.assertTrue(a.ticks() == b.ticks(), "duran lo mismo");
+                    String deDaniel = a.vista().toString(), deDavid = b.vista().toString();
+                    prueba.assertFalse(deDaniel.contains("dialogo.nueveabismos.sordo.") || deDaniel.contains("septimo.sordo.bel") || deDavid.contains("dialogo.nueveabismos.llama."), "cada uno, lo suyo");
+                    if (i % 10 == 0) dicho.append(deDaniel);
+                    j.a.tick();
+                }
+                j.a.salta = true;
+                prueba.assertValueEqual(j.p.decision("septimo.bel/campanero"), que[elige], "lo de David");
+                prueba.assertValueEqual(j.p.vinculo() - v, une[elige], "lo que une o separa, en " + k);
+                for (int i = 0; i < finales.length; i++) prueba.assertTrue(dicho.indexOf(finales[i]) >= 0 == (i == (int) casos[k][4]), "se dice lo que toca: " + finales[i] + " en " + k);
+                j.c.tick();
+                prueba.assertTrue(objetos(j, "tropel") == 0, "y los que huían ya no están");
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato54", timeoutTicks = 1600)
+    public static void quienVaDelante(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, LOMA17, primero -> {
+            String[] que = {"delante", "detras", "juntos"}, finales = {"vispera.23.daniel", "vispera.26.david", "vispera.28.daniel", "vispera.30.david", "vispera.32.daniel", "vispera.34.david"},
+                    verdad = {"dos", "daniel", "david", "ninguno"}, cuenta = {"vispera.8.daniel", "vispera.13.david", "vispera.18.daniel", "vispera.19.nadie"};
+            for (int k = 0; k < 9; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEPTIMO, LOMA17);
+                int a = j.a.deDaniel = k % 3, b = j.a.deDavid = k / 3, toca = a == b ? a : a == 0 && b == 1 ? 3 : a == 1 && b == 0 ? 4 : 5;
+                // la última vez, sin haber pasado por la escena que lo decide
+                if (k < 8) j.p.anotar(Map.of("sexto.verdad", verdad[k % 4]), 0, null);
+                j.hasta("septimo.vispera");
+                int v = j.p.vinculo();
+                String dicho = seDice(j, Hermano.SEPULTURERO);
+                prueba.assertTrue(que[a].equals(j.p.decision("septimo.vispera/sepulturero")) && que[b].equals(j.p.decision("septimo.vispera/campanero")), "se guarda lo de cada uno, en " + k);
+                prueba.assertValueEqual(j.p.vinculo() - v, toca >= 2 && toca <= 4 ? 3 : -4, "une entenderse, no decir lo mismo, en " + k);
+                for (int i = 0; i < finales.length; i++) prueba.assertTrue(dicho.contains(finales[i]) == (i == toca), "se dice lo que toca: " + finales[i] + " en " + k);
+                for (int i = 0; i < 4; i++) prueba.assertTrue(dicho.contains(cuenta[i]) == (i == (k < 8 ? k % 4 : 3)), "y lo que saben: " + cuenta[i] + " en " + k);
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato55", timeoutTicks = 2400)
+    public static void lasDelSeptimoCortadasNoDejanNada(GameTestHelper prueba) {
+        jugar(prueba, SEPTIMO, RIBERA, primero -> {
+            String[] escenas = {"septimo.llegada", "septimo.venda", "septimo.leonor", "septimo.vispera", "septimo.bel", "septimo.puesto", "septimo.hoyo"},
+                    salas = {"ribera", "espesura", "apartado", "loma", "tropel", "fila", "yermo"}, destinos = {"ines", "nueve", Paso.DESACUERDO};
+            int[] zonas = {RIBERA, ESPESURA, APARTADO, LOMA17, TROPEL, FILA, YERMO};
+            for (int k = 0; k < zonas.length; k++) {
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, SEPTIMO, zonas[k]);
+                Map<String, String> sabe = Map.of("tercero.ines", destinos[k % 3], "septimo.ramas", k % 2 == 0 ? "respetadas" : "cortadas", "sexto.confesion/sepulturero", k % 2 == 0 ? Paso.CONFESAR : Paso.CALLAR);
+                j.p.anotar(sabe, 0, null);
+                j.a.deDaniel = j.a.deDavid = k % 2;
+                for (int paso : new int[] {0, 3, 9, 17}) {
+                    j.c.saltarACita(escenas[k]);
+                    j.hasta(escenas[k]);
+                    j.a.salta = false;
+                    while (Escenas.activa() && Escenas.marcha().indice() < paso) j.a.tick();
+                    for (int i = 0; i < 30 && Escenas.activa(); i++) j.a.tick();
+                    if (Escenas.activa()) Escenas.cortar();
+                    j.c.reiniciarZona();
+                    j.a.salta = true;
+                    prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, salas[k]) == 0 && objetos(j, "vado") == 0 && enemigosVivos(j).isEmpty(), "no queda nada al cortar " + escenas[k] + " en " + paso);
+                }
+                j.c.saltarACita(escenas[k]);
+                j.hasta(escenas[k]);
+                j.acabarEscena();
+                for (int i = 0; i < 20_000 && j.p.zona() == zonas[k]; i++) j.a.tick();
+                prueba.assertTrue(j.p.zona() > zonas[k], "y después de " + escenas[k] + " se sigue");
+                j.c.reiniciarZona();
+                j.vecinos().forEach(Vecino::discard);
+            }
+        });
+    }
+
+    @BeforeBatch(batch = "relato52") public static void antes52(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato52") public static void tras52(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato53") public static void antes53(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato53") public static void tras53(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato54") public static void antes54(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato54") public static void tras54(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "relato55") public static void antes55(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato55") public static void tras55(ServerLevel n) { limpiar(n); }
 }

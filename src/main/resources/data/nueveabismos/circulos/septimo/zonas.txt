@@ -3,9 +3,11 @@
 # ---- 1. La ribera ----
 zona ribera segundas
   punto ribera 0 -14 0
+  cita septimo.llegada ribera 0 -14 sola
   titulo septimo.ribera
   pelea ribera
     java leccion 60 mesnadero
+    java avisa 420 brio.1.urraca
     oleada mesnadero*5
     oleada mesnadero*7 rastrero*3
     oleada dura mesnadero*9 cantero*2 predicador
@@ -20,11 +22,13 @@ zona vado segundas
   titulo septimo.vado
   java ceniza vado 0 15
   abrir cuajo_vado
+  hablar cuaja.1.daniel cuaja.2.david cuaja.3.daniel cuaja.4.david
   llegar islote 0 0 6
     pista septimo.islote
   punto islote 0 0 0
   pelea islote
     java pendon 480
+    java avisa 420 brio.2.urraca
     oleada mesnadero*8 predicador
     oleada dura mesnadero*10 predicador*2 lapidario
 
@@ -42,9 +46,11 @@ zona hervidero segundas
   punto arenal 0 -13 0
   pelea arenal
     java leccion 60 centauro rojo
+    java avisa 420 brio.3.urraca
     oleada centauro mesnadero*4
     oleada centauro mesnadero*8
     oleada dura centauro*2 mesnadero*9 predicador
+  hablar jinete.1.daniel jinete.2.urraca
   tarea golpe arenal 0 14 septimo.rastrillo 5
     pista septimo.rastrillo
   abrir rastrillo
@@ -57,6 +63,7 @@ zona calles segundas
   titulo septimo.calles
   java embestida calles 0 28
     pista septimo.calles
+  hablar prisa.1.daniel prisa.2.david
   punto calles 0 27 180
   pelea calles
     java embestida
@@ -70,6 +77,7 @@ zona laberinto segundas
   punto laberinto 0 -22 0
   cerrar cierre
   titulo septimo.laberinto
+  hablar esquina.1.david esquina.2.daniel
   separados
     sepulturero
       llegar laberinto 22 1 3
@@ -114,6 +122,7 @@ zona coso segundas
   pelea coso
     java minotauro
     oleada minotauro@0,8
+  hablar fundido.1.daniel fundido.2.david
   tarea golpe coso 0 18 septimo.maleza 4
     pista septimo.maleza
   abrir salida_coso
@@ -122,6 +131,7 @@ zona coso segundas
 
 # ---- 7. La linde ----
 zona linde segundas
+  charla linde 0 -4 6 pajaros.1.daniel pajaros.2.urraca
   punto linde 0 -10 0
   ambiente bosque
   titulo septimo.linde
@@ -134,6 +144,10 @@ zona linde segundas
     pista septimo.linde
   java ramas rama_uno rama_dos rama_tres
   abrir rama_uno rama_dos rama_tres
+  hablar quietos.1.daniel quietos.2.david
+    si septimo.ramas respetadas
+  hablar quejan.1.daniel quejan.2.david quejan.3.daniel
+    si septimo.ramas cortadas
   llegar espesura 0 -21 4
     pista septimo.espesura
 
@@ -149,6 +163,7 @@ zona espesura segundas
     oleada dura arbol*2 mesnadero*9 predicador*2
   tarea accion espesura -3 1 septimo.vendar 4
     pista septimo.vendar
+  cita septimo.venda espesura -1 0 sola
   separados
     sepulturero
       llegar umbral 0 -12 4
@@ -179,21 +194,31 @@ zona umbral segundas
     si septimo.ramas cortadas
     oleada arbol mesnadero*8 rastrero*4
     oleada dura arbol*2 mesnadero*10 penitente rastrero*3
+  hablar lento.1.urraca lento.2.david lento.3.urraca
   llegar apartado 0 -15 4
     pista septimo.apartado
 
 # ---- 10. El sitio apartado ----
 zona apartado segundas
+  charla apartado 0 -9 6 prado.1.daniel prado.2.david
   punto apartado 0 -15 0
   ambiente remanso
   titulo septimo.apartado
   java flores apartado 0 2 apartado -14 -4 apartado 14 2 apartado 9 -11 apartado -8 -12 apartado -11 7 apartado 11 8
+  cita septimo.leonor apartado 0 0 sola
+  java descansa apartado
   abrir cancela
   llegar tala 0 -17 4
     pista septimo.cancela
 
 # ---- 11. La tala ----
 zona tala segundas
+  charla tala 0 -13 6 hueca.1.david hueca.2.daniel hueca.3.david
+    si septimo.leonor quedarse
+  charla tala 0 -13 6 sigue.1.urraca sigue.2.daniel
+    si septimo.leonor seguir
+  charla tala 0 -13 6 muda.1.daniel muda.2.david
+    si septimo.leonor desacuerdo
   punto tala 0 -17 0
   ambiente tala
   titulo septimo.tala
@@ -225,6 +250,7 @@ zona serreria segundas
     oleada dura arbol@-3,-15 arbol@3,-20 mesnadero@-4,-22 mesnadero@4,-22 mesnadero@-5,-9 mesnadero@5,-9 mesnadero@-13,-6 mesnadero@13,-20 mesnadero@-6,3 mesnadero@6,3 mesnadero@0,-24 mesnadero@13,2 predicador@-14,-25 predicador@14,-24
   java tronzador mastil_seco serreria 0 5
   abrir mastil_seco
+  hablar sierra.1.david sierra.2.daniel
   llegar serreria 0 23 4
     pista septimo.mastil
   punto serreria 0 23 0
@@ -250,6 +276,7 @@ zona tajo segundas
 
 # ---- 14. La vanguardia ----
 zona vanguardia segundas
+  charla hondonada 0 -2 6 santo.1.caido santo.2.david santo.3.caido
   punto hondonada 0 -6 0
   ambiente batalla
   titulo septimo.vanguardia
@@ -276,9 +303,11 @@ zona carga segundas
   java saetas carga 0 30 estacada_uno estacada_dos estacada_tres
     pista septimo.carga
   abrir estacada_uno estacada_dos estacada_tres
+  hablar flechas.1.daniel flechas.2.david
   punto carga 0 28 180
   pelea carga
     java saetas
+    java avisa 420 brio.6.caido brio.7.caido
     oleada mesnadero*12
     oleada dura centauro*2 mesnadero*11 penitente
   llegar choque 0 -20 4
@@ -293,6 +322,7 @@ zona choque segundas
     pista septimo.choque
   pelea choque
     java pendon 420
+    java avisa 360 brio.4.caido brio.5.caido
     oleada centauro mesnadero*10 predicador
     oleada penitente*2 mesnadero*10
     oleada dura centauro*2 penitente mesnadero*12 lapidario
@@ -320,6 +350,7 @@ zona palenque segundas
     pista campanero septimo.poste
     pista sepulturero septimo.poste_tira
   abrir cadenas
+  hablar libres.1.caido libres.2.daniel libres.3.caido libres.4.david libres.5.caido
   llegar loma 0 -14 4
     pista septimo.pabellon
 
@@ -328,6 +359,7 @@ zona loma segundas
   punto loma 0 -14 0
   ambiente batalla
   titulo septimo.loma
+  cita septimo.vispera loma 0 -9 sola
   tarea accion loma 3 1 septimo.cuerno 4
     pista septimo.cuerno
   llegar tropel 0 -33 4
@@ -345,6 +377,7 @@ zona tropel segundas
     java retirada
     oleada mesnadero*12 rastrero*3
     oleada dura penitente*2 mesnadero*12 predicador
+  cita septimo.bel tropel 0 28 sola
   llegar fila 0 -20 4
     pista septimo.a_la_fila
 
@@ -366,15 +399,24 @@ zona fila segundas
     campanero
       llegar fila 0 6 1
         pista septimo.hueco
+  cita septimo.puesto fila 0 4 sola
   tarea accion fila 0 5 septimo.soltarse 4
     pista campanero septimo.soltarse
     pista sepulturero septimo.sacarlo
   abrir formacion
+  hablar tirones.1.daniel tirones.2.david tirones.3.daniel
+    si vinculo 40
+  hablar tirones.4.daniel tirones.5.david
+    si vinculo -39
   llegar despojos 0 -19 4
     pista septimo.tras_fila
 
 # ---- 21. Los despojos ----
 zona despojos segundas
+  charla despojos 0 -14 6 viudas.1.daniel viudas.2.urraca
+    si septimo.leonor seguir
+  charla despojos 0 -14 6 viudas.1.daniel viudas.3.david
+    si septimo.leonor quedarse desacuerdo
   punto despojos 0 -19 0
   ambiente retirada
   titulo septimo.despojos
@@ -403,6 +445,7 @@ zona yermo segundas
     pista septimo.feretro
   tarea accion yermo 7 6 septimo.tierra 4
     pista septimo.tierra
+  cita septimo.hoyo yermo 7 6 sola
   abrir verja_fosa
   llegar fosa 0 -22 4
     pista septimo.verja

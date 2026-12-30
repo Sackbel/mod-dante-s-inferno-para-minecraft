@@ -1,0 +1,47 @@
+# Nivel 17: escenas del recorrido, segunda parte.
+1: /nivel 17
+espera 200
+1: /solas
+1: /decide septimo.leonor quedarse
+1: /escena septimo.leonor
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto leo0
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto leo3
+espera 16
+1: /salta 6
+espera 10
+toma 40
+foto leo6
+espera 16
+1: /salta 11
+espera 10
+toma 40
+foto leo11
+espera 16
+1: /salta 16
+espera 10
+toma 20
+foto leo16
+espera 16
+1: /salta 25
+espera 10
+toma 40
+foto leo25
+espera 16
+1: /salta 27
+espera 10
+toma 30
+foto leo27
+espera 16
+1: /salta 28
+espera 10
+toma 20
+foto leo28
+espera 16

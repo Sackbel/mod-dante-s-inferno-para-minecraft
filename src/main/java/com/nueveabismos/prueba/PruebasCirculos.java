@@ -4816,7 +4816,9 @@ public final class PruebasCirculos {
             // la raja hiere a quien se queda en la marca
             otro.setHealth(otro.getMaxHealth());
             Combate.proteger(otro, 0);
-            en(otro, v.position().add(0, 0, -8));
+            // desde el centro: a estas alturas puede estar en cualquier sitio, y la marca caería fuera del tajo
+            v.moveTo(o.x, o.y, o.z, 180, 0);
+            en(otro, o.add(0, 0, -8));
             v.iniciar(EnemigoAbismo.Accion.NINGUNA);
             v.oir(otro);
             v.setTarget(otro);

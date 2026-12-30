@@ -113,3 +113,17 @@ En mitad de la batalla todo se calla para él. Oye, con el oído sordo, una camp
   La de `umbral` tiene dos versiones, según `septimo.ramas`. En `coso` hay ya una pelea normal delante: el jefe menor va detrás, con un `punto` en medio; `tajo` está libre.
 - **Jefes menores hechos (0.58.0),** en `circulo/JefesSeptimo.java`: `java minotauro` en `coso` y `java verdugo` en `tajo`. No dejan decisiones; el Verdugo tiene en cuenta `septimo.ramas`. No nombran a Leonor ni a Tomé.
 - **Enemigos:** `Mesnadero`, `Centauro` y `ArbolVivo`; regla de pelea `java pendon cada` (`circulo/Pendon.java`), que sirve para el jefe.
+- **Escenas hechas (0.59.0),** en `circulo/EscenasSeptimo.java`: `llegada`, `venda` (el árbol viejo), `leonor` (7.1), `vispera` (la loma), `bel` (7.2, en la vaguada), `puesto` (el hueco de la fila) y `hoyo` (el alfarero y la tonada).
+
+## Decisiones guardadas (hechas en la 0.59.0)
+
+- **`septimo.leonor`:** `quedarse` (Urraca se queda, en paz: **no vuelve a hablar nadie desde el Farol**, salvo Inés), `seguir` (sigue hablando) o `desacuerdo` (va en el Farol, pero callada hasta el 9). Cualquier frase suya desde aquí
+  lleva la condición `seguir`: también en el jefe, el cierre y los círculos 8 y 9. Con `quedarse`, prometieron hablar entre ellos.
+- Daniel cuenta que su padre cuidaba la tumba de Leonor y le hizo jurar que no lo diría. Sirve para Martín, en el 9.
+- `septimo.vispera/sepulturero` y `/campanero`: `delante`, `detras` («yo te cubro») o `juntos`. Une que los dos digan `juntos`, o uno `delante` y el otro `detras`; lo demás separa. Sirve para el jefe.
+- `septimo.bel/campanero`: `contar`, `callar` o `mentir`. Si Daniel contó LUZ, alguien empieza a juntarlas y el Farol casi se apaga: Urraca si sigue, Inés si no, o Daniel si no hay nadie. **Nadie dice la palabra entera.** Si no, Daniel repite
+  «Bel» y no dice que a él le falta un trozo.
+- En la fila, un Caído dice que el sitio de David está hecho a su medida «desde abril», que vino otro que silbaba, y que a Daniel «lo apuntaron en otra lista». Si David sabe ya lo de la haba, lo nombra: Tomé.
+- En el campo entierran a un alfarero sin nombre. Daniel no quiere poner «Nadie» en la tabla, y David da tres toques en la madera: el gesto que repite sobre el yelmo al final del jefe. Después suena la tonada desde la fosa: David dice que
+  la silbaba Tomé, e Inés la reconoce (del todo con `ines`; sin saber de qué, con `desacuerdo`). **Entran en la fosa sabiendo que puede ser él,** pero sin haberlo visto.
+- La escena de llegada y la del hueco cambian según `Confesionario.dijo(memoria, SEPULTURERO)`; la de la loma, según `sexto.verdad`.

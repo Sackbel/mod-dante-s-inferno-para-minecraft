@@ -1,0 +1,61 @@
+# Nivel 17: escenas del recorrido, tercera parte.
+1: /nivel 17
+espera 200
+1: /solas
+1: /decide sexto.verdad dos
+1: /decide septimo.vispera/sepulturero juntos
+1: /decide septimo.vispera/campanero juntos
+1: /escena septimo.vispera
+espera 60
+1: /salta 0
+espera 10
+toma 50
+foto vis0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto vis1
+espera 16
+1: /salta 4
+espera 10
+toma 20
+foto vis4
+espera 16
+1: /salta 7
+espera 10
+toma 20
+foto vis7
+espera 16
+1: /salta 18
+espera 10
+toma 20
+foto vis18
+espera 16
+1: /escena septimo.puesto
+espera 60
+1: /salta 0
+espera 10
+toma 30
+foto pue0
+espera 16
+1: /salta 1
+espera 10
+toma 20
+foto pue1
+espera 16
+1: /salta 2
+espera 10
+toma 20
+foto pue2
+espera 16
+1: /salta 10
+espera 10
+toma 16
+foto pue10
+espera 16
+1: /salta 13
+espera 10
+toma 16
+foto pue13
+espera 16

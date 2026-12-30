@@ -60,7 +60,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.56.0) | Círculo 7: escenario y recorrido, tercera parte (zonas 6 y 7, pieza propia: son las más grandes) | Opus |
 | Sí (0.57.0) | Círculo 7: enemigos y peleas | Opus |
 | Sí (0.58.0) | Círculo 7: jefes menores | Opus |
-| | Círculo 7: escenas y conversaciones | Opus |
+| Sí (0.59.0) | Círculo 7: escenas y conversaciones | Opus |
 | | Círculo 7: jefe | Opus |
 | | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
@@ -136,6 +136,9 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - `loma` es el sitio tranquilo entre la mañana y la tarde: al soplar el cuerno cambia la luz. En `fila`, hay un hueco en (0, 6) y una escena que va antes de `soltarse`. Ya hay figuras (`na:batallador`)
   que valen de boceto para el enemigo ligero.
 - Guiones: `nivel17i.txt` a `nivel17l.txt`.
+- Escenas del 7 en `circulo/EscenasSeptimo.java`; decisiones, al final de `guion/circulo-7.md`: **leerlo antes del jefe**, porque una de ellas pone una condición a casi todas las frases que
+  se escriban desde ahora. `java avisa` no admite `si` dentro de una pelea. Guiones: `escenas17a.txt` a `d`.
+- El jefe del 7 va en `fosa`; los dos llegan de `yermo` con la escena `septimo.hoyo` recién vista. Se crea copiando `PapaSexto`, `EscenasPapa` y `CierreSexto`.
 
 ## Ideas del usuario
 
@@ -222,6 +225,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   y que la multitud no cueste fluidez (aquí, entre 25 y 43 fotogramas por segundo, como el resto del círculo).
 - Las peleas del séptimo círculo: dificultad con dieciséis enemigos a la vez, que se entienda a la primera cuándo pegar y cuándo no, que con retraso de red dé tiempo a apartarse y a que el hermano llegue,
   y que en la regla nueva los dos papeles sean igual de entretenidos.
+- Las escenas del séptimo círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y la escena con una pantalla distinta para cada uno, en dos PC de verdad.
 - Los dos combates especiales del séptimo círculo: vida, tiempos de cada regla y que se entiendan a la primera. Con retraso de red, que dé tiempo a apartarse de la carrera y a encadenar las dos llamadas (6,5 segundos), que
   quedarse quieto de verdad cuente como quieto, que el reparto del ruido se note sin leer el texto (aquí no hay sonido) y que ninguno de los dos papeles se haga pasivo.
 - Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.

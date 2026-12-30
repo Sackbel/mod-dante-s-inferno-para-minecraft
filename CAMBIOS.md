@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.58.0
+
+- **Dos combates especiales nuevos en el séptimo círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.
+- **Piden cosas opuestas:** en uno hay que provocar y apartarse a tiempo; en el otro, repartirse el ruido y saber cuándo parar. En los dos, cada hermano hace la parte que el otro no puede.
+- Todavía sin escenas ni jefe en este círculo: llegan en las versiones siguientes.
+
 ## 0.57.0
 
 - **Las peleas del séptimo círculo:** diecisiete, con hasta dieciséis enemigos a la vez. Una cambia según lo que hicieran antes los hermanos.
