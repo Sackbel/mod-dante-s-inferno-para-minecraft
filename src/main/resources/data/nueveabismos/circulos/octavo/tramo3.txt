@@ -1,0 +1,37 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. La compañía: su campamento, el corral donde representan y el pasillo de los camerinos.
+sala ensayo
+  en 0 -28 228
+  forma redonda 19
+  tema feriantes
+  muro 9
+  altar 9 -1
+  adorno carromato
+
+sala corral
+  en 0 -28 282
+  forma rectangular 22 26
+  tema corral
+  muro 15
+  techo
+  pilares 6
+  tarima -14 4 14 17 1
+  bloques -14 1 4 14 1 17 spruce_planks*4 stripped_spruce_wood
+  adorno corral
+  adorno actos
+
+sala camerinos
+  en 0 -28 326
+  forma rectangular 10 9
+  tema tablado
+  muro 7
+  techo
+  pilares 0
+  adorno camerinos
+
+union bambalinas ensayo pasillo
+  puerta boca telon principio
+union ensayo corral pasillo
+  puerta reparto telon principio
+union corral camerinos pasillo
+  puerta telon_fondo telon principio

@@ -1,0 +1,42 @@
+# Nivel 18, primera parte: lo que cambia. Con «espera» de sobra tras cada foto, para que el segundo juego no se quede atrás.
+1: /nivel 18
+espera 100
+1: /zona 1
+espera 110
+1: /sala villa 0 -14 0
+2: /sala villa -9 -2 -60
+espera 50
+foto c1
+espera 40
+1: /zona 4
+espera 90
+1: /sala telar 6 -14 0
+2: /sala telar -6 -14 0
+espera 25
+foto c2
+espera 40
+1: /zona 6
+espera 90
+1: /sala bambalinas -10 2 180
+2: /sala bambalinas 9 7 180
+espera 40
+foto c3
+espera 40
+1: /zona 8
+espera 90
+1: /abre acto_dos
+1: /sala corral 0 -6 0
+2: /sala corral 0 -16 0
+espera 40
+foto c4
+espera 40
+1: /abre acto_dos
+1: /abre acto_tres
+espera 30
+foto c5
+espera 40
+1: /abre acto_tres
+1: /abre acto_fin
+espera 30
+foto c6
+espera 40

@@ -61,13 +61,23 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.57.0) | Círculo 7: enemigos y peleas | Opus |
 | Sí (0.58.0) | Círculo 7: jefes menores | Opus |
 | Sí (0.59.0) | Círculo 7: escenas y conversaciones | Opus |
-| | Círculo 7: jefe | Opus |
-| | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí (0.60.0) | Círculo 7: jefe | Opus |
+| Sí | Círculo 8: repartirlo en piezas | Sonnet |
+| Sí (0.61.0) | Círculo 8: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
+| | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
+| | Círculo 8: enemigos y peleas | Opus |
+| | Círculo 8: jefes menores | Opus |
+| | Círculo 8: escenas y conversaciones | Opus |
+| | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
+| | Círculo 8: jefe | Opus |
+| | Añadir aquí las piezas del círculo 9, ajustadas a lo aprendido y a «Ideas del usuario» | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
 ## Notas para la siguiente
 
+- `losGolpesNuncaLleganPegados…` (PruebasPeleas) se quedó una vez sin tiempo con todas las pruebas a la vez y pasa sola: si se repite, darle más margen.
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
 - Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.
@@ -138,7 +148,19 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Guiones: `nivel17i.txt` a `nivel17l.txt`.
 - Escenas del 7 en `circulo/EscenasSeptimo.java`; decisiones, al final de `guion/circulo-7.md`: **leerlo antes del jefe**, porque una de ellas pone una condición a casi todas las frases que
   se escriban desde ahora. `java avisa` no admite `si` dentro de una pelea. Guiones: `escenas17a.txt` a `d`.
-- El jefe del 7 va en `fosa`; los dos llegan de `yermo` con la escena `septimo.hoyo` recién vista. Se crea copiando `PapaSexto`, `EscenasPapa` y `CierreSexto`.
+- El séptimo círculo está entero. El jefe y sus escenas, en las clases que dice `circulos/LEEME.md`, «Del séptimo círculo» (al final); el cierre, `CierreSeptimo` (sus cuentas y decisiones, al final de `guion/circulo-7.md`: **leerlo antes de repartir el 8**, porque una de ellas
+  se da por sabida desde ahora y otra queda pendiente para allí). El cierre siguiente parte de `CierreSeptimo.suma()` y pide a los de antes `delSeptimo()` y `sexto().delSexto()`. En la plaza ya no queda sitio para muchos: antes de colocar a los del
+  8, ver si caben fuera del corro.
+- `Circulo.bloque` cambia también el plano (`lienzo`): lo que tape bloques en plena pelea ha de recordar cuáles eran para devolverlos.
+- Soltar las armas en una escena: `Movimiento.MANOS_VACIAS` y `ABRAZAR`. Un jefe puede tener posturas solo para las escenas: mirar `Papel` en el del 7. Guiones: `peleas37.txt`, `escenas37a.txt` a `c` y `cierre37.txt`.
+- `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
+- Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. No trae mejora de arma: la zona 6 usa las que ya hay. Hecho: `circulos/octavo/` (`tramo1` a `tramo3`, diez zonas de archivo para las tres del guion),
+  `circulo/Octavo.java` (adornos) y otra clase para el sitio más grande; mecánicas y bloques, en `circulos/LEEME.md`, «Del octavo círculo». Guiones: `nivel18a.txt` a `c`.
+- Lo siguiente del 8 sigue desde `camerinos` (0, -28, 326; 10 por 9), que ya tiene dos puertas de adorno al fondo, en x 6 y -6: abrirlas ahí para separarlos. Hoy la última zona acaba en `salida`: quitarla y seguir en `tramo4.txt`.
+- Peleas del 8: hay sitio en `villa` (radio 11), `bajotablas`, `almacen`, `ensayo` y `corral`. La escena grande de la zona 1 va en `villa`, donde ahora hay una tarea y un `abrir`.
+- En un suelo por el que se entre y se salga, nada de `dirt_path` junto a un escalón: es más bajo, y el comprobador lo da por trampa.
+- El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
+- La zona 7 pide multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas.
 
 ## Ideas del usuario
 
@@ -228,6 +250,10 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las escenas del séptimo círculo: si da tiempo a leer, si las conversaciones se cruzan con las tareas y las peleas, y la escena con una pantalla distinta para cada uno, en dos PC de verdad.
 - Los dos combates especiales del séptimo círculo: vida, tiempos de cada regla y que se entiendan a la primera. Con retraso de red, que dé tiempo a apartarse de la carrera y a encadenar las dos llamadas (6,5 segundos), que
   quedarse quieto de verdad cuente como quieto, que el reparto del ruido se note sin leer el texto (aquí no hay sonido) y que ninguno de los dos papeles se haga pasivo.
-- Los cierres del quinto y del sexto círculo juntan a más gente todavía: ver que no baje la fluidez.
+- El jefe del séptimo círculo: que dure de 5 a 8 minutos, que cada regla se entienda a la primera, que en la primera parte el que mira no se aburra, que cruzar con retraso de red no se haga pesado, que en la tercera se entienda
+  sin leer que hay que dejar de pegar, y que las escenas de botones salgan bien en dos PC de verdad.
+- El octavo círculo, primera parte: con retraso de red, que ir a la par no sea incómodo (5 bloques y 2,2 segundos de margen), que se entienda quién tiene que vigilar y que lo que se ve en pantalla sea lo que cuenta, que seguir el foco
+  salga natural y que en el último tramo se guíen de verdad; y que el sitio más grande no cueste fluidez (aquí, entre 18 y 25 fotogramas por segundo; el resto, de 20 a 55).
+- Los cierres del quinto, del sexto y del séptimo círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.

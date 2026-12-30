@@ -541,6 +541,15 @@ public final class Efectos {
             case LLUVIA -> new Lluvia(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case RESCOLDO -> new Rescoldo(new Vec3(p.x, suelo(p), p.z), e.ticks(), f);
             case BRASERO -> new Fuego(p, e.ticks());
+            case FOCO -> {
+                for (Trazo t : TRAZOS) {
+                    if (!(t instanceof Foco v) || t.dueno != e.entidad()) continue;
+                    if (e.ticks() == 0) t.cesar();
+                    else v.ir(new Vec3(p.x, suelo(p), p.z), e.ticks(), e.giro() > 0);
+                    yield null;
+                }
+                yield e.ticks() == 0 ? null : new Foco(new Vec3(p.x, suelo(p), p.z), e.ticks(), f, e.entidad() == 1);
+            }
             case SALIDA -> {
                 // el servidor la repite: la que ya se ve solo se alarga
                 for (Trazo t : TRAZOS) {
@@ -1480,6 +1489,56 @@ public final class Efectos {
             p.color(ORO, a * 0.8F * p.visible(px, py, pz, 1.8F), true);
             p.mancha(Pincel.SELLO);
             p.suelo(px, py + 0.03F, pz, 1.8F, t * 0.01F);
+        }
+    }
+
+    /** Un cono de luz que baja de muy arriba y sigue a quien le toca: frío el de Daniel, dorado el de David. */
+    private static final class Foco extends Trazo {
+        private static final float ALTO = 13;
+        private final float r;
+        private final int color;
+        private double desdeX, desdeY, desdeZ, vaX, vaY, vaZ;
+        private int movido;
+        private boolean lleno;
+
+        Foco(Vec3 c, int vida, float r, boolean frio) {
+            super(c.x, c.y, c.z, vida);
+            this.r = r;
+            color = frio ? 0x9AD4FF : ORO;
+            desdeX = vaX = c.x;
+            desdeY = vaY = c.y;
+            desdeZ = vaZ = c.z;
+        }
+
+        void ir(Vec3 a, int ticks, boolean lleno) {
+            desdeX = x;
+            desdeY = y;
+            desdeZ = z;
+            vaX = a.x;
+            vaY = a.y;
+            vaZ = a.z;
+            movido = edad;
+            vida = edad + ticks;
+            this.lleno = lleno;
+        }
+
+        @Override
+        void tick(ClientLevel m) {
+            double k = Mth.clamp((edad - movido + 1) / 5.0, 0, 1);
+            x = Mth.lerp(k, desdeX, vaX);
+            y = Mth.lerp(k, desdeY, vaY);
+            z = Mth.lerp(k, desdeZ, vaZ);
+        }
+
+        @Override
+        void pintar(Pincel p, float t, float px, float py, float pz) {
+            float a = presencia(t) * (lleno ? 1 : 0.6F + 0.25F * Mth.sin(t * 0.4F));
+            p.aro(Pincel.RAYOS, px, py, pz, 0.35F, ALTO, r, 0.02F, t * 0.004F, Mth.TWO_PI, 3, color, a * 0.5F, true);
+            p.aro(Pincel.RAYOS, px, py, pz, 0.2F, ALTO, r * 0.6F, 0.02F, -t * 0.006F, Mth.TWO_PI, 2, BLANCO, a * 0.25F, true);
+            p.aro(Pincel.ONDA, px, py + 0.04F, pz, r * 0.82F, 0, r, 0, 0, Mth.TWO_PI, 3, color, a * 0.9F, true);
+            p.color(color, a * 0.55F * p.visible(px, py, pz, r), true);
+            p.casilla(Pincel.BRILLO);
+            p.suelo(px, py + 0.03F, pz, r * 1.35F, 0);
         }
     }
 

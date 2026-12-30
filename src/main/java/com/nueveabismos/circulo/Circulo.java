@@ -258,7 +258,8 @@ public final class Circulo extends Mapa {
         if (j.onGround()) pisado.put(j.getUUID(), j.getY());
         double y = j.getY() - origen.getY(), ultimo = pisado.getOrDefault(j.getUUID(), j.getY()) - origen.getY();
         int bajo = suelos.bajo(j.getBlockX() - origen.getX(), j.getBlockZ() - origen.getZ());
-        boolean si = bajo == Integer.MAX_VALUE ? y < ultimo - CAIDA : y < bajo - 5;
+        // lo que cuelga muy por encima de donde pisó no es su suelo: la roca de las raíces, sobre el vacío
+        boolean si = bajo == Integer.MAX_VALUE || bajo > ultimo + 4 ? y < ultimo - CAIDA : y < bajo - 5;
         // mientras se vacía, nadie se ahoga: baja con ella
         si |= desagua.isEmpty() && obra.lienzo.honda(j.getBlockX() - origen.getX(), j.getBlockY() - origen.getY(), j.getBlockZ() - origen.getZ());
         // al volver arriba o abajo se empieza a contar de nuevo
@@ -354,6 +355,8 @@ public final class Circulo extends Mapa {
             case CERA -> SoundEvents.HONEY_BLOCK_BREAK;
             case CUAJO -> SoundEvents.FIRE_EXTINGUISH;
             case RAMA -> SoundEvents.ROOTS_BREAK;
+            case TELON -> SoundEvents.WOOL_BREAK;
+            case DECORADO -> SoundEvents.PAINTING_PLACE;
             case FILA -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
             case MADERA -> abierta ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE;
             case SELLO -> SoundEvents.BEACON_DEACTIVATE;

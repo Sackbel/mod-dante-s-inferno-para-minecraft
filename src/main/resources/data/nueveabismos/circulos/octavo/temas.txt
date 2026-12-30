@@ -1,0 +1,66 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema vestibulo
+  suelo dark_oak_planks*3 stripped_dark_oak_wood
+  hondo dark_oak_planks
+  muro stone_bricks
+  pilar chiseled_stone_bricks
+  remate stone_brick_wall
+  techo dark_oak_planks
+  luz shroomlight
+  escalon dark_oak_slab
+  baranda dark_oak_fence
+
+tema pueblo
+  suelo cobblestone*3 andesite
+  hondo dirt
+  muro dark_oak_planks*3 stripped_dark_oak_wood
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo dark_oak_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda spruce_fence
+
+tema tramoya
+  suelo spruce_planks*4 dark_oak_planks*2 stripped_spruce_wood
+  hondo dark_oak_planks
+  muro dark_oak_planks*5 spruce_planks*2 stripped_dark_oak_wood
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo dark_oak_planks*3 spruce_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda dark_oak_fence
+
+tema tablado
+  suelo spruce_planks*5 stripped_spruce_wood*2
+  hondo dark_oak_planks
+  muro na:telon*4 dark_oak_planks
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo dark_oak_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda dark_oak_fence
+
+tema feriantes
+  suelo coarse_dirt*4 packed_mud*2 rooted_dirt podzol
+  hondo rooted_dirt*2 coarse_dirt
+  muro na:telon
+  pilar stripped_dark_oak_log
+  remate stripped_dark_oak_log
+  techo na:telon
+  luz shroomlight
+  escalon mud_brick_slab
+  baranda dark_oak_fence
+
+tema corral
+  suelo cobblestone*4 andesite*2 gravel
+  hondo cobblestone stone
+  muro white_terracotta
+  pilar stripped_dark_oak_log
+  remate dark_oak_planks
+  techo dark_oak_planks
+  luz shroomlight
+  escalon spruce_slab
+  baranda dark_oak_fence

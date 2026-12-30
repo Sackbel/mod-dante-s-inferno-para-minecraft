@@ -328,6 +328,7 @@ public final class Obra {
                 case "sello" -> tipo = Puerta.Tipo.SELLO;
                 case "rama" -> tipo = Puerta.Tipo.RAMA;
                 case "madera" -> tipo = Puerta.Tipo.MADERA;
+                case "telon" -> tipo = Puerta.Tipo.TELON;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
                 case "abierta" -> abierta = true;
@@ -373,6 +374,17 @@ public final class Obra {
         celdas.sort((a, b) -> BlockPos.getY(b) - BlockPos.getY(a));
         p.celdas.addAll(celdas);
         lienzo.profundas.addAll(celdas);
+        if (puertas.put(nombre, p) != null) throw new IllegalStateException("ya hay otra puerta «" + nombre + "»");
+        poner(p, false);
+    }
+
+    /** Para los adornos: algo que no está y aparece con «abrir», cada casilla con su bloque; con «cerrar» vuelve lo que había. */
+    void decorado(String nombre, java.util.Map<Long, BlockState> celdas) {
+        Puerta p = new Puerta(nombre, Puerta.Tipo.DECORADO, false);
+        p.puesto = new java.util.LinkedHashMap<>(celdas);
+        p.quitado = new java.util.LinkedHashMap<>();
+        celdas.forEach((c, s) -> p.quitado.put(c, lienzo.en(c)));
+        p.celdas.addAll(celdas.keySet());
         if (puertas.put(nombre, p) != null) throw new IllegalStateException("ya hay otra puerta «" + nombre + "»");
         poner(p, false);
     }

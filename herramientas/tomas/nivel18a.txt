@@ -1,0 +1,31 @@
+# Nivel 18, primera parte: los sitios, de uno en uno.
+1: /nivel 18
+espera 160
+1: /sala zaguan 0 -8 0
+2: /sala zaguan 1 5 0
+espera 60
+foto a1
+1: /zona 1
+espera 100
+1: /sala atrio 0 1 -20
+2: /sala villa 0 -9 0
+espera 70
+foto a2
+1: /zona 2
+espera 100
+1: /sala villa 0 -9 0
+2: /sala villa -4 8 -140
+espera 70
+foto a3
+1: /zona 3
+espera 100
+1: /sala bajotablas 0 -14 0
+2: /sala bajotablas -6 6 -60
+espera 60
+foto a4
+1: /zona 4
+espera 100
+1: /sala telar 0 -23 0
+2: /sala telar -6 -6 0
+espera 60
+foto a5

@@ -69,6 +69,9 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.YERMO, new Luz(0x8A94AC, 0x545C70, 1.4F, 0x1E2432, 24, 120, 0x05070E, 0x161C2C, 0x8CA0C0, -1, 13, 0, 0));
         LUCES.put(Ambiente.BATALLA, new Luz(0xF0E0C0, 0x7C7470, 1.1F, 0xBCAE92, 26, 120, 0x5C7C98, 0xA0AEAC, 0xFFE0A0, 1, 20, 40, 0));
         LUCES.put(Ambiente.RETIRADA, new Luz(0xC8805C, 0x6C5252, 1.35F, 0x6E3A28, 18, 108, 0x1E1826, 0x6A3430, 0xFF7830, 1, 7, 0, 0));
+        LUCES.put(Ambiente.COMEDIA, new Luz(0xFFF4DC, 0x6A6668, 0.9F, 0xBFDCEC, 40, 126, 0x3C86CC, 0x8EC2E8, 0xFFF0B8, 1, 52, 205, 0));
+        LUCES.put(Ambiente.TRAMOYA, new Luz(0x948478, 0x6E625E, 1.55F, 0x1A1418, 18, 100, 0x060408, 0x120C10, 0x3C2A1C, 0, 5, 0, 0));
+        LUCES.put(Ambiente.FUNCION, new Luz(0xBC9478, 0x806460, 1.55F, 0x2E1418, 22, 108, 0x0A0508, 0x260E14, 0xA04A28, 0, 6, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -201,6 +204,8 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (actual == Ambiente.SANGRE) humareda(m, ticks + parcial);
         if (actual == Ambiente.BOSQUE) ramaje(m, ticks + parcial);
+        if (actual == Ambiente.COMEDIA) nubes(m, ticks + parcial);
+        if (actual == Ambiente.TRAMOYA || actual == Ambiente.FUNCION) sogas(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
             t = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Random azar = new Random(9);
@@ -427,6 +432,40 @@ final class Cielo extends DimensionSpecialEffects {
             mancha(b, m, direccion(alto, azar.nextFloat() * 360), 0.25F + azar.nextFloat() * 0.45F, (int) (150 * late) << 24 | (azar.nextInt(4) == 0 ? 0xFFD27A : 0xF0702A));
         }
         for (int i = 0; i < 12; i++) mancha(b, m, direccion(-7, i * 30), 22, 0x10C04A1C);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Nubes todas iguales y a la misma distancia, que pasan demasiado despacio. */
+    private static void nubes(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < 12; i++) {
+            float giro = i * 30 + t * 0.006F, alto = 17 + i % 3 * 9;
+            for (int k = 0; k < 7; k++) mancha(b, m, direccion(alto + (k % 2 == 0 ? 0 : 1.7F), giro + (k - 3) * 2.5F), 2.6F + 1.1F * Mth.sin(k * 0.52F), 0x34FFFFFF);
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Sogas que bajan de donde no se ve, vigas cruzadas y algún candil muy arriba. */
+    private static void sogas(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Random azar = new Random(81);
+        for (int i = 0; i < 46; i++) {
+            float giro = i * 7.8F + azar.nextFloat() * 5, baja = 8 + azar.nextFloat() * 30, ancho = 0.12F + azar.nextFloat() * 0.16F, mece = 0.5F * Mth.sin(t * 0.012F + i * 1.7F);
+            int c = 0x30B08A5C;
+            vertice(b, m, baja, giro - ancho + mece, c);
+            vertice(b, m, baja, giro + ancho + mece, c);
+            vertice(b, m, 74, giro + ancho * 3, 0x00B08A5C);
+            vertice(b, m, 74, giro - ancho * 3, 0x00B08A5C);
+            if (i % 3 == 0) mancha(b, m, direccion(baja - 0.8F, giro + mece), 0.9F, 0x2CB89468);
+            if (i % 7 == 0) for (int k = 3; k > 0; k--) mancha(b, m, direccion(baja + 14, giro + 3), 0.3F + k * k * 0.5F, 0x1CFFB860);
+        }
+        for (int k = 0; k < 5; k++) for (int i = 0; i < 24; i++) {
+            float alto = 38 + k * 9;
+            vertice(b, m, alto, i * 15, 0x1C8A6A4C);
+            vertice(b, m, alto, i * 15 + 15, 0x1C8A6A4C);
+            vertice(b, m, alto + 0.9F, i * 15 + 15, 0x1C8A6A4C);
+            vertice(b, m, alto + 0.9F, i * 15, 0x1C8A6A4C);
+        }
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 

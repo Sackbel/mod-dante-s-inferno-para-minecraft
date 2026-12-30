@@ -127,3 +127,15 @@ En mitad de la batalla todo se calla para él. Oye, con el oído sordo, una camp
 - En el campo entierran a un alfarero sin nombre. Daniel no quiere poner «Nadie» en la tabla, y David da tres toques en la madera: el gesto que repite sobre el yelmo al final del jefe. Después suena la tonada desde la fosa: David dice que
   la silbaba Tomé, e Inés la reconoce (del todo con `ines`; sin saber de qué, con `desacuerdo`). **Entran en la fosa sabiendo que puede ser él,** pero sin haberlo visto.
 - La escena de llegada y la del hueco cambian según `Confesionario.dijo(memoria, SEPULTURERO)`; la de la loma, según `sexto.verdad`.
+
+## Tomé y el cierre (hechos en la 0.60.0)
+
+- **Pelea** (`circulo/TomeSeptimo.java`): 1, reta a uno dentro de un cerco (empieza por quien quiso ir `delante` en la víspera; si no, David), que ha de parar o esquivar tres golpes mientras el otro no deja entrar a nadie. 2, se pasa al
+  otro lado de la zanja, tras once escudos: se cruza por la ceniza, los parten el Badajo de frente o cualquier golpe fuerte por la espalda, y el que pierde el escudo se cambia de bando. 3, tira el escudo: pegarle casi no sirve, cada golpe le duele a él
+  y, cuando cae de rodillas, lo vence que los dos se queden a su lado sin golpear.
+- **Entrada:** «Me la devuelven si os entierro aquí. Lo tengo por escrito», firmado por Nadie. Si Inés va en el Farol, Daniel lo tapa para que no la vea.
+- **`septimo.haba`:** `confesada` (Daniel ya lo había dicho en voz propia) o `descubierta` (lo dice Tomé, −12). Desde aquí David lo sabe siempre. **Lo que esconde David, no:** en el cierre Daniel le pregunta y él se rasca el oído. Es para el 8.
+- **`septimo.tome`:** `llevar`, `rematar` o `desacuerdo`. Lo que ha sido de él se pregunta con `EscenasTome.PERDONADO`, `ERRANTE` y `PERDIDO`: con Inés perdida es siempre `PERDIDO`. Si lo rematan, dentro del yelmo no hay nadie.
+- Con Inés sin su cara, él no le dice quién es. En la tabla, Daniel escribe «Tomé del Molino. Llegó»; David da tres toques en el yelmo.
+- **Cierre** (`circulo/CierreSeptimo.java`, `septimo.cierre`): 10 almas siempre; la suma va de 69 a 84. La página es un tabardo de los dos bandos. La última es Catalina, la madre de Tomé, que mira al camino: si él ha descansado, oye el silbido y
+  se duerme sin mirar. Sirve para el epílogo. El cierre siguiente pide a los de antes `CierreSeptimo.delSeptimo()` y `sexto().delSexto()`.

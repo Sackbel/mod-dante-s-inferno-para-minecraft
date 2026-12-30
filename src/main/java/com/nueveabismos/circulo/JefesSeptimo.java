@@ -44,6 +44,7 @@ final class JefesSeptimo {
     static void apuntar() {
         Ganchos.accion("minotauro", Lidia::new);
         Ganchos.accion("verdugo", Acecho::new);
+        Ganchos.accion("tome", TomeSeptimo::new);
     }
 
     private static Hermano hermanoDe(Hermano h) { return h == Hermano.SEPULTURERO ? Hermano.CAMPANERO : Hermano.SEPULTURERO; }

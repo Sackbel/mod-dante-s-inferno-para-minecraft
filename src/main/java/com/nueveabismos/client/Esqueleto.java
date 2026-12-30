@@ -179,6 +179,8 @@ final class Esqueleto {
             case INCLINARSE -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oHundido = 0.4F + 3 * golpeLento(t, 12, 56); oAvanzado = 2.5F; }
             case SUJETAR -> { oAgarre = 0; oAlcanceI = 0.8F; oAlcanceD = 1; oAvanzado = -4; oAbierto = 2; }
             case DE_RODILLAS -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.8F; oHundido = 6; oAvanzado = 2.5F; }
+            case MANOS_VACIAS -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.95F; }
+            case ABRAZAR -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oAvanzado = 2.5F; }
             case SENTADO, DORMIDO, DESPIERTO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.76F; oHundido = 0; oAvanzado = 0; oAbierto = 0.6F; }
             case CAER -> { oAgarre = 0; oAlcanceD = oAlcanceI = 0.9F; oAbierto = 3; oRecogido = 0.35F; }
             case BALANCEO -> { oAgarre = 0; oAlcanceD = oAlcanceI = 1; oRecogido = 0.25F; }

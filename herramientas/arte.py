@@ -526,6 +526,7 @@ es.update({'entity.nueveabismos.viejos':'Los Viejos del Banco','entity.nueveabis
 en.update({'entity.nueveabismos.viejos':'The Old Men of the Bench','entity.nueveabismos.manojo':'The Tide of Hands'})
 # --- 0.46.0 ----------------------------------------------------------------------------------
 es['entity.nueveabismos.barquero']='El Barquero Hundido'; en['entity.nueveabismos.barquero']='The Sunken Ferryman'
+es['entity.nueveabismos.tome']='Tomé del Molino'; en['entity.nueveabismos.tome']='Tomé of the Mill'
 es['entity.nueveabismos.papa']='El Papa de Ceniza'; en['entity.nueveabismos.papa']='The Pope of Ash'
 # --- 0.50.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.inquisidor':'El Inquisidor de Cera','entity.nueveabismos.voz':'El Coro'})
@@ -1605,3 +1606,42 @@ def rueda_c(x,y,z,r): return [k for g in(-45,0,45) for k in(girado(c([x-.8,y-r,z
 carro=[girado(k,'z',22.5,(0,2,8)) for k in(c([-6,2,-6],[22,3.6,22],'w'),c([-6,3.6,-6],[22,9,-4.6],'w'),c([-6,3.6,20.6],[22,9,22],'w'),c([20.6,3.6,-4.6],[22,9,20.6],'w'))]+rueda_c(24,8,1,7)+rueda_c(24,8,16,7)+[c([-10,0,2],[-4,4,8],'r'),c([-12,0,12],[-7,2,19],'w')]
 barril=[c([3,0,3],[13,13,13],'w'),c([2.6,2,2.6],[13.4,3.4,13.4],'f'),c([2.6,9.6,2.6],[13.4,11,13.4],'f')]+[girado(c([x,8,z],[x+.8,22,z+.8],'m'),e,g,(x,10,z)) for x,z,e,g in((5,5,'x',0),(8,6,'z',22.5),(10,9,'x',22.5),(6,10,'z',-22.5),(8,9,'x',-22.5))]+[c([4.4,20,4.4],[6.4,24,6.4],'p'),c([7,21.4,7],[9,25,9],'p')]
 estampa('montura',{'t':'pelaje','r':'jiron','h':'hondon','l':'pabilo','m':'roble_negro','f':'hierro_viejo','w':'tosca','p':'sobreveste'},[caballo,caido,carro,barril])
+
+# --- 0.61.0: primera parte del octavo círculo ---------------------------------------------------
+# telón de terciopelo, lona vista por detrás con su bastidor, y tablas pisadas
+textura('telon',lambda im:[px(im,x,y,(118+k+random.randint(-4,4),18+k*.3,26+k*.3)) for x in range(16) for y in range(16) for k in (34*math.sin((x+.4)*math.pi/4)+(6 if (y+x//4)%16==3 else 0),)])
+textura('lona',lambda im:[px(im,x,y,(172+k,156+k,126+k)) for x in range(16) for y in range(16) for k in ((-9 if (x+y)%2 else 4)+random.randint(-5,5)-(12 if y%8==7 else 0),)]+[noise(im,0,0,2,16,(104,76,50),8),noise(im,0,0,16,1,(92,66,44),8)])
+for k in('telon','lona'): bloque(k,{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/{k}'}})
+textura('comico',lambda im:noise(im,0,0,16,16,(188,162,122),7)); textura('mascara',lambda im:noise(im,0,0,16,16,(226,218,202),5)); textura('casaca',pano((74,60,52),9)); textura('mandil',pano((112,72,44),8)); textura('luto',pano((34,32,38),6)); textura('grana',pano((132,26,32),12)); textura('soga_t',lambda im:[px(im,x,y,(176+k,146+k,96+k)) for x in range(16) for y in range(16) for k in ((14 if (x+y)%4<2 else -14)+random.randint(-4,4),)])
+textura('candil_v',lambda im:noise(im,0,0,16,16,(255,214,130),12))
+def careta(y,z,risa,k='w'):
+    """Cara postiza hacia -z: dos ojos caídos y la boca, que ríe o llora."""
+    e=[c([4.6,y,z],[11.4,y+7.6,z+.8],k),c([5.4,y-.8,z+.1],[10.6,y,z+.8],k),c([5.6,y+4.2,z-.12],[7.2,y+5.4,z+.2],'h'),c([8.8,y+4.2,z-.12],[10.4,y+5.4,z+.2],'h'),c([7.6,y+2.4,z-.5],[8.4,y+4.4,z+.2],k)]
+    s=1 if risa else -1; m=y+1.3
+    return e+[c([6.4,m-.35,z-.12],[9.6,m+.35,z+.2],'h'),c([5.5,m-.35+s*.6,z-.12],[6.4,m+.35+s*.6,z+.2],'h'),c([9.6,m-.35+s*.6,z-.12],[10.5,m+.35+s*.6,z+.2],'h')]
+def comico(ropa,ancho=1,mandil=False,risa=True,brazo=0,velo=False,cara_=True):
+    a=4*ancho; e=[c([6,0,6.6],[7.6,11,9],'p'),c([8.4,0,6.6],[10,11,9],'p'),c([4,0,4.4],[12,1,11.6],'m'),c([8-a,10,5.6],[8+a,22,10.4],ropa),c([7,22,7],[9,23.6,9],'p'),c([5.2,23.4,5.4],[10.8,30,10.8],'p')]
+    for l in(-1,1): e.append(girado(c([8+l*(a+1.2)-1.1,12,6.8],[8+l*(a+1.2)+1.1,22,9],ropa),'x',brazo if l>0 else 0,(8,21,8)))
+    if mandil: e+=[c([8-a+.8,6,5.1],[8+a-.8,18,5.6],'d'),girado(c([7.2,10,5],[8.8,23,5.5],'s'),'z',45,(8,16,5))]
+    if velo: e+=[c([4.4,20,5.2],[11.6,31,11.8],'l'),c([3.6,4,5],[12.4,12,11],'l')]
+    return e+(careta(22.8,4.3,risa) if cara_ else [])
+TEX_C={'p':'comico','w':'mascara','h':'hondon','o':'casaca','d':'mandil','s':'soga_t','l':'luto','m':'roble_negro','g':'grana'}
+estampa('comediante',TEX_C,[
+ comico('o',.85,brazo=-22.5)+[c([4.2,28.6,5.2],[11.8,31.4,11.6],'o'),c([3.6,17,5],[12.4,23,11],'o')],
+ comico('o',1.25,True,risa=False,brazo=-45),
+ comico('l',1,risa=False,velo=True,brazo=22.5),
+ comico('p',.9,cara_=False,brazo=-22.5)])
+estampa('tramoya',{'t':'lona','s':'soga_t','m':'roble_negro','f':'hierro_viejo','v':'candil_v','w':'mascara','h':'hondon','w2':'grana'},[
+ [c([3,0,3],[13,11,13],'t'),c([4,11,4],[12,13.4,12],'t'),c([6.6,13.4,6.6],[9.4,15,9.4],'s'),c([7.4,15,7.4],[8.6,32,8.6],'s'),c([2.7,4,2.7],[13.3,5.2,13.3],'s')],
+ [c([1,0,5],[3,15,11],'m'),c([13,0,5],[15,15,11],'m'),c([3,8,5.6],[13,12.8,10.4],'s'),c([-1,9.6,7.2],[17,11.2,8.8],'f'),girado(c([-1.6,4,7.2],[-.4,16.8,8.8],'m'),'x',22.5,(-1,10.4,8)),girado(c([16.4,4,7.2],[17.6,16.8,8.8],'m'),'x',-22.5,(17,10.4,8)),c([1,0,3],[15,2,13],'m')],
+ [c([2,0,6],[14,2,14],'m'),c([2.6,2,11],[13.4,9,12.4],'f'),c([2,2,7],[3.2,6,11],'f'),c([12.8,2,7],[14,6,11],'f')]+[brilla(c([x,2,7.6],[x+2,5.4,9.6],'v'),15) for x in(4,7,10)],
+ [girado(k,'x',45,(8,3,8)) for k in careta(-1,5,True)]+[girado(k,'z',45,(4,3,8)) for k in careta(1,9,False)]+[c([1,0,3],[15,1.6,14],'w2'),girado(c([9,1.4,9],[15,2.6,15],'w'),'y',22.5)]])
+butaca_=[c([1,0,3],[3,8,14],'m'),c([13,0,3],[15,8,14],'m'),c([3,4,3],[13,8,13],'g'),c([2,7,12],[14,21,14.6],'g'),c([1.6,20.6,11.8],[14.4,22.6,14.8],'m')]
+def sentado(ropa,palmas,risa): return [c([4.4,8,5],[11.6,18,11],ropa),c([4.8,7.6,1],[7.2,10,8],'p'),c([8.8,7.6,1],[11.2,10,8],'p'),c([4.8,1,1],[7.2,8,3],'p'),c([8.8,1,1],[11.2,8,3],'p'),c([5.2,18.6,5.4],[10.8,25,10.8],'p')]+[girado(c([x,10,4],[x+2,18,6.4],ropa),'x',-45 if palmas else 0,(8,17,6)) for x in(2.6,11.4)]+careta(18,4.4,risa)
+estampa('butaca',{'g':'grana','m':'roble_negro','p':'comico','w':'mascara','h':'hondon','o':'casaca','l':'luto'},[
+ butaca_,butaca_+sentado('o',False,True),butaca_+sentado('l',True,False),
+ [c([1,0,3],[3,8,14],'m'),c([13,0,3],[15,5,14],'m'),girado(c([3,4,3],[13,8,13],'g'),'z',22.5),girado(c([2,2,12],[14,16,14.6],'g'),'x',22.5,(8,3,13))]])
+# caras para colgar: la que ríe, la que llora, la de los dos lados y una sin nada
+pared=lambda k:[dict(e,**{'from':[e['from'][0]*1.7-5.6,e['from'][1]*1.7,14.6+(e['from'][2]-4)*.9],'to':[e['to'][0]*1.7-5.6,e['to'][1]*1.7,14.6+(e['to'][2]-4)*.9]}) for e in k]
+estampa('careta',{'w':'mascara','g':'grana','h':'hondon','s':'soga_t'},[
+ pared(careta(1.2,4.4,True)),pared(careta(1.2,4.4,False)),pared(careta(1.2,4.4,True,'g')),pared([c([4.6,1.2,4.4],[11.4,8.8,5.2],'w'),c([5.4,.4,4.5],[10.6,1.2,5.2],'w')])])

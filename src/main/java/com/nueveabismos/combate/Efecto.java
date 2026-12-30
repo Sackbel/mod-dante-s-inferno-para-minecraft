@@ -70,7 +70,9 @@ public record Efecto(Clase clase, int entidad, float x, float y, float z, float 
         /** Una bandada de flechas que cruza el cielo y cae alrededor ({@code giro}: de qué lado viene, 1 desde +x; {@code fuerza}: hasta dónde se reparte; {@code ticks}: lo que tarda en llegar). */
         SAETAS(true),
         /** Un anillo de monedas que crece a ras de suelo ({@code fuerza}: lo que avanza por tick; {@code giro}: 1 si hiere). */
-        OLA(true);
+        OLA(true),
+        /** Un foco que sigue a quien actúa ({@code entidad}: cuál, 1 o 2, que decide el color; {@code fuerza}: lo que abarca; {@code giro}: 1 si lo tiene dentro). Se repite, y va solo de un sitio a otro. */
+        FOCO(true);
 
         private static final Clase[] TODAS = values();
         public final boolean dura;

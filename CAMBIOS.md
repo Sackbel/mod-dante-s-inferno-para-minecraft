@@ -2,12 +2,28 @@
 
 La última está en el [README](README.md).
 
+## 0.61.0
+
+- **La primera parte del octavo círculo se puede recorrer:** diez salas nuevas en diez zonas, con cielo, luz y atrezo propios.
+- **Tres mecánicas nuevas para dos:** un paso en el que hay que ir a la par, otro en el que uno vigila mientras el otro trabaja, y otro en el que cada uno tiene su sitio y se tienen que guiar.
+- Todavía sin el resto del escenario, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
+## 0.60.0
+
+- **El jefe del séptimo círculo:** tres fases, cada una con sus propias reglas, y en ninguna basta con golpear. Tiene entrada, cambios de fase y un final con escena de botones.
+- **Una decisión al acabar,** que tiene en cuenta lo hecho en círculos anteriores y se recordará más adelante.
+- **El cierre del círculo.** Con él, el séptimo queda entero, de principio a fin.
+
+## 0.59.1
+
+- **Cruzar por las raíces ya no cuenta como caerse:** al balancearse sobre el vacío, el juego tomaba la roca de la que cuelgan por el suelo.
+
 ## 0.59.0
 
 - **Las escenas del séptimo círculo:** siete por el camino, una de ellas con una pantalla distinta para cada hermano.
 - **Decisiones que se recuerdan,** para los dos, para uno solo o en secreto. Algunas cambian lo que se oye el resto del camino, y varias escenas tienen en cuenta lo decidido en círculos anteriores.
 - **Conversaciones por el camino** en casi todas las zonas, y voces en mitad de las peleas.
-- Falta el jefe de este círculo: llega en la próxima versión.
+- Todavía sin jefe en este círculo: llega en la versión siguiente.
 
 ## 0.58.0
 

@@ -55,6 +55,7 @@ final class EscenasSeptimo {
         Ganchos.escena(BEL, EscenasSeptimo::bel);
         Ganchos.escena("septimo.puesto", EscenasSeptimo::puesto);
         Ganchos.escena("septimo.hoyo", EscenasSeptimo::hoyo);
+        Ganchos.escena(CierreSeptimo.ID, c -> new CierreSeptimo(c).escena());
         // «java descansa sala»: si se quedó con ella, ahí sigue sentada mientras se van
         Ganchos.accion("descansa", () -> EscenasSegundo.deUnaVez((c, d) -> {
             if (c.progreso().es(LEONOR, QUEDARSE)) sentada(c, new Plato(c, d.get(0), 0, 0));
@@ -166,7 +167,7 @@ final class EscenasSeptimo {
         sonarles(m, SoundEvents.CANDLE_EXTINGUISH, fuerza, 0.6F);
     }
 
-    private static void animas(Marcha m, Vec3 p, float tono) {
+    static void animas(Marcha m, Vec3 p, float tono) {
         for (double h = 0.3; h < 1.9; h += 0.4) Efecto.en(m.mundo, Efecto.Clase.ANIMAS, p.add(0, h, 0), 0.8F);
         sonarles(m, SoundEvents.SOUL_ESCAPE.value(), 1.4F, tono);
     }

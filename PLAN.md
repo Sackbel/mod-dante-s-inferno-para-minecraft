@@ -232,7 +232,11 @@ Entregas: escenario y recorrido en dos partes (hechas en la 0.47.0 y la 0.48.0),
 
 ## Fase 11: séptimo círculo
 
-Entregas: escenario y recorrido en tres partes (hechas en la 0.54.0, la 0.55.0 y la 0.56.0), enemigos y peleas (hecha en la 0.57.0), jefes menores (hecho en la 0.58.0), escenas y conversaciones (hecho en la 0.59.0), y jefe.
+Entregas: escenario y recorrido en tres partes (hechas en la 0.54.0, la 0.55.0 y la 0.56.0), enemigos y peleas (hecha en la 0.57.0), jefes menores (hecho en la 0.58.0), escenas y conversaciones (hecho en la 0.59.0), y jefe (hecho en la 0.60.0).
+
+## Fase 12: octavo círculo
+
+Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.61.0), enemigos y peleas, jefes menores, escenas y conversaciones, la escena grande de la zona 1, y jefe.
 
 ## Reglas cooperativas
 

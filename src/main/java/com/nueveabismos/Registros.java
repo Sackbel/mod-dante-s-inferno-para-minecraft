@@ -33,6 +33,7 @@ import com.nueveabismos.entidad.Inquisidor;
 import com.nueveabismos.entidad.Minotauro;
 import com.nueveabismos.entidad.Verdugo;
 import com.nueveabismos.entidad.Voz;
+import com.nueveabismos.entidad.Tome;
 import com.nueveabismos.entidad.Yelmo;
 import com.nueveabismos.entidad.Trinchante;
 import com.nueveabismos.entidad.Barquero;
@@ -275,6 +276,10 @@ public final class Registros {
             ENTIDADES.register("papa", () -> EntityType.Builder.of(Papa::new, MobCategory.MONSTER)
                     .sized(2.2F, 5.2F).eyeHeight(4.5F).clientTrackingRange(10).fireImmune().build("papa"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Tome>> TOME =
+            ENTIDADES.register("tome", () -> EntityType.Builder.of(Tome::new, MobCategory.MONSTER)
+                    .sized(1.05F, 2.95F).eyeHeight(2.6F).clientTrackingRange(10).fireImmune().build("tome"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Juez>> JUEZ =
             ENTIDADES.register("juez", () -> EntityType.Builder.of(Juez::new, MobCategory.MONSTER)
                     .sized(4, 6).eyeHeight(5.2F).clientTrackingRange(10).build("juez"));
@@ -473,6 +478,18 @@ public final class Registros {
     /** Lo que arrastra una batalla: un caballo suelto, otro caído, un carro volcado y un barril de flechas. */
     public static final DeferredBlock<Estampa> MONTURA = BLOQUES.registerBlock("montura", p -> new Estampa(p, 24, 8, 24, 14), pieza(MapColor.WOOD).noOcclusion());
 
+    /** El teatro: telón de terciopelo, lona pintada vista por detrás y quien actúa (dos con ropa conocida, una de luto y otro sin cara). */
+    public static final DeferredBlock<Block> TELON = BLOQUES.registerBlock("telon", Block::new, pieza(MapColor.COLOR_RED).sound(SoundType.WOOL));
+    public static final DeferredBlock<Block> LONA = BLOQUES.registerBlock("lona", Block::new, pieza(MapColor.SAND).sound(SoundType.WOOL));
+    public static final DeferredBlock<Estampa> COMEDIANTE = BLOQUES.registerBlock("comediante", p -> new Estampa(p, 24), pieza(MapColor.WOOD).noOcclusion());
+    /** Lo que mueve un teatro: saco de arena con su soga, torno, candilejas y un montón de caretas. */
+    public static final DeferredBlock<Estampa> TRAMOYA = BLOQUES.registerBlock("tramoya", p -> new Estampa(p, 16, 16, 9, 8),
+            pieza(MapColor.WOOD).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 2 ? 13 : 0));
+    /** Butacas: vacía, con alguien atento, con alguien que aplaude y rota. */
+    public static final DeferredBlock<Estampa> BUTACA = BLOQUES.registerBlock("butaca", p -> new Estampa(p, 22, 24, 24, 12), pieza(MapColor.COLOR_RED).noOcclusion());
+    /** Caras colgadas de la pared: la que ríe, la que llora, la roja y una sin nada. No estorban. */
+    public static final DeferredBlock<Estampa> CARETA = BLOQUES.registerBlock("careta", p -> new Estampa(p, 16), pieza(MapColor.SNOW).noOcclusion().noCollission());
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));
@@ -644,7 +661,7 @@ public final class Registros {
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
                 || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == MINOTAURO.get() || t == VERDUGO.get() || t == VOZ.get()
-                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get();
+                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get() || t == TOME.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -709,6 +726,7 @@ public final class Registros {
             e.put(VIEJOS.get(), Viejos.crearAtributos().build());
             e.put(MANOJO.get(), Manojo.crearAtributos().build());
             e.put(YELMO.get(), Yelmo.crearAtributos().build());
+            e.put(TOME.get(), Tome.crearAtributos().build());
             e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());
             e.put(CONSORTE.get(), Inseparable.crearAtributos().build());

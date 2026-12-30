@@ -67,9 +67,11 @@ public class Yelmo extends Jefe {
 
     public boolean abierto() { return entityData.get(ABIERTO); }
 
-    public void abrir() {
+    public void abrir() { abrir(DURA_ABIERTO); }
+
+    public void abrir(int ticks) {
         if (!isAlive() || indefenso()) return;
-        abierto = DURA_ABIERTO;
+        abierto = ticks;
         fuertes = 0;
         entityData.set(ABIERTO, true);
         iniciar(Accion.TAMBALEO);
@@ -83,7 +85,10 @@ public class Yelmo extends Jefe {
         if (isAlive()) playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 1.6F, 0.7F);
     }
 
-    private boolean guardado() { return !abierto() && !indefenso() && isAlive() && accion() != Accion.TAMBALEO && accion() != Accion.CAMBIAR; }
+    /** Si ese hermano puede abrirle la guardia. */
+    protected boolean seAbreCon(Player j) { return Hermano.de(j) != Hermano.CAMPANERO || solo(j); }
+
+    protected boolean guardado() { return !abierto() && !indefenso() && isAlive() && accion() != Accion.TAMBALEO && accion() != Accion.CAMBIAR; }
 
     /** De frente, a los dos; con uno solo en pie, ya nadie podría abrírsela. */
     @Override
@@ -108,7 +113,7 @@ public class Yelmo extends Jefe {
             return SABIDO;
         }
         if (cubierto(j)) playSound(SoundEvents.ANVIL_LAND, 0.4F, 1.6F);
-        if (golpe.esFuerte() && (!campanero || solo(j)) && ++fuertes >= FUERTES) abrir();
+        if (golpe.esFuerte() && seAbreCon(j) && ++fuertes >= FUERTES) abrir();
         return 1;
     }
 
@@ -123,7 +128,7 @@ public class Yelmo extends Jefe {
     @Override
     public void sufrirParry(Player j) {
         super.sufrirParry(j);
-        if (Hermano.de(j) != Hermano.CAMPANERO || solo(j)) abrir();
+        if (seAbreCon(j)) abrir();
     }
 
     // --- El reto y los cables ---------------------------------------------------------------------------

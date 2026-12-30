@@ -11,7 +11,7 @@ import org.joml.Quaternionf;
 import static com.nueveabismos.client.ReinaModelo.animar;
 
 /** ALTO: destripa. Derecho, con la espada en alto delante de la cara; cuando le abren la guardia, la punta le cae al suelo. */
-final class YelmoModelo extends OlvidadoModelo<Yelmo> {
+class YelmoModelo<T extends Yelmo> extends OlvidadoModelo<T> {
     /** Tajo cruzado en 0.95 s (tick 19). */
     private static final AnimationDefinition TAJO = animar(1.8F, false,
             "torso", "0.4 -8 34 0 | 0.85 -12 46 0 | 0.95 22 -30 0 | 1.25 20 -34 0", "cabeza", "0.85 4 -40 0 | 0.95 -14 24 0 | 1.25 -12 26 0",
@@ -53,8 +53,10 @@ final class YelmoModelo extends OlvidadoModelo<Yelmo> {
 
     private final ModelPart brazoD, codoD, brazoI, codoI, espada, torso, saco;
 
-    YelmoModelo(ResourceManager recursos) {
-        super("yelmo", recursos);
+    YelmoModelo(ResourceManager recursos) { this("yelmo", recursos); }
+
+    protected YelmoModelo(String nombre, ResourceManager recursos) {
+        super(nombre, recursos);
         postura("torso", 3, 0, 0);
         postura("cabeza", 2, 0, 0);
         postura("brazoD", -38, 0, -8);
@@ -97,7 +99,7 @@ final class YelmoModelo extends OlvidadoModelo<Yelmo> {
     }
 
     @Override
-    public void setupAnim(Yelmo e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
+    public void setupAnim(T e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
         super.setupAnim(e, paso, fuerzaPaso * 0.9F, edad, giroCabeza * 0.8F, inclinacion * 0.6F);
         // sin guardia, los brazos le pesan; atacando los usa igual
         boolean caidos = e.abierto() && !e.estaAtacando() || e.postura() == Accion.ATURDIDO || e.postura() == Accion.REMATADO;
