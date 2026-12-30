@@ -148,7 +148,7 @@ final class Hud {
     private static void barraFuria(GuiGraphics g) {
         boolean llena = !enFuria && furia >= 1;
         Lamina.barra(g, Pieza.MARCO_FURIA, Pieza.FURIA, 150, 97, furiaVista, 0, enFuria || llena ? -1 : 0xFF9AA8A5);
-        if (llena) Lamina.tecla(g, Controles.FURIA.getTranslatedKeyMessage(), 432, 102, Lamina.VERDE);
+        if (llena) Lamina.tecla(g, Mando.nombre(Controles.FURIA), 432, 102, Lamina.VERDE);
     }
 
     private static void propio(GuiGraphics g, Minecraft mc, LocalPlayer j) {
@@ -168,7 +168,7 @@ final class Hud {
         encima(g);
         if (espera > 0) sombra(g, 84, 72, 62, espera / (float) Math.max(1, arma.espera()));
         Lamina.centrada(g, Pieza.HUESOS, 84, 72, 156, 156, -1);
-        Lamina.tecla(g, Controles.ESPECIAL.getTranslatedKeyMessage(), 84, 142, espera > 0 ? Lamina.APAGADO : Lamina.HUESO);
+        Lamina.tecla(g, Mando.nombre(Controles.ESPECIAL), 84, 142, espera > 0 ? Lamina.APAGADO : Lamina.HUESO);
         g.pose().popPose();
 
         int otro = j.getInventory().selected == 0 ? 1 : 0;
@@ -176,7 +176,7 @@ final class Hud {
         if (Arma.de(guardada) != null) {
             Lamina.medalla(g, 170, 152, 24, Lamina.Traza.PUEDE, Lamina.HUESO);
             Lamina.objeto(g, guardada, 170, 152, 30, 0.85F);
-            Lamina.centrado(g, mc.options.keyHotbarSlots[otro].getTranslatedKeyMessage(), 206, 159, 20, Lamina.GRIS);
+            Lamina.centrado(g, Mando.nombre(mc.options.keyHotbarSlots[otro]), 206, 159, 20, Lamina.GRIS);
         }
         hechizo(g, 0, 262, Controles.MAGIA1);
         hechizo(g, 1, 350, Controles.MAGIA2);
@@ -202,7 +202,7 @@ final class Hud {
         Lamina.medalla(g, x, 152, 32, listo ? Lamina.Traza.TIENE : Lamina.Traza.CERRADA, color);
         Lamina.icono(g, Pieza.de(d), x, 152, 32, listo ? color : color & 0xFFFFFF | 0x70000000);
         if (HECHIZOS[hueco] > 0) sombra(g, x, 152, 29, HECHIZOS[hueco] / (float) Magia.espera(d));
-        Lamina.tecla(g, tecla.getTranslatedKeyMessage(), x, 196, listo ? Lamina.HUESO : Lamina.APAGADO);
+        Lamina.tecla(g, Mando.nombre(tecla), x, 196, listo ? Lamina.HUESO : Lamina.APAGADO);
     }
 
     /** Sector oscuro que se va cerrando mientras se recarga. */

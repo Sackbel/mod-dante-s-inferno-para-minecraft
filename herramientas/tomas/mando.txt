@@ -1,0 +1,37 @@
+# El mando, con uno de mentira: andar, girar la cámara, golpes, avisos y el cursor de los menús. Cada juego, el suyo.
+1: /nivel 0
+espera 120
+mira 0 12
+espera 20
+mando - 2
+foto antes
+# David anda hacia delante y Daniel hacia un lado
+1: mando - 25 0 -1 0 0
+2: mando - 25 1 0 0 0
+espera 30
+foto andado
+1: mando - 12 0 0 1 0
+espera 16
+foto girado
+1: mando Y 2
+2: mando LB 30
+espera 7
+foto pesado_guardia
+espera 30
+1: mando X 2
+espera 6
+foto ligero
+espera 30
+1: mando Y 30
+espera 18
+foto cargando
+espera 30
+1: mando START 2
+espera 20
+foto menu
+1: mando - 14 -0.8 0.3 0 0
+espera 18
+foto cursor
+1: mando B 2
+espera 10
+foto cerrado

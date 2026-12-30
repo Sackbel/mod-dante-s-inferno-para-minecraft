@@ -76,6 +76,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.70.0) | Saltar al siguiente punto de control, en el menú (pedido por el usuario) | Opus |
 | Sí (0.71.0) | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
 | Sí (0.72.0) | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
+| Sí (0.73.0) | Jugar con mando (pedido por el usuario) | Opus |
 | | Círculo 9: enemigos y peleas | Opus |
 | | Círculo 9: jefes menores | Opus |
 | | Círculo 9: escenas y conversaciones | Opus |
@@ -90,6 +91,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
+- Mando: `client/Mando` y `MandoEjes`; aprieta las mismas acciones que el teclado. Todo aviso nuevo con una tecla se escribe con `Mando.nombre(tecla)` (o `Component.keybind`), y en `ver.py`, `mando` simula uno.
 - Saltar (`Circulo.saltar`): se para solo en `cita`, `salida`, jefes con escena (los que heredan de `Pelea`) y acciones con `historia()`. Al hacer piezas nuevas: el jefe que hable al empezar dice cuánto en `habla()`, y una acción que decide algo o coloca a alguien de golpe devuelve `alInstante()`. `PruebasSaltos` recorre todos los círculos y avisa si algo se pierde.
 - Todas las pruebas juntas pasan de 10 minutos: lanzarlas en segundo plano, o en dos mitades con una copia del proyecto.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
@@ -217,6 +219,11 @@ Lo que ha pedido para los círculos que faltan. Al repartir cada círculo en pie
 
 El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a mano entre medias.
 
+- Mando de verdad (aquí solo uno simulado): que se reconozca el modelo, incluidos los nombres de PlayStation, y que enchufarlo y quitarlo en marcha vaya bien.
+- Mando, sensación: velocidad y curva de la cámara, zonas muertas, gatillos, correr con L3, fijar y cambiar de enemigo, y si L3+R3 para la Furia resulta cómodo.
+- Mando, textos de botones: repasar en combate, escenas, citas y menús que caben y se entienden; los símbolos de PlayStation no se han visto. Alguna frase dice «pulsa» o habla de «mirar» pensando en ratón.
+- Mando, menús y escenas: el cursor (flechas sobre botones, arrastrar en los ajustes) y los botones de las escenas, tanto de pulsar como de machacar y mantener.
+- Mando, vibración: no hay; GLFW no la ofrece y haría falta otra biblioteca.
 - El repaso del primer círculo se omitió: no hay recorrido automático completo de una sola vez, ni revisión de la curva de dificultad, la duración o la fluidez. Verlo en el pulido final.
 - Fluidez en un PC con gráficos integrados. Aquí el prólogo va más lento que los niveles de prueba.
 - Sonido de todo el juego: aquí no se oye.

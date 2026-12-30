@@ -159,7 +159,7 @@ final class PantallaArbol extends Pantalla {
         Lamina.medalla(g, x, 752, 46, d != null ? Lamina.Traza.TIENE : Lamina.Traza.CERRADA, d != null ? color(d.rama) : Lamina.HUESO);
         if (sobre && nuevo != null && estado().libre()) Lamina.elegida(g, x, 752, 46);
         if (d != null) Lamina.icono(g, Pieza.de(d), x, 752, 46, color(d.rama));
-        Lamina.tecla(g, tecla.getTranslatedKeyMessage(), x, 812, Lamina.HUESO);
+        Lamina.tecla(g, Mando.nombre(tecla), x, 812, Lamina.HUESO);
         Lamina.centrado(g, d != null ? con(d.clave(), d.en(arbol()) - 1) : t("hueco"), x, 860, 21, d != null ? Lamina.HUESO : Lamina.APAGADO);
     }
 
@@ -183,7 +183,7 @@ final class PantallaArbol extends Pantalla {
         Lamina.filete(g, 0, 1920, 922, 0xFF8C8375);
         boton(g, 1475, 1000, 220, t("opciones"), Lamina.HUESO, () -> minecraft.setScreen(new Menus.Pausa(this)));
         boton(g, 1735, 1000, 220, t("volver"), Lamina.HUESO, this::onClose);
-        Lamina.tecla(g, Component.literal("Esc"), 1735, 1052, Lamina.HUESO);
+        Lamina.tecla(g, Mando.cerrar(), 1735, 1052, Lamina.HUESO);
         if (elegido == null) {
             Lamina.parrafo(g, t(estado().libre() ? "arbol.ayuda" : "arbol.pelea"), 60, 985, 24, 1000, false, Lamina.GRIS);
             return;

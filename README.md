@@ -7,12 +7,11 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.72.0 (tercera parte del escenario del noveno círculo)
+## Contenido de la versión 0.73.0 (juego con mando)
 
-- **El noveno círculo se puede recorrer entero:** cinco salas nuevas en cinco zonas, hasta la última.
-- **Dos mecánicas nuevas para dos:** en una, cada uno cuida de lo que hace el otro; en la otra, tienen que ir a la par. Y una sala que reúne las funciones de todas las armas.
-- Dos luces nuevas y atrezo propio.
-- Todavía no hay peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+- **Se puede jugar con mando,** con un reparto parecido al de God of War clásico. Cada jugador usa el suyo en su PC, y el teclado y el ratón siguen igual.
+- Los avisos en pantalla muestran los botones del mando mientras sea lo último que se haya tocado.
+- El noveno círculo sigue como en la 0.72.0.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -59,6 +58,29 @@ Sin enemigo fijado, el personaje corre hacia donde pulses y la cámara gira apar
 
 Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
 
+### Con mando
+
+Basta con enchufarlo. Nombres de un mando de Xbox; entre paréntesis, PlayStation. No vibra.
+
+| Acción | Botón |
+|---|---|
+| Moverse / correr | Stick izquierdo / pulsarlo (L3) |
+| Cámara / fijar enemigo | Stick derecho / pulsarlo (R3); un golpe de stick a un lado cambia de enemigo |
+| Ataque ligero | X (□) |
+| Ataque pesado; mantenido, cargado | Y (△) |
+| Guardia y parada | LB (L1) |
+| Esquivar y voltereta; saltar fuera de pelea | A (✕) |
+| Rematar, levantar al hermano (mantener), interactuar | B (○) |
+| Especial del arma y enganche | RB (R1) |
+| Hechizos | LT (L2) + X o Y |
+| Agacharse | RT (R2), mantenido |
+| Furia | L3 + R3 |
+| Armas | Cruceta izquierda y derecha |
+| Cambiar de cámara | Cruceta arriba |
+| Pausa y árbol de habilidades | Start |
+
+En las decisiones, la cruceta elige la opción. En los menús, el stick izquierdo mueve el cursor, A pulsa y B vuelve.
+
 ## Instalar (en las dos PC)
 
 1. Abre Minecraft Java 1.21.1 una vez desde el launcher y ciérralo.
@@ -66,7 +88,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.72.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.73.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

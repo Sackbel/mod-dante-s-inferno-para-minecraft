@@ -128,6 +128,14 @@ final class Rodaje {
                 if (p[1].startsWith("key.nueveabismos.") || p[1].equals("key.attack")) Controles.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS);
                 suelta = p.length > 2 ? Integer.parseInt(p[2]) : 2;
             }
+            // «mando A+LB 10», «mando - 30 0 -1 0 0»: botones (o «-»), ticks y los dos sticks
+            case "mando" -> {
+                int botones = 0;
+                if (!p[1].equals("-")) for (String b : p[1].split("\\+")) botones |= 1 << MandoEjes.Boton.valueOf(b).ordinal();
+                float[] e = new float[4];
+                for (int i = 0; i < 4 && 3 + i < p.length; i++) e[i] = Float.parseFloat(p[3 + i]);
+                Mando.simular(botones, e[0], e[1], e[2], e[3], Integer.parseInt(p[2]));
+            }
             case "pausa" -> mc.setScreen(new Menus.Pausa(null));
             case "boton" -> {
                 String que = l.substring(6);

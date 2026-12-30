@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.DisplayRenderer;
+import net.minecraft.network.chat.contents.KeybindResolver;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -100,6 +101,7 @@ public final class Cliente {
         modBus.addListener((RegisterDimensionSpecialEffectsEvent e) ->
                 e.register(NueveAbismos.id("abismo"), new Cielo()));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            KeybindResolver.setKeyResolver(Mando::resolver);
             ItemBlockRenderTypes.setRenderLayer(Registros.RAIZ.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.ZARZA.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(Registros.REJA.get(), RenderType.cutout());

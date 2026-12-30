@@ -23,6 +23,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +41,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** Controles de combate. Solo actúan con el arma en la mano; sin ella mandan las teclas normales del juego. */
+/** Controles de combate, de teclado, ratón y mando (ver {@link Mando}). Solo actúan con el arma en la mano; sin ella mandan las teclas normales del juego. */
 final class Controles {
     private static final String CATEGORIA = "key.categories.nueveabismos";
     static final KeyMapping FIJAR = tecla("fijar", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE);
@@ -57,7 +58,7 @@ final class Controles {
     private static final int TICKS_PARA_PESADO = 5, MEMORIA_ESQUIVA = 6;
     private static final double RADIO_PELEA = 10;
     private static int ataquePulsado, proximaEsquiva, ventanaVoltereta, esquivaPendiente;
-    private static boolean cargando, bloqueando, avancePendiente, levantando, mudada;
+    private static boolean cargando, bloqueando, pesando, avancePendiente, levantando, mudada;
     /** Dirección pedida con las teclas de movimiento, en grados respecto a la cámara; NaN si no hay ninguna. */
     private static float direccion = Float.NaN;
 
@@ -86,16 +87,24 @@ final class Controles {
         bus.addListener(Controles::interaccion);
         bus.addListener(Controles::rueda);
         bus.addListener(Controles::moverse);
-        bus.addListener((InputEvent.MouseButton.Post e) -> pulsado(InputConstants.Type.MOUSE.getOrCreate(e.getButton()), e.getAction()));
-        bus.addListener((InputEvent.Key e) -> pulsado(InputConstants.getKey(e.getKey(), e.getScanCode()), e.getAction()));
+        bus.addListener((InputEvent.MouseButton.Post e) -> {
+            if (e.getAction() == GLFW.GLFW_PRESS) Mando.teclado();
+            pulsado(InputConstants.Type.MOUSE.getOrCreate(e.getButton()), e.getAction());
+        });
+        bus.addListener((InputEvent.Key e) -> {
+            if (e.getAction() == GLFW.GLFW_PRESS) Mando.teclado();
+            pulsado(InputConstants.getKey(e.getKey(), e.getScanCode()), e.getAction());
+        });
         bus.addListener((CalculatePlayerTurnEvent e) -> {
             // -1/3 anula el giro del ratón en la fórmula de sensibilidad del juego
             if (Fijado.objetivo() != null) e.setMouseSensitivity(-1 / 3D);
         });
         bus.addListener((RenderFrameEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) Camara.actualizarModo(mc.player);
+            // también en el menú principal, sin jugador
+            Mando.fotograma(mc);
             if (mc.player == null) return;
-            Camara.actualizarModo(mc.player);
             Fijado.fotograma(mc.player, e.getPartialTick().getGameTimeDeltaPartialTick(true));
         });
         bus.addListener(Camara::distancia);
@@ -110,7 +119,8 @@ final class Controles {
             Gancho.limpiar();
             Interfaz.limpiar();
             EscenaCliente.limpiar();
-            bloqueando = cargando = levantando = false;
+            Mando.soltar();
+            bloqueando = cargando = levantando = pesando = false;
             ataquePulsado = proximaEsquiva = esquivaPendiente = ventanaVoltereta = 0;
         });
         Paquetes.alRecibirEstado = Controles::estado;
@@ -121,7 +131,7 @@ final class Controles {
     /** Lleva a su hermano, con armas o sin ellas: la cámara y el andar son los de este juego. */
     static boolean enPersonaje(Player j) { return Combate.armado(j) || Interfaz.enPartida() && Hermano.de(j) != Hermano.NINGUNO; }
 
-    private static boolean enCombate(Minecraft mc) {
+    static boolean enCombate(Minecraft mc) {
         return mc.player != null && mc.screen == null && mc.player.isAlive() && !mc.player.isSpectator()
                 && Combate.armado(mc.player) && !Caidos.caido(mc.player) && !EscenaCliente.activa();
     }
@@ -182,6 +192,21 @@ final class Controles {
             if (victima == null) return;
             mirar(j, victima);
             enviar(j, Tipo.REMATAR, 0);
+        }
+    }
+
+    /** El ataque pesado del mando: al apretar empieza a cargar; soltado pronto es el pesado, aguantado es el cargado. */
+    static void pesado(boolean abajo) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer j = mc.player;
+        if (j == null) return;
+        if (abajo) {
+            if (!enCombate(mc) || Gancho.colgado(j) || cargando) return;
+            pesando = true;
+            enviar(j, Tipo.CARGA_INICIO, 0);
+        } else if (pesando) {
+            pesando = false;
+            enviar(j, Tipo.CARGA_FIN, enCombate(mc) ? encarar(j) : 0);
         }
     }
 
@@ -294,6 +319,7 @@ final class Controles {
         if (!mudada && mc.getOverlay() == null) mudarFuria();
         if (j == null) return;
         EscenaCliente.tick();
+        Mando.tick();
         if (AnimacionJugador.movimiento(j) == Movimiento.CAER) caerJuntos(j);
         boolean combate = enCombate(mc);
 
@@ -309,7 +335,7 @@ final class Controles {
             bloqueando = bloquear;
             enviar(j, bloquear ? Tipo.BLOQUEO_INICIO : Tipo.BLOQUEO_FIN, 0);
         }
-        mantenerAtaque(j, combate && mc.options.keyAttack.isDown());
+        mantenerAtaque(j, combate && mc.options.keyAttack.isDown() && !Mando.sostiene(MandoEjes.Accion.LIGERO));
         if (proximaEsquiva > 0) proximaEsquiva--;
         if (ventanaVoltereta > 0) ventanaVoltereta--;
         if (esquivaPendiente > 0) {
@@ -403,6 +429,14 @@ final class Controles {
             j.setSprinting(false);
             direccion = Float.NaN;
             return;
+        }
+        if (Mando.anda() && Minecraft.getInstance().screen == null && i.forwardImpulse == 0 && i.leftImpulse == 0) {
+            // el stick anda tan deprisa como se empuje; agachado, al paso de siempre
+            float paso = j.isMovingSlowly() ? (float) j.getAttributeValue(Attributes.SNEAKING_SPEED) : 1;
+            i.forwardImpulse = Mando.adelante() * paso;
+            i.leftImpulse = Mando.lado() * paso;
+            i.up = i.forwardImpulse > 0;
+            i.down = i.forwardImpulse < 0;
         }
         boolean quieto = Math.abs(i.forwardImpulse) < 0.01F && Math.abs(i.leftImpulse) < 0.01F;
         direccion = quieto ? Float.NaN : (float) (Mth.atan2(-i.leftImpulse, i.forwardImpulse) * Mth.RAD_TO_DEG);

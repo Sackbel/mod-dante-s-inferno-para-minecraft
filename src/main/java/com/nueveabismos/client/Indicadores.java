@@ -50,8 +50,8 @@ final class Indicadores {
             rect(pose, buffer, -20, 4, -20 + 40 * (rematable ? 1 : enemigo.aguante()), 6, 0.3F, rematable ? VERDE_ALMA : 0xFFD9C27A);
         }
         if (rematable && o == Controles.rematable(mc.player)) {
-            aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos.rematar", Controles.REMATAR.getTranslatedKeyMessage()), VERDE_ALMA);
-        } else if (combinacion != null) aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos." + combinacion, Controles.REMATAR.getTranslatedKeyMessage()), 0xFFFFC23D);
+            aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos.rematar", Mando.nombre(Controles.REMATAR)), VERDE_ALMA);
+        } else if (combinacion != null) aviso(pose, buffer, mc, Component.translatable("hud.nueveabismos." + combinacion, Mando.nombre(Controles.REMATAR)), 0xFFFFC23D);
         pose.popPose();
     }
 

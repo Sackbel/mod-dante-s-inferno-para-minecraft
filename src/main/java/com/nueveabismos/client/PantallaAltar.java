@@ -45,7 +45,7 @@ final class PantallaAltar extends Pantalla {
         int cual = elegida.ordinal();
         botonPrecio(g, 960, 1014, 340, t("ofrecer"), elegida.coste, Lamina.VERDE,
                 puede ? () -> PacketDistributor.sendToServer(new PaquetesAlmas.Compra(PaquetesAlmas.Que.BENDICION, cual)) : null);
-        Lamina.tecla(g, Controles.REMATAR.getTranslatedKeyMessage(), 1660, 1014, Lamina.HUESO);
+        Lamina.tecla(g, Mando.nombre(Controles.REMATAR), 1660, 1014, Lamina.HUESO);
         Lamina.texto(g, t("cerrar"), 1692, 1022, 23, Lamina.GRIS);
     }
 

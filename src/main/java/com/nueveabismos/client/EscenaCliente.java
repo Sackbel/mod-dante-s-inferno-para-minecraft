@@ -251,6 +251,9 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
         return mira.add(desde.subtract(mira).normalize().scale(lejos));
     }
 
+    /** Hay opciones en pantalla que elegir. */
+    static boolean decidiendo() { return cuadro != null && cuadro.duda().isPresent() && !cuadro.duda().get().opciones().isEmpty(); }
+
     static boolean conCamara() { return cuadro != null && ojo != null; }
     static float giro() { return giro; }
     static float inclinacion() { return inclinacion; }
@@ -390,7 +393,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     private static void simbolo(GuiGraphics g, Boton b, float x, float y, float e, int color) {
         KeyMapping m = tecla(b);
         InputConstants.Key k = m.getKey();
-        if (k.getType() == InputConstants.Type.MOUSE && k.getValue() <= 1) {
+        if (!Mando.usando() && k.getType() == InputConstants.Type.MOUSE && k.getValue() <= 1) {
             float w = 30 * e, h = 44 * e;
             Lamina.rect(g, x - w - 3 * e, y - h - 3 * e, 2 * w + 6 * e, 2 * h + 6 * e, color);
             Lamina.rect(g, x - w, y - h, 2 * w, 2 * h, 0xFF1A1D20);
@@ -398,7 +401,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             Lamina.rect(g, x - w, y - h * 0.1F, 2 * w, 3 * e, color);
             return;
         }
-        Component nombre = m.getTranslatedKeyMessage();
+        Component nombre = Mando.nombre(m);
         float talla = 64 * e, a = Lamina.ancho(nombre, talla), cabe = 118 * e;
         if (a > cabe) talla *= cabe / a;
         Lamina.centrado(g, nombre, x, y + talla * 0.34F, talla, color);
@@ -426,7 +429,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
             float fy = y + 140 + i * fila;
             boolean mia = votos.mio() == i, suya = votos.suyo() == i;
             if (mia || suya) Lamina.rect(g, w / 2 - ancho / 2 + 30, fy - 36, ancho - 60, fila - 14, mia && suya ? 0x608FE3D0 : mia ? 0x50E9BE68 : 0x30B9AD97);
-            Lamina.tecla(g, Minecraft.getInstance().options.keyHotbarSlots[i].getTranslatedKeyMessage(), w / 2 - ancho / 2 + 70, fy - 4, mia ? Lamina.ORO : Lamina.HUESO);
+            Lamina.tecla(g, Mando.nombre(Minecraft.getInstance().options.keyHotbarSlots[i]), w / 2 - ancho / 2 + 70, fy - 4, mia ? Lamina.ORO : Lamina.HUESO);
             Lamina.ajustado(g, d.opciones().get(i), w / 2 - ancho / 2 + 115, fy + 6, 31, ancho - 380, votos.mio() >= 0 && !mia && !suya ? Lamina.APAGADO : Lamina.HUESO);
             if (mia || suya) {
                 Component quien = mia && suya ? t("ambos") : mia ? t("tu") : t("hermano");
@@ -444,7 +447,7 @@ public final class EscenaCliente implements PaquetesEscena.Receptor {
     }
 
     private static void saltar(GuiGraphics g, float w, float h) {
-        Component que = Component.translatable("escena.nueveabismos.saltar", Controles.REMATAR.getTranslatedKeyMessage());
+        Component que = Component.translatable("escena.nueveabismos.saltar", Mando.nombre(Controles.REMATAR));
         float a = Lamina.ancho(que, 24), x = w - 60 - a;
         Lamina.texto(g, que, x, 66, 24, sujeto ? Lamina.HUESO : Lamina.APAGADO);
         Lamina.rect(g, x, 80, a * mioVisto, 4, Lamina.ORO);

@@ -180,18 +180,18 @@ final class Interfaz {
             Paquetes.Caido p = Caidos.CLIENTE.get(o.getId());
             if (p == null || o == j) continue;
             boolean cerca = o.distanceTo(j) <= Caidos.ALCANCE;
-            centrado(g, mc, cerca ? Component.translatable("hud.nueveabismos.levantar", Controles.REMATAR.getTranslatedKeyMessage())
+            centrado(g, mc, cerca ? Component.translatable("hud.nueveabismos.levantar", Mando.nombre(Controles.REMATAR))
                     : Component.translatable("hud.nueveabismos.hermano_caido", segundos(p), Math.round(o.distanceTo(j))), 26, cerca ? VERDE : ROJO_CLARO);
             if (p.progreso() > 0) barra(g, w / 2 - 50, 42, 100, 6, p.progreso(), VERDE);
             if (!cerca) Avisos.flecha(g, mc, o, ROJO_CLARO);
             return;
         }
         if (junto && mc.screen == null) {
-            centrado(g, mc, Component.translatable("hud.nueveabismos.altar", Controles.REMATAR.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
+            centrado(g, mc, Component.translatable("hud.nueveabismos.altar", Mando.nombre(Controles.REMATAR)), h / 2 + 34, VERDE);
         } else if (AnimacionJugador.movimiento(j) == Movimiento.BALANCEO) {
-            centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Controles.ESQUIVAR.getTranslatedKeyMessage()), h / 2 + 34, HUESO);
+            centrado(g, mc, Component.translatable("hud.nueveabismos.soltar", Mando.nombre(Controles.ESQUIVAR)), h / 2 + 34, HUESO);
         } else if (Gancho.cercana() != null && Fijado.objetivo() == null) {
-            centrado(g, mc, Component.translatable(Gancho.palanca() ? "hud.nueveabismos.tirar" : "hud.nueveabismos.enganchar", Controles.ESPECIAL.getTranslatedKeyMessage()), h / 2 + 34, VERDE);
+            centrado(g, mc, Component.translatable(Gancho.palanca() ? "hud.nueveabismos.tirar" : "hud.nueveabismos.enganchar", Mando.nombre(Controles.ESPECIAL)), h / 2 + 34, VERDE);
         }
     }
 

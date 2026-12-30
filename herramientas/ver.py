@@ -10,6 +10,7 @@ Una orden por línea. Con «1:» o «2:» delante, solo la hace ese jugador (1 e
   mira giro altura       en grados
   pulsa key.forward 30   mantiene una tecla los ticks que se digan
   pausa                  abre el menú de la partida
+  mando A+LB 10          aprieta botones de un mando de mentira; «mando - 30 0 -1 0 0» mueve los sticks (izq. x y, der. x y)
   boton Seguir           pulsa el botón de la pantalla abierta que diga eso
   /orden                 cualquier orden de las pruebas: /nivel, /zona, /ver, /sitio, /escena, /salta, /bajar... (prueba/EscenaPrueba.java)
 Siempre crea una partida nueva, que empieza en el prólogo: «1: /nivel 0» lleva al primer nivel de prueba.
