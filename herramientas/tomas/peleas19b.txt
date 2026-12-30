@@ -1,0 +1,35 @@
+# Los del nivel 19 por detrás («/gesto x abierto»: de espaldas, o sin hielo), la carga y dos peleas más.
+1: /nivel 19
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala claro 3 -6 0
+2: /sala claro -6 -5 0
+espera 20
+mira 20 12
+1: /gesto judas conjurar
+2: /gesto judas abierto
+espera 30
+foto a1
+espera 5
+1: /gesto tempano abierto
+2: /gesto tempano carga
+espera 45
+foto a2
+espera 5
+1: /gesto gelido abierto
+2: /gesto gelido ataque
+espera 14
+foto a3
+espera 5
+1: /pelea claro
+espera 160
+foto b1
+espera 5
+1: /pelea espada
+espera 150
+foto b2
+espera 5
+1: /pelea brocal
+espera 170
+foto b3

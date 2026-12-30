@@ -4,6 +4,15 @@
 zona orilla segundas
   punto orilla 0 -9 0
   titulo noveno.orilla
+  llegar orilla 0 1 5
+    pista noveno.orilla
+  punto orilla 0 1 0
+  pelea orilla
+    java leccion 60 gelido
+    oleada gelido*4
+    oleada gelido*6 olvidado*2
+    oleada dura gelido*9
+  punto orilla 0 1 0
   llegar orilla 0 13 4
     pista noveno.orilla
   llegar lago 0 -37 4
@@ -27,6 +36,13 @@ zona desertores segundas
   titulo noveno.desertores
   llegar desertores 0 4 6
     pista noveno.centro
+  punto desertores 0 4 0
+  pelea desertores
+    java leccion 60 judas
+    oleada judas gelido*5
+    oleada mesnadero*6 gelido*4
+    oleada dura judas*2 gelido*8
+  punto desertores 0 4 0
   derribar costra
     pista campanero noveno.costra
     pista sepulturero noveno.costra.daniel
@@ -49,6 +65,13 @@ zona claro segundas
   abrir escarcha_3
   pausa 60
     pista noveno.debajo
+  punto claro 0 0 0
+  pelea claro
+    java leccion 60 tempano
+    oleada tempano gelido*5
+    oleada judas gelido*6 rastrero*4
+    oleada dura tempano judas gelido*9
+  punto claro 0 0 0
   abrir boca
   llegar nave 0 -26 4
     pista noveno.nave
@@ -62,14 +85,17 @@ zona nave segundas
     sepulturero
       llegar nave 5 -11 4
         pista noveno.izquierda
+      java asalto nave -13 4 izquierda gelido*3 / gelido*3 rastrero*2
       tirar garfio
         pista noveno.garfio
       abrir tuyo_david
       llegar nave 5 21 4
         pista noveno.espera
+      java asalto nave 9 25 izquierda judas gelido*3
     campanero
       llegar nave -5 -11 4
         pista noveno.derecha
+      java asalto nave -20 -4 derecha gelido*3 / gelido*3 rastrero*2
       llegar nave -5 -5 3
         pista noveno.espera
       prender lumbre
@@ -77,6 +103,7 @@ zona nave segundas
       abrir tuyo_daniel
       llegar nave -5 21 4
         pista noveno.junto
+      java asalto nave 2 25 derecha judas gelido*3
   pisar aliento_uno aliento_dos
     pista noveno.aliento
   abrir aliento
@@ -106,6 +133,13 @@ zona camino segundas
   titulo noveno.camino
   java candela camino 0 -30 camino 13 -9 camino -13 9 camino 0 30
     pista noveno.candela
+  punto camino 0 20 180
+  pelea camino
+    java espaldas 460
+    oleada gelido*8 furioso*3
+    oleada judas gelido*7 rastrero*4
+    oleada dura tempano judas gelido*9
+  punto camino 0 20 0
   abrir nieve_uno
   llegar umbral 0 -11 4
     pista noveno.umbral
@@ -129,6 +163,15 @@ zona grieta segundas
   punto grieta 0 -16 0
   ambiente ventisca
   titulo noveno.grieta
+  llegar grieta 0 -2 5
+    pista noveno.grieta
+  punto grieta 0 -2 0
+  pelea grieta
+    java espaldas 440
+    oleada mesnadero*8 gelido*4
+    oleada judas*2 gelido*8
+    oleada dura tempano gelido*9 predicador*2
+  punto grieta 0 -2 0
   llegar grieta 0 15 4
     pista noveno.surcos
   llegar surcos 0 -23 4
@@ -153,6 +196,17 @@ zona eras segundas
   titulo noveno.eras
   llegar eras 0 0 6
     pista noveno.argolla
+  punto eras 0 0 0
+  pelea eras
+    java espaldas 440
+    oleada judas gelido*9
+    oleada tempano gelido*7 furioso*4
+  punto eras 0 0 0
+  pelea eras
+    java grilletes
+    oleada judas*2 gelido*8
+    oleada dura tempano judas gelido*10
+  punto eras 0 0 0
   abrir azogada
   llegar espejo 0 -20 3
     pista noveno.espejo
@@ -172,6 +226,14 @@ zona luna segundas
   punto luna 0 -13 0
   ambiente hielo
   titulo noveno.luna
+  llegar luna 0 0 5
+    pista noveno.luna
+  punto luna 0 0 0
+  pelea luna
+    oleada impostor*6 gelido*4
+    oleada judas*2 impostor*7
+    oleada dura tempano impostor*5 gelido*6
+  punto luna 0 0 0
   pisar luna_uno luna_dos
     pista noveno.lunas
   pausa 60
@@ -184,8 +246,22 @@ zona plumas segundas
   punto plumas 0 -21 0
   ambiente ventisca
   titulo noveno.plumas
+  llegar plumas 0 0 6
+    pista noveno.subir
+  punto plumas 0 0 0
+  pelea plumas
+    java espaldas 440
+    oleada gelido*8 rastrero*4
+    oleada tempano judas gelido*8
+  punto plumas 0 0 0
   llegar plumas 0 18 5
     pista noveno.subir
+  punto plumas 0 18 180
+  pelea plumas
+    java rafagas
+    oleada judas*2 gelido*9
+    oleada dura tempano*2 gelido*9
+  punto plumas 0 18 0
   llegar barranca 0 -20 4
     pista noveno.subir
 
@@ -215,6 +291,15 @@ zona percha segundas
   punto percha 0 -20 0
   ambiente ventisca
   titulo noveno.percha
+  llegar percha 0 0 6
+    pista noveno.punta
+  punto percha 0 0 0
+  pelea percha
+    java espaldas 420
+    oleada judas*2 gelido*9
+    oleada tempano penitente gelido*9
+    oleada dura tempano judas*2 gelido*10
+  punto percha 0 0 0
   llegar percha 0 18 5
     pista noveno.punta
   llegar espada 0 -34 4
@@ -225,6 +310,14 @@ zona espada segundas
   punto espada 0 -34 0
   ambiente fondo
   titulo noveno.espada
+  llegar espada 0 -12 5
+    pista noveno.hoja
+  punto espada 0 -12 0
+  pelea espada
+    oleada gelido*7 mesnadero*3
+    oleada judas gelido*8
+    oleada dura judas*2 gelido*9
+  punto espada 0 -12 0
   llegar espada 0 18 5
     pista noveno.hoja
   llegar restos 0 -18 4
@@ -235,6 +328,15 @@ zona restos segundas
   punto restos 0 -18 0
   ambiente vigilia
   titulo noveno.restos
+  llegar restos 0 0 6
+    pista noveno.restos
+  punto restos 0 0 0
+  pelea restos
+    java espaldas 420
+    oleada mesnadero*7 furioso*4 predicador
+    oleada tempano judas gelido*8
+    oleada dura tempano*2 gelido*10
+  punto restos 0 0 0
   separados
     sepulturero
       tarea accion restos 10 -13 noveno.cavar 3
@@ -257,6 +359,12 @@ zona restos segundas
     pista campanero noveno.toque
     pista sepulturero noveno.toque.daniel
   abrir resto_3 resto_7
+  punto restos 0 0 0
+  pelea restos
+    java espaldas 420
+    oleada judas*2 gelido*9
+    oleada dura tempano judas*2 gelido*10
+  punto restos 0 0 0
   pausa 40
   abrir velo
   llegar vigilia 0 -12 3
@@ -282,6 +390,13 @@ zona brocal segundas
   punto brocal 0 -16 0
   ambiente vigilia
   titulo noveno.brocal
+  punto brocal 0 -11 0
+  pelea brocal
+    java espaldas 420
+    oleada judas gelido*9
+    oleada tempano judas gelido*8 furioso*3
+    oleada dura tempano*2 judas*2 gelido*10
+  punto brocal 0 -11 0
   llegar brocal 0 13 3
     pista noveno.tapa
   java sogas brocal tapa fosa

@@ -207,6 +207,16 @@ public final class EscenaPrueba {
                 v.moveTo(v.getX(), v.getY(), v.getZ(), -30, 0);
                 v.yBodyRot = v.yHeadRot = -30;
                 m.abrir(400);
+            } else if (que.equals("abierto")) {
+                // los del noveno, por detrás o sin hielo
+                if (v instanceof com.nueveabismos.entidad.Gelido g) g.partir(null);
+                else {
+                    v.setTarget(null);
+                    v.moveTo(v.getX(), v.getY(), v.getZ(), -30, 0);
+                    v.yBodyRot = v.yHeadRot = -30;
+                    if (v instanceof com.nueveabismos.entidad.Tempano m) m.llamar(0);
+                    else v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.CONJURAR);
+                }
             } else if (!que.equals("nada")) v.iniciar(com.nueveabismos.entidad.EnemigoAbismo.Accion.valueOf(que.toUpperCase(java.util.Locale.ROOT)));
             MODELOS.put(j.getUUID(), v);
             return 1;

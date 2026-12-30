@@ -183,7 +183,7 @@ public final class Paquetes {
     public static float vista(ServerPlayer j) { return VISTAS.getOrDefault(j, j.getYRot()); }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("17");
+        var r = evento.registrar("18");
         PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);

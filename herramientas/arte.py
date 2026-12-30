@@ -527,6 +527,9 @@ for k,a,b in(('mesnadero','Caído de Ambos Bandos','Fallen of Both Sides'),('cen
 # --- 0.64.0: enemigos del octavo círculo
 for k,a,b in(('impostor','Impostor','Impostor'),('tramoyista','Tramoyista','Stagehand'),('titiritero','Titiritero','Puppeteer')):
     es.update({'entity.nueveabismos.'+k:a,'item.nueveabismos.huevo_'+k:'Generar '+a}); en.update({'entity.nueveabismos.'+k:b,'item.nueveabismos.huevo_'+k:'Spawn '+b})
+# --- 0.73.0: enemigos del noveno círculo
+for k,a,b in(('gelido','Caballero de Hielo','Ice Knight'),('judas','Judas Menor','Lesser Judas'),('tempano','Témpano','Ice Floe')):
+    es.update({'entity.nueveabismos.'+k:a,'item.nueveabismos.huevo_'+k:'Generar '+a}); en.update({'entity.nueveabismos.'+k:b,'item.nueveabismos.huevo_'+k:'Spawn '+b})
 # --- 0.37.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.tuerto':'Gil el Tuerto','entity.nueveabismos.yelmo':'El Caballero del Yelmo Cerrado'})
 en.update({'entity.nueveabismos.tuerto':'One-Eyed Gil','entity.nueveabismos.yelmo':'The Knight of the Closed Helm'})

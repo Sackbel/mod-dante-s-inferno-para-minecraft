@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.73.0
+
+- **Las peleas del noveno círculo:** catorce para los dos, con hasta dieciséis enemigos a la vez, y un tramo en el que cada hermano pelea por su lado.
+- **Tres enemigos nuevos,** con aspecto, animaciones y ataques propios: uno ligero, uno de élite y uno pesado. Con cada uno importa desde dónde se le pega y quién lo hace.
+- **Una regla de pelea nueva,** en la que los dos tienen que ponerse de acuerdo en plena batalla.
+- Todavía sin escenas ni jefes en este círculo: llegan en las próximas versiones.
+
 ## 0.72.0
 
 - **El noveno círculo se puede recorrer entero:** cinco salas nuevas en cinco zonas, hasta la última.

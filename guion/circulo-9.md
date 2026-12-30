@@ -117,3 +117,8 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
 
 ---
 
+## Cómo ha quedado
+
+- **Peleas hechas (0.73.0):** `orilla`, `desertores`, `claro`, `camino`, `grieta`, `eras` (dos; en la segunda, encadenados), `luna`, `plumas` (dos), `percha`, `espada`, `restos` (dos) y `brocal`, y en `nave`, tres tandas para cada hermano en su mitad.
+  Con los dos jefes menores y el jefe suman las veinte del recorrido, si las de `nave` cuentan como dos.
+- **Enemigos:** `Gelido` (Caballero de Hielo), `Judas` y `Tempano`; regla de pelea `java espaldas cada` (`circulo/Espaldas.java`), que sirve para los jefes.

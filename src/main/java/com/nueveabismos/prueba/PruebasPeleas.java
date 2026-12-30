@@ -17,6 +17,9 @@ import com.nueveabismos.entidad.Predicador;
 import com.nueveabismos.entidad.ArbolVivo;
 import com.nueveabismos.entidad.Impostor;
 import com.nueveabismos.entidad.Titiritero;
+import com.nueveabismos.entidad.Gelido;
+import com.nueveabismos.entidad.Judas;
+import com.nueveabismos.entidad.Tempano;
 import com.nueveabismos.entidad.Tramoyista;
 import com.nueveabismos.entidad.Centauro;
 import com.nueveabismos.entidad.Mesnadero;
@@ -1161,6 +1164,159 @@ public final class PruebasPeleas {
             prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien está en la línea lo alcanzan");
             prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien está a un lado, no");
             a[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    // --- Noveno círculo --------------------------------------------------------------------------
+
+    @GameTest(template = "vacio", batch = "helada1", timeoutTicks = 4000)
+    public static void elHieloSePartePorElGolpeFuerteYSaltaElDeAlLado(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 17200);
+        Gelido[] g = new Gelido[4];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, -10, 0);
+            ir(otro, o, 10, 0);
+            // tres en fila, a dos pasos uno de otro, y uno aparte
+            for (int i = 0; i < 4; i++) {
+                g[i] = solo(poner(prueba, Registros.GELIDO.get(), o, i == 3 ? -9 : i * 2.4, 18));
+                g[i].goalSelector.removeAllGoals(x -> true);
+            }
+        }, 5, () -> {
+            float vida = g[0].getHealth();
+            herir(g[0], el, 10);
+            g[0].perderAguante(4, false);
+            prueba.assertTrue(vida - g[0].getHealth() < 5 && g[0].helado() && g[0].cubierto(el), "los flojos se quedan en el hielo");
+            g[0].perderAguante(4, true);
+            prueba.assertTrue(!g[0].helado() && g[1].helado(), "uno fuerte lo parte, y el de al lado tarda un poco");
+            vida = g[0].getHealth();
+            herir(g[0], otro, 10);
+            prueba.assertTrue(vida - g[0].getHealth() > 11, "sin él, le duele más");
+            g[3].sufrirParry(el);
+            prueba.assertFalse(g[3].helado(), "un parry también lo parte");
+            g[3].discard();
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(g[2] != null && !g[2].helado(), "aún no")).thenExecute(() -> {
+            prueba.assertTrue(!g[1].helado() && g[1].getHealth() < g[1].getMaxHealth() && g[2].getHealth() < g[2].getMaxHealth(), "salta de uno a otro, y las esquirlas hieren");
+            g[1].discard();
+            g[2].discard();
+        }).thenIdle(Gelido.CUAJA / 2).thenExecute(() -> herir(g[0], el, 0.1F)).thenIdle(Gelido.CUAJA / 2 + 20).thenExecute(() -> prueba.assertFalse(g[0].helado(), "si lo tocan, vuelve a empezar"))
+                .thenIdle(Gelido.CUAJA / 2 + 20).thenExecute(() -> {
+            prueba.assertTrue(g[0].helado(), "si lo dejan en paz, se le rehace");
+            g[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "helada2", timeoutTicks = 4000)
+    public static void elJudasMienteDeRodillasYSoloLoDescubrenPorLaEspalda(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 17600);
+        Judas[] m = new Judas[1];
+        Runnable nuevo = () -> {
+            como(el, otro);
+            ir(el, o, 0, 10);
+            ir(otro, o, 0, 16);
+            el.setYRot(0);
+            otro.setYRot(180);
+            m[0] = solo(poner(prueba, Registros.JUDAS.get(), o, 0, 13));
+            m[0].goalSelector.removeAllGoals(g -> true);
+        };
+        enMarcha(prueba, o, nuevo, 5, () -> {
+            herir(m[0], el, m[0].getMaxHealth() * 0.32F);
+            m[0].perderAguante(8, true);
+            prueba.assertTrue(m[0].rogando(), "va perdiendo y se arrodilla, aunque el golpe sea fuerte: " + m[0].accion());
+            prueba.assertTrue(m[0].cubierto(el) && !m[0].cubierto(otro), "de frente no sirve; por detrás, sí");
+            float vida = m[0].getHealth();
+            herir(m[0], otro, 10);
+            prueba.assertTrue(vida - m[0].getHealth() > 19 && m[0].accion() == Accion.ATURDIDO, "por la espalda lo descubren: " + m[0].accion());
+            m[0].discard();
+            nuevo.run();
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(m[0] != null && !m[0].rogando() && m[0].getHealth() == m[0].getMaxHealth() && m[0].onGround() && m[0].isAlive() && m[0].tickCount > 4, "aún no")).thenExecute(() -> {
+            herir(m[0], el, m[0].getMaxHealth() * 0.32F);
+            prueba.assertTrue(m[0].rogando(), "otra vez");
+            float vida = m[0].getHealth();
+            herir(m[0], el, 10);
+            m[0].perderAguante(8, true);
+            prueba.assertTrue(vida - m[0].getHealth() < 2 && m[0].accion() == Accion.ATAQUE_LARGO, "si le pega él, lo traiciona: " + m[0].accion());
+            prueba.assertTrue(m[0].getZ() < el.getZ() - 0.8, "y sale a su espalda");
+        }).thenIdle(Judas.PUNAL + 3).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth() && otro.getHealth() == otro.getMaxHealth(), "lo apuñala a él");
+            m[0].discard();
+            nuevo.run();
+        }).thenIdle(6).thenExecute(() -> {
+            m[0].rogar(el);
+        }).thenIdle(45).thenExecute(() -> {
+            prueba.assertTrue(m[0].rogando(), "mientras lo mira, sigue con el cuento");
+            el.setYRot(180);
+        }).thenIdle(3).thenExecute(() -> {
+            prueba.assertTrue(m[0].accion() == Accion.ATAQUE_LARGO, "en cuanto le da la espalda, no");
+            m[0].discard();
+            fin(prueba, el, otro);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "helada3", timeoutTicks = 4000)
+    public static void alTempanoLeSacanLosPresosPorElLadoQueLlama(GameTestHelper prueba) {
+        ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 0.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 0.5);
+        BlockPos o = explanada(prueba, 18000);
+        Tempano[] t = new Tempano[1];
+        Gelido[] g = new Gelido[1];
+        enMarcha(prueba, o, () -> {
+            ir(el, o, 0, 10);
+            ir(otro, o, 0, 18);
+            t[0] = solo(poner(prueba, Registros.TEMPANO.get(), o, 0, 14));
+            t[0].goalSelector.removeAllGoals(x -> true);
+        }, 5, () -> {
+            prueba.assertTrue(t[0].lado(el) == -1 && t[0].lado(otro) == 0, "de cara a uno, de espaldas al otro");
+            float vida = t[0].getHealth();
+            herir(t[0], el, 10);
+            prueba.assertTrue(vida - t[0].getHealth() < 5, "con los tres dentro, casi nada");
+            t[0].llamar(0);
+            t[0].perderAguante(1, true);
+            prueba.assertTrue(t[0].presos() == 3, "de cara no se saca a nadie");
+            herir(t[0], otro, 1);
+            t[0].perderAguante(1, false);
+            prueba.assertTrue(t[0].presos() == 3, "ni con uno flojo");
+            t[0].perderAguante(1, true);
+            prueba.assertTrue(t[0].presos() == 2 && !t[0].dentro(0) && t[0].llama() == -1 && t[0].aguante() < 0.7F, "por su lado, sí");
+            t[0].perderAguante(1, true);
+            prueba.assertTrue(t[0].presos() == 2, "si no llama nadie, tampoco");
+            // y los dos costados, cada uno por el suyo
+            for (int i = 1; i <= 2; i++) {
+                ir(otro, o, i == 1 ? 4 : -4, 14);
+                if (t[0].lado(otro) != i) ir(otro, o, i == 1 ? -4 : 4, 14);
+                prueba.assertTrue(t[0].lado(otro) == i, "cada costado es uno");
+                t[0].rehacerse(200);
+                t[0].llamar(i);
+                herir(t[0], otro, 1);
+                t[0].perderAguante(1, true);
+            }
+            prueba.assertTrue(t[0].presos() == 0, "salen los tres");
+            t[0].rehacerse(200);
+            vida = t[0].getHealth();
+            herir(t[0], el, 10);
+            prueba.assertTrue(vida - t[0].getHealth() > 9 && !t[0].cubierto(el), "vacío, le duele todo");
+            // resbala en línea recta, y a los suyos les parte el hielo
+            como(el, otro);
+            ir(el, o, 0, 2);
+            ir(otro, o, 7, 8);
+            g[0] = solo(poner(prueba, Registros.GELIDO.get(), o, 0, 9));
+            g[0].goalSelector.removeAllGoals(x -> true);
+            g[0].iniciar(Accion.NINGUNA);
+            t[0].iniciar(Accion.NINGUNA);
+            t[0].setTarget(el);
+            t[0].iniciar(Accion.CARGA);
+        });
+        prueba.startSequence().thenWaitUntil(() -> prueba.assertTrue(g[0] != null && t[0].accion() == Accion.NINGUNA, "aún no")).thenExecute(() -> {
+            prueba.assertTrue(el.getHealth() < el.getMaxHealth(), "a quien está en la línea se lo lleva");
+            prueba.assertValueEqual(otro.getHealth(), otro.getMaxHealth(), "a quien está a un lado, no");
+            prueba.assertFalse(g[0].isAlive() && g[0].helado(), "y al suyo le parte el hielo");
+            prueba.assertTrue(t[0].getZ() > o.getZ() - 4, "no se tira al vacío");
+            t[0].discard();
+            g[0].discard();
             fin(prueba, el, otro);
         });
     }

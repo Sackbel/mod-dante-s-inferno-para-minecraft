@@ -12,14 +12,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * «java asalto sala z0 z1 olvidado*3 [/ impostor*2 ...]»: una pelea para uno solo, dentro de su parte de un «separados». Salen por tandas entre esas dos
- * alturas de la sala y acaba al caer todos. Los que copian a un hermano, ahí copian al que no está.
+ * «java asalto sala z0 z1 [izquierda|derecha] olvidado*3 [/ impostor*2 ...]»: una pelea para uno solo, dentro de su parte de un «separados». Salen por tandas entre esas dos
+ * alturas de la sala (y, si se dice, en esa mitad: la izquierda es +X) y acaba al caer todos. Los que copian a un hermano, ahí copian al que no está.
  */
 public final class Asalto implements Ganchos.Accion {
     /** Entre las dos mitades no pasan de los 16 de una pelea. */
     private static final int TOPE = 7, ENTRE = 9, RESPIRO = 26;
     private Sala sala;
-    private int z0, z1, tanda, espera = 10, reloj;
+    private int z0, z1, lado, tanda, espera = 10, reloj;
     private final List<List<Orden.Grupo>> tandas = new ArrayList<>();
     private final List<Orden.Grupo> porSalir = new ArrayList<>();
     private final List<EnemigoAbismo> vivos = new ArrayList<>();
@@ -31,7 +31,8 @@ public final class Asalto implements Ganchos.Accion {
         z1 = Integer.parseInt(datos.get(2));
         List<Orden.Grupo> g = new ArrayList<>();
         tandas.add(g);
-        for (String w : datos.subList(3, datos.size())) {
+        lado = datos.get(3).equals("izquierda") ? 1 : datos.get(3).equals("derecha") ? -1 : 0;
+        for (String w : datos.subList(lado == 0 ? 3 : 4, datos.size())) {
             if (w.equals("/")) tandas.add(g = new ArrayList<>());
             else g.add(Orden.grupo(sala, w));
         }
@@ -87,7 +88,7 @@ public final class Asalto implements Ganchos.Accion {
         int n = sala.claros.size();
         for (int k = 0; k < 400 && (k < 60 || mejor == null); k++) {
             BlockPos p = BlockPos.of(sala.claros.getLong(c.azar().nextInt(n)));
-            if (p.getZ() < sala.z + z0 || p.getZ() > sala.z + z1 || !c.obra().lienzo.en(p.getX(), p.getY(), p.getZ()).isAir()) continue;
+            if (p.getZ() < sala.z + z0 || p.getZ() > sala.z + z1 || (p.getX() - sala.x) * lado < 0 || !c.obra().lienzo.en(p.getX(), p.getY(), p.getZ()).isAir()) continue;
             Vec3 q = Vec3.atBottomCenterOf(p.offset(c.origen()));
             double d = q.distanceTo(j.position()), junto = 4;
             for (EnemigoAbismo e : vivos) junto = Math.min(junto, e.position().distanceTo(q));
