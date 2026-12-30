@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.59.0
+
+- **Las escenas del séptimo círculo:** siete por el camino, una de ellas con una pantalla distinta para cada hermano.
+- **Decisiones que se recuerdan,** para los dos, para uno solo o en secreto. Algunas cambian lo que se oye el resto del camino, y varias escenas tienen en cuenta lo decidido en círculos anteriores.
+- **Conversaciones por el camino** en casi todas las zonas, y voces en mitad de las peleas.
+- Falta el jefe de este círculo: llega en la próxima versión.
+
 ## 0.58.0
 
 - **Dos combates especiales nuevos en el séptimo círculo,** con aspecto, animaciones, ataques y reglas propias, dos fases cada uno y un final con escena de botones.

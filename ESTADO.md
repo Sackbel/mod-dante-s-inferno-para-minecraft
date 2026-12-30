@@ -68,6 +68,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
+- `losGolpesNuncaLleganPegados…` (PruebasPeleas) se quedó una vez sin tiempo con todas las pruebas a la vez y pasa sola: si se repite, darle más margen.
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
 - Jefe del 4: `circulo/ColosoCuarto`, `EscenasColoso` y `CierreCuarto`. Para copiar: bloques de quita y pon en una escena (`EscenasColoso.Andamio`) y palancas dentro de una pelea.
 - `na:colada` no sostiene ni quema: donde se pueda entrar andando, ponerle pretil. `magma_block` en el suelo sí quema a los hermanos, y el comprobador no lo ve.

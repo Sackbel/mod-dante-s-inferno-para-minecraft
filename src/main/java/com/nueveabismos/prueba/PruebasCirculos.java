@@ -231,6 +231,26 @@ public final class PruebasCirculos {
         });
     }
 
+    @GameTest(template = "vacio", batch = "circulo4", timeoutTicks = 400)
+    public static void bajoLasRaicesNoEsCaerse(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 1, "primero", Progreso.leer(datos(Circulos.BASE + 1, 4)), List.of(el, otro));
+            Vec3 sale = c.en("isla_uno", 0, 0, 0), codo = c.en("isla_uno", -22, -3, 20), llega = c.en("isla_raiz", 0, -1, 0);
+            en(el, sale);
+            el.setOnGround(true);
+            c.fuera(el);
+            el.setOnGround(false);
+            for (Vec3[] tramo : new Vec3[][] {{sale, codo}, {codo, llega}})
+                for (int i = 0; i <= 40; i++) {
+                    Vec3 p = tramo[0].lerp(tramo[1], i / 40.0);
+                    en(el, new Vec3(p.x, sale.y - 3, p.z));
+                    prueba.assertFalse(c.fuera(el), "balanceándose por debajo de las raíces, no: " + p);
+                }
+            en(el, codo.add(0, -15, 0));
+            prueba.assertTrue(c.fuera(el), "al vacío, sí");
+        });
+    }
+
     @GameTest(template = "vacio", batch = "circulo5", timeoutTicks = 400)
     public static void elAtaudSeLlevaEntreLosDos(GameTestHelper prueba) {
         juntos(prueba, (el, otro) -> {
