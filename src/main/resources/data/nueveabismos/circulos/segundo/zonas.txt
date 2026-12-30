@@ -263,9 +263,10 @@ zona salon farol
 
 # ---- 8. El ojo ----
 zona ojo farol
-  charla ojo 0 -16 9 calma.1.daniel calma.2.urraca calma.3.david calma.4.urraca
   punto ojo 0 -18 0
   titulo segundo.ojo
+  hablar calma.1.daniel calma.2.urraca calma.3.david calma.4.urraca
+  escuchar
   pelea ojo
     java reina
     java avisa 700 avisa.7.urraca avisa.8.urraca

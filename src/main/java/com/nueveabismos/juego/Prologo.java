@@ -90,6 +90,7 @@ public final class Prologo extends Mapa {
     // --- Datos del mapa ---------------------------------------------------------------------------
 
     @Override protected int inicio(int zona) { return 110; }
+    @Override protected int ultima() { return FOSA; }
     @Override public boolean armados() { return false; }
     @Override public Ambiente ambiente() { return ambiente; }
     @Override protected boolean oleada(int numero) { return false; }
@@ -400,10 +401,7 @@ public final class Prologo extends Mapa {
                 conversar(todos);
                 vela();
                 rezar(0.12F);
-                if (voces.calladas() && todos.stream().allMatch(j -> j.getX() < origen.getX() - 5 && z(j) < 23)) {
-                    if (progreso.decision("prologo.vela") == null) progreso.anotar(Map.of("prologo.vela", "dejada"), 0, null);
-                    pasar(FOSA);
-                }
+                if (voces.calladas() && todos.stream().allMatch(j -> j.getX() < origen.getX() - 5 && z(j) < 23)) alaFosa();
             }
             default -> {
                 rezar(0.3F);
@@ -412,6 +410,55 @@ public final class Prologo extends Mapa {
                 citar(Cita.en(p(Hondovalle.FX + 1.5, 5.4, Hondovalle.FZ + 1), escenas::fosa, this::bajar));
             }
         }
+    }
+
+    /** Aquí todo es historia: se va de una conversación a otra y de ahí a la escena, sin perder ninguna. */
+    @Override
+    public Salto saltar(List<ServerPlayer> todos) {
+        switch (zona()) {
+            case ENTIERRO -> {
+                if (!faenando) return Salto.NADA;
+                // el trabajo, por hecho; lo que se dicen mientras y la escena vienen solos
+                paladas = PALADAS;
+                toques = TOQUES;
+                for (Hermano h : List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO)) faena(h, null);
+                tumba(2);
+                return Salto.HECHO;
+            }
+            case CAMINO, ALBA -> {
+                if (!voces.calladas()) return Salto.OIR;
+                for (Encuentro e : encuentros) {
+                    if (progreso.decision("prologo.oido." + e.id) != null) continue;
+                    juntoA(todos, p(e.donde));
+                    return Salto.HECHO;
+                }
+                if (zona() == CAMINO) pasar(CASA);
+                else alaFosa();
+                return Salto.LLEVAR;
+            }
+            case CASA -> { return Salto.LLEVAR; }
+            case NOCHE -> { return Salto.NADA; }
+            default -> {
+                juntoA(todos, p(Hondovalle.FX + 4.2, Hondovalle.CERRO + 1, Hondovalle.FZ + 1));
+                return Salto.HECHO;
+            }
+        }
+    }
+
+    private void juntoA(List<ServerPlayer> todos, Vec3 v) {
+        for (ServerPlayer j : todos) {
+            Vec3 lado = v.add(0, 0, Hermano.de(j) == Hermano.SEPULTURERO ? 0.7 : -0.7);
+            boolean cabe = mundo.noCollision(j.getDimensions(j.getPose()).makeBoundingBox(lado)) && !mundo.getBlockState(BlockPos.containing(lado).below()).isAir();
+            Vec3 a = cabe ? lado : v;
+            j.teleportTo(mundo, a.x, a.y, a.z, j.getYRot(), 0);
+            j.setDeltaMovement(Vec3.ZERO);
+            j.resetFallDistance();
+        }
+    }
+
+    private void alaFosa() {
+        if (progreso.decision("prologo.vela") == null) progreso.anotar(Map.of("prologo.vela", "dejada"), 0, null);
+        pasar(FOSA);
     }
 
     // --- El entierro: cavar y tocar ------------------------------------------------------------------

@@ -62,6 +62,9 @@ final class JefesPrimero {
         protected float seRinde() { return SE_RINDE; }
         /** Lo primero, cuando ya ha salido del todo. */
         protected void presentar(Circulo c, List<ServerPlayer> todos) {}
+        /** Tiempo que está hablando al empezar, si habla. */
+        protected int habla() { return 0; }
+        @Override public final boolean historia() { return true; }
         protected abstract void pelear(Circulo c, List<ServerPlayer> todos);
         protected abstract void rendido(Circulo c, List<ServerPlayer> todos);
         protected abstract Escena escena(Circulo c, J jefe);
@@ -77,6 +80,8 @@ final class JefesPrimero {
             }
             if (jefe.surgiendo()) return false;
             if (reloj++ == 0) presentar(c, todos);
+            // han pedido saltar: sin quitarles lo que dice ni la escena en la que cae
+            if (c.rindiendo() && reloj > habla() && jefe.libre() && jefe.accion() != Accion.RENDIDO) jefe.setHealth(1);
             int f = jefe.fase();
             if (f <= cambios.length && jefe.libre() && jefe.getHealth() <= jefe.getMaxHealth() * cambios[f - 1] + 0.01F) {
                 if (f < cambios.length) jefe.limitar(jefe.getMaxHealth() * cambios[f]);

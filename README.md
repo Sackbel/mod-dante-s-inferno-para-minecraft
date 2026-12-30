@@ -7,11 +7,12 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.69.0 (fase 13, noveno círculo: primera parte del escenario)
+## Contenido de la versión 0.70.0 (saltar al siguiente punto de control)
 
-- **La primera parte del noveno círculo se puede recorrer:** nueve salas nuevas en nueve zonas, con cielo, luz y atrezo propios.
-- **Dos mecánicas nuevas para dos:** un cruce en el que ir juntos es lo peor que se puede hacer, y una sala en la que uno lanza y el otro frena.
-- Todavía sin el resto del escenario, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+- **«Saltar al siguiente punto de control», en el menú de pausa,** por si se quedan atascados. Pide confirmación y lleva a los dos.
+- **No se salta la historia:** si antes hay una escena, los deja en ella. Las conversaciones que quedaban por el camino se oyen al llegar.
+- **Con un jefe,** el salto les ahorra la pelea, pero no su final: se rinde y empieza su escena.
+- Hacen falta los dos jugadores, y no funciona en mitad de una escena.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -45,7 +46,7 @@ Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 | Derribar lo agrietado (Badajo) | Tres golpes fuertes: el pesado, el cargado, el 3.º del combo o en carrera |
 | Primer y segundo hechizo | `Q` / `F` |
 | Furia de Ánimas | `G` con la barra llena |
-| Árbol de habilidades | `Esc`; dentro, **Opciones** lleva a los ajustes y a salir |
+| Árbol de habilidades | `Esc`; dentro, **Opciones** lleva a los ajustes, a salir y a saltar al siguiente punto de control |
 | Correr / agacharse | `Shift` / `Ctrl` |
 | Fijar o soltar enemigo | Clic con la rueda del ratón |
 | Cambiar de enemigo fijado | Girar la rueda |
@@ -65,7 +66,7 @@ Se pueden cambiar en Opciones > Ajustes > Controles > Nueve Abismos.
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.69.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.70.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

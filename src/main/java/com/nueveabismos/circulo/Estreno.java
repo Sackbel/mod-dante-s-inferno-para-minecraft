@@ -74,6 +74,8 @@ public final class Estreno implements Ganchos.Accion {
     @Override
     public void empezar(Circulo c, List<String> d) { s = c.obra().salas.get(d.get(0)); }
 
+    @Override public boolean historia() { return true; }
+
     // --- Para las pruebas
     public double va() { return va; }
     public int vistas() {

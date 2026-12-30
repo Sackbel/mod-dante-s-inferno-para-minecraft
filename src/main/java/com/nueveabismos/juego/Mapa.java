@@ -47,6 +47,9 @@ public abstract class Mapa {
     /** Hueco que se cierra con una reja. */
     public interface Hueco { int[] c(); }
 
+    /** Qué ha pasado al pedir saltar: hay que llevar a los dos al punto, ya está hecho sin moverlos, el jefe se rinde, están hablando o no hay nada que saltar. */
+    public enum Salto { LLEVAR, HECHO, JEFE, OIR, NADA }
+
     protected final ServerLevel mundo;
     protected final BlockPos origen;
     protected final Progreso progreso;
@@ -80,6 +83,15 @@ public abstract class Mapa {
     public abstract void construir();
     /** Deja la zona actual como recién alcanzada. */
     public abstract void reiniciarZona();
+    /** La última zona, de la que solo se sale andando. */
+    protected abstract int ultima();
+    /** Se han atascado: hasta el siguiente punto de control o, si antes hay algo que ver, hasta ello. */
+    public Salto saltar(List<ServerPlayer> todos) {
+        if (zona() >= ultima()) return Salto.NADA;
+        avanzar(zona() + 1, todos, null);
+        reiniciarZona();
+        return Salto.LLEVAR;
+    }
     protected abstract void avanzarZona(List<ServerPlayer> todos);
     /** Crea la oleada pedida, o devuelve false si ya no quedan. */
     protected abstract boolean oleada(int numero);

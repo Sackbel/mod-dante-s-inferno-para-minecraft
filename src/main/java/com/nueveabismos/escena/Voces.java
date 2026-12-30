@@ -20,6 +20,18 @@ public final class Voces {
     /** {@code alDecir}: recibe quién habla, al empezar cada frase. */
     public void decir(Consumer<String> alDecir, String... claves) { for (String c : claves) cola.add(new Frase(c, alDecir)); }
 
+    /** Lo que queda por decir, con lo que se ha quedado a medias, para decirlo en otra parte. */
+    public List<String> resto() {
+        List<String> r = new java.util.ArrayList<>();
+        if (ahora != null && queda > 0) r.add(ahora.clave);
+        for (Frase f : cola) r.add(f.clave);
+        r.removeIf(k -> k.startsWith("retomar."));
+        return r;
+    }
+
+    /** La frase que suena, o null. */
+    public String ahora() { return ahora == null || queda <= 0 ? null : ahora.clave; }
+
     public boolean calladas() { return cola.isEmpty() && queda <= 0; }
 
     public void tick(List<ServerPlayer> todos) {

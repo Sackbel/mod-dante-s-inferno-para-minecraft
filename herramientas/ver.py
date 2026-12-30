@@ -9,6 +9,8 @@ Una orden por línea. Con «1:» o «2:» delante, solo la hace ese jugador (1 e
   foto nombre            la hoja lleva debajo el nombre y los fotogramas por segundo
   mira giro altura       en grados
   pulsa key.forward 30   mantiene una tecla los ticks que se digan
+  pausa                  abre el menú de la partida
+  boton Seguir           pulsa el botón de la pantalla abierta que diga eso
   /orden                 cualquier orden de las pruebas: /nivel, /zona, /ver, /sitio, /escena, /salta, /bajar... (prueba/EscenaPrueba.java)
 Siempre crea una partida nueva, que empieza en el prólogo: «1: /nivel 0» lleva al primer nivel de prueba.
 """

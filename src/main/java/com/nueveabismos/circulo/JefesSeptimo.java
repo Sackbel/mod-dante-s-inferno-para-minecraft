@@ -341,6 +341,8 @@ final class JefesSeptimo {
 
         Acecho() { super(Verdugo.class); }
 
+        @Override protected int habla() { return 21 + 80 * FRASES.length; }
+
         @Override
         protected void pelear(Circulo c, List<ServerPlayer> todos) {
             Foro.soltar(jefe);

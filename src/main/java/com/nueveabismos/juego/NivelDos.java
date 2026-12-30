@@ -53,6 +53,7 @@ public final class NivelDos extends Mapa {
     }
 
     @Override protected int inicio(int zona) { return INICIO[zona]; }
+    @Override protected int ultima() { return SUPERADO; }
     @Override public boolean segundasArmas() { return zona() > ARMAS; }
 
     public boolean plataformaVisible(int i) { return visible[i] > 0; }

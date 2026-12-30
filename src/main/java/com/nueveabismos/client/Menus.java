@@ -382,8 +382,50 @@ final class Menus {
         }
     }
 
+    /** Con la partida detrás, que no se detiene. */
+    private abstract static class EnPartida extends Base {
+        EnPartida(Component titulo) { super(titulo); }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int x, int y, float parcial) {
+            g.fillGradient(0, 0, width, height, 0x90101418, 0x90201410);
+            Fondo.horizontal(g, 0, 0, width * 0.6F, height, 0xE0060709, 0x00060709);
+        }
+
+        @Override void encabezado(GuiGraphics g) { Fondo.texto(g, Fondo.letra(title), izquierda() + 8, height / 2F - 66, 2, Fondo.ORO); }
+        @Override public boolean isPauseScreen() { return false; }
+    }
+
+    /** Por si se atascan. Lo que haga falta ver lo decide el servidor. */
+    private static final class Saltar extends EnPartida {
+        private final Screen anterior;
+
+        Saltar(Screen anterior) {
+            super(t("saltar.titulo"));
+            this.anterior = anterior;
+        }
+
+        @Override
+        protected void init() {
+            columna(height / 2 + 22);
+            setInitialFocus(boton(t("saltar.no"), this::onClose));
+            boton(t("saltar.si"), () -> {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.nueveabismos.combate.Paquetes.Saltar());
+                minecraft.setScreen(null);
+            });
+        }
+
+        @Override
+        public void render(GuiGraphics g, int x, int y, float parcial) {
+            super.render(g, x, y, parcial);
+            parrafo(g, t("saltar.texto"), izquierda() + 8, height / 2 - 40, Math.min(300, width - izquierda() * 2), Fondo.HUESO);
+        }
+
+        @Override public void onClose() { minecraft.setScreen(anterior); }
+    }
+
     /** Se abre desde el árbol. */
-    static final class Pausa extends Base {
+    static final class Pausa extends EnPartida {
         private final Screen anterior;
 
         Pausa(Screen anterior) {
@@ -395,6 +437,7 @@ final class Menus {
         protected void init() {
             columna(height / 2 - 22);
             boton(t("seguir"), () -> minecraft.setScreen(null));
+            boton(t("saltar"), () -> minecraft.setScreen(new Saltar(this))).setWidth(230);
             boton(t("ajustes"), () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
             boton(t(minecraft.isLocalServer() ? "guardar" : "desconectar"), () -> {
                 boolean propia = minecraft.isLocalServer();
@@ -405,15 +448,6 @@ final class Menus {
             });
         }
 
-        @Override
-        public void renderBackground(GuiGraphics g, int x, int y, float parcial) {
-            g.fillGradient(0, 0, width, height, 0x90101418, 0x90201410);
-            Fondo.horizontal(g, 0, 0, width * 0.6F, height, 0xE0060709, 0x00060709);
-        }
-
-        @Override void encabezado(GuiGraphics g) { Fondo.texto(g, Fondo.letra(title), izquierda() + 8, height / 2F - 66, 2, Fondo.ORO); }
-
-        @Override public boolean isPauseScreen() { return false; }
         @Override public void onClose() { minecraft.setScreen(anterior); }
 
         @Override

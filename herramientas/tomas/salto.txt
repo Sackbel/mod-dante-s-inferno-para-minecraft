@@ -1,0 +1,23 @@
+# El menú de saltar: pausa, confirmación, y los dos llevados adelante en un círculo.
+1: /nivel 11
+espera 60
+1: /salta 0
+1: /zona 1
+espera 60
+1: pausa
+espera 10
+foto antes
+1: boton Saltar al siguiente punto de control
+espera 10
+foto confirma
+1: boton Saltar
+espera 30
+foto salto1
+espera 100
+1: pausa
+espera 5
+1: boton Saltar al siguiente punto de control
+espera 5
+1: boton Saltar
+espera 60
+foto salto2

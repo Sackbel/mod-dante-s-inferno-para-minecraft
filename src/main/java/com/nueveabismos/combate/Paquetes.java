@@ -135,6 +135,13 @@ public final class Paquetes {
         @Override public Type<Reglas> type() { return TIPO; }
     }
 
+    /** Cliente a servidor: nos hemos atascado, al siguiente punto de control. */
+    public record Saltar() implements CustomPacketPayload {
+        public static final Type<Saltar> TIPO = new Type<>(NueveAbismos.id("saltar"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Saltar> CODEC = StreamCodec.unit(new Saltar());
+        @Override public Type<Saltar> type() { return TIPO; }
+    }
+
     /** Servidor a clientes: el punto de control ya está escrito en el disco. */
     public record Guardado() implements CustomPacketPayload {
         public static final Type<Guardado> TIPO = new Type<>(NueveAbismos.id("guardado"));
@@ -176,7 +183,7 @@ public final class Paquetes {
     public static float vista(ServerPlayer j) { return VISTAS.getOrDefault(j, j.getYRot()); }
 
     public static void registrar(RegisterPayloadHandlersEvent evento) {
-        var r = evento.registrar("16");
+        var r = evento.registrar("17");
         PaquetesEscena.registrar(r);
         r.playToServer(Accion.TIPO, Accion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Combate.recibir(j, p);
@@ -186,6 +193,9 @@ public final class Paquetes {
         });
         r.playToServer(Eleccion.TIPO, Eleccion.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j) Partida.elegir(j, Hermano.de(p.hermano()));
+        });
+        r.playToServer(Saltar.TIPO, Saltar.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer j) Partida.saltar(j);
         });
         r.playToServer(Vista.TIPO, Vista.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer j && Float.isFinite(p.giro())) VISTAS.put(j, p.giro());

@@ -103,6 +103,8 @@ public final class JefesOctavo {
             Efecto.sobre(v, Efecto.Clase.LUZ, 20);
         }
 
+        @Override protected int habla() { return 21 + 90 * frases.size(); }
+
         @Override
         protected void pelear(Circulo c, List<ServerPlayer> hermanos) {
             if (reloj > 20 && (reloj - 21) % 90 == 0 && (reloj - 21) / 90 < frases.size()) for (ServerPlayer j : hermanos) Voces.decir(j, frases.get((reloj - 21) / 90));

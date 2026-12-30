@@ -43,7 +43,7 @@ public final class Circulo extends Mapa {
     private static final long POR_TICK = 6_000_000;
     /** Más allá no se levanta nada: la niebla lo tapa, y cuesta fotogramas. */
     private static final int LEJOS = 11;
-    private static final int CAIDA = 14, ENTRE_TOQUES = 6;
+    private static final int TREGUA = 40, CAIDA = 14, ENTRE_TOQUES = 6;
     /** Lo que tarda en vaciarse un embalse, los golpes fuertes que aguanta lo agrietado y, si lleva argolla, los ticks que cede. */
     private static final int DESAGUE = 110;
     public static final int MAZAZOS = 3, CEDE = 160;
@@ -136,6 +136,11 @@ public final class Circulo extends Mapa {
     private Ambiente luz;
     /** Solo para las pruebas: la pelea se juega aunque lo decidido diga que no. */
     private boolean forzada;
+    /** Se han atascado con un jefe y han pedido saltar: va derecho a su escena. */
+    private boolean rindiendo;
+    /** Lo que se habrían dicho en lo que se han saltado: no se sigue hasta que acaben. Y un respiro para que cargue el sitio. */
+    private List<String> porOir = List.of();
+    private int tregua;
 
     @Override
     public int topeVivos() { return DE_OCHO.contains(obra.id) ? TOPE_VIVOS : TOPE_VIVOS_HONDOS; }
@@ -228,6 +233,189 @@ public final class Circulo extends Mapa {
             return true;
         }
         return false;
+    }
+
+    // --- Saltar cuando se atascan ----------------------------------------------------------------
+
+    boolean rindiendo() { return rindiendo; }
+    /** La frase que suena por el camino, o null. */
+    public String diciendo() { return voces.ahora(); }
+    @Override protected int ultima() { return obra.zonas.size() - 1; }
+    /** Esperando a que acaben de decirse lo que se han saltado. */
+    boolean oyendo() { return tregua > 0 || !porOir.isEmpty(); }
+    /** Lo siguiente es algo que hay que ver. */
+    boolean enHistoria() { return principal.actual() != null && para(principal.actual()); }
+    /** Lo que nadie debe perderse de esa zona, tal como han decidido las cosas. */
+    List<String> frases(boolean charlas) {
+        List<String> l = new java.util.ArrayList<>();
+        if (charlas) for (Zona.Charla c : zonaActual().charlas) if (c.si().stream().allMatch(s -> s.vale(progreso))) l.addAll(c.frases());
+        apuntar(zonaActual().ordenes, null, l);
+        return l;
+    }
+    List<String> escenas() { return zonaActual().ordenes.stream().filter(o -> o.tipo() == Orden.Tipo.CITA).map(Orden::nombre).toList(); }
+
+    private static boolean historia(Orden o) {
+        return switch (o.tipo()) {
+            case PELEA -> o.claves().stream().anyMatch(k -> Ganchos.accion(o.nodo(), k.split(" ")[0]).get().historia());
+            case JAVA -> Ganchos.accion(o.nodo(), o.nombre()).get().historia();
+            default -> false;
+        };
+    }
+
+    /** Lo que no se puede pasar de largo: una escena, un jefe, algo que hay que oír sobre la marcha o la salida, que ya es otro círculo. */
+    private boolean para(Orden o) { return o.tipo() == Orden.Tipo.CITA || o.tipo() == Orden.Tipo.SALIDA || o.si().vale(progreso) && historia(o); }
+
+    @Override
+    public Salto saltar(List<ServerPlayer> todos) {
+        if (pelea && historia(principal.actual())) {
+            rindiendo = true;
+            alLadoDelRendido(todos);
+            return Salto.JEFE;
+        }
+        List<Orden> l = zonaActual().ordenes;
+        int desde = principal.i, k = desde;
+        while (k < l.size() && !para(l.get(k))) k++;
+        if (k == l.size() && zona() >= ultima()) return Salto.NADA;
+        List<String> frases = voces.resto();
+        // lo que se dice de paso en las salas que ya quedan atrás, también en la primera
+        BlockPos sale = zonaActual().punto;
+        for (Sala s : obra.salas.values()) {
+            if (k == 0 || !s.dentro(sale.getX(), sale.getZ()) && l.subList(0, k).stream().noneMatch(o -> o.sala() == s)) continue;
+            for (Zona.Charla c : zonaActual().charlas) if (s.dentro(c.donde().getX(), c.donde().getZ())) apuntar(c, frases);
+        }
+        for (int i = desde; i < k; i++) apuntar(l.get(i), i == desde ? principal : null, frases);
+        if (k == l.size()) {
+            for (Zona.Charla c : zonaActual().charlas) apuntar(c, frases);
+            alInstante(l, principal.empezada ? desde + 1 : desde, k, todos);
+            porOir = List.of();
+            avanzar(zona() + 1, todos, null);
+            reiniciarZona();
+        } else {
+            porOir = List.of();
+            reiniciarZona();
+            pararse(l, k, todos);
+        }
+        porOir = List.copyOf(frases);
+        voces.decir(q -> {}, frases.toArray(String[]::new));
+        tregua = TREGUA;
+        return Salto.LLEVAR;
+    }
+
+    private void apuntar(Zona.Charla c, List<String> frases) {
+        String clave = "charla." + c.frases().get(0);
+        if (progreso.vista(clave) || !c.si().stream().allMatch(s -> s.vale(progreso))) return;
+        progreso.oir(clave);
+        frases.addAll(c.frases());
+    }
+
+    /** Lo que se dice en esa orden y no se ha dicho aún. {@code h}: por dónde van, si ya está en marcha. */
+    private void apuntar(Orden o, Hilo h, List<String> frases) {
+        if (o.tipo() == Orden.Tipo.HABLAR && (h == null || !h.empezada) && o.si().vale(progreso)) frases.addAll(o.claves());
+        if (o.tipo() != Orden.Tipo.SEPARADOS) return;
+        boolean en = h != null && h.a != null;
+        apuntar(o.sepulturero(), en ? h.a : null, frases);
+        apuntar(o.campanero(), en ? h.b : null, frases);
+    }
+
+    private void apuntar(List<Orden> l, Hilo h, List<String> frases) {
+        for (int i = h == null ? 0 : h.i; i < l.size(); i++) apuntar(l.get(i), h != null && i == h.i ? h : null, frases);
+    }
+
+    /** Lo que se hace de golpe y tiene consecuencias, o deja a alguien puesto para la escena siguiente. */
+    private void alInstante(List<Orden> l, int desde, int hasta, List<ServerPlayer> todos) {
+        for (Orden o : l.subList(Math.min(desde, hasta), hasta)) {
+            if (o.tipo() != Orden.Tipo.JAVA || !Ganchos.accion(o.nodo(), o.nombre()).get().alInstante()) continue;
+            Ganchos.Accion a = accion(o, o.claves());
+            a.tick(this, todos);
+            a.acabar(this);
+        }
+    }
+
+    /** Deja la zona como si se hubiera hecho todo hasta esa orden, y a cada uno donde le toca. */
+    private void pararse(List<Orden> l, int k, List<ServerPlayer> todos) {
+        List<Orden> antes = l.subList(0, k);
+        Set<String> abre = new java.util.HashSet<>(estados.get(zona()));
+        Recorrido.aplicar(antes, abre);
+        ponerPuertas(abre);
+        principal.i = k;
+        int ultimaCita = 0;
+        for (int i = 0; i < k; i++) {
+            Orden o = l.get(i);
+            if (o.tipo() == Orden.Tipo.CITA) ultimaCita = i + 1;
+            if (o.tipo() == Orden.Tipo.TOCAR && o.claves().get(1) != null) repiten.put(obra.campanas.get(o.nombre()), o);
+        }
+        alInstante(l, ultimaCita, k, todos);
+        puntoEn(centro(zonaActual().punto), zonaActual().giro);
+        for (Orden o : antes) andar(o, null);
+        Orden o = l.get(k);
+        if (o.tipo() == Orden.Tipo.PELEA) entrar(o.sala(), null);
+        else if (o.tipo() == Orden.Tipo.SALIDA || o.tipo() == Orden.Tipo.CITA && o.n() != Orden.APARTE) situar(o.donde(), null);
+        for (Vec3 p : puntos.values()) levantarCerca(BlockPos.containing(p).subtract(origen));
+    }
+
+    /** Dónde los habría dejado esa orden. {@code solo}: null, a los dos. */
+    private void andar(Orden o, Hermano solo) {
+        switch (o.tipo()) {
+            case PUNTO -> {
+                for (Hermano x : quienes(solo)) giros.put(x, (float) o.n());
+                situar(o.donde(), solo);
+            }
+            case LLEGAR -> { if (o.donde() != null) situar(o.donde(), solo); else entrar(o.sala(), solo); }
+            case PELEA -> entrar(o.sala(), solo);
+            case CITA -> { if (o.n() != Orden.APARTE) situar(o.donde(), solo); }
+            case JAVA -> {
+                if (!Ganchos.accion(o.nodo(), o.nombre()).get().lleva()) return;
+                List<String> d = o.claves();
+                int n = d.size();
+                situar(BlockPos.containing(en(d.get(n - 3), Integer.parseInt(d.get(n - 2)), 0, Integer.parseInt(d.get(n - 1)))).subtract(origen), solo);
+            }
+            case SEPARADOS -> {
+                for (Orden q : o.sepulturero()) andar(q, Hermano.SEPULTURERO);
+                for (Orden q : o.campanero()) andar(q, Hermano.CAMPANERO);
+            }
+            default -> { }
+        }
+    }
+
+    private static List<Hermano> quienes(Hermano solo) { return solo == null ? List.of(Hermano.SEPULTURERO, Hermano.CAMPANERO) : List.of(solo); }
+
+    /** Uno a cada lado, si cabe. */
+    private void situar(BlockPos p, Hermano solo) {
+        for (Hermano x : quienes(solo)) {
+            float giro = giros.getOrDefault(x, (float) zonaActual().giro);
+            Vec3 a = alLado(centro(p), giro, solo != null ? 0 : x == Hermano.SEPULTURERO ? -0.9 : 0.9);
+            BlockPos b = BlockPos.containing(a).subtract(origen);
+            boolean cabe = Lienzo.alto(obra.lienzo.en(b.getX(), b.getY() - 1, b.getZ())) > 0 && Lienzo.alto(obra.lienzo.en(b.getX(), b.getY(), b.getZ())) == 0
+                    && Lienzo.alto(obra.lienzo.en(b.getX(), b.getY() + 1, b.getZ())) == 0;
+            puntoEn(x, cabe ? a : centro(p), giro);
+        }
+    }
+
+    /** A esa sala, por el lado por el que se llega; si ya estaban en ella, donde estaban. */
+    private void entrar(Sala s, Hermano solo) {
+        for (Hermano x : quienes(solo)) {
+            Vec3 p = puntos.get(x).subtract(origen.getX(), origen.getY(), origen.getZ());
+            if (s.contiene(p.x, p.y, p.z) && s.borde(Mth.floor(p.x), Mth.floor(p.z)) < -1) continue;
+            BlockPos mejor = null;
+            for (long c : s.claros) {
+                BlockPos b = BlockPos.of(c);
+                if (s.borde(b.getX(), b.getZ()) < -1 && (mejor == null || b.distToCenterSqr(p) < mejor.distToCenterSqr(p))) mejor = b;
+            }
+            if (mejor != null) situar(mejor, x);
+        }
+    }
+
+    /** Ya solo falta pulsar los dos junto a él: si no podían llegar, se les acerca. */
+    private void alLadoDelRendido(List<ServerPlayer> todos) {
+        for (EnemigoAbismo e : enemigos) {
+            if (e.accion() != EnemigoAbismo.Accion.RENDIDO || e instanceof com.nueveabismos.entidad.JefeVarios v && v.esCopia()) continue;
+            Vec3 p = Reglas.Desprendimiento.claro(this, e.position());
+            for (ServerPlayer j : todos) {
+                j.teleportTo(mundo, p.x, p.y, p.z, Efecto.hacia(p, e.position()), 0);
+                j.resetFallDistance();
+            }
+            return;
+        }
     }
 
     // --- Lo que pregunta la partida ------------------------------------------------------------
@@ -377,7 +565,8 @@ public final class Circulo extends Mapa {
         recoger();
         compania.quitar();
         paisaje.quitar();
-        forzada = false;
+        forzada = rindiendo = false;
+        tregua = 0;
         principal = new Hilo(zonaActual().ordenes, null);
         // lo que se quedó a medias: el agua acaba de irse y la columna vuelve a su sitio
         while (!desagua.isEmpty()) desaguar();
@@ -391,11 +580,16 @@ public final class Circulo extends Mapa {
         puntos.clear();
         giros.clear();
         pisado.clear();
-        Set<String> abre = estados.get(zona());
+        ponerPuertas(estados.get(zona()));
+        levantarCerca(zonaActual().punto);
+        // si se cortan antes de acabar de oírlo, otra vez
+        voces.decir(q -> {}, porOir.toArray(String[]::new));
+    }
+
+    private void ponerPuertas(Set<String> abre) {
         for (Puerta p : obra.puertas.values()) mover(p, abre.contains(p.id), false);
         obra.braseros.forEach((n, p) -> brasero(p, abre.contains(n)));
         obra.palancas.forEach((n, p) -> tirada(p, abre.contains(n)));
-        levantarCerca(zonaActual().punto);
     }
 
     void brasero(BlockPos p, boolean arde) {
@@ -408,10 +602,13 @@ public final class Circulo extends Mapa {
         paisaje.tick(this, zonaActual().viaje);
         puentes();
         caer();
-        if (reloj % 10 == 0) charlas(todos);
+        if (tregua > 0) tregua--;
+        if (!porOir.isEmpty() && voces.calladas()) porOir = List.of();
+        if (reloj % 10 == 0 && porOir.isEmpty()) charlas(todos);
         if (!juntos(todos)) return;
         var quien = zonaActual().compania;
         compania.seguir(this, quien != null && progreso.vista(quien.desde()) && principal.a == null ? quien.quien() : null, todos);
+        if (tregua > 0 || !porOir.isEmpty()) return;
         principal.tick(todos);
         avisar(todos);
         if (!principal.acabado() || zona() + 1 >= obra.zonas.size()) return;
@@ -754,15 +951,21 @@ public final class Circulo extends Mapa {
         caer();
         paisaje.tick(this, zonaActual().viaje);
         if (principal.accion != null) principal.accion.tick(this, todos);
+        // los que salen antes que el jefe, o los que quedan cuando ya no está
+        if (rindiendo && enemigos.stream().noneMatch(e -> e instanceof com.nueveabismos.entidad.Jefe && e.isAlive())) enemigos.forEach(Entity::discard);
     }
 
-    @Override protected void peleaGanada(List<ServerPlayer> todos) { principal.hecha = true; }
+    @Override protected void peleaGanada(List<ServerPlayer> todos) {
+        rindiendo = false;
+        principal.hecha = true;
+    }
 
     // --- Textos ----------------------------------------------------------------------------
 
     @Override
     protected Component pista(ServerPlayer j, List<ServerPlayer> todos) {
         if (!juntos(todos)) return texto("solo");
+        if (tregua > 0 || !porOir.isEmpty()) return null;
         Hilo h = principal.de(Hermano.de(j));
         Orden o = h.actual();
         if (o == null) return h == principal ? null : texto("espera");

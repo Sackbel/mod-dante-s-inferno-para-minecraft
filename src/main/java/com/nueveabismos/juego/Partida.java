@@ -110,6 +110,7 @@ public final class Partida {
         nueva = null;
         encuentro = new Encuentro();
         porGuardar = avisarGuardado = false;
+        ultimoSalto = -ENTRE_SALTOS;
         abrirNivel(mundo);
     }
 
@@ -137,6 +138,7 @@ public final class Partida {
         nivel = mapa;
         encuentro = new Encuentro();
         porGuardar = false;
+        ultimoSalto = -ENTRE_SALTOS;
     }
 
     /** El que está en marcha, o null. */
@@ -271,6 +273,43 @@ public final class Partida {
         Escenas.cortar();
         nivel.progreso.cambiarNivel(cual);
         siguienteNivel(activos(s));
+    }
+
+    private static final int ENTRE_SALTOS = 60;
+    private static int ultimoSalto = -ENTRE_SALTOS;
+
+    /** Uno de los dos lo ha pedido en el menú, porque se han atascado. Nunca se salta nada que haya que ver u oír. */
+    public static void saltar(ServerPlayer j) {
+        MinecraftServer s = j.server;
+        List<ServerPlayer> dos = activos(s);
+        if (nivel == null || !dos.contains(j)) return;
+        if (dos.size() < JUGADORES || espera() != 0) {
+            avisarSalto(List.of(j), "solo");
+            return;
+        }
+        if (Escenas.activa()) {
+            avisarSalto(List.of(j), "escena");
+            return;
+        }
+        // si lo piden los dos a la vez, vale por uno
+        if (s.getTickCount() - ultimoSalto < ENTRE_SALTOS) return;
+        Mapa.Salto que = nivel.saltar(dos);
+        if (que == Mapa.Salto.NADA || que == Mapa.Salto.OIR) {
+            avisarSalto(List.of(j), que == Mapa.Salto.OIR ? "oir" : "nada");
+            return;
+        }
+        ultimoSalto = s.getTickCount();
+        for (ServerPlayer o : dos) {
+            Combate.detener(o);
+            Caidos.ponerEnPie(o);
+            o.setHealth(o.getMaxHealth());
+            if (que == Mapa.Salto.LLEVAR) colocar(o);
+        }
+        avisarSalto(dos, que == Mapa.Salto.JEFE ? "jefe" : "hecho");
+    }
+
+    private static void avisarSalto(List<ServerPlayer> a, String que) {
+        for (ServerPlayer j : a) j.displayClientMessage(Component.translatable("juego.nueveabismos.salto." + que), true);
     }
 
     private static void alPunto(MinecraftServer s) {

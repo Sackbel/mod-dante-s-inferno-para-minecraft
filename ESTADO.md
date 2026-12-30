@@ -73,6 +73,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.68.0) | Círculo 8: jefe | Opus |
 | Sí | Círculo 9: repartirlo en piezas | Sonnet |
 | Sí (0.69.0) | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| Sí (0.70.0) | Saltar al siguiente punto de control, en el menú (pedido por el usuario) | Opus |
 | | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
 | | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
 | | Círculo 9: enemigos y peleas | Opus |
@@ -89,6 +90,8 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 
 ## Notas para la siguiente
 
+- Saltar (`Circulo.saltar`): se para solo en `cita`, `salida`, jefes con escena (los que heredan de `Pelea`) y acciones con `historia()`. Al hacer piezas nuevas: el jefe que hable al empezar dice cuánto en `habla()`, y una acción que decide algo o coloca a alguien de golpe devuelve `alInstante()`. `PruebasSaltos` recorre todos los círculos y avisa si algo se pierde.
+- Todas las pruebas juntas pasan de 10 minutos: lanzarlas en segundo plano, o en dos mitades con una copia del proyecto.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
 - Hecho del 9: `circulos/noveno/` (`tramo1` a `tramo3`, nueve zonas de archivo, de la 0 a la 8, para las tres primeras del guion), `circulo/Noveno.java` (adornos), `Quiebra` y `Arrastre`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `c`. Lleva al 20, que no existe.
 - Lo siguiente del 9 sigue desde `grieta` (0, -8, 536; redonda de 21, al raso, tema `nevada`), que hoy acaba en `salida`: quitarla, seguir en `tramo4.txt` y numerar los nombres desde `zona.19.9`.
@@ -303,3 +306,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El jefe del octavo círculo: vida y tiempos de las tres fases, si da tiempo a contarse en voz alta lo que ve cada uno (también en los botones, con 4 y 5 segundos), si se distinguen los dos colores, y todo ello con retraso de red.
   Los golpes de la primera fase, sobre todo los que se saltan. El sonido, y las escenas de entrada, final y cierre, a su ritmo.
 - La escena grande del octavo círculo: si el paseo se hace largo o corto, si da tiempo a leer a la vez lo que sube por la pantalla y lo que se dice, si se encuentra solo lo escondido, y si la música cansa y se nota cómo cambia (aquí no hay sonido).
+- Saltar al siguiente punto de control: que se entienda el aviso, y que con retraso de red los dos aparezcan bien colocados.

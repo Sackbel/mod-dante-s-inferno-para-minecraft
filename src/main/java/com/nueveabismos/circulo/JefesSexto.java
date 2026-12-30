@@ -111,6 +111,8 @@ final class JefesSexto {
             }
         }
 
+        @Override protected int habla() { return 21 + 80 * PREGUNTAS.length; }
+
         @Override
         protected void pelear(Circulo c, List<ServerPlayer> todos) {
             Foro.soltar(jefe);

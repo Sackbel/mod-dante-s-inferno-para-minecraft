@@ -69,6 +69,17 @@ public final class Automata {
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 
+    /** Para probar los saltos: si aún se están diciendo lo saltado, si lo siguiente hay que verlo, dónde es la cita, y lo que no se puede perder de la zona. */
+    public static boolean oyendo(Circulo c) { return c.oyendo(); }
+    public static Vec3 punto(Circulo c, ServerPlayer j) { return c.puntoDeControl(j); }
+    public static boolean enHistoria(Circulo c) { return c.enHistoria(); }
+    public static Vec3 cita(Circulo c) {
+        Orden o = c.pendiente(Hermano.SEPULTURERO);
+        return o == null || o.tipo() != Orden.Tipo.CITA || o.n() == Orden.APARTE ? null : Vec3.atBottomCenterOf(c.origen().offset(o.donde()));
+    }
+    public static List<String> frases(Circulo c, boolean charlas) { return c.frases(charlas); }
+    public static List<String> escenas(Circulo c) { return c.escenas(); }
+
     /** Un tick de partida. */
     public void tick() {
         reloj++;

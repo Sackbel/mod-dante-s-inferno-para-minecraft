@@ -65,6 +65,7 @@ final class EscenasPrimero {
         // «java urraca sala x z»: se la ve ahí desde lejos, antes de hablar con ella
         Ganchos.accion("urraca", () -> new Ganchos.Accion() {
             private Vec3 p;
+            @Override public boolean alInstante() { return true; }
             @Override public void empezar(Circulo c, List<String> d) { p = c.en(d.get(0), Integer.parseInt(d.get(1)), 0.5, Integer.parseInt(d.get(2))); }
             @Override
             public boolean tick(Circulo c, List<ServerPlayer> todos) {

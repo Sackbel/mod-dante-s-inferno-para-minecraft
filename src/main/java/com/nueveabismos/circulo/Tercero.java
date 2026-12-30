@@ -57,6 +57,7 @@ final class Tercero {
         }
 
         @Override public boolean tick(Circulo c, List<ServerPlayer> todos) { return true; }
+        @Override public boolean alInstante() { return true; }
     }
 
     /** 0: tensa el arco; 1: ya no lo tiene; 2: de rodillas; 3: ceniza. */

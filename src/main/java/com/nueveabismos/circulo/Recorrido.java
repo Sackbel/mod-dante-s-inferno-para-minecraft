@@ -77,7 +77,7 @@ public final class Recorrido {
         return r;
     }
 
-    private static void aplicar(List<Orden> l, Set<String> abre) {
+    static void aplicar(List<Orden> l, Set<String> abre) {
         for (Orden o : l) {
             switch (o.tipo()) {
                 case ABRIR -> abre.addAll(o.claves());

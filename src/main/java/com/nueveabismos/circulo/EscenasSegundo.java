@@ -81,6 +81,7 @@ final class EscenasSegundo {
         return new Ganchos.Accion() {
             @Override public void empezar(Circulo c, List<String> datos) { h.hacer(c, datos); }
             @Override public boolean tick(Circulo c, List<ServerPlayer> todos) { return true; }
+            @Override public boolean alInstante() { return true; }
         };
     }
 

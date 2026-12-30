@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.69.0
+
+- **La primera parte del noveno círculo se puede recorrer:** nueve salas nuevas en nueve zonas, con cielo, luz y atrezo propios.
+- **Dos mecánicas nuevas para dos:** un cruce en el que ir juntos es lo peor que se puede hacer, y una sala en la que uno lanza y el otro frena.
+- Todavía sin el resto del escenario, peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.68.0
 
 - **El jefe del octavo círculo:** tres fases que cambian las reglas, no solo el daño, con modelo y animaciones propias.

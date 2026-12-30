@@ -51,6 +51,10 @@ public final class Ganchos {
         default boolean lleva() { return false; }
         /** Ella misma o, si son varias juntas, la que sea de esa clase. Lo usan las pruebas. */
         default <A extends Accion> A busca(Class<A> cual) { return cual.isInstance(this) ? cual.cast(this) : null; }
+        /** Lleva dentro algo que hay que ver u oír: el botón de saltar se para en ella en vez de pasarla de largo. */
+        default boolean historia() { return false; }
+        /** Se hace de golpe y deja algo hecho: aunque se salte, se cumple. */
+        default boolean alInstante() { return false; }
         /** Al terminar o si se reinicia la zona: que no quede nada suelto. */
         default void acabar(Circulo c) {}
     }

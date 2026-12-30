@@ -189,6 +189,70 @@ public final class PruebasPrologo {
         });
     }
 
+    /** Pidiéndolo siempre que se puede: ninguna conversación ni escena se queda por el camino. */
+    @GameTest(template = "vacio", batch = "prologo6", timeoutTicks = 400)
+    public static void saltandoSePasaPorTodo(GameTestHelper prueba) {
+        mesa(prueba, Prologo.ENTIERRO, m -> {
+            var escenas = new TreeSet<String>();
+            int saltos = 0, charlas = 0, zona = -1;
+            for (int i = 0; i < 60_000 && m.progreso.nivel() == Progreso.PROLOGO; i++) {
+                if (m.mapa.zona() != zona) {
+                    prueba.assertValueEqual(m.mapa.zona(), zona + 1, "de una en una");
+                    zona = m.mapa.zona();
+                    if (zona == Prologo.CAMINO || zona == Prologo.ALBA) charlas += m.mapa.encuentros();
+                }
+                if (Escenas.activa()) escenas.add(Escenas.marcha().escena.id());
+                else if (i % 40 == 20) {
+                    Partida.usar(m.mapa);
+                    Partida.saltar(m.el);
+                    saltos++;
+                    for (ServerPlayer j : m.todos()) prueba.assertTrue(prueba.getLevel().noCollision(j) && !prueba.getLevel().noCollision(j.getBoundingBox().move(0, -1.2, 0)), "zona " + zona + ", en suelo firme: " + j.position().subtract(Vec3.atLowerCornerOf(sitio)));
+                }
+                m.tick(true);
+            }
+            Partida.usar(null);
+            prueba.assertTrue(m.progreso.nivel() != Progreso.PROLOGO, "se acaba, y va por la zona " + zona);
+            prueba.assertTrue(m.progreso.decision("prologo.vela") != null && m.progreso.decision("prologo.friega") != null, "con sus decisiones");
+            long oidas = m.progreso.save(new CompoundTag(), prueba.getLevel().registryAccess()).toString().split("prologo\\.oido\\.", -1).length - 1;
+            prueba.assertTrue(charlas >= 10 && oidas == charlas, "se oye todo: " + oidas + " de " + charlas);
+            prueba.assertTrue(escenas.size() >= 4, "y se ven sus escenas: " + escenas);
+            com.mojang.logging.LogUtils.getLogger().info("SALTOS prólogo: {} saltos, {} charlas, {}", saltos, oidas, escenas);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "prologo7", timeoutTicks = 400)
+    public static void noSeSaltaASolasNiEnUnaEscenaNiDosVeces(GameTestHelper prueba) {
+        mesa(prueba, Prologo.CAMINO, m -> {
+            Partida.usar(m.mapa);
+            m.llevar(8, 5, 27);
+            Vec3 antes = m.el.position();
+            m.el.setData(Registros.HERMANO, Hermano.NINGUNO);
+            Partida.saltar(m.otro);
+            Partida.saltar(m.el);
+            m.el.setData(Registros.HERMANO, Hermano.SEPULTURERO);
+            prueba.assertTrue(m.el.position().equals(antes) && m.mapa.zona() == Prologo.CAMINO, "hacen falta los dos");
+            Partida.saltar(m.el);
+            prueba.assertFalse(m.el.position().equals(antes), "los dos, sí");
+            m.llevar(8, 5, 27);
+            Partida.saltar(m.otro);
+            prueba.assertTrue(m.el.position().equals(antes), "si lo piden los dos a la vez, vale por uno");
+            Mesa casa = new Mesa(prueba, m.el, m.otro, Prologo.CASA);
+            casa.llevar(5.6, 1, 170.5);
+            for (int i = 0; i < 400 && !Escenas.activa(); i++) casa.tick(true);
+            prueba.assertTrue(Escenas.activa(), "empieza la escena");
+            var marcha = Escenas.marcha();
+            Partida.usar(casa.mapa);
+            Partida.saltar(m.el);
+            prueba.assertTrue(Escenas.activa() && Escenas.marcha() == marcha && casa.mapa.zona() == Prologo.CASA, "y no se corta");
+            Partida.usar(null);
+        });
+    }
+
+    @BeforeBatch(batch = "prologo6") public static void antes6(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "prologo6") public static void tras6(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "prologo7") public static void antes7(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "prologo7") public static void tras7(ServerLevel n) { limpiar(n); }
+
     @GameTest(template = "vacio", batch = "prologo2", timeoutTicks = 200)
     public static void elTrabajoTieneSuRitmo(GameTestHelper prueba) {
         mesa(prueba, Prologo.ENTIERRO, m -> {

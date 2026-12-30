@@ -41,6 +41,7 @@ public class Nivel extends Mapa {
     public boolean hayPuente() { return puente > 0; }
 
     @Override protected int inicio(int zona) { return INICIO[zona]; }
+    @Override protected int ultima() { return SUPERADO; }
 
     // --- Avance ----------------------------------------------------------------------------
 

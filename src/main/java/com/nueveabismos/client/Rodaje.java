@@ -128,6 +128,15 @@ final class Rodaje {
                 if (p[1].startsWith("key.nueveabismos.") || p[1].equals("key.attack")) Controles.pulsado(pulsada.getKey(), org.lwjgl.glfw.GLFW.GLFW_PRESS);
                 suelta = p.length > 2 ? Integer.parseInt(p[2]) : 2;
             }
+            case "pausa" -> mc.setScreen(new Menus.Pausa(null));
+            case "boton" -> {
+                String que = l.substring(6);
+                for (var b : mc.screen.children()) if (b instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getMessage().getString().equals(que)) {
+                    w.onClick(w.getX() + 1, w.getY() + 1);
+                    return;
+                }
+                throw new IllegalArgumentException("no hay botón " + que);
+            }
             case "foto" -> {
                 Screenshot.grab(mc.gameDirectory, p[1] + ".png", mc.getMainRenderTarget(), t -> {});
                 Files.writeString(carpeta.resolve("fotos.txt"), yo + " " + p[1] + " " + mc.getFps() + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);

@@ -83,6 +83,8 @@ final class JefesQuinto {
 
         Tablas() { super(Viejos.class); }
 
+        @Override protected int habla() { return 21 + 70 * PORFIA.length; }
+
         @Override
         protected void pelear(Circulo c, List<ServerPlayer> todos) {
             Foro.soltar(jefe);
