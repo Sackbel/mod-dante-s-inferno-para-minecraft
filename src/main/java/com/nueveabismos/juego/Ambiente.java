@@ -37,7 +37,9 @@ public enum Ambiente {
     /** Los cimientos del teatro, entre brasas y cobre; y la sala encendida, toda de oro y grana. */
     CIMIENTOS, GALA,
     /** El lago: a oscuras, sin un ruido; donde el hielo es claro y la luz viene de abajo; y en un camino nevado. */
-    SILENCIO, HIELO, VENTISCA;
+    SILENCIO, HIELO, VENTISCA,
+    /** Una noche sin nada alrededor, para una hoguera; y el fondo de todo, con la luz por debajo del hielo. */
+    VIGILIA, FONDO;
 
     private static final Ambiente[] TODOS = values();
 

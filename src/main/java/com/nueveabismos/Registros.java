@@ -550,6 +550,8 @@ public final class Registros {
     public static final DeferredBlock<Estampa> OFRENDA = BLOQUES.registerBlock("ofrenda", p -> new Estampa(p, 20, 9, 12, 7), pieza(MapColor.ICE).noOcclusion());
     /** Plumas de hielo, grandes como hombres: clavada, caída, un montón y el cañón partido. */
     public static final DeferredBlock<Estampa> PLUMA = BLOQUES.registerBlock("pluma", p -> new Estampa(p, 24, 4, 7, 14), pieza(MapColor.ICE).noOcclusion());
+    /** Lo de una noche al raso: un haz de leña, una manta tendida, un tocón para sentarse y el zurrón con lo que queda de pan. */
+    public static final DeferredBlock<Estampa> VELADA = BLOQUES.registerBlock("velada", p -> new Estampa(p, 8, 2, 8, 9), pieza(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD));
 
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =

@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.71.0
+
+- **El noveno círculo sigue:** ocho salas nuevas en ocho zonas, cada una distinta de la anterior, con adornos y atrezo propios.
+- **Tres mecánicas nuevas para dos:** una en la que no pueden separarse, otra en la que uno repite lo que hace el otro y una subida que nadie hace solo.
+- Falta el último tramo del escenario, y todavía no hay peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.70.0
 
 - **«Saltar al siguiente punto de control», en el menú de pausa,** por si se quedan atascados. Pide confirmación y lleva a los dos.

@@ -23,6 +23,7 @@ final class Noveno {
         Ganchos.accion("quiebra", Quiebra::new);
         Ganchos.accion("arrastre", Arrastre::new);
         Alas.apuntar();
+        Vigilia.apuntar();
         Ganchos.adorno("banquisa", Noveno::banquisa);
         Ganchos.adorno("orilla_helada", Noveno::orilla);
         Ganchos.adorno("hielo_fino", Noveno::hieloFino);

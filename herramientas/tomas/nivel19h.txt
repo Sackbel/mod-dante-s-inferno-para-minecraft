@@ -1,0 +1,40 @@
+# Nivel 19, tercera parte: la bajada, a medias, y el fondo.
+1: /nivel 19
+espera 150
+1: /zona 20
+espera 120
+1: /sala brocal 2 13 0
+2: /sala brocal -2 13 0
+espera 40
+pulsa key.nueveabismos.rematar 4
+espera 40
+pulsa key.nueveabismos.rematar 4
+espera 40
+pulsa key.nueveabismos.rematar 4
+espera 40
+pulsa key.nueveabismos.rematar 4
+1: mira 0 5
+2: mira 25 25
+espera 25
+foto h1
+espera 20
+1: /zona 21
+espera 120
+1: /sala fosa 0 -28 0
+2: /sala fosa 0 0 0
+espera 60
+1: mira 0 -14
+2: mira 0 -45
+espera 10
+foto h2
+espera 20
+1: /zona 19
+espera 120
+1: /mecanica lumbre
+1: /sala vigilia 10 -5 -120
+2: /sala vigilia -9 -6 60
+espera 30
+pulsa key.nueveabismos.rematar 4
+espera 20
+foto h3
+espera 20

@@ -1,0 +1,39 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 7. La última vigilia: la espada, los ocho arcos y la hoguera.
+sala espada
+  en 0 6 1156
+  forma rectangular 13 38
+  tema nevada
+  muro 0
+  adorno espada
+
+sala restos
+  en 0 6 1232
+  forma redonda 22 22
+  tema nevada
+  muro 0
+  palanca resto_garfio 19 -5
+  brasero resto_cirio -19 -5 2
+  compuerta resto_muro -12 -15 -12 -11 4 muro
+  losa resto_uno 14 5
+  losa resto_dos -14 5
+  losa resto_tres 9 13
+  campana resto_toque -9 13
+  adorno ocho_arcos
+  adorno banquisa
+
+sala vigilia
+  en 0 6 1284
+  forma redonda 16 16
+  tema nevada
+  muro 0
+  altar -11 0
+  adorno mano_helada
+  adorno banquisa
+
+union percha espada sendero
+  baranda
+union espada restos sendero
+  baranda
+union restos vigilia sendero
+  puerta velo hielo medio

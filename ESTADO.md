@@ -75,7 +75,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.69.0) | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
 | Sí (0.70.0) | Saltar al siguiente punto de control, en el menú (pedido por el usuario) | Opus |
 | Sí (0.71.0) | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
-| | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
+| Sí (0.72.0) | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
 | | Círculo 9: enemigos y peleas | Opus |
 | | Círculo 9: jefes menores | Opus |
 | | Círculo 9: escenas y conversaciones | Opus |
@@ -93,10 +93,13 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Saltar (`Circulo.saltar`): se para solo en `cita`, `salida`, jefes con escena (los que heredan de `Pelea`) y acciones con `historia()`. Al hacer piezas nuevas: el jefe que hable al empezar dice cuánto en `habla()`, y una acción que decide algo o coloca a alguien de golpe devuelve `alInstante()`. `PruebasSaltos` recorre todos los círculos y avisa si algo se pierde.
 - Todas las pruebas juntas pasan de 10 minutos: lanzarlas en segundo plano, o en dos mitades con una copia del proyecto.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
-- Hecho del 9: `circulos/noveno/` (`tramo1` a `tramo6`, diecisiete zonas de archivo, de la 0 a la 16, para las seis primeras del guion), `circulo/Noveno.java` y `Alas.java` (adornos), y las mecánicas `Quiebra`, `Arrastre`, `Grilletes`, `Reflejo` y `Cordada`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `f`. Lleva al 20, que no existe.
-- Lo siguiente del 9 sigue desde `percha` (0, 14, 1075; redonda de 24, sobre el vacío, tema `nevada`), que hoy acaba en `salida`: quitarla, seguir en `tramo7.txt` y numerar los nombres desde `zona.19.17`. El adorno `banquisa` pone terreno alrededor a la altura de su sala; si el camino sube, mirar `Alas.monte`.
+- Escenario del 9 completo: `circulos/noveno/` (`tramo1` a `tramo8`, 22 zonas de archivo, de la 0 a la 21, para las ocho del guion), `circulo/Noveno.java`, `Alas.java` y `Vigilia.java` (adornos), y las mecánicas `Quiebra`, `Arrastre`, `Grilletes`,
+  `Reflejo`, `Cordada`, `Lumbre` y `Sogas`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `h`. Lleva al 20, que no existe.
+- Última sala del 9, `fosa` (radio 34, ambiente `fondo`): el cuerpo es de bloques, en (0, 19). Para el jefe ya hay decorados: `ala_0` a `ala_2`, cada una `_i` (a +X) y `_d`, que al abrirse dejan solo el muñón, y `pecho`, que abre un hueco a 15 bloques
+  de alto con su sitio en (0, 16). Apoyos de las alas en z -15, -4 y 7, a x 24 o 26. Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado. `salida fosa 0 -8` es provisional.
+- La escena grande de la zona 7 del guion va en `vigilia`, tras `abrir hoguera` (el fuego, en (0, 0); tocones en (4, 4) y (-4, 4), mantas en (6, 5) y (-6, 5)): quitar entonces la `pausa 100`.
 - Peleas del 9: hay sitio en `orilla`, `desertores`, `claro` (con el suelo ya limpio), `camino` y `grieta`. En `lago` y `canal`, no. En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar.
-  De la segunda parte: `eras` (para el jefe menor de la zona 4; `java grilletes` sin datos encadena a los hermanos en plena pelea), `luna`, `plumas` y `percha` (para el de la zona 6). En `surcos`, `espejo`, `barranca` y `cornisa`, no caben. La escena de la zona 5 va en `luna`, entre `pisar` y `abrir luna_rota`.
+  De la segunda parte: `eras` (para el jefe menor de la zona 4; `java grilletes` sin datos encadena a los hermanos en plena pelea), `luna`, `plumas` y `percha` (para el de la zona 6). En `surcos`, `espejo`, `barranca` y `cornisa`, no caben. De la tercera: `espada` (sin borde: al vacío, y 9 a 18 de ancho), `restos` (centro despejado, radio 11) y `brocal` (por la mitad de -Z; al acabar, queda la tapa). `vigilia` es de calma: ahí, como mucho, una corta antes de la lumbre. La escena de la zona 5 va en `luna`, entre `pisar` y `abrir luna_rota`.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
@@ -310,3 +313,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Saltar al siguiente punto de control: que se entienda el aviso, y que con retraso de red los dos aparezcan bien colocados.
 - El noveno círculo, segunda parte: con retraso de red, que la cadena no dé tirones raros ni maree, que se vean bien los gestos del otro a través del hielo y den tiempo a repetirse (10 segundos), que al subir la pared no se note el salto, y que se entienda cómo
   aguantar el aletazo. El cruce con viento de después, si hay sitio de sobra. El sonido de las tres.
+- El noveno círculo, tercera parte: con retraso de red, que la bajada no dé tirones ni deje a nadie en el aire, y que 50 ticks basten para soltar a la par. En la lumbre, si se ve por dónde viene el viento y si da tiempo a cambiar de lado (40 ticks de aviso). El sonido de las dos.

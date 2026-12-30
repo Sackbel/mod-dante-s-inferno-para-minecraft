@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar|cimientos|gala|silencio|hielo|ventisca` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar|cimientos|gala|silencio|hielo|ventisca|vigilia|fondo` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -192,7 +192,10 @@ bloques detrás de cada poste; detrás, `abrir` con todos; en una pelea, sin dat
 los repite en orden; sala de 14 por 24 con el adorno `azogue`; `circulo/Reflejo.java`) y `java cordada sala` (tres paredes de cuatro bloques: uno pone las manos y sube el otro, que desde arriba lo iza; un aletazo se lleva a quien no se cubra; la sala, con el adorno
 `sima_ala`; detrás, `abrir peldanos`; `circulo/Cordada.java`). Un gesto que pida una acción y no sea ir a un sitio ni pulsar: `Accion.imitar`, para las pruebas. La cadena de hierro es `Efecto.Clase.HILO` con giro 4 (floja) o 5 (tensa).
 Bloques con `tipo`: `na:ofrenda` (gavilla, cordero, arado y quijada) y `na:pluma` (clavada, caída, montón y cañón). Un tema cuyo nombre empiece por `nevada` nieva el terreno de alrededor. Todo en `circulo/Alas.java`; `plumon` levanta una pluma de cualquier altura.
-Para verlo: `nivel19d.txt` a `f`; en `/sala nombre x z giro alto`, lo último es opcional y sirve para lo que está más bajo o más alto que su sala.
+`java lumbre sala` (cuatro haces que llevar a un montón, David lo prende con una flecha y, mientras uno sopla, el otro para el viento en guardia, cada vez por un lado; si se apaga, otra flecha; sala con el adorno `mano_helada`;
+detrás, `abrir hoguera`; `circulo/Lumbre.java`) y `java sogas sala tapa fondo` (los dos en una tapa que baja de verdad, bloque a bloque: sueltan soga a la par, y si una se traba la golpea el otro; `tapa` es la puerta `madera` de una `caida 0 13` de 9 de ancho,
+y la sala lleva el adorno `brocal_helado`; detrás, `abrir tapa sogas`; `circulo/Sogas.java`). Bloque con `tipo`: `na:velada` (leña, manta, tocón y zurrón). Adornos y decorados del final (`resto_0` a `7`, `pecho`, `ala_0_i` a `ala_2_d`), en `circulo/Vigilia.java`.
+Para verlo: `nivel19d.txt` a `h`; en `/sala nombre x z giro alto`, lo último es opcional y sirve para lo que está más bajo o más alto que su sala.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

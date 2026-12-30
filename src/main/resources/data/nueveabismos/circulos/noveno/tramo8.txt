@@ -1,0 +1,24 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 8. La fosa: el borde, con su andamio, y el fondo, donde está él.
+sala brocal
+  en 0 6 1334
+  forma redonda 20 20
+  tema nevada
+  muro 0
+  altar -9 -8
+  adorno brocal_helado
+  adorno banquisa
+
+sala fosa
+  en 0 -40 1373
+  forma redonda 34 34
+  tema lago
+  muro 38
+  pilares 0
+  adorno primer_caido
+
+union vigilia brocal sendero
+  puerta calma hielo medio
+union brocal fosa caida 0 13
+  ancho 9
+  puerta tapa madera

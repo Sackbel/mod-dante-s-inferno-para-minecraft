@@ -215,4 +215,83 @@ zona percha segundas
   punto percha 0 -20 0
   ambiente ventisca
   titulo noveno.percha
-  salida percha 0 18
+  llegar percha 0 18 5
+    pista noveno.punta
+  llegar espada 0 -34 4
+    pista noveno.punta
+
+# ---- 18. La espada ----
+zona espada segundas
+  punto espada 0 -34 0
+  ambiente fondo
+  titulo noveno.espada
+  llegar espada 0 18 5
+    pista noveno.hoja
+  llegar restos 0 -18 4
+    pista noveno.restos
+
+# ---- 19. Los ocho arcos ----
+zona restos segundas
+  punto restos 0 -18 0
+  ambiente vigilia
+  titulo noveno.restos
+  separados
+    sepulturero
+      tarea accion restos 10 -13 noveno.cavar 3
+        pista noveno.tumba
+      abrir resto_0
+      tirar resto_garfio
+        pista noveno.gancho
+      abrir resto_1
+    campanero
+      derribar resto_muro
+        pista noveno.tapia
+      abrir resto_4
+      prender resto_cirio
+        pista noveno.cirio
+      abrir resto_5
+  pisar resto_uno resto_dos
+    pista noveno.arcos
+  abrir resto_2 resto_6
+  tocar resto_toque mientras resto_tres
+    pista campanero noveno.toque
+    pista sepulturero noveno.toque.daniel
+  abrir resto_3 resto_7
+  pausa 40
+  abrir velo
+  llegar vigilia 0 -12 3
+    pista noveno.mano
+
+# ---- 20. La hoguera ----
+zona vigilia segundas
+  punto vigilia 0 -12 0
+  ambiente vigilia
+  titulo noveno.vigilia
+  java lumbre vigilia
+  abrir hoguera
+  llegar vigilia 0 5 5
+    pista noveno.calor
+  pausa 100
+    pista noveno.calor
+  abrir calma
+  llegar brocal 0 -16 4
+    pista noveno.brocal
+
+# ---- 21. El borde ----
+zona brocal segundas
+  punto brocal 0 -16 0
+  ambiente vigilia
+  titulo noveno.brocal
+  llegar brocal 0 13 3
+    pista noveno.tapa
+  java sogas brocal tapa fosa
+  abrir tapa sogas
+  llegar fosa 0 -26 5
+    pista noveno.fondo
+
+# ---- 22. La fosa ----
+zona fosa segundas
+  punto fosa 0 -26 0
+  ambiente fondo
+  titulo noveno.fosa
+  salida fosa 0 -8

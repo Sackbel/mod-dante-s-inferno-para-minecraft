@@ -66,6 +66,8 @@ import com.nueveabismos.circulo.Arrastre;
 import com.nueveabismos.circulo.Comediantes;
 import com.nueveabismos.circulo.Contrapeso;
 import com.nueveabismos.circulo.Cordada;
+import com.nueveabismos.circulo.Lumbre;
+import com.nueveabismos.circulo.Sogas;
 import com.nueveabismos.circulo.Dobles;
 import com.nueveabismos.circulo.Faltas;
 import com.nueveabismos.circulo.Focos;
@@ -6307,6 +6309,139 @@ public final class PruebasCirculos {
             }
             prueba.assertTrue(fin && a.nivel(yo) == 3 && a.nivel(suyo) == 3, "los dos arriba");
             a.acabar(c);
+        });
+    }
+
+    @BeforeBatch(batch = "circulo165") public static void previo165(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo165") public static void posterior165(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo166") public static void previo166(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo166") public static void posterior166(ServerLevel n) { limpiar(n); }
+
+    /** Cada uno pulsa lo que se le ofrece, si está a su alcance. */
+    private static boolean pulsaLoSuyo(Circulo c, ServerPlayer j) {
+        var f = c.faena(Hermano.de(j));
+        if (f == null || !f.alcanza(j)) return false;
+        f.alPulsar().accept(j);
+        return true;
+    }
+
+    @GameTest(template = "vacio", batch = "circulo165", timeoutTicks = 600)
+    public static void laHogueraSeApagaSiNadieTapaElViento(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 19)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Lumbre a = new Lumbre();
+            a.empezar(c, List.of("vigilia"));
+            enPie(el, otro);
+            BlockPos hoguera = BlockPos.containing(c.en("vigilia", 0, 0, 0)), monton = hoguera.subtract(c.origen());
+            c.flecha(monton);
+            a.flecha(c, monton);
+            prueba.assertTrue(!a.arde(), "sin leña no prende");
+            // dos haces cada uno
+            for (int i = 0; i < 40 && a.puestos() < 4; i++) {
+                a.tick(c, todos);
+                for (ServerPlayer j : todos) { en(j, a.meta(c, Hermano.de(j))); pulsaLoSuyo(c, j); }
+            }
+            prueba.assertTrue(a.puestos() == 4 && !a.arde() && a.prende(c) != null, "la leña está puesta: " + a.puestos());
+            a.flecha(c, monton);
+            prueba.assertTrue(a.arde() && a.fuerza() == Lumbre.EMPIEZA && a.prende(c) == null, "prende con una flecha");
+            // nadie tapa: se apaga y hay que volver a prenderla, sin buscar más leña
+            for (int i = 0; i < Lumbre.CALMA + Lumbre.AVISO + Lumbre.SOPLA && a.arde(); i++) a.tick(c, todos);
+            prueba.assertTrue(!a.arde() && a.apagones() == 1 && a.rafagas() == 0 && a.puestos() == 4, "el viento la apaga");
+            a.flecha(c, monton);
+            for (int i = 0; i < Lumbre.CALMA; i++) a.tick(c, todos);
+            // en su sitio, pero sin cubrirse, no vale; en guardia, sí
+            en(el, a.abrigo(c));
+            prueba.assertTrue(a.avisa() && !a.tapado(c), "hay que cubrirse");
+            pide(el, com.nueveabismos.combate.Paquetes.Tipo.BLOQUEO_INICIO);
+            prueba.assertTrue(a.tapado(c), "en guardia");
+            for (int i = 0; i < Lumbre.AVISO + Lumbre.SOPLA; i++) a.tick(c, todos);
+            prueba.assertTrue(a.rafagas() == 1 && a.fuerza() == Lumbre.EMPIEZA, "ni la mueve: " + a.fuerza());
+            // la siguiente viene de otro lado
+            for (int i = 0; i < Lumbre.CALMA; i++) a.tick(c, todos);
+            prueba.assertTrue(a.avisa() && !a.tapado(c), "hay que cambiar de sitio");
+            // soplar tiene su ritmo
+            en(otro, a.fuelle(c));
+            a.tick(c, todos);
+            int van = a.fuerza();
+            pulsaLoSuyo(c, otro);
+            pulsaLoSuyo(c, otro);
+            prueba.assertTrue(a.fuerza() == van + Lumbre.SOPLIDO, "no por darle deprisa");
+            boolean fin = false;
+            for (int i = 0; i < 1500 && !fin; i++) {
+                for (ServerPlayer j : todos) { en(j, a.meta(c, Hermano.de(j))); a.imitar(c, j); }
+                if (a.fuerza() == 0) a.flecha(c, monton);
+                if (a.arde()) pulsaLoSuyo(c, otro);
+                fin = a.tick(c, todos);
+            }
+            prueba.assertTrue(fin && a.rafagas() == Lumbre.RAFAGAS && a.apagones() == 1, "arde del todo");
+            a.acabar(c);
+            prueba.assertTrue(c.mundo().getBlockState(hoguera).isAir(), "sin «abrir», todo vuelve a su sitio");
+            c.abrir("hoguera");
+            prueba.assertTrue(c.mundo().getBlockState(hoguera).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "y abierta, arde");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo166", timeoutTicks = 600)
+    public static void laTapaSoloBajaSiSueltanALaPar(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 20)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Sogas a = new Sogas();
+            a.empezar(c, List.of("brocal", "tapa", "fosa"));
+            enPie(el, otro);
+            Hermano yo = Hermano.de(el), suyo = Hermano.de(otro);
+            Runnable alSitio = () -> { for (ServerPlayer j : todos) en(j, a.sitio(c, a.trabada() != null ? a.trabada() : Hermano.de(j))); };
+            alSitio.run();
+            a.tick(c, todos);
+            prueba.assertTrue(pulsaLoSuyo(c, el), "suelta la suya");
+            for (int i = 0; i < Sogas.ESPERA + 2; i++) a.tick(c, todos);
+            prueba.assertTrue(a.baja() == 0 && a.resbalones() == 1 && c.faena(yo) != null, "solo, no baja y se vuelve atrás");
+            // si el otro no está subido, tampoco
+            pulsaLoSuyo(c, el);
+            a.tick(c, todos);
+            en(el, c.en("brocal", 0, 0, -10));
+            pulsaLoSuyo(c, otro);
+            for (int i = 0; i < 10; i++) a.tick(c, todos);
+            prueba.assertTrue(a.baja() == 0, "hay que estar los dos encima");
+            for (int i = 0; i < Sogas.ESPERA + 2; i++) a.tick(c, todos);
+            alSitio.run();
+            a.tick(c, todos);
+            pulsaLoSuyo(c, el);
+            pulsaLoSuyo(c, otro);
+            prueba.assertTrue(a.moviendo(), "a la par, sí");
+            BlockPos centro = BlockPos.containing(c.en("brocal", 0, 0, 13)).below();
+            for (int i = 0; i < 100 && a.moviendo(); i++) {
+                a.tick(c, todos);
+                prueba.assertTrue(!c.mundo().getBlockState(centro.below(a.baja())).isAir(), "siempre hay tabla debajo");
+            }
+            prueba.assertTrue(a.baja() == Sogas.TRAMO && c.mundo().getBlockState(centro).isAir(), "un tramo: " + a.baja());
+            // el que se cae de la tapa vuelve a ella
+            en(el, c.en("brocal", 0, -20, 13));
+            a.tick(c, todos);
+            prueba.assertTrue(el.position().distanceTo(a.sitio(c, yo)) < 1, "nadie se queda atrás");
+            // hasta que se traba una: el suyo no puede, el otro sí
+            for (int i = 0; i < 400 && a.trabada() == null; i++) { alSitio.run(); a.tick(c, todos); if (a.trabada() == null) for (ServerPlayer j : todos) pulsaLoSuyo(c, j); }
+            prueba.assertTrue(a.trabada() == Hermano.SEPULTURERO, "se traba la de Daniel");
+            int van = a.baja();
+            alSitio.run();
+            a.tick(c, todos);
+            prueba.assertTrue(c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) != null && !a.moviendo(), "la suelta David");
+            // a medias, si se reinicia, la tapa está arriba
+            a.acabar(c);
+            prueba.assertTrue(van > 0 && !c.mundo().getBlockState(centro).isAir() && c.mundo().getBlockState(centro.below(van)).isAir(), "vuelve arriba");
+            Sogas otra = new Sogas();
+            otra.empezar(c, List.of("brocal", "tapa", "fosa"));
+            boolean fin = false;
+            for (int i = 0; i < 3000 && !fin; i++) {
+                for (ServerPlayer j : todos) { en(j, otra.meta(c, Hermano.de(j)) == null ? j.position() : otra.meta(c, Hermano.de(j))); pulsaLoSuyo(c, j); }
+                fin = otra.tick(c, todos);
+            }
+            prueba.assertTrue(fin && otra.baja() == otra.hondo(), "hasta el fondo: " + otra.baja());
+            otra.acabar(c);
+            c.abrir("tapa");
+            c.abrir("sogas");
+            prueba.assertTrue(c.mundo().getBlockState(centro).isAir() && c.mundo().getBlockState(centro.offset(4, -5, 0)).is(net.minecraft.world.level.block.Blocks.CHAIN), "las sogas quedan tendidas");
         });
     }
 }
