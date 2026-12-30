@@ -79,7 +79,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.73.0) | Círculo 9: enemigos y peleas | Opus |
 | Sí (0.74.0) | Jugar con mando (pedido por el usuario) | Opus |
 | Sí (0.75.0) | Círculo 9: jefes menores | Opus |
-| | Círculo 9: escenas y conversaciones | Opus |
+| Sí (0.76.0) | Círculo 9: escenas y conversaciones | Opus |
 | | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
 | | Círculo 9: jefe, primera parte | Opus |
 | | Círculo 9: jefe, segunda parte | Opus |
@@ -105,7 +105,8 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - En `enPelea` de las pruebas, la zona cuenta desde 0 (no es el número del comentario de `zonas.txt`), y los golpes de una pelea larga piden `j.invulnerableTime = 0`: a los jugadores de prueba no se les pasa.
 - Copias para las pruebas: borrar la copia antes de volver a llenarla, o arranca con clases a medias. Cuatro a la vez se quedan sin memoria: tres como mucho.
   `PruebasCirculos` tarda 8 minutos entera, y por mitades de 31 pruebas (nombres sueltos a `probar.py`), minuto y medio cada una.
-- En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar. La de la zona 5 va en `luna`, tras la pelea, entre `pisar` y `abrir luna_rota`. `vigilia` es de calma, sin pelea.
+- Escenas del 9 en `circulo/EscenasNoveno.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes de la escena grande y del jefe** (una de ellas deja una cuenta pendiente, y cambia quién puede hablar desde el Farol).
+  Guiones: `escenas19a.txt` a `c`. `vigilia` es de calma, sin pelea.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
@@ -329,3 +330,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   (24 ticks) y que se vea a tiempo por qué lado hay que pegar (80 ticks). Que la regla nueva deje sitio y tiempo para colocarse (9 segundos). El sonido de los tres enemigos.
 - Los jefes menores del noveno círculo: dificultad de los dos. En el primero, si con la cadena puesta da tiempo a colocarse uno a cada lado (7 segundos, 6 en la segunda fase), si se ve bien la cadena del suelo y si, con retraso de red, basta con ponerse en guardia
   a la vez cuando corren. En el segundo, si pulsar sin parar con el tirón cansa o se escapa con retraso, si se distingue dónde cae y si caben los dos tras la pluma. El sonido de los dos.
+- Las escenas del noveno círculo: si da tiempo a leer, si las conversaciones de camino se cruzan con las tareas y las peleas, si el principio callado se hace largo, y la escena con una pantalla distinta para cada uno, en dos PC de verdad. El sonido de todas,
+  sobre todo el de la tercera, que se tiene que oír lejos.

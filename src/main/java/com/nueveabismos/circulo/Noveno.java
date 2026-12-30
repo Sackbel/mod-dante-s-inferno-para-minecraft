@@ -307,7 +307,9 @@ final class Noveno {
         o.bloque(s.x + 3, s.y + 1, z - 1, jornada(Direction.NORTH, 3));
         // luz por debajo de la puerta
         for (int x = -1; x <= 1; x++) o.bloque(s.x + x, s.y, z, b(Blocks.SHROOMLIGHT));
-        o.bloque(s.x, s.y + 1, s.z + 2, helado(Direction.SOUTH, 0));
+        // quien está ahí hundido es un personaje («java martin»): esto solo impide pisarlo, y se quita si lo sacan
+        o.bloque(s.x, s.y + 1, s.z + 2, b(Blocks.BARRIER));
+        o.decorado("hoyo", new LinkedHashMap<>(Map.of(BlockPos.asLong(s.x, s.y + 1, s.z + 2), b(Blocks.AIR), BlockPos.asLong(s.x, s.y, s.z + 2), negro())));
         o.bloque(s.x - 3, s.y + 1, s.z + 3, jornada(Direction.NORTH, 0));
         for (int k = 0; k < 9; k++) {
             double g = 0.5 + k * 0.62;

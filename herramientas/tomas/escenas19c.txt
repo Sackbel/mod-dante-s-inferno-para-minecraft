@@ -1,0 +1,76 @@
+# Nivel 19: escenas del recorrido, tercera parte.
+1: /nivel 19
+espera 200
+1: /solas
+1: /decide noveno.martin/sepulturero romper
+1: /decide noveno.martin/campanero dejar
+1: /escena noveno.martin
+espera 60
+1: /salta 61
+espera 10
+toma 20
+foto dis61
+espera 16
+1: /escena noveno.aldaba
+espera 60
+1: /salta 10
+espera 10
+toma 20
+foto ali10
+espera 16
+1: /decide noveno.espejo/sepulturero callar
+1: /decide noveno.espejo/campanero callar
+1: /escena noveno.espejo
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto esp0
+espera 16
+1: /salta 1
+espera 10
+toma 60
+foto esp1
+espera 16
+1: /salta 2
+espera 10
+toma 30
+foto esp2
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto esp3
+espera 16
+1: /salta 5
+espera 10
+toma 30
+foto esp5
+espera 16
+1: /salta 6
+espera 10
+toma 20
+foto esp6
+espera 16
+1: /salta 20
+espera 10
+toma 20
+foto esp20
+espera 16
+1: /escena noveno.debajo
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto deb0
+espera 16
+1: /salta 9
+espera 10
+toma 20
+foto deb9
+espera 16
+1: /salta 16
+espera 10
+toma 20
+foto deb16
+espera 16

@@ -126,3 +126,14 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
 - **Jefes menores hechos (0.75.0):** Los Dos Hermanos (`Encadenado`, dos cuerpos: «El que labraba», que mató, y «El que pastoreaba») y El Ala (`Ala`), en `circulo/JefesNoveno.java`. Sus escenas de botones, `noveno.encadenados` y `noveno.ala`, no guardan decisiones.
   A los primeros se les rompe la cadena y el que mató no se va: es el otro quien le dice que hace mucho que no tira. Es el tema del círculo (soltar, perdonar): sirve para Martín y para el entierro. No se dicen sus nombres.
   Tras El Ala: «¿Y el resto del pájaro?» «Abajo. Esperándonos.» «Qué educado.» Es la primera vez que dan por hecho que abajo hay alguien, y que es cortés. Las seis alas del jefe: contar con que a una ya la han vencido.
+
+## Decisiones guardadas (hechas en la 0.76.0)
+
+- **Escenas,** en `circulo/EscenasNoveno.java`: `llegada` (el silencio; a uno se le ve el aliento y al otro no), `debajo` (los de debajo del hielo: «¿Quién hay más abajo?» «Nadie»), `canto` (Rodrigo), `martin` (9.1), `aldaba` (la puerta) y `espejo` (9.2).
+- **`noveno.martin/sepulturero` y `/campanero`:** `romper` o `dejar`. Para el epílogo, `EscenasNoveno.LIBRE`, `DEJADO` y `DISPUTADO`. Une 5, 0 o −4. Quien empeñó en el 4 la cara de su padre no lo reconoce; si fueron los dos, ni saben que tuvieron.
+  Las tres cosas del entierro se oyen siempre: al sacarlo, al discutir o ya de espaldas, tras llamar a la puerta. Es la de casa: él no se atrevió nunca, y llaman ellos por él. Libre, entra: se oye arrimar una silla.
+- **Urraca vuelve a hablar** aquí si iba callada (`septimo.leonor` = `desacuerdo`): le da las gracias a Martín por Leonor. Desde esta escena, en el Farol habla con `seguir` **y con `desacuerdo`**; con `quedarse`, no está.
+- **`noveno.espejo/sepulturero` y `/campanero`:** `contar`, `callar` o `mentir` («He visto cómo salir los dos»). **Falta cobrar la mentira:** −6 por cada uno que mintió, cuando se descubra. Ha de ser antes de la decisión final, al ver los contratos en el suelo.
+  Si mintieron los dos, ninguno preguntó cómo: los dos saben que el otro miente. Nadie sale como «EL NOTARIO»: su nombre se guarda para la fosa. «Nadie os obliga» es literal.
+- **Rodrigo:** `libre` canta el camino, de cruz en cruz, parado en su escalera, y puede despedirse en la vigilia; `dejado`, no está; `desacuerdo`, canta y se atasca en su nombre.
+- Inés, si va con ellos, pregunta en `brocal` si después se van a casa. Le dicen que sí.

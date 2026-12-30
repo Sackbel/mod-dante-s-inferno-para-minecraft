@@ -22,7 +22,9 @@ public class Vecino extends Mob {
         DAVID(1), DANIEL(1),
         URRACA(0.93F), NADIE(1.02F),
         /** El marido de Mencía, que se trasluce, y el del yelmo cerrado. */
-        MARIDO(1.03F), CABALLERO(1.05F);
+        MARIDO(1.03F), CABALLERO(1.05F),
+        /** El que se quedó a tres días. */
+        MARTIN(1.02F);
         static final Quien[] TODOS = values();
         public final float escala;
         Quien(float escala) { this.escala = escala; }

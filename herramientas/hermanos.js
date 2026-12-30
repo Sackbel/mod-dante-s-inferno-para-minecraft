@@ -19,7 +19,7 @@ const servidor = http.createServer((q, a) => {
     return p;
   };
   const p = vistas ? null : await abrir('david');
-  const vecinos = ['ines', 'nino', 'nina', 'sancha', 'gil', 'beltran', 'viejo1', 'viejo2', 'mencia', 'hombre', 'mujer', 'perro', 'urraca', 'nadie', 'caballero'];
+  const vecinos = ['ines', 'nino', 'nina', 'sancha', 'gil', 'beltran', 'viejo1', 'viejo2', 'mencia', 'hombre', 'mujer', 'perro', 'urraca', 'nadie', 'caballero', 'martin'];
   for (const n of vistas ? [] : ['david', 'daniel', 'olvidado', 'lapidario', 'rastrero', 'cantero', 'escribano', 'amante', 'celosa', 'lecho', 'boca', 'trinchante', 'cebado', 'acunado', 'tasador', 'arca', 'furioso', 'atizador', 'ancla', 'predicador', 'penitente', 'relicario', 'mesnadero', 'centauro', 'arbol', 'impostor', 'tramoyista', 'titiritero', 'gelido', 'judas', 'tempano', 'encadenado', 'ala', 'comico', 'madre', 'maestresala', 'tenia', 'tuerto', 'yelmo', 'viejos', 'manojo', 'inquisidor', 'minotauro', 'verdugo', 'tome', 'sierpe', 'voz', 'garganta', 'coloso', 'barquero', 'papa', 'pretendiente', 'novia', 'reina', 'consorte', 'partera', 'alguacil', 'juez', 'piedra', ...vecinos]) {
     const enemigo = n != 'david' && n != 'daniel' && !vecinos.includes(n), carpeta = enemigo ? 'enemigos' : vecinos.includes(n) ? 'vecinos' : 'hermanos';
     const m = await p.evaluate(x => window.exportar(x), n);

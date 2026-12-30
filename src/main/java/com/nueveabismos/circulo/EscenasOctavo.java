@@ -389,12 +389,12 @@ final class EscenasOctavo {
     }
 
     /** Vista de uno, con lo que se dice en su cuarto. */
-    private static Paso cadaCual(Plano daniel, Plano david, int pausa, String[] aqui, String[] alli) {
+    static Paso cadaCual(Plano daniel, Plano david, int pausa, String[] aqui, String[] alli) {
         int t = Math.max(ticks(aqui), ticks(alli)) + pausa;
         return Paso.toma(t).con(en(Vista.de(daniel), 8, aqui), en(Vista.de(david), 8, alli));
     }
 
-    private static String[] l(String... s) { return s; }
+    static String[] l(String... s) { return s; }
 
     private static Escena falso(Circulo c) {
         Tocador t = new Tocador(c);

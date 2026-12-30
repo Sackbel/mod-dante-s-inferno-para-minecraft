@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.75.0
+
+- **Dos combates especiales** en el noveno círculo, con personajes nuevos, animaciones propias y dos fases cada uno.
+- **Cada uno con su regla, y siempre para dos:** en uno importa dónde se coloca cada hermano; en el otro, uno aguanta mientras el otro pega, y a ratos toca arrimarse.
+- **Cada uno acaba con su propia escena de botones.**
+- Todavía sin conversaciones ni el jefe en este círculo.
+
 ## 0.74.0
 
 - **Se puede jugar con mando,** con un reparto parecido al de God of War clásico. Cada jugador usa el suyo en su PC, y el teclado y el ratón siguen igual.

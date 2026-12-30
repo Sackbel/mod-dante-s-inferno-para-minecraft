@@ -4,6 +4,7 @@
 zona orilla segundas
   punto orilla 0 -9 0
   titulo noveno.orilla
+  cita noveno.llegada orilla 0 -8 sola
   llegar orilla 0 1 5
     pista noveno.orilla
   punto orilla 0 1 0
@@ -66,6 +67,7 @@ zona claro segundas
   pausa 60
     pista noveno.debajo
   punto claro 0 0 0
+  cita noveno.debajo claro 0 0 sola
   pelea claro
     java leccion 60 tempano
     oleada tempano gelido*5
@@ -131,6 +133,7 @@ zona camino segundas
   punto camino 0 -33 0
   ambiente ventisca
   titulo noveno.camino
+  cita noveno.canto camino 0 -33 sola
   java candela camino 0 -30 camino 13 -9 camino -13 9 camino 0 30
     pista noveno.candela
   punto camino 0 20 180
@@ -149,11 +152,15 @@ zona umbral segundas
   punto umbral 0 -11 0
   ambiente ventisca
   titulo noveno.umbral
+  java martin umbral
   llegar umbral 0 -1 4
     pista noveno.puerta
+  cita noveno.martin umbral 0 -1 sola
+  java martin umbral
   tarea accion umbral 0 4 noveno.llamar 3
     pista noveno.llamar
-  pausa 40
+  cita noveno.aldaba umbral 0 4 sola
+  java martin umbral
   abrir nieve_dos
   llegar grieta 0 -16 4
     pista noveno.grieta
@@ -163,6 +170,7 @@ zona grieta segundas
   punto grieta 0 -16 0
   ambiente ventisca
   titulo noveno.grieta
+  charla grieta 0 -13 6 tresdias.1.daniel tresdias.2.david tresdias.3.daniel tresdias.4.david
   llegar grieta 0 -2 5
     pista noveno.grieta
   punto grieta 0 -2 0
@@ -182,6 +190,7 @@ zona surcos segundas
   punto surcos 0 -23 0
   ambiente ventisca
   titulo noveno.surcos
+  charla surcos 0 -6 6 grillos.1.daniel grillos.2.david
   tarea accion surcos 0 -20 noveno.grilletes 2
     pista noveno.grilletes
   java grilletes surcos poste_uno valla_0 poste_dos valla_1 poste_tres valla_2
@@ -241,7 +250,7 @@ zona luna segundas
   punto luna 0 0 0
   pisar luna_uno luna_dos
     pista noveno.lunas
-  pausa 60
+  cita noveno.espejo luna 0 0 aparte
   abrir luna_rota
   llegar plumas 0 -21 4
     pista noveno.plumas
@@ -251,6 +260,7 @@ zona plumas segundas
   punto plumas 0 -21 0
   ambiente ventisca
   titulo noveno.plumas
+  charla plumas 0 -13 6 plumon.1.daniel plumon.2.david
   llegar plumas 0 0 6
     pista noveno.subir
   punto plumas 0 0 0
@@ -319,6 +329,7 @@ zona espada segundas
   punto espada 0 -34 0
   ambiente fondo
   titulo noveno.espada
+  charla espada 0 -24 6 filo_helado.1.david filo_helado.2.daniel filo_helado.3.david
   llegar espada 0 -12 5
     pista noveno.hoja
   punto espada 0 -12 0
@@ -337,6 +348,7 @@ zona restos segundas
   punto restos 0 -18 0
   ambiente vigilia
   titulo noveno.restos
+  charla restos 0 -12 5 pisos.1.daniel pisos.2.david pisos.3.daniel
   llegar restos 0 0 6
     pista noveno.restos
   punto restos 0 0 0
@@ -399,6 +411,8 @@ zona brocal segundas
   punto brocal 0 -16 0
   ambiente vigilia
   titulo noveno.brocal
+  charla brocal 0 4 7 falta.1.ines falta.2.david falta.3.ines falta.4.daniel
+    si tercero.ines ines desacuerdo
   punto brocal 0 -11 0
   pelea brocal
     java espaldas 420

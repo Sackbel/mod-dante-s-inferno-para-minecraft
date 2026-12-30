@@ -1,0 +1,37 @@
+# Nivel 19: escenas del recorrido, primera parte.
+1: /nivel 19
+espera 200
+1: /solas
+1: /decide septimo.leonor seguir
+1: /decide primero.rodrigo libre
+1: /escena noveno.llegada
+espera 60
+1: /salta 1
+espera 10
+toma 20
+foto lle1
+espera 16
+1: /escena noveno.debajo
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto deb0
+espera 16
+1: /salta 9
+espera 10
+toma 20
+foto deb9
+espera 16
+1: /escena noveno.canto
+espera 60
+1: /salta 1
+espera 10
+toma 30
+foto can1
+espera 16
+1: /salta 4
+espera 10
+toma 20
+foto can4
+espera 16
