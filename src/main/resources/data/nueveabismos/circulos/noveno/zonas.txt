@@ -207,6 +207,11 @@ zona eras segundas
     oleada judas*2 gelido*8
     oleada dura tempano judas gelido*10
   punto eras 0 0 0
+  pelea eras
+    java grilletes
+    java encadenados
+    oleada encadenado@-3,9 encadenado@3,9
+  punto eras 0 0 0
   abrir azogada
   llegar espejo 0 -20 3
     pista noveno.espejo
@@ -299,6 +304,10 @@ zona percha segundas
     oleada judas*2 gelido*9
     oleada tempano penitente gelido*9
     oleada dura tempano judas*2 gelido*10
+  punto percha 0 0 0
+  pelea percha
+    java ala
+    oleada ala@0,10
   punto percha 0 0 0
   llegar percha 0 18 5
     pista noveno.punta

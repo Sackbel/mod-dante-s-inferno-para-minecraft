@@ -195,6 +195,7 @@ public final class EscenaPrueba {
                 k.ser(j.serverLevel().random.nextInt(3));
                 k.poner(!que.equals("conjurar"));
             }
+            if (v instanceof com.nueveabismos.entidad.Encadenado k) k.ser(j.getId() % 2 == 0 != que.equals("nada"));
             if (v instanceof com.nueveabismos.entidad.Madre m && que.equals("escribir")) {
                 m.descoser();
                 m.setNoAi(true);

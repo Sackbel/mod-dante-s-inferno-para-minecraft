@@ -2,6 +2,11 @@
 
 La última está en el [README](README.md).
 
+## 0.74.0
+
+- **Se puede jugar con mando,** con un reparto parecido al de God of War clásico. Cada jugador usa el suyo en su PC, y el teclado y el ratón siguen igual.
+- Los avisos en pantalla muestran los botones del mando mientras sea lo último que se haya tocado.
+
 ## 0.73.0
 
 - **Las peleas del noveno círculo:** catorce para los dos, con hasta dieciséis enemigos a la vez, y un tramo en el que cada hermano pelea por su lado.

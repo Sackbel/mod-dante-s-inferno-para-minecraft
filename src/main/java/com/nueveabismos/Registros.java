@@ -17,7 +17,9 @@ import com.nueveabismos.entidad.Relicario;
 import com.nueveabismos.entidad.Mesnadero;
 import com.nueveabismos.entidad.Centauro;
 import com.nueveabismos.entidad.ArbolVivo;
+import com.nueveabismos.entidad.Ala;
 import com.nueveabismos.entidad.Comico;
+import com.nueveabismos.entidad.Encadenado;
 import com.nueveabismos.entidad.Madre;
 import com.nueveabismos.entidad.Impostor;
 import com.nueveabismos.entidad.Tramoyista;
@@ -268,6 +270,14 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Verdugo>> VERDUGO =
             ENTIDADES.register("verdugo", () -> EntityType.Builder.of(Verdugo::new, MobCategory.MONSTER)
                     .sized(1.4F, 3.6F).eyeHeight(3.1F).clientTrackingRange(8).build("verdugo"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Encadenado>> ENCADENADO =
+            ENTIDADES.register("encadenado", () -> EntityType.Builder.of(Encadenado::new, MobCategory.MONSTER)
+                    .sized(0.95F, 2.4F).eyeHeight(2.1F).clientTrackingRange(8).build("encadenado"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Ala>> ALA =
+            ENTIDADES.register("ala", () -> EntityType.Builder.of(Ala::new, MobCategory.MONSTER)
+                    .sized(2.4F, 4.2F).eyeHeight(2.2F).clientTrackingRange(8).build("ala"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Comico>> COMICO =
             ENTIDADES.register("comico", () -> EntityType.Builder.of(Comico::new, MobCategory.MONSTER)
@@ -764,7 +774,7 @@ public final class Registros {
                 || t == GELIDO.get() || t == JUDAS.get() || t == TEMPANO.get()
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
-                || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == MINOTAURO.get() || t == VERDUGO.get() || t == VOZ.get() || t == COMICO.get() || t == MADRE.get()
+                || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == MINOTAURO.get() || t == VERDUGO.get() || t == VOZ.get() || t == ENCADENADO.get() || t == ALA.get() || t == COMICO.get() || t == MADRE.get()
                 || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get() || t == TOME.get() || t == SIERPE.get();
     }
 
@@ -832,6 +842,8 @@ public final class Registros {
             e.put(INQUISIDOR.get(), Inquisidor.crearAtributos().build());
             e.put(MINOTAURO.get(), Minotauro.crearAtributos().build());
             e.put(VERDUGO.get(), Verdugo.crearAtributos().build());
+            e.put(ENCADENADO.get(), Encadenado.crearAtributos().build());
+            e.put(ALA.get(), Ala.crearAtributos().build());
             e.put(COMICO.get(), Comico.crearAtributos().build());
             e.put(MADRE.get(), Madre.crearAtributos().build());
             e.put(VOZ.get(), Voz.crearAtributos().build());

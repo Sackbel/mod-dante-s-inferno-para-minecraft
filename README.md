@@ -7,11 +7,12 @@ original inspirada en la *Divina Comedia*.
 El plan completo está en [PLAN.md](PLAN.md). **La carpeta `guion/` destripa toda la historia: no la abras si vas a jugar.**
 Tampoco mires los textos ni el código del prólogo.
 
-## Contenido de la versión 0.74.0 (juego con mando)
+## Contenido de la versión 0.75.0 (jefes menores del noveno círculo)
 
-- **Se puede jugar con mando,** con un reparto parecido al de God of War clásico. Cada jugador usa el suyo en su PC, y el teclado y el ratón siguen igual.
-- Los avisos en pantalla muestran los botones del mando mientras sea lo último que se haya tocado.
-- El noveno círculo sigue como en la 0.73.0.
+- **Dos combates especiales** en el noveno círculo, con personajes nuevos, animaciones propias y dos fases cada uno.
+- **Cada uno con su regla, y siempre para dos:** en uno importa dónde se coloca cada hermano; en el otro, uno aguanta mientras el otro pega, y a ratos toca arrimarse.
+- **Cada uno acaba con su propia escena de botones.**
+- Todavía sin conversaciones ni el jefe en este círculo: llegan en las próximas versiones.
 
 Lo de las versiones anteriores está en [CAMBIOS.md](CAMBIOS.md).
 
@@ -88,7 +89,7 @@ En las decisiones, la cruceta elige la opción. En los menús, el stick izquierd
    <https://neoforged.net>, ábrelo y elige *Install client*.
 3. Pulsa `Windows + R`, escribe `%appdata%\.minecraft` y entra en la carpeta `mods`
    (créala si no existe).
-4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.74.0.jar`.
+4. Borra el `.jar` de la versión anterior y copia ahí `nueveabismos-0.75.0.jar`.
 5. En el launcher, elige el perfil de NeoForge y pulsa Jugar.
 
 ## Jugar en LAN

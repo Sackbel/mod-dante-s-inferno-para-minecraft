@@ -552,6 +552,9 @@ en.update({'entity.nueveabismos.minotauro':'The Iron Minotaur','entity.nueveabis
 # --- 0.65.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.comico':'La Compañía','entity.nueveabismos.madre':'La Madre'})
 en.update({'entity.nueveabismos.comico':'The Company','entity.nueveabismos.madre':'The Mother'})
+# --- 0.75.0 ----------------------------------------------------------------------------------
+es.update({'entity.nueveabismos.encadenado':'Los Dos Hermanos','entity.nueveabismos.ala':'El Ala'})
+en.update({'entity.nueveabismos.encadenado':'The Two Brothers','entity.nueveabismos.ala':'The Wing'})
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):

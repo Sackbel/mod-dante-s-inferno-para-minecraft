@@ -1,0 +1,33 @@
+# Una de las peleas especiales del nivel 19: lo arroja y se cruzan las cadenas; en la segunda fase, la corrida (el 2, a un lado, la ve venir); y el final.
+1: /nivel 19
+espera 150
+1: /solas
+1: /inmunes
+1: /pelea encadenados
+espera 60
+1: /sala eras 2 2 0
+2: /sala eras -2 2 0
+espera 95
+foto a0
+espera 40
+foto a1
+1: /bajar
+espera 70
+1: /sala eras 1 -4 0
+2: /sala eras -5 -4 -50
+espera 105
+foto a2
+espera 15
+foto a3
+espera 15
+foto a4
+espera 60
+1: /bajar
+espera 80
+foto a5
+espera 80
+foto a6
+espera 75
+foto a7
+espera 60
+foto a8

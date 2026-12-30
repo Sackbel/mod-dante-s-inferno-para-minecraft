@@ -48,7 +48,9 @@ import com.nueveabismos.entidad.Cebado;
 import com.nueveabismos.entidad.Barquero;
 import com.nueveabismos.entidad.Papa;
 import com.nueveabismos.entidad.Coloso;
+import com.nueveabismos.entidad.Ala;
 import com.nueveabismos.entidad.Comico;
+import com.nueveabismos.entidad.Encadenado;
 import com.nueveabismos.entidad.Madre;
 import com.nueveabismos.entidad.Garganta;
 import com.nueveabismos.entidad.Juez;
@@ -77,11 +79,13 @@ import com.nueveabismos.circulo.Reflejo;
 import com.nueveabismos.circulo.Quiebra;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
+import com.nueveabismos.circulo.JefesNoveno;
 import com.nueveabismos.circulo.JefesOctavo;
 import com.nueveabismos.circulo.Publico;
 import com.nueveabismos.circulo.Recorrido;
 import com.nueveabismos.combate.Caidos;
 import com.nueveabismos.combate.Movimiento;
+import com.nueveabismos.combate.Paquetes;
 import com.nueveabismos.entidad.Alguacil;
 import com.nueveabismos.entidad.Consorte;
 import com.nueveabismos.entidad.EnemigoAbismo;
@@ -473,7 +477,7 @@ public final class PruebasCirculos {
     public static void cadaConsejoTieneSuTexto(GameTestHelper prueba) {
         for (String k : List.of("golpe", "parry", "esquivar", "fijar", "rastrero", "especial", "cantero", "escribano", "rojo", "lapidario", "remate", "vacio", "sello", "amante", "celosa", "lecho", "boca", "trinchante", "cebado", "acunado", "tasador", "arca", "furioso", "atizador", "ancla", "predicador", "penitente", "relicario", "mesnadero", "centauro", "arbol", "impostor", "tramoyista", "titiritero", "gelido", "judas", "tempano"))
             prueba.assertTrue(Lectura.hay("pista.nueveabismos.leccion." + k), "falta el consejo " + k);
-        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga", "precio", "precio.otro", "puja", "puja.pierden", "puja.bien", "puja.mal", "acarreo", "prensas", "ancla", "ancla.encima", "ancla.otro", "rina", "rina.aguanta", "rina.otro", "rina.bien", "rina.solo", "rina.mal", "reliquia", "reliquia.otro", "reliquia.vacio", "culpa", "culpa.otro", "culpa.aguanta", "culpa.bien", "culpa.mal", "lanza", "lanza.otro", "corteza", "corteza.bien", "corteza.mal", "pendon", "pendon.sosten", "pendon.defiende", "pendon.bien", "pendon.mal", "tramoya", "tramoya.cambio", "tramoya.bien", "titeres", "titeres.bien", "bastidor", "bastidor.cebo", "bastidor.tira", "bastidor.fuera", "bastidor.bien", "bastidor.nadie", "bastidor.mal", "judas", "judas.otro", "judas.detras", "judas.detras.otro", "judas.bien", "tempano", "tempano.bien", "tempano.nadie", "espaldas", "espaldas.vuelve", "espaldas.aguanta", "espaldas.bien", "espaldas.mal", "comicos.careta", "comicos.coge", "comicos.otro", "comicos.guia", "comicos.pregunta", "comicos.rotos", "comicos.mal", "comicos.solo", "madre.entera", "madre.llama", "madre.llama.otro", "madre.aguanta", "madre.corta", "madre.flojo", "madre.sentado", "madre.levanta", "madre.postre", "madre.descosida", "madre.cose", "madre.cosidos", "madre.quietos", "madre.separense", "madre.abrazo", "madre.pasa", "madre.solo")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
+        for (String k : List.of("desprendimiento", "llamado", "llamado.otro", "tapar", "hilo", "rafagas", "rafagas.campana", "velados", "velados.otro", "baile", "baile.bien", "cebo", "cuchilla", "marea", "cienaga", "precio", "precio.otro", "puja", "puja.pierden", "puja.bien", "puja.mal", "acarreo", "prensas", "ancla", "ancla.encima", "ancla.otro", "rina", "rina.aguanta", "rina.otro", "rina.bien", "rina.solo", "rina.mal", "reliquia", "reliquia.otro", "reliquia.vacio", "culpa", "culpa.otro", "culpa.aguanta", "culpa.bien", "culpa.mal", "lanza", "lanza.otro", "corteza", "corteza.bien", "corteza.mal", "pendon", "pendon.sosten", "pendon.defiende", "pendon.bien", "pendon.mal", "tramoya", "tramoya.cambio", "tramoya.bien", "titeres", "titeres.bien", "bastidor", "bastidor.cebo", "bastidor.tira", "bastidor.fuera", "bastidor.bien", "bastidor.nadie", "bastidor.mal", "judas", "judas.otro", "judas.detras", "judas.detras.otro", "judas.bien", "tempano", "tempano.bien", "tempano.nadie", "espaldas", "espaldas.vuelve", "espaldas.aguanta", "espaldas.bien", "espaldas.mal", "comicos.careta", "comicos.coge", "comicos.otro", "comicos.guia", "comicos.pregunta", "comicos.rotos", "comicos.mal", "comicos.solo", "madre.entera", "madre.llama", "madre.llama.otro", "madre.aguanta", "madre.corta", "madre.flojo", "madre.sentado", "madre.levanta", "madre.postre", "madre.descosida", "madre.cose", "madre.cosidos", "madre.quietos", "madre.separense", "madre.abrazo", "madre.pasa", "madre.solo", "encadenados.enteros", "encadenados.aparta", "encadenados.aparta.otro", "encadenados.cruza", "encadenados.cruza.abran", "encadenados.tira", "encadenados.recoge", "encadenados.caidos", "encadenados.siega", "encadenados.siega.juntos", "encadenados.siega.pasa", "encadenados.siega.mal", "encadenados.solo", "ala.tapada", "ala.cae", "ala.cae.otro", "ala.sujeta", "ala.aguanta", "ala.raiz", "ala.nadie", "ala.viento", "ala.abrigo", "ala.rendida", "ala.mal", "ala.solo")) prueba.assertTrue(Lectura.hay("pista.nueveabismos.regla." + k), "falta " + k);
         prueba.succeed();
     }
 
@@ -6513,6 +6517,175 @@ public final class PruebasCirculos {
                 }
             }
             prueba.assertTrue(vistos.size() >= 20, "tres tandas para cada uno: " + vistos.size());
+        });
+    }
+
+    // --- Noveno círculo: jefes menores ------------------------------------------------------------
+
+    @BeforeBatch(batch = "circulo169") public static void previo169(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo169") public static void posterior169(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo170") public static void previo170(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo170") public static void posterior170(ServerLevel n) { limpiar(n); }
+
+    /** Los dos a la pelea especial de esa sala, con sus enemigos ya en pie. */
+    private static Circulo enEspecial(GameTestHelper prueba, int zona, String sala, String java, int cuantos, ServerPlayer el, ServerPlayer otro) {
+        Circulo c = enPelea(prueba, 9, "noveno", zona, sala, el, otro);
+        List.copyOf(c.enemigos()).forEach(net.minecraft.world.entity.Entity::discard);
+        c.reiniciarZona();
+        c.saltarAPelea(java);
+        for (int i = 0; i < 400 && c.enemigos().size() < cuantos; i++) c.tick();
+        prueba.assertValueEqual(c.enemigos().size(), cuantos, "salen todos");
+        for (ServerPlayer j : List.of(el, otro)) Combate.proteger(j, 0);
+        levantar(c);
+        avanzar(c, 2);
+        levantar(c);
+        avanzar(c, 2);
+        return c;
+    }
+
+    @GameTest(template = "vacio", batch = "circulo169", timeoutTicks = 600)
+    public static void lasDosCadenasSeTraban(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enEspecial(prueba, 10, "eras", "encadenados", 2, el, otro);
+            List<Encadenado> dos = c.enemigos().stream().map(e -> (Encadenado) e).toList();
+            Encadenado jefe = dos.stream().filter(e -> !e.esCopia()).findFirst().orElseThrow(), copia = dos.stream().filter(e -> e != jefe).findFirst().orElseThrow();
+            JefesNoveno.Cadena pelea = c.mecanica(JefesNoveno.Cadena.class);
+            Vec3 o = c.en("eras", 0, 0, 0);
+            Runnable quietos = () -> {
+                enPie(el, otro);
+                dos.forEach(e -> { if (e.estaAtacando() && e.accion() != EnemigoAbismo.Accion.CARGA) e.iniciar(EnemigoAbismo.Accion.NINGUNA); });
+            };
+            prueba.assertTrue(jefe.muerto() != copia.muerto(), "son dos distintos");
+            prueba.assertTrue(c.mecanica(com.nueveabismos.circulo.Grilletes.class) != null, "y los hermanos siguen encadenados");
+            quietos.run();
+            prueba.assertTrue(herir(jefe, el, 20) < 8, "de pie, apenas");
+            // en la primera no la cruzan y lo recoge; en la segunda, sí
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 900 && pelea.estado() != JefesNoveno.Cadena.Estado.TENDIDO; i++) { quietos.run(); en(el, o.add(3, 0, -8)); en(otro, o.add(-3, 0, -8)); avanzar(c, 1); }
+                prueba.assertTrue(pelea.estado() == JefesNoveno.Cadena.Estado.TENDIDO && pelea.lanza() == jefe && pelea.arrojado() == copia, "el que mató arroja al otro");
+                Vec3 p = pelea.lanza().position(), q = pelea.arrojado().position(), m = p.lerp(q, 0.5), u = q.subtract(p).multiply(1, 0, 1).normalize(), l = new Vec3(u.z, 0, -u.x);
+                prueba.assertTrue(q.subtract(p).horizontalDistance() > 4 && Math.abs(q.y - p.y) < 1.5, "la cadena queda tendida en el suelo");
+                if (vez == 0) {
+                    // los dos del mismo lado, o cruzada pero floja: no vale
+                    for (int i = 0; i < 40; i++) { quietos.run(); en(el, m.add(l.scale(2))); en(otro, m.add(l.scale(8))); avanzar(c, 1); }
+                    prueba.assertTrue(pelea.trabada() == 0, "del mismo lado no se traba");
+                    for (int i = 0; i < 40; i++) { quietos.run(); en(el, m.add(l.scale(1.5))); en(otro, m.add(l.scale(-1.5))); avanzar(c, 1); }
+                    prueba.assertTrue(pelea.trabada() == 0, "floja, tampoco");
+                    float vida = jefe.getHealth();
+                    for (int i = 0; i < 300 && pelea.estado() != JefesNoveno.Cadena.Estado.NADA; i++) { quietos.run(); en(el, m.add(l.scale(6))); en(otro, m.add(l.scale(8))); avanzar(c, 1); }
+                    prueba.assertTrue(jefe.getHealth() > vida && copia.position().distanceTo(p) < 4 && dos.stream().noneMatch(Encadenado::sePuedeRematar), "lo recoge");
+                } else {
+                    for (int i = 0; i < JefesNoveno.Cadena.TRABA + 4 && !jefe.sePuedeRematar(); i++) { quietos.run(); en(el, m.add(l.scale(3.4))); en(otro, m.add(l.scale(-3.4))); avanzar(c, 1); }
+                    prueba.assertTrue(dos.stream().allMatch(Encadenado::sePuedeRematar), "al trabarse, se caen los dos");
+                    prueba.assertTrue(herir(copia, otro, 20) > 19, "y entonces duele");
+                    avanzar(c, 2);
+                }
+            }
+            // segunda fase, aunque lo pille con el otro en el aire: corren con la cadena tendida
+            dos.forEach(e -> e.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            for (int i = 0; i < 900 && pelea.estado() != JefesNoveno.Cadena.Estado.VOLTEA; i++) { quietos.run(); en(el, o.add(3, 0, -8)); en(otro, o.add(-3, 0, -8)); avanzar(c, 1); }
+            avanzar(c, 20);
+            jefe.setHealth(1);
+            c.tick();
+            prueba.assertTrue(pelea.estado() == JefesNoveno.Cadena.Estado.NADA && copia.position().y - o.y < 0.6, "lo deja en el suelo");
+            c.tick();
+            prueba.assertValueEqual(jefe.fase(), 2, "cambia de fase");
+            for (int vez = 0; vez < 2; vez++) {
+                double x = vez == 0 ? 0.6 : 1;
+                for (int i = 0; i < 2500 && pelea.estado() != JefesNoveno.Cadena.Estado.SIEGA; i++) { quietos.run(); en(el, o.add(x, 0, -6)); en(otro, o.add(-x, 0, -6)); avanzar(c, 1); }
+                prueba.assertTrue(pelea.estado() == JefesNoveno.Cadena.Estado.SIEGA, "tienden la cadena");
+                enPie(el, otro);
+                float vida = el.getHealth() + otro.getHealth();
+                for (int i = 0; i < 160 && pelea.estado() == JefesNoveno.Cadena.Estado.SIEGA; i++) {
+                    en(el, o.add(x, 0, -6));
+                    en(otro, o.add(-x, 0, -6));
+                    for (ServerPlayer j : List.of(el, otro)) {
+                        Combate.proteger(j, 0);
+                        j.invulnerableTime = 0;
+                        if (vez == 1 && Combate.movimiento(j) != Movimiento.BLOQUEO) Combate.recibir(j, new Paquetes.Accion(Paquetes.Tipo.BLOQUEO_INICIO, 0, 0));
+                    }
+                    avanzar(c, 1);
+                }
+                if (vez == 0) prueba.assertTrue(el.getHealth() < el.getMaxHealth() && otro.getHealth() < otro.getMaxHealth() && dos.stream().noneMatch(Encadenado::sePuedeRematar), "sin guardia se los llevan");
+                else prueba.assertTrue(dos.stream().allMatch(Encadenado::sePuedeRematar) && el.getHealth() + otro.getHealth() == vida, "juntos y en guardia la paran");
+            }
+            dos.forEach(e -> e.iniciar(EnemigoAbismo.Accion.NINGUNA));
+            jefe.setHealth(1);
+            c.tick();
+            prueba.assertTrue(jefe.accion() == EnemigoAbismo.Accion.RENDIDO, "se rinden");
+            prueba.assertTrue(rematarEscena(c, jefe, el, otro), "la escena llega al final");
+            for (int i = 0; i < 200 && !c.enemigos().isEmpty(); i++) avanzar(c, 1);
+            prueba.assertTrue(c.enemigos().isEmpty(), "se van los dos");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo170", timeoutTicks = 600)
+    public static void unoSujetaLaPuntaYElOtroPegaEnLaRaiz(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enEspecial(prueba, 16, "percha", "ala", 1, el, otro);
+            Ala a = (Ala) c.enemigos().get(0);
+            JefesNoveno.Vuelo pelea = c.mecanica(JefesNoveno.Vuelo.class);
+            Vec3 o = c.en("percha", 0, 0, 0);
+            int piezas = piezasSueltas(c, o).size();
+            Runnable quietos = () -> {
+                enPie(el, otro);
+                if (a.estaAtacando() && a.accion() != EnemigoAbismo.Accion.CARGA) a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            };
+            quietos.run();
+            prueba.assertTrue(herir(a, el, 20) < 8, "tapada, apenas");
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 900 && pelea.estado() != JefesNoveno.Vuelo.Estado.CLAVADA; i++) { quietos.run(); en(el, o.add(3, 0, -4)); en(otro, o.add(-3, 0, -4)); avanzar(c, 1); }
+                prueba.assertTrue(a.clavada(), "se clava");
+                avanzar(c, 1);
+                ServerPlayer tiene = vez == 0 ? el : otro, pega = vez == 0 ? otro : el;
+                Vec3 punta = a.punta(), raiz = a.position().add(0, 0, -2.5);
+                prueba.assertTrue(c.faena(Hermano.SEPULTURERO) != null && c.faena(Hermano.CAMPANERO) != null, "la puede sujetar cualquiera");
+                prueba.assertTrue(herir(a, pega, 20) < 8, "sin nadie en la punta sigue tapada");
+                Vec3 lado = new Vec3(punta.z - a.getZ(), 0, a.getX() - punta.x).normalize().scale(1.6);
+                en(tiene, punta.add(lado));
+                en(pega, raiz);
+                c.faena(Hermano.de(tiene)).alPulsar().accept(tiene);
+                avanzar(c, 1);
+                prueba.assertTrue(pelea.quien() == tiene && c.faena(Hermano.de(pega)) == null && herir(a, pega, 20) > 22, "sujeta, le duele en la raíz");
+                for (int i = 0; i < 60; i++) {
+                    quietos.run();
+                    en(tiene, punta.add(lado));
+                    if (i % 10 == 0) c.faena(Hermano.de(tiene)).alPulsar().accept(tiene);
+                    avanzar(c, 1);
+                }
+                prueba.assertTrue(pelea.quien() == tiene, "la aguanta");
+                for (int i = 0; i < JefesNoveno.Vuelo.AGARRE + 2; i++) { quietos.run(); avanzar(c, 1); }
+                prueba.assertTrue(pelea.quien() == null && herir(a, pega, 20) < 8, "si la suelta, se vuelve a tapar");
+                for (int i = 0; i < 120 && a.clavada(); i++) { quietos.run(); avanzar(c, 1); }
+                prueba.assertTrue(!a.clavada() && c.faena(Hermano.SEPULTURERO) == null && c.faena(Hermano.CAMPANERO) == null, "y al cabo se suelta");
+            }
+            a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            a.setHealth(1);
+            c.tick();
+            prueba.assertValueEqual(a.fase(), 2, "cambia de fase");
+            // al primer vendaval, uno fuera; al segundo, los dos detrás de la pluma
+            for (int vez = 0; vez < 2; vez++) {
+                for (int i = 0; i < 2500 && pelea.estado() != JefesNoveno.Vuelo.Estado.VENDAVAL; i++) { quietos.run(); en(el, o.add(1, 0, -6)); en(otro, o.add(-1, 0, -6)); avanzar(c, 1); }
+                Vec3 pluma = pelea.pluma();
+                prueba.assertTrue(pluma != null && piezasSueltas(c, o).size() == piezas + 1, "suelta una pluma");
+                Vec3 u = pluma.subtract(a.position()).multiply(1, 0, 1).normalize(), l = new Vec3(u.z, 0, -u.x);
+                enPie(el, otro);
+                for (int i = 0; i < 260 && pelea.estado() == JefesNoveno.Vuelo.Estado.VENDAVAL; i++) {
+                    en(el, pluma.add(u.scale(1.4)).add(l.scale(0.6)));
+                    en(otro, vez == 0 ? pluma.add(u.scale(1.4)).add(l.scale(-4)) : pluma.add(u.scale(1.4)).add(l.scale(-0.6)));
+                    for (ServerPlayer j : List.of(el, otro)) { Combate.proteger(j, 0); j.invulnerableTime = 0; }
+                    avanzar(c, 1);
+                }
+                prueba.assertTrue(pelea.pluma() == null && piezasSueltas(c, o).size() == piezas, "la pluma no se queda");
+                prueba.assertTrue(el.getHealth() == el.getMaxHealth(), "detrás no llega el viento");
+                if (vez == 0) prueba.assertTrue(otro.getHealth() < otro.getMaxHealth() && !a.sePuedeRematar(), "fuera, sí");
+                else prueba.assertTrue(otro.getHealth() == otro.getMaxHealth() && a.sePuedeRematar() && herir(a, el, 20) > 19, "los dos dentro, se agota");
+            }
+            a.iniciar(EnemigoAbismo.Accion.NINGUNA);
+            a.setHealth(1);
+            c.tick();
+            prueba.assertTrue(a.accion() == EnemigoAbismo.Accion.RENDIDO, "se rinde");
+            prueba.assertTrue(rematarEscena(c, a, el, otro), "la escena llega al final");
         });
     }
 }

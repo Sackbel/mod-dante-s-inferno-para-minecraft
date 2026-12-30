@@ -36,6 +36,7 @@ public final class Circulos {
         JefesSeptimo.apuntar();
         Octavo.apuntar();
         Noveno.apuntar();
+        JefesNoveno.apuntar();
         JefesOctavo.apuntar();
         EscenasOctavo.apuntar();
     }

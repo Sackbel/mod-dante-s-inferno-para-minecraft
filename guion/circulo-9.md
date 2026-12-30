@@ -122,3 +122,7 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
 - **Peleas hechas (0.73.0):** `orilla`, `desertores`, `claro`, `camino`, `grieta`, `eras` (dos; en la segunda, encadenados), `luna`, `plumas` (dos), `percha`, `espada`, `restos` (dos) y `brocal`, y en `nave`, tres tandas para cada hermano en su mitad.
   Con los dos jefes menores y el jefe suman las veinte del recorrido, si las de `nave` cuentan como dos.
 - **Enemigos:** `Gelido` (Caballero de Hielo), `Judas` y `Tempano`; regla de pelea `java espaldas cada` (`circulo/Espaldas.java`), que sirve para los jefes.
+
+- **Jefes menores hechos (0.75.0):** Los Dos Hermanos (`Encadenado`, dos cuerpos: «El que labraba», que mató, y «El que pastoreaba») y El Ala (`Ala`), en `circulo/JefesNoveno.java`. Sus escenas de botones, `noveno.encadenados` y `noveno.ala`, no guardan decisiones.
+  A los primeros se les rompe la cadena y el que mató no se va: es el otro quien le dice que hace mucho que no tira. Es el tema del círculo (soltar, perdonar): sirve para Martín y para el entierro. No se dicen sus nombres.
+  Tras El Ala: «¿Y el resto del pájaro?» «Abajo. Esperándonos.» «Qué educado.» Es la primera vez que dan por hecho que abajo hay alguien, y que es cortés. Las seis alas del jefe: contar con que a una ya la han vencido.

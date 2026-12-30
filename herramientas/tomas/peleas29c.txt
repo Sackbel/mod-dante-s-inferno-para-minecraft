@@ -1,0 +1,31 @@
+# La otra pelea especial del nivel 19: se alza, se clava, el vendaval y el final.
+1: /nivel 19
+espera 150
+1: /solas
+1: /inmunes
+1: /pelea ala
+espera 105
+1: /sala percha 3 1 0
+2: /sala percha -3 1 0
+espera 25
+foto a0
+espera 20
+foto a1
+espera 30
+foto a2
+1: /bajar
+espera 110
+foto a3
+espera 60
+foto a4
+espera 50
+foto a5
+1: /bajar
+espera 120
+foto a6
+espera 60
+foto a7
+espera 70
+foto a8
+espera 70
+foto a9
