@@ -99,7 +99,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
   `Reflejo`, `Cordada`, `Lumbre` y `Sogas`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `h`. Lleva al 20, que no existe.
 - Jefe del 9, primera parte hecha: `circulo/CaidoNoveno.java` (la pelea), `EscenasCaido.java` (escenas), `entidad/Caido.java` y `client/CaidoModelo.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes de la segunda parte**.
   Para seguir: hoy la escena de la mitad es la cita final de `Pelea` (`seRinde` = `MITAD`) y al acabar se llama a `Caido.vencer`. Hay que pasarla a una cita suelta (`Cita.jefe(...)` con `alAcabar` que cambie de fase, desde `pelear`), añadir dos partes a `CAMBIOS`
-  y bajar `seRinde`; la vida que queda es la mitad (1600). Y quitar de `zonas.txt` la salida provisional `salida fosa 0 -8`.
+  y bajar `seRinde`; la vida que queda es la mitad (512, que aguantan como 1600: `Caido.dureza`). Y quitar de `zonas.txt` la salida provisional `salida fosa 0 -8`.
 - Sala `fosa` (radio 34): el cuerpo es de bloques, en (0, 19). Decorados: `ala_0` y `ala_1` (`_i` a +X, `_d`), `ala_2_i` y `pecho`, que abre un hueco a 15 bloques de alto con su sitio en (0, 16). `ala_2_d` ya no existe: es la que vencieron antes.
   Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado.
 - Guiones: `peleas39.txt`, `peleas39b.txt`, `escenas39a.txt` y `b`. En ellos, `/bajar` una vez por par de alas, con 45 ticks entre una y otra.
@@ -340,3 +340,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - La escena grande del noveno círculo: si da tiempo a leer, si no se hace larga y si el rato de juego del medio se entiende, en dos PC de verdad.
 - La primera mitad del último jefe: si con retraso de red da tiempo a partir las dos cosas a la vez (9 segundos) y a ponerse en guardia (30 ticks de aviso); en la segunda fase, si 14 segundos bastan para hablarlo, y si los sonidos que oye uno solo se distinguen y se sabe de dónde
   vienen (aquí no hay sonido). La vida, el daño y lo que duran las dos fases. La escena de botones en dos PC de verdad.
+- **Vida de los jefes, para el pulido final:** Minecraft recorta a 1024 la vida de cualquiera, y casi todos los jefes tienen escrita más (de 1050 a 2400). Hasta ahora duran menos de lo previsto, y en las dificultades altas no ganan vida. Decidir si se arregla para todos
+  (con lo que hace `Caido.dureza`, o subiendo el tope de `Attributes.MAX_HEALTH`), porque alarga combates ya hechos.

@@ -152,7 +152,7 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
 
 ## El Primer Caído, primera parte (hecha en la 0.78.0)
 
-- **Código:** `circulo/CaidoNoveno.java` (`java caido`), `EscenasCaido.java` y `entidad/Caido.java`. El gigante es de bloques; lo que se hiere son partes suyas con una sola vida: los nudos de hielo de las alas y las tres caras. 3200 de vida: 24 % en la fase 1, 26 % en la 2.
+- **Código:** `circulo/CaidoNoveno.java` (`java caido`), `EscenasCaido.java` y `entidad/Caido.java`. El gigante es de bloques; lo que se hiere son partes suyas con una sola vida: los nudos de hielo de las alas y las tres caras. Aguanta como 3200 de vida (24 % en la fase 1, 26 % en la 2), aunque el juego no deja pasar de 1024: lo hace `Caido.dureza`.
 - **Alas:** son cinco. La sexta es El Ala, vencida más arriba: ya solo está el muñón. En la fase 1 caen cuatro, de dos en dos, y la última en la escena.
 - **Fase 1:** un ala para cada hermano. Baten por turnos: mientras bate la de uno, se pone en guardia junto a ella y para el viento, y entonces el otro hiere más la suya. Si nadie lo para, se hielan las dos. Han de quedar rajadas con menos de nueve segundos.
 - **Fase 2:** salen tres caras. David ve y oye a la que llora; Daniel, a la que ríe; la que no distingue le parece callada. El primer golpe señala: si es la que calla, se queda sola y le duele; si no, ataca ella y apenas le duele. Repite lo de LUZ y BEL: cada uno tiene media verdad.

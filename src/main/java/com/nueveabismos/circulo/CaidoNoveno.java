@@ -437,7 +437,8 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     private void limpiar(Circulo c) {
         golpes.clear();
         if (dentro != null) dentro.discard();
-        for (Caido x : copias) if (x != null && !x.isRemoved()) x.discard();
+        // también el que saliera tarde, cuando ya no hay de quién ser copia
+        for (EnemigoAbismo e : List.copyOf(c.enemigos())) if (e instanceof Caido && e != jefe) e.discard();
     }
 
     /** Espera en medio, con la cara que calla. */

@@ -2,6 +2,7 @@ package com.nueveabismos.entidad;
 
 import com.nueveabismos.almas.Almas;
 import com.nueveabismos.combate.Efecto;
+import com.nueveabismos.juego.Dificultad;
 import com.nueveabismos.juego.Hermano;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -37,17 +38,19 @@ public class Caido extends JefeVarios {
     public static final float NUDO = 0.06F, A_TAPADO = 0.2F, A_ABIERTO = 1.6F;
     public static final int HUNDE = 14;
     private static final double ANDA = 0.2;
+    /** Minecraft no deja a nadie pasar de 1024 de vida, por mucho que se le ponga: para que aguante como si tuviera {@code VIDA}, se le resta a cada golpe. */
+    private static final float TOPE = 1024, VIDA = 3200;
     private static final int[] DOS = {24, 44};
 
     private boolean ataca, fingiendo, ventaja;
-    private float mira;
+    private float mira, dureza = TOPE / VIDA;
     private ServerPlayer tocada;
 
     public Caido(EntityType<? extends Caido> tipo, Level nivel) { super(tipo, nivel); }
 
     public static AttributeSupplier.Builder crearAtributos() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 3200)
+                .add(Attributes.MAX_HEALTH, TOPE)
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.ATTACK_DAMAGE, 9)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
@@ -64,6 +67,17 @@ public class Caido extends JefeVarios {
         datos.define(TAPADO, false);
         datos.define(RAJADO, 0F);
     }
+
+    @Override
+    public void ajustar(Dificultad d) {
+        super.ajustar(d);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOPE);
+        setHealth(getMaxHealth());
+        dureza = TOPE / VIDA / d.vida;
+    }
+
+    /** Lo que le llega de cada golpe, sin contar sus defensas. */
+    public float dureza() { return dureza; }
 
     // el aguante no lo tumba: para eso están las reglas de cada fase
     @Override protected float aguanteMaximo() { return 4000; }
@@ -165,6 +179,7 @@ public class Caido extends JefeVarios {
             return false;
         }
         boolean nudo = papel() == Papel.NUDO;
+        dano *= dureza;
         if (cubierto(null)) {
             dano *= A_TAPADO;
             playSound(SoundEvents.GLASS_HIT, 1.2F, 0.5F);

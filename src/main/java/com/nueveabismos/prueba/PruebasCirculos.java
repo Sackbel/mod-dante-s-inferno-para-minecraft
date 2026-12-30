@@ -6725,10 +6725,10 @@ public final class PruebasCirculos {
                 prueba.assertTrue(hasta(c, 200, el, otro, quietos, () -> Automata.sopla(c) != 0), "bate una");
                 int lado = Automata.sopla(c);
                 Caido bate = Automata.nudo(c, lado), libre = Automata.nudo(c, -lado);
-                prueba.assertTrue(bate.cubierto(el) && libre.cubierto(el) && herir(libre, lado > 0 ? el : otro, 10) < 3, "el viento las hiela a las dos");
+                prueba.assertTrue(bate.cubierto(el) && libre.cubierto(el) && herir(libre, lado > 0 ? el : otro, 10 / libre.dureza()) < 3, "el viento las hiela a las dos");
                 guardia[lado > 0 ? 1 : 0] = true;
                 hasta(c, 2, el, otro, quietos, () -> false);
-                prueba.assertTrue(bate.cubierto(el) && !libre.cubierto(el) && herir(libre, lado > 0 ? el : otro, 10) > 14, "si uno lo para, el otro hiere, y más");
+                prueba.assertTrue(bate.cubierto(el) && !libre.cubierto(el) && herir(libre, lado > 0 ? el : otro, 10 / libre.dureza()) > 14, "si uno lo para, el otro hiere, y más");
                 guardia[0] = guardia[1] = false;
                 prueba.assertTrue(hasta(c, 200, el, otro, quietos, () -> Automata.sopla(c) == 0 && !a.cubierto(el) && !b.cubierto(el)), "y amaina");
                 // una sola se vuelve a helar
@@ -6760,6 +6760,7 @@ public final class PruebasCirculos {
                 if (p.libre()) p.setHealth(1);
                 avanzar(c, 1);
             }
+            prueba.assertTrue(p.getMaxHealth() == 1024 && Math.abs(p.dureza() - 0.32F) < 0.001F, "la vida es la que cabe, y aguanta como si fuera más");
             prueba.assertTrue(p.fase() == 2 && alas(c) == 4, "saltando la primera, las alas caen igual");
             Vec3 o = c.en("fosa", 0, 0, -28);
             Runnable quietos = () -> {
@@ -6789,7 +6790,7 @@ public final class PruebasCirculos {
                 prueba.assertTrue(p.getHealth() >= vida, "y no le ha costado nada");
                 hasta(c, 20, el, otro, quietos, () -> false);
                 prueba.assertTrue(calla.delatada() && java.util.Arrays.stream(tres).filter(x -> x != calla).allMatch(Caido::oculto), "se queda sola");
-                float dano = herir(calla, otro, 20);
+                float dano = herir(calla, otro, 20 / calla.dureza());
                 prueba.assertTrue(vez % 2 == 0 && vez < 3 ? dano > 19 : dano < 5, "le duele según, en " + vez + ": " + dano);
                 avanzar(c, 1);
                 prueba.assertTrue(Math.abs(p.getHealth() - calla.getHealth()) < 0.1F, "la vida es una sola");
@@ -6810,8 +6811,8 @@ public final class PruebasCirculos {
             }
             prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.RENDIDO && !p.oculto() && p.getHealth() >= p.getMaxHealth() * 0.5F, "se rinde a la mitad, a la vista");
             prueba.assertTrue(rematarEscena(c, p, el, otro), "la escena llega al final");
-            avanzar(c, 5);
-            prueba.assertTrue(c.enemigos().stream().noneMatch(EnemigoAbismo::isAlive) && c.abierta("ala_2_i"), "y ya no le queda ninguna");
+            for (int i = 0; i < 100 && c.peleando(); i++) avanzar(c, 1);
+            prueba.assertTrue(!c.peleando() && c.enemigos().stream().noneMatch(EnemigoAbismo::isAlive) && c.abierta("ala_2_i"), "y ya no le queda ninguna");
             c.reiniciarZona();
             prueba.assertTrue(alas(c) == 0, "al reiniciar no queda nada");
         });
