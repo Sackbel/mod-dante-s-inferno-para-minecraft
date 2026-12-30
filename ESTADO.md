@@ -62,7 +62,16 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.58.0) | Círculo 7: jefes menores | Opus |
 | Sí (0.59.0) | Círculo 7: escenas y conversaciones | Opus |
 | Sí (0.60.0) | Círculo 7: jefe | Opus |
-| | Añadir aquí las piezas del círculo 8, ajustadas a lo aprendido y a «Ideas del usuario». Se repite al acabar cada círculo, hasta el 9 | Sonnet |
+| Sí | Círculo 8: repartirlo en piezas | Sonnet |
+| | Círculo 8: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| | Círculo 8: escenario y recorrido, segunda parte (zonas 4 y 5) | Opus |
+| | Círculo 8: escenario y recorrido, tercera parte (zonas 6 a 8) | Opus |
+| | Círculo 8: enemigos y peleas | Opus |
+| | Círculo 8: jefes menores | Opus |
+| | Círculo 8: escenas y conversaciones | Opus |
+| | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
+| | Círculo 8: jefe | Opus |
+| | Añadir aquí las piezas del círculo 9, ajustadas a lo aprendido y a «Ideas del usuario» | Sonnet |
 | | Voces, música y mejora de las escenas (fase 14): dividir en piezas | Opus |
 | | Pulido final (fase 15): dividir en piezas y repasar «Por comprobar al final» | Opus |
 
@@ -145,6 +154,9 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - `Circulo.bloque` cambia también el plano (`lienzo`): lo que tape bloques en plena pelea ha de recordar cuáles eran para devolverlos.
 - Soltar las armas en una escena: `Movimiento.MANOS_VACIAS` y `ABRAZAR`. Un jefe puede tener posturas solo para las escenas: mirar `Papel` en el del 7. Guiones: `peleas37.txt`, `escenas37a.txt` a `c` y `cierre37.txt`.
 - `ver.py` borra la hoja anterior al empezar: copiarla antes de lanzar otro. Para pasar pruebas en paralelo, copiar el proyecto sin `.git`, `descargas` ni `build/tomas`.
+- Círculo 8 (nivel 18): diseño en `guion/circulo-8.md` (destripa); 8 zonas y 20 peleas. Será `circulos/octavo/` y `circulo/Octavo.java`, con su línea en `circulo/Circulos.java`. No trae mejora de arma: la zona 6 usa las que ya hay.
+- El guion del 8 depende de decisiones de casi todos los círculos: antes de las escenas y del jefe, leer `guion/tablas.md` y «Decisiones guardadas» al final de `guion/circulo-7.md` (una pone condición a ciertas frases).
+- La zona 7 pide multitud: partir de `circulo/Estampida.java` (figuras que solo se ven, tope de 16 vivos) y comparar la fluidez con las otras zonas.
 
 ## Ideas del usuario
 
