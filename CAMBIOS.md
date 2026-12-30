@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.76.0
+
+- **Seis escenas nuevas** en el noveno círculo y varias conversaciones de camino, con subtítulos.
+- **Dos decisiones,** que cambian lo que se dice después. En una de las escenas, cada pantalla enseña algo distinto.
+- **Tiene en cuenta lo decidido en los círculos anteriores:** hay escenas que no son iguales en dos partidas.
+- Todavía sin el jefe de este círculo: llega en las próximas versiones.
+
 ## 0.75.0
 
 - **Dos combates especiales** en el noveno círculo, con personajes nuevos, animaciones propias y dos fases cada uno.

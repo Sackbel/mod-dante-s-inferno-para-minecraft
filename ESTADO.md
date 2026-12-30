@@ -80,7 +80,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.74.0) | Jugar con mando (pedido por el usuario) | Opus |
 | Sí (0.75.0) | Círculo 9: jefes menores | Opus |
 | Sí (0.76.0) | Círculo 9: escenas y conversaciones | Opus |
-| | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
+| Sí (0.77.0) | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
 | | Círculo 9: jefe, primera parte | Opus |
 | | Círculo 9: jefe, segunda parte | Opus |
 | | Círculo 9: desenlace, primera parte | Opus |
@@ -99,13 +99,14 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
   `Reflejo`, `Cordada`, `Lumbre` y `Sogas`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `h`. Lleva al 20, que no existe.
 - Última sala del 9, `fosa` (radio 34, ambiente `fondo`): el cuerpo es de bloques, en (0, 19). Para el jefe ya hay decorados: `ala_0` a `ala_2`, cada una `_i` (a +X) y `_d`, que al abrirse dejan solo el muñón, y `pecho`, que abre un hueco a 15 bloques
   de alto con su sitio en (0, 16). Apoyos de las alas en z -15, -4 y 7, a x 24 o 26. Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado. `salida fosa 0 -8` es provisional.
-- La escena grande de la zona 7 del guion va en `vigilia`, tras `abrir hoguera` (el fuego, en (0, 0); tocones en (4, 4) y (-4, 4), mantas en (6, 5) y (-6, 5)): quitar entonces la `pausa 100`.
+- La escena grande del 9 está hecha, en dos citas (`noveno.vigilia` y `noveno.adioses`): `circulo/EscenasVigilia.java`; sus decisiones, al final de `guion/circulo-9.md`: **leerlo antes del jefe y del desenlace**.
+  `Confesionario.dijo` y `EscenasVigilia.compartio` ya cuentan con lo que se diga ahí. `Memoria.vinculo()` da el Vínculo en un `cuando`. Guion: `escenas19d.txt`.
 - Peleas del 9: hechas, en `noveno/zonas.txt`. Jefes menores, en `circulo/JefesNoveno.java`: `java encadenados` (tercera pelea de `eras`) y `java ala` (segunda de `percha`). Qué dicen y para qué sirve luego, al final de `guion/circulo-9.md`.
   Enemigos en `entidad/`: `Gelido` (`partir`), `Judas` (`rogar`) y `Tempano` (`llamar`, `sacar`). Regla `java espaldas cada` (`Espaldas.java`). Fotos: `peleas19.txt`, `19b`, `29`, `29b` y `29c`.
 - En `enPelea` de las pruebas, la zona cuenta desde 0 (no es el número del comentario de `zonas.txt`), y los golpes de una pelea larga piden `j.invulnerableTime = 0`: a los jugadores de prueba no se les pasa.
 - Copias para las pruebas: borrar la copia antes de volver a llenarla, o arranca con clases a medias. Cuatro a la vez se quedan sin memoria: tres como mucho.
   `PruebasCirculos` tarda 8 minutos entera, y por mitades de 31 pruebas (nombres sueltos a `probar.py`), minuto y medio cada una.
-- Escenas del 9 en `circulo/EscenasNoveno.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes de la escena grande y del jefe** (una de ellas deja una cuenta pendiente, y cambia quién puede hablar desde el Farol).
+- Escenas del 9 en `circulo/EscenasNoveno.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes del jefe** (una de ellas deja una cuenta pendiente, y cambia quién puede hablar desde el Farol).
   Guiones: `escenas19a.txt` a `c`. `vigilia` es de calma, sin pelea.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
@@ -332,3 +333,4 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   a la vez cuando corren. En el segundo, si pulsar sin parar con el tirón cansa o se escapa con retraso, si se distingue dónde cae y si caben los dos tras la pluma. El sonido de los dos.
 - Las escenas del noveno círculo: si da tiempo a leer, si las conversaciones de camino se cruzan con las tareas y las peleas, si el principio callado se hace largo, y la escena con una pantalla distinta para cada uno, en dos PC de verdad. El sonido de todas,
   sobre todo el de la tercera, que se tiene que oír lejos.
+- La escena grande del noveno círculo: si da tiempo a leer, si no se hace larga y si el rato de juego del medio se entiende, en dos PC de verdad.

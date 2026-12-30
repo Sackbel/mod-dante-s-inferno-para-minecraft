@@ -48,7 +48,7 @@ public final class PruebasRelato {
             SEXTO = Circulos.BASE + 6, EXPLANADA = 0, SACRISTIA = 4, CERERIA = 6, PENITENCIAL = 8, COLUMBARIO = 11, NAVE_MAYOR = 14,
             SEPTIMO = Circulos.BASE + 7, RIBERA = 0, ESPESURA = 7, APARTADO = 9, LOMA17 = 17, TROPEL = 18, FILA = 19, YERMO = 21,
             OCTAVO = Circulos.BASE + 8, VILLA = 1, ALMACEN = 5, CORRAL = 8, CAMERINOS = 9, CASA_GRANDE = 14, AMBIGU = 20,
-            NOVENO = Circulos.BASE + 9, HELADA = 0, CLARO = 3, CAMINO = 6, UMBRAL = 7, LUNA = 12;
+            NOVENO = Circulos.BASE + 9, HELADA = 0, CLARO = 3, CAMINO = 6, UMBRAL = 7, LUNA = 12, VIGILIA = 19;
 
     private PruebasRelato() {}
 
@@ -2333,11 +2333,70 @@ public final class PruebasRelato {
         });
     }
 
+    @GameTest(template = "vacio", batch = "relato174", timeoutTicks = 3000)
+    public static void loQueQuedabaPorDecirJuntoAlFuego(GameTestHelper prueba) {
+        jugar(prueba, NOVENO, VIGILIA, primero -> {
+            String[] que = {Paso.CONFESAR, Paso.CALLAR}, empeno = {"voz", "nadar"}, rio = {null, "brasas.15.daniel", "brasas.21.david", "brasas.25.david"};
+            // qué dijo cada uno en su día, el Vínculo con el que llegan y qué contestan
+            int[][] casos = {{0, 0, 60, 0, 0}, {0, 0, 60, 1, 1}, {1, 0, 50, 0, 0}, {0, 1, 40, 0, 1}, {0, 0, 39, 0, 0}, {1, 1, 20, 0, 0}, {1, 0, 40, 0, 1}};
+            for (int k = 0; k < casos.length; k++) {
+                int[] d = casos[k];
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, NOVENO, VIGILIA);
+                j.p.anotar(Map.of("sexto.confesion/sepulturero", que[1 - d[0]], "sexto.confesion/campanero", que[1 - d[1]], "cuarto.empeno/sepulturero", empeno[k % 2], "cuarto.empeno/campanero", empeno[k / 2 % 2]), d[2] - j.p.vinculo(), null);
+                j.c.saltarACita("noveno.vigilia");
+                j.hasta("noveno.vigilia");
+                j.a.deDavid = d[4];
+                String leido = leen(j, new int[] {d[3]}, new int[] {d[4]})[0];
+                boolean puede = d[2] >= 40, a = d[0] == 0, b = d[1] == 0;
+                prueba.assertTrue(java.util.Objects.equals(j.p.decision("noveno.confesion/sepulturero"), a && puede ? que[d[3]] : null), "lo de Daniel, en " + k);
+                prueba.assertTrue(java.util.Objects.equals(j.p.decision("noveno.confesion/campanero"), b && puede ? que[d[4]] : null), "lo de David, en " + k);
+                prueba.assertValueEqual(j.p.vinculo() - d[2], !puede ? 0 : (a ? d[3] == 0 ? 12 : -2 : 0) + (b ? d[4] == 0 ? 12 : -2 : 0), "lo que une, en " + k);
+                String[] sale = {"brasas.34.david", "brasas.39.david", "brasas.42.nadie", "brasas.45.nadie", "brasas.46.nadie", "brasas.47.nadie", "brasas.50.daniel"};
+                boolean[] toca = {a && puede && d[3] == 0, b && puede && d[4] == 0, a && puede && d[3] == 1, b && puede && d[4] == 1, a && !puede, b && !puede, !a && !b};
+                for (int i = 0; i < sale.length; i++) prueba.assertTrue(leido.contains(sale[i]) == toca[i], sale[i] + " en " + k);
+                for (int i = 1; i < 4; i++) prueba.assertTrue(leido.contains(rio[i]) == (i == k % 4), "y el río, " + rio[i] + " en " + k);
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "relato175", timeoutTicks = 3000)
+    public static void dosMitadesYLosQueSeDespiden(GameTestHelper prueba) {
+        jugar(prueba, NOVENO, VIGILIA, primero -> {
+            String[] que = {Paso.CONTAR, Paso.CALLAR}, leonor = {"seguir", Paso.DESACUERDO, "quedarse"}, ines = {"ines", "nueve", Paso.DESACUERDO}, rodrigo = {"libre", "dejado", Paso.DESACUERDO};
+            // si lo contó cada uno en su día, y lo que contesta ahora
+            int[][] casos = {{0, 0, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}, {0, 0, 1, 1}, {1, 1, 0, 0}, {1, 0, 0, 0}, {0, 1, 1, 0}};
+            for (int k = 0; k < casos.length; k++) {
+                int[] d = casos[k];
+                Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, NOVENO, VIGILIA);
+                j.p.anotar(Map.of("sexto.luz/sepulturero", que[1 - d[0]], "septimo.bel/campanero", que[1 - d[1]], "septimo.leonor", leonor[k % 3], "tercero.ines", ines[k % 3], "primero.rodrigo", rodrigo[k % 3], "septimo.tome", "llevar"), (k % 2 == 0 ? 80 : 50) - j.p.vinculo(), null);
+                j.c.saltarACita("noveno.adioses");
+                j.hasta("noveno.adioses");
+                int v = j.p.vinculo();
+                j.a.deDavid = d[3];
+                String leido = leen(j, new int[] {d[2]}, new int[] {d[3]})[0];
+                boolean a = d[0] == 0, b = d[1] == 0, luz = !a || d[2] == 0, bel = !b || d[3] == 0;
+                prueba.assertTrue(java.util.Objects.equals(j.p.decision("noveno.nombre/sepulturero"), a ? que[d[2]] : null), "la de Daniel, en " + k);
+                prueba.assertTrue(java.util.Objects.equals(j.p.decision("noveno.nombre/campanero"), b ? que[d[3]] : null), "la de David, en " + k);
+                prueba.assertValueEqual(j.p.vinculo() - v, (a ? d[2] == 0 ? 4 : -2 : 0) + (b ? d[3] == 0 ? 4 : -2 : 0), "lo que une, en " + k);
+                String[] sale = {"vela_final.2.daniel", "vela_final.5.nadie", "vela_final.8.david", "vela_final.11.nadie", "vela_final.16.nadie", "vela_final.20.nadie",
+                        "vela_final.31.daniel", "vela_final.35.nadie", "vela_final.40.ines", "vela_final.46.urraca", "vela_final.48.david", "vela_final.56.daniel", "vela_final.60.david"};
+                boolean[] toca = {a && luz, a && luz && !bel, b && bel, b && bel && !luz, (a || b) && luz && bel, !a && !b, k % 3 == 0, k % 3 != 1, k % 3 != 1, k % 3 != 2, k % 3 == 2, k % 2 == 0, true};
+                for (int i = 0; i < sale.length; i++) prueba.assertTrue(leido.contains(sale[i]) == toca[i], sale[i] + " en " + k);
+                j.c.tick();
+                prueba.assertTrue(j.vecinos().isEmpty() && objetos(j, "vigilia") == 0, "y no queda nadie mirando");
+                for (int i = 0; i < 20_000 && j.p.zona() == VIGILIA; i++) j.a.tick();
+                prueba.assertTrue(j.p.zona() > VIGILIA, "y se sigue");
+                j.c.reiniciarZona();
+            }
+        });
+    }
+
     @GameTest(template = "vacio", batch = "relato173", timeoutTicks = 3000)
     public static void lasDelNovenoCortadasNoDejanNada(GameTestHelper prueba) {
         jugar(prueba, NOVENO, HELADA, primero -> {
-            String[] escenas = {"noveno.llegada", "noveno.debajo", "noveno.canto", "noveno.martin", "noveno.aldaba", "noveno.espejo"}, salas = {"orilla", "claro", "camino", "umbral", "umbral", "luna"};
-            int[] zonas = {HELADA, CLARO, CAMINO, UMBRAL, UMBRAL, LUNA};
+            String[] escenas = {"noveno.llegada", "noveno.debajo", "noveno.canto", "noveno.martin", "noveno.aldaba", "noveno.espejo", "noveno.vigilia", "noveno.adioses"}, salas = {"orilla", "claro", "camino", "umbral", "umbral", "luna", "vigilia", "vigilia"};
+            int[] zonas = {HELADA, CLARO, CAMINO, UMBRAL, UMBRAL, LUNA, VIGILIA, VIGILIA};
             for (int k = 0; k < zonas.length; k++) {
                 Juego j = k == 0 ? primero : new Juego(prueba, primero.daniel, primero.david, NOVENO, zonas[k]);
                 j.p.anotar(Map.of("septimo.leonor", "seguir", "tercero.ines", "ines"), 0, null);

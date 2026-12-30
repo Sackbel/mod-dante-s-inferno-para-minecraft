@@ -137,3 +137,15 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
   Si mintieron los dos, ninguno preguntó cómo: los dos saben que el otro miente. Nadie sale como «EL NOTARIO»: su nombre se guarda para la fosa. «Nadie os obliga» es literal.
 - **Rodrigo:** `libre` canta el camino, de cruz en cruz, parado en su escalera, y puede despedirse en la vigilia; `dejado`, no está; `desacuerdo`, canta y se atasca en su nombre.
 - Inés, si va con ellos, pregunta en `brocal` si después se van a casa. Le dicen que sí.
+
+## La última vigilia (hecha en la 0.77.0)
+
+- En `circulo/EscenasVigilia.java`, en dos partes: `noveno.vigilia` (el fuego, el río y lo que falte por confesar) y `noveno.adioses` (LUZ y BEL, las despedidas y «Si salimos»). Entre las dos, cada uno sacude la nieve de una manta.
+- **`noveno.confesion/sepulturero` y `/campanero`:** `confesar` (+12) o `callar` (−2). Solo se le pregunta a quien no lo hubiera dicho en el confesionario, y con un Vínculo de 40 o más; si no, no queda guardada.
+  Para los finales, «ha confesado en voz propia» es `Confesionario.dijo(memoria, hermano)`, que ya la cuenta.
+- **`noveno.nombre/sepulturero` y `/campanero`:** `contar` (+4) o `callar` (−2), para quien se guardó su mitad en el 6 o en el 7. Si ya la saben los dos: `EscenasVigilia.compartio(memoria, hermano)`. Al juntarlas, el fuego se encoge; nadie dice la palabra entera.
+- **El río:** quien conserva aquella tarde se la cuenta al que la empeñó. David dijo que contaría hasta diez antes de ir a por él, y llegó a cuatro. Sirve para el entierro o el epílogo. Si la empeñaron los dos, ninguno sabe si sabe nadar.
+- **Se despiden:** Rodrigo (`libre`, la copla), Tomé (`PERDONADO`, silba), Inés (pide que la despierten «los dos» para ir a casa: pesa en los finales 2, 4 y 5) y Urraca («Es una factura», «Apúntela»: en el final 1 dirá «Esta va gratis»).
+  Urraca habla con `seguir` y con `desacuerdo`. Con `quedarse`, se acuerdan de ella.
+- Con un Vínculo de 70 o más, «Volvería a firmar».
+- **Mientras duermen, Nadie los mira desde su silla.** Los hermanos no lo ven: «¿Ha venido alguien?» «Nadie.» «Eso me parecía.» La mentira del espejo sigue sin cobrarse: es para cuando se vean los contratos.

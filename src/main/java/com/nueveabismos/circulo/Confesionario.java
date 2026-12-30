@@ -86,8 +86,9 @@ final class Confesionario {
         }));
     }
 
-    /** Si ese hermano ha contado aquí toda su verdad, antes o después de saber a quién. */
-    static boolean dijo(Memoria p, Hermano h) { return p.es(CONFESION, h, Paso.CONFESAR) || p.es(CORRESPONDE, h, Paso.CONFESAR); }
+    /** Si ese hermano ha contado toda su verdad en voz propia: aquí, antes o después de saber a quién, o junto a la última hoguera. */
+    static boolean dijo(Memoria p, Hermano h) { return dijoAqui(p, h) || p.es(EscenasVigilia.CONFESION, h, Paso.CONFESAR); }
+    static boolean dijoAqui(Memoria p, Hermano h) { return p.es(CONFESION, h, Paso.CONFESAR) || p.es(CORRESPONDE, h, Paso.CONFESAR); }
 
     private static Predicate<Memoria> dice(String id, Hermano h, String que) { return d -> d.es(id, h, que); }
 

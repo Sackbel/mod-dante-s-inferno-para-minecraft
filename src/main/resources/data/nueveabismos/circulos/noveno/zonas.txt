@@ -400,8 +400,17 @@ zona vigilia segundas
   abrir hoguera
   llegar vigilia 0 5 5
     pista noveno.calor
-  pausa 100
-    pista noveno.calor
+  cita noveno.vigilia vigilia 0 4 sola
+  separados
+    sepulturero
+      tarea accion vigilia -6 5 noveno.manta 3
+        pista noveno.manta
+    campanero
+      tarea accion vigilia 6 5 noveno.manta 3
+        pista noveno.manta
+  llegar vigilia 0 4 3
+    pista noveno.vuelta
+  cita noveno.adioses vigilia 0 4 sola
   abrir calma
   llegar brocal 0 -16 4
     pista noveno.brocal

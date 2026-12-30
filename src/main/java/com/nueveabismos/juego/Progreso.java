@@ -40,7 +40,7 @@ public final class Progreso extends SavedData implements Memoria {
 
     @Override public String decision(String id) { return decisiones.get(id); }
     public boolean vista(String escena) { return vistas.contains(escena); }
-    public int vinculo() { return vinculo; }
+    @Override public int vinculo() { return vinculo; }
 
     /** Guarda de una vez lo decidido en una escena. {@code vista}: su nombre si se ha visto entera, o null. */
     public void anotar(Map<String, String> nuevas, int cambioVinculo, String vista) {

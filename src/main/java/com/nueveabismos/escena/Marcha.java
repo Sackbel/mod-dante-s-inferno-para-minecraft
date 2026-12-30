@@ -143,6 +143,9 @@ public final class Marcha implements Memoria {
     @Override
     public String decision(String id) { return nuevas.containsKey(id) ? nuevas.get(id) : progreso.decision(id); }
 
+    @Override
+    public int vinculo() { return Math.clamp(progreso.vinculo() + vinculo, 0, 100); }
+
     // --- Avance ----------------------------------------------------------------------------
 
     private void siguiente() {

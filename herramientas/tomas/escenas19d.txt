@@ -1,0 +1,53 @@
+# Nivel 19: escenas del recorrido, cuarta parte.
+1: /nivel 19
+espera 200
+1: /solas
+1: /decide primero.rodrigo libre
+1: /decide septimo.leonor seguir
+1: /decide tercero.ines ines
+1: /decide septimo.tome llevar
+1: /decide cuarto.empeno/sepulturero nadar
+1: /zona 19
+espera 60
+1: /escena noveno.vigilia
+espera 60
+1: /salta 0
+espera 10
+toma 40
+foto vig0
+espera 16
+1: /salta 1
+espera 10
+toma 30
+foto vig1
+espera 16
+1: /salta 3
+espera 10
+toma 20
+foto vig3
+espera 16
+1: /salta 4
+espera 10
+toma 20
+foto vig4
+espera 16
+1: /decide noveno.nombre/sepulturero contar
+1: /decide noveno.nombre/campanero contar
+1: /salta 0
+1: /escena noveno.adioses
+espera 60
+1: /salta 30
+espera 10
+toma 30
+foto adi30
+espera 16
+1: /salta 43
+espera 10
+toma 20
+foto adi43
+espera 16
+1: /salta 51
+espera 10
+toma 70
+foto adi51
+espera 16

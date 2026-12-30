@@ -58,6 +58,7 @@ final class EscenasNoveno {
     private EscenasNoveno() {}
 
     static void apuntar() {
+        EscenasVigilia.apuntar();
         Ganchos.escena("noveno.llegada", EscenasNoveno::llegada);
         Ganchos.escena("noveno.debajo", EscenasNoveno::debajo);
         Ganchos.escena("noveno.canto", EscenasNoveno::canto);
@@ -171,7 +172,7 @@ final class EscenasNoveno {
     }
 
     /** Las notas de la copla, en semitonos; con la nieve, llegan bajas. */
-    private static final int[] COPLA = {5, 8, 10, 8, 12, 10, 8, 5};
+    static final int[] COPLA = {5, 8, 10, 8, 12, 10, 8, 5};
 
     private static Paso canta(Paso p) {
         for (int i = 0; i < COPLA.length; i++) {
