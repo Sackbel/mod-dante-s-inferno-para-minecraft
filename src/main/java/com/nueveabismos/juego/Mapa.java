@@ -218,6 +218,7 @@ public abstract class Mapa {
             if (e.isAlive() && seCae(e)) e.despenarse();
             return !e.isAlive() || e.isRemoved();
         });
+        if (reloj % 40 == 0) recogerPerdidos(todos);
         if (salida > 0) salida--;
         else sacarAlguno();
         if (!bajoTierra.isEmpty()) return;
@@ -239,6 +240,14 @@ public abstract class Mapa {
         pelea = false;
         Bendicion.alGanarPelea(todos);
         peleaGanada(todos);
+    }
+
+    /** Nadie se queda donde no se le puede alcanzar. */
+    private void recogerPerdidos(List<ServerPlayer> todos) {
+        List<ServerPlayer> vivos = todos.stream().filter(j -> j.isAlive() && !j.isSpectator()).toList();
+        ServerPlayer junto = vivos.stream().filter(j -> j.onGround() && !Caidos.caido(j)).findFirst().orElse(null);
+        if (junto == null) return;
+        for (EnemigoAbismo e : enemigos) if (e.perdido(vivos)) e.recuperar(junto.position());
     }
 
     /** Solo puede haber una a la vez. */

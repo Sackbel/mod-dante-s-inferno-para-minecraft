@@ -578,6 +578,35 @@ public final class PruebasCirculos {
     /** El último que ha salido ya puede pelear. */
     private static void levantar(Circulo c) { for (EnemigoAbismo e : c.enemigos()) if (e.surgiendo()) e.iniciar(EnemigoAbismo.Accion.NINGUNA); }
 
+    @GameTest(template = "vacio", batch = "circulo27", timeoutTicks = 400)
+    public static void elQueSeQuedaFueraDeAlcanceVuelve(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = enPelea(prueba, ZONA_NIDO, "nido", el, otro);
+            levantar(c);
+            EnemigoAbismo jefe = c.enemigos().get(0);
+            Vec3 sitio = jefe.position();
+            el.setOnGround(true);
+            otro.setOnGround(true);
+            EnemigoAbismo suelto = Registros.OLVIDADO.get().create(prueba.getLevel());
+            // en lo alto, sobre una losa suelta: ni baja ni se llega
+            Vec3 fuera = sitio.add(0, 14, 0);
+            BlockPos losa = BlockPos.containing(fuera).below();
+            prueba.getLevel().setBlockAndUpdate(losa, Blocks.STONE.defaultBlockState());
+            suelto.moveTo(fuera.x, fuera.y, fuera.z, 0, 0);
+            prueba.getLevel().addFreshEntity(suelto);
+            suelto.setOnGround(true);
+            c.enemigos().add(suelto);
+            prueba.assertFalse(suelto.perdido(List.of(el, otro)), "recién salido no se toca");
+            suelto.tickCount += EnemigoAbismo.ABANDONO;
+            jefe.tickCount += EnemigoAbismo.ABANDONO;
+            prueba.assertTrue(suelto.perdido(List.of(el, otro)), "sin camino hasta nadie, está perdido");
+            prueba.assertFalse(jefe.perdido(List.of(el, otro)), "los jefes no se mueven de su sitio");
+            for (int i = 0; i < 80; i++) c.tick();
+            prueba.assertTrue(suelto.isAlive() && suelto.getY() < fuera.y - 5, "vuelve junto a un hermano");
+            prueba.getLevel().setBlockAndUpdate(losa, Blocks.AIR.defaultBlockState());
+        });
+    }
+
     @GameTest(template = "vacio", timeoutTicks = 400, batch = "circulo12")
     public static void elNombreArrancadoSoloLoDevuelveElHermano(GameTestHelper prueba) {
         juntos(prueba, (el, otro) -> {

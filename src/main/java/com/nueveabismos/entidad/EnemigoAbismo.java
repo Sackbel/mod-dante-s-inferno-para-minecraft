@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /** Base de los enemigos del mod: ataques anunciados, aguante, aturdimiento, remate y reacciones a los golpes. */
@@ -115,6 +116,10 @@ public abstract class EnemigoAbismo extends Monster {
     public boolean murioTumbado;
     /** Hasta cuándo se queda clavado en su postura por la fuerza del último golpe. */
     public float retenido;
+
+    /** Cuánto aguanta sin un golpe antes de comprobar si se ha quedado fuera de alcance. */
+    public static final int ABANDONO = 600;
+    private int ultimoDano;
 
     protected EnemigoAbismo(EntityType<? extends EnemigoAbismo> tipo, Level nivel) { super(tipo, nivel); }
 
@@ -520,6 +525,7 @@ public abstract class EnemigoAbismo extends Monster {
         }
         if (atiende != null && autor != null && autor != atiende) dano *= DANO_DESCUIDADO;
         if (!super.hurt(fuente, dano)) return false;
+        ultimoDano = tickCount;
         if (sellado && autor != null && isAlive()) firmar(autor);
         return true;
     }
@@ -582,6 +588,30 @@ public abstract class EnemigoAbismo extends Monster {
 
     /** Con null vuelve a elegir presa como siempre. */
     public void atender(ServerPlayer j) { atiende = j; }
+
+    /**
+     * Lleva mucho sin que nadie le pegue y no tiene por dónde llegar a ningún hermano: un golpe
+     * lo ha dejado donde no se le alcanza, y sin él la pelea no acabaría nunca.
+     */
+    public boolean perdido(List<ServerPlayer> hermanos) {
+        if (tickCount - ultimoDano < ABANDONO || this instanceof Jefe || isNoAi() || surgiendo() || accion() == Accion.RENDIDO
+                || isPassenger() || getAttributeBaseValue(Attributes.MOVEMENT_SPEED) <= 0) return false;
+        for (ServerPlayer j : hermanos) {
+            Path camino = getNavigation().createPath(j, 1);
+            if (camino != null && camino.canReach()) return false;
+        }
+        return true;
+    }
+
+    /** Vuelve a salir de la tierra al lado de un hermano. */
+    public void recuperar(Vec3 donde) {
+        ultimoDano = tickCount;
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        fallDistance = 0;
+        moveTo(donde.x, donde.y, donde.z, getYRot(), 0);
+        surgir();
+    }
 
     /** Se ha caído al vacío: si lo ha tirado un hermano, cuenta como suyo. */
     public void despenarse() {
