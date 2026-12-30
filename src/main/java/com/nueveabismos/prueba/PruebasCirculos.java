@@ -62,11 +62,13 @@ import com.nueveabismos.circulo.Apuntador;
 import com.nueveabismos.circulo.Automata;
 import com.nueveabismos.circulo.Circulo;
 import com.nueveabismos.circulo.Circulos;
+import com.nueveabismos.circulo.Arrastre;
 import com.nueveabismos.circulo.Comediantes;
 import com.nueveabismos.circulo.Contrapeso;
 import com.nueveabismos.circulo.Dobles;
 import com.nueveabismos.circulo.Faltas;
 import com.nueveabismos.circulo.Focos;
+import com.nueveabismos.circulo.Quiebra;
 import com.nueveabismos.circulo.Nodo;
 import com.nueveabismos.circulo.Obra;
 import com.nueveabismos.circulo.JefesOctavo;
@@ -6035,4 +6037,107 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo151") public static void posterior151(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo152") public static void previo152(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo152") public static void posterior152(ServerLevel n) { limpiar(n); }
+
+    // --- El noveno círculo ------------------------------------------------------------------------------
+
+    @BeforeBatch(batch = "circulo160") public static void previo160(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo160") public static void posterior160(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo161") public static void previo161(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo161") public static void posterior161(ServerLevel n) { limpiar(n); }
+
+    @GameTest(template = "vacio", batch = "circulo160", timeoutTicks = 600)
+    public static void elHieloFinoNoAguantaALosDosJuntos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 1)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Quiebra a = new Quiebra();
+            a.empezar(c, List.of("lago", "9", "-11"));
+            enPie(el, otro);
+            Vec3 aqui = c.en("lago", 3, 0, -22), lejos = c.en("lago", 3, 0, -29);
+            BlockPos hielo = BlockPos.containing(aqui).below();
+            java.util.function.IntConsumer andar = i -> { en(el, aqui.add(i % 2 * 0.2, 0, 0)); en(otro, lejos.add(i % 2 * 0.2, 0, 0)); };
+            for (int i = 0; i < 300; i++) { andar.accept(i); a.tick(c, todos); }
+            prueba.assertTrue(a.roturas() == 0 && !a.cruje(Hermano.de(el)), "separados y andando, aguanta");
+            // quieto uno: cruje solo bajo él, se raya y, si echa a andar, se le pasa
+            for (int i = 0; i < Quiebra.QUIETO + 14; i++) { en(el, aqui); en(otro, lejos.add(i % 2 * 0.2, 0, 0)); a.tick(c, todos); }
+            prueba.assertTrue(a.cruje(Hermano.de(el)) && !a.cruje(Hermano.de(otro)) && a.roturas() == 0, "parado, avisa");
+            prueba.assertTrue(c.mundo().getBlockState(hielo).is(Registros.HIELO_QUEBRADO.get()), "y se ve la raya");
+            for (int i = 0; i < 80; i++) { andar.accept(i); a.tick(c, todos); }
+            prueba.assertTrue(!a.cruje(Hermano.de(el)) && c.mundo().getBlockState(hielo).is(Registros.HIELO_FINO.get()), "y se cierra");
+            // juntos: avisa y se parte, aunque anden
+            for (int i = 0; i < Quiebra.AGUANTA - 2; i++) { en(el, aqui.add(i % 2 * 0.2, 0, 0)); en(otro, aqui.add(2 + i % 2 * 0.2, 0, 0)); a.tick(c, todos); }
+            prueba.assertTrue(a.roturas() == 0 && a.cruje(Hermano.de(el)) && a.cruje(Hermano.de(otro)), "primero avisa a los dos");
+            for (int i = 0; i < 4; i++) { en(el, aqui.add(i % 2 * 0.2, 0, 0)); en(otro, aqui.add(2 + i % 2 * 0.2, 0, 0)); a.tick(c, todos); }
+            prueba.assertTrue(a.roturas() > 0 && c.mundo().getBlockState(hielo).isAir(), "y se parte");
+            en(el, aqui.add(0, -2, 0));
+            prueba.assertTrue(c.fuera(el), "al agua: vuelve al punto");
+            // en firme no pasa nada, y el hueco se hiela
+            Vec3 isla = c.en("lago", 9, 0, -11);
+            int van = a.roturas();
+            boolean fin = false;
+            en(el, isla);
+            en(otro, c.en("lago", 0, 0, -37));
+            for (int i = 0; i < Quiebra.HIELA + 5; i++) fin |= a.tick(c, todos);
+            prueba.assertTrue(!fin && a.roturas() == van && c.mundo().getBlockState(hielo).is(Registros.HIELO_FINO.get()), "se vuelve a helar");
+            en(otro, isla.add(1, 0, 0));
+            prueba.assertTrue(a.tick(c, todos), "con los dos en la isla, se acaba");
+            a.acabar(c);
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo161", timeoutTicks = 600)
+    public static void losBloquesResbalanHastaQueAlguienLosFrena(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = circulo(prueba, Circulos.BASE + 9, "noveno", Progreso.leer(datos(Circulos.BASE + 9, 5)), List.of(el, otro));
+            List<ServerPlayer> todos = List.of(el, otro);
+            Arrastre a = new Arrastre();
+            a.empezar(c, List.of("canal"));
+            enPie(el, otro);
+            Vec3 fuera = c.en("canal", 0, 0, -14);
+            en(el, fuera);
+            en(otro, fuera);
+            a.tick(c, todos);
+            prueba.assertTrue(a.cuantos() == 3 && c.faena(Hermano.SEPULTURERO) == null, "tres, y nada que frenar");
+            Runnable golpe = () -> { a.tick(c, todos); c.faena(Hermano.CAMPANERO).alPulsar().accept(otro); };
+            java.util.function.BiConsumer<Integer, Runnable> hasta = (k, cada) -> { for (int i = 0; i < 200 && (i == 0 || a.va(k)); i++) { a.tick(c, todos); cada.run(); } };
+            // sin freno, hasta el tocón o el muro
+            en(otro, Arrastre.centro(c, "canal", -2, 0).add(-2.4, 0, 0));
+            golpe.run();
+            hasta.accept(2, () -> {});
+            prueba.assertTrue(a.casilla(2)[0] == 1 && a.casilla(2)[1] == 0, "no para hasta que topa: " + a.casilla(2)[0]);
+            // con Daniel, donde él quiera
+            en(otro, Arrastre.centro(c, "canal", -3, -2).add(-2.4, 0, 0));
+            golpe.run();
+            hasta.accept(0, () -> { var f = c.faena(Hermano.SEPULTURERO); if (f != null && a.casilla(0)[0] == 0) f.alPulsar().accept(el); });
+            prueba.assertTrue(a.casilla(0)[0] == 0 && a.casilla(0)[1] == -2, "lo frena en el medio: " + a.casilla(0)[0]);
+            // un hermano delante también lo para, y no le hace daño
+            float sano = el.getHealth();
+            en(el, Arrastre.centro(c, "canal", 0, 1));
+            en(otro, Arrastre.centro(c, "canal", 0, -2).add(0, 0, -2.4));
+            golpe.run();
+            hasta.accept(0, () -> {});
+            prueba.assertTrue(a.casilla(0)[1] == 0 && el.getHealth() == sano, "se para delante de él");
+            // por el hueco, al agua, y hace de suelo
+            en(el, fuera);
+            en(otro, Arrastre.centro(c, "canal", 0, 0).add(0, 0, -2.4));
+            golpe.run();
+            for (int i = 0; i < 100 && a.puestos() == 0; i++) a.tick(c, todos);
+            prueba.assertTrue(a.puestos() == 1 && a.cuantos() == 2, "cae y queda de puente");
+            prueba.assertTrue(c.mundo().getBlockState(BlockPos.containing(c.en("canal", 0, 0, 6)).below()).is(Registros.HIELO_FIRME.get()), "se pisa");
+            // el que se pega al muro lo despega Daniel
+            en(otro, Arrastre.centro(c, "canal", 3, -1).add(-2.4, 0, 0));
+            golpe.run();
+            hasta.accept(0, () -> {});
+            prueba.assertTrue(a.casilla(0)[0] == 4, "contra el muro");
+            en(el, Arrastre.centro(c, "canal", 1, -1));
+            a.tick(c, todos);
+            var f = c.faena(Hermano.SEPULTURERO);
+            prueba.assertTrue(f != null && f.alcanza(el), "a David no le cabe detrás: tira Daniel");
+            f.alPulsar().accept(el);
+            prueba.assertTrue(a.casilla(0)[0] == 3 && !a.va(0), "una casilla");
+            a.acabar(c);
+            prueba.assertTrue(!c.abierta("tempanos") && c.mundo().getBlockState(BlockPos.containing(c.en("canal", 0, 0, 6)).below()).isAir(), "a medias, todo vuelve a su sitio");
+            prueba.assertTrue(c.mundo().getBlockState(BlockPos.containing(Arrastre.centro(c, "canal", 3, -1)).above(1).east()).is(Registros.HIELO_CLARO.get()), "los bloques también");
+        });
+    }
 }

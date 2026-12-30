@@ -1,0 +1,9 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# un mojón con su llama, para «java candela»
+pieza hito
+  letra p polished_deepslate
+  letra e chiseled_deepslate
+  letra c na:cirio[facing=north,tipo=3]
+  capa p
+  capa e
+  capa c

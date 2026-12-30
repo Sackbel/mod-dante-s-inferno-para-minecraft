@@ -329,6 +329,7 @@ public final class Obra {
                 case "rama" -> tipo = Puerta.Tipo.RAMA;
                 case "madera" -> tipo = Puerta.Tipo.MADERA;
                 case "telon" -> tipo = Puerta.Tipo.TELON;
+                case "hielo" -> tipo = Puerta.Tipo.HIELO;
                 case "principio" -> s = u.sale + 1.5;
                 case "medio" -> s = (u.sale + u.llega) / 2;
                 case "abierta" -> abierta = true;

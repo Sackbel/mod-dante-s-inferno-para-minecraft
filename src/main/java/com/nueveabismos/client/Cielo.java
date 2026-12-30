@@ -76,6 +76,9 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.HOGAR, new Luz(0xC8A078, 0x84705C, 1.55F, 0x2A1A10, 22, 108, 0x0A0604, 0x1C1008, 0xA0602C, 0, 6, 0, 0));
         LUCES.put(Ambiente.CIMIENTOS, new Luz(0x9C8890, 0x6A6070, 1.6F, 0x1C1220, 18, 96, 0x060409, 0x140C18, 0x583048, 0, 5, 0, 0));
         LUCES.put(Ambiente.GALA, new Luz(0xD0A47C, 0x8A6A5E, 1.6F, 0x34161A, 28, 124, 0x0C0508, 0x2C1014, 0xC0702C, 0, 6, 0, 0));
+        LUCES.put(Ambiente.SILENCIO, new Luz(0x7C90AC, 0x4E5C72, 1.4F, 0x0A111C, 26, 124, 0x020408, 0x080E18, 0x22364C, 0, 3, 0, 0));
+        LUCES.put(Ambiente.HIELO, new Luz(0x86B4C8, 0x5C8094, 1.35F, 0x102C3A, 24, 116, 0x04101A, 0x0E2836, 0x2E6E82, 0, 4, 0, 0));
+        LUCES.put(Ambiente.VENTISCA, new Luz(0xA8B6C6, 0x66727F, 1.4F, 0x5C6878, 12, 84, 0x1C2430, 0x465262, 0x76869A, 0, 5, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));
@@ -113,6 +116,7 @@ final class Cielo extends DimensionSpecialEffects {
         bus.addListener((ClientTickEvent.Post e) -> {
             if (actual == Ambiente.GRASA && activo() && !Minecraft.getInstance().isPaused()) gotas();
             if ((actual == Ambiente.REMANSO || actual == Ambiente.TALA || actual == Ambiente.BATALLA || actual == Ambiente.RETIRADA) && activo() && !Minecraft.getInstance().isPaused()) posan(actual != Ambiente.REMANSO);
+            if (actual == Ambiente.VENTISCA && activo() && !Minecraft.getInstance().isPaused()) copos();
             if (desde == null) return;
             if (++pasando >= PASO) desde = mezclada = null;
             else mezclada = entre(desde, LUCES.get(actual), pasando / (float) PASO);
@@ -208,6 +212,7 @@ final class Cielo extends DimensionSpecialEffects {
         if (actual == Ambiente.ORO) ciudad(m, ticks + parcial);
         if (actual == Ambiente.SANGRE) humareda(m, ticks + parcial);
         if (actual == Ambiente.BOSQUE) ramaje(m, ticks + parcial);
+        if (actual == Ambiente.SILENCIO) alas(m, ticks + parcial);
         if (actual == Ambiente.COMEDIA) nubes(m, ticks + parcial);
         if (actual == Ambiente.TRAMOYA || actual == Ambiente.FUNCION || actual == Ambiente.CIMIENTOS) sogas(m, ticks + parcial);
         if (l.estrellas > 0 || l.astro != 0) {
@@ -290,6 +295,39 @@ final class Cielo extends DimensionSpecialEffects {
         double x = p.x + (azar.nextDouble() - 0.5) * 34, z = p.z + (azar.nextDouble() - 0.5) * 34, y = p.y + 2 + azar.nextDouble() * 7;
         // el mod las cambia por las suyas
         mc.particleEngine.createParticle(serrin ? net.minecraft.core.particles.ParticleTypes.WHITE_ASH : net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, x, y, z, 0, 0, 0);
+    }
+
+    /** Copos que cruzan de lado. */
+    private static void copos() {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 p = mc.gameRenderer.getMainCamera().getPosition();
+        int cuantos = switch (mc.options.particles().get()) { case ALL -> 4; case DECREASED -> 2; case MINIMAL -> 1; };
+        var azar = mc.level.random;
+        for (int i = 0; i < cuantos; i++) {
+            double x = p.x + 6 + (azar.nextDouble() - 0.5) * 30, z = p.z + (azar.nextDouble() - 0.5) * 30, y = p.y + azar.nextDouble() * 7;
+            mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, x, y, z, -0.16 - azar.nextDouble() * 0.1, -0.03, 0.02);
+        }
+    }
+
+    /** Muy lejos, siempre del mismo lado: algo inmenso que apenas se distingue de la noche y que respira. */
+    private static void alas(Matrix4f m, float t) {
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        float late = 0.75F + 0.25F * Mth.sin(t * 0.012F);
+        for (int i = 5; i > 0; i--) mancha(b, m, direccion(5, 0), i * 7, (int) (7 * late) << 24 | 0x3E6A88);
+        for (int l = -1; l <= 1; l += 2) for (int k = 0; k < 3; k++) {
+            float abre = 14 + k * 13 + Mth.sin(t * 0.012F + k) * 1.2F, alto = 30 - k * 9;
+            for (int i = 0; i < 9; i++) {
+                float a = i / 9F, z = (i + 1) / 9F;
+                int c = (int) ((20 - i) * late) << 24 | 0x5C86A4;
+                // el hueso sube y se abre; de él cuelga lo que queda de cada ala, a jirones
+                float sa = Mth.sin(a * 2.3F) * alto, sz = Mth.sin(z * 2.3F) * alto, cae = (3 + i % 3 * 2.4F) * (1 - a * 0.5F);
+                vertice(b, m, sa, l * (3 + a * abre), c);
+                vertice(b, m, sz, l * (3 + z * abre), c);
+                vertice(b, m, sz - cae, l * (3 + z * abre), 0x5C86A4);
+                vertice(b, m, sa - cae, l * (3 + a * abre), 0x5C86A4);
+            }
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
     /** Panzas de nube, bajas y pesadas, que pasan despacio por encima. */

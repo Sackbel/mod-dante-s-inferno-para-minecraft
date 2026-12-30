@@ -1,0 +1,132 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+
+# ---- 1. La orilla ----
+zona orilla segundas
+  punto orilla 0 -9 0
+  titulo noveno.orilla
+  llegar orilla 0 13 4
+    pista noveno.orilla
+  llegar lago 0 -37 4
+    pista noveno.lago
+
+# ---- 2. El lago ----
+zona lago segundas
+  punto lago 0 -37 0
+  titulo noveno.lago
+  java quiebra lago 9 -11
+  punto lago 9 -11 0
+  java quiebra lago -9 13
+  punto lago -9 13 0
+  java quiebra lago 0 36
+  llegar desertores 0 -16 4
+    pista noveno.desertores
+
+# ---- 3. Los que echaron a correr ----
+zona desertores segundas
+  punto desertores 0 -16 0
+  titulo noveno.desertores
+  llegar desertores 0 4 6
+    pista noveno.centro
+  derribar costra
+    pista campanero noveno.costra
+    pista sepulturero noveno.costra.daniel
+  llegar claro 0 -19 4
+    pista noveno.bajar
+
+# ---- 4. El hielo claro ----
+zona claro segundas
+  punto claro 0 -19 0
+  ambiente hielo
+  titulo noveno.claro
+  tarea accion claro 0 0 noveno.escarcha 4
+    pista noveno.escarcha
+  abrir escarcha_0
+  pausa 14
+  abrir escarcha_1
+  pausa 14
+  abrir escarcha_2
+  pausa 14
+  abrir escarcha_3
+  pausa 60
+    pista noveno.debajo
+  abrir boca
+  llegar nave 0 -26 4
+    pista noveno.nave
+
+# ---- 5. La nave ----
+zona nave segundas
+  punto nave 0 -26 0
+  ambiente hielo
+  titulo noveno.nave
+  separados
+    sepulturero
+      llegar nave 5 -11 4
+        pista noveno.izquierda
+      tirar garfio
+        pista noveno.garfio
+      abrir tuyo_david
+      llegar nave 5 21 4
+        pista noveno.espera
+    campanero
+      llegar nave -5 -11 4
+        pista noveno.derecha
+      llegar nave -5 -5 3
+        pista noveno.espera
+      prender lumbre
+        pista noveno.lumbre
+      abrir tuyo_daniel
+      llegar nave -5 21 4
+        pista noveno.junto
+  pisar aliento_uno aliento_dos
+    pista noveno.aliento
+  abrir aliento
+  llegar canal 0 -14 3
+    pista noveno.canal
+
+# ---- 6. El canal ----
+zona canal segundas
+  punto canal 0 -14 0
+  ambiente hielo
+  titulo noveno.canal
+  java arrastre canal
+  abrir tempanos puente_hielo
+  llegar canal 0 16 3
+    pista noveno.puente
+  punto canal 0 16 0
+  derribar hielo_roto
+    pista campanero noveno.roto
+    pista sepulturero noveno.costra.daniel
+  llegar camino 0 -33 4
+    pista noveno.camino
+
+# ---- 7. El camino ----
+zona camino segundas
+  punto camino 0 -33 0
+  ambiente ventisca
+  titulo noveno.camino
+  java candela camino 0 -30 camino 13 -9 camino -13 9 camino 0 30
+    pista noveno.candela
+  abrir nieve_uno
+  llegar umbral 0 -11 4
+    pista noveno.umbral
+
+# ---- 8. La puerta ----
+zona umbral segundas
+  punto umbral 0 -11 0
+  ambiente ventisca
+  titulo noveno.umbral
+  llegar umbral 0 -1 4
+    pista noveno.puerta
+  tarea accion umbral 0 4 noveno.llamar 3
+    pista noveno.llamar
+  pausa 40
+  abrir nieve_dos
+  llegar grieta 0 -16 4
+    pista noveno.grieta
+
+# ---- 9. La grieta ----
+zona grieta segundas
+  punto grieta 0 -16 0
+  ambiente ventisca
+  titulo noveno.grieta
+  salida grieta 0 15

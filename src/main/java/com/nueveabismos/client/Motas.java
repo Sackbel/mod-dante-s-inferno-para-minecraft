@@ -40,7 +40,9 @@ final class Motas {
         /** Rebota y se queda un rato en el suelo. */
         MONEDA(Pincel.ESQUIRLA, 3, 26, 46, 0.09F, 0.07F, 0xFFD870, 0xB07A28, 1, REPOSA, 0.045F, 0.97F),
         AGUA(Pincel.GOTA, 3, 16, 30, 0.085F, 0.055F, 0xA4BEBC, 0x46605E, 0.85F, ESTIRA, 0.055F, 0.97F),
-        PETALO(Pincel.CENIZA, 1, 60, 110, 0.075F, 0.065F, 0xFFF4F2, 0xE8C8CC, 0.95F, VAIVEN, 0.0016F, 0.95F);
+        PETALO(Pincel.CENIZA, 1, 60, 110, 0.075F, 0.065F, 0xFFF4F2, 0xE8C8CC, 0.95F, VAIVEN, 0.0016F, 0.95F),
+        /** Nieve que cruza de lado. */
+        COPO(Pincel.BRASA, 1, 34, 60, 0.05F, 0.04F, 0xF4FAFF, 0xC8D8E6, 0.8F, LUZ | VAIVEN, 0.0008F, 0.99F);
 
         final int dibujo, variantes, vida, vidaMas, color0, color1, rasgos;
         final float t0, t1, alfa, gravedad, roce;

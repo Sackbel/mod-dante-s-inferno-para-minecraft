@@ -10,7 +10,7 @@ Se avanza hacia +Z y **+X queda a la izquierda**. Dentro de una sala todo se mid
 
 ## circulo.txt
 
-`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar|cimientos|gala` · `siguiente nivel` · `incluye archivos...`
+`altura y` (del suelo 0; el mundo va de 0 a 255) · `ambiente hondo|tarde|ocaso|noche|alba|sima|limbo|osario|archivo|huracan|palacio|grasa|comilona|tripas|bilis|oro|mina|empenos|ceca|tesoro|pantano|hundido|sentina|herejia|cereria|cripta|ceniza|sangre|bosque|remanso|tala|yermo|batalla|retirada|comedia|tramoya|funcion|nocturno|hogar|cimientos|gala|silencio|hielo|ventisca` · `siguiente nivel` · `incluye archivos...`
 
 ## Temas y piezas
 
@@ -181,6 +181,12 @@ en la segunda fase, solo quien la quita ve dónde cae) y `java madre` con una `m
 con el hilo tirante). Un tirón a un jugador: `Paquetes.Empuje` cada tick. Para verlos: `peleas28.txt` a `peleas28c.txt`.
 `java estreno sala` (el pueblo entero, con su gente, mientras suben unos nombres por la pantalla; tres cosas escondidas, que se señalan sin aviso; al parar, los dos golpean la campana; solo vale para esa sala; `circulo/Estreno.java`).
 Escenas del octavo: `circulo/EscenasOctavo.java` y `circulo/EscenasEstreno.java`. Un golpe dentro de una escena que duele y nunca mata: `Marcha.herir`. Para verlas: `escenas18a.txt` a `d`.
+Del noveno círculo: `java quiebra sala x z` (cruzar `na:hielo_fino`: cruje y se parte si los dos van a menos de seis bloques o si uno se queda parado; lo que no es ese bloque es firme, y el hueco se vuelve a helar; el lago con sus
+rodales, del adorno `hielo_fino`; entre un rodal y otro, un `punto`; `circulo/Quiebra.java`) y `java arrastre sala` (tres bloques que hay que echar al agua: David los lanza de un golpe y resbalan hasta topar, y Daniel los frena o los despega de un muro;
+casillas de tres por tres, sala de 14 por 18 con el adorno `canal`; detrás, `abrir tempanos puente_hielo`; `circulo/Arrastre.java`). Puerta `hielo` para una unión o una `compuerta`: se ve a través.
+Bloques: `na:hielo_negro`, `na:hielo_firme`, `na:escarcha`, `na:hielo_claro` (se ve lo de debajo), `na:hielo_fino`, `na:hielo_quebrado` y, con `tipo`, `na:yacente` (tumbado bajo el suelo), `na:helado`, `na:desertor`, `na:carambano` y `na:jornada` (pala, hito, cruz y farolillo).
+Adornos: `banquisa` (el lago o la nieve de alrededor de una sala al raso; nevado si el tema se llama `nevada`) y, para salas cerradas, `emparedados` (gente en las paredes) y `carambanos`. `claro` deja el suelo cubierto y cuatro decorados, `escarcha_0` a `escarcha_3`, que lo limpian por aros.
+Nieve que cruza: `ParticleTypes.SNOWFLAKE`. En un `llegar`, el sitio no puede caer en la línea de una `compuerta`. Todo en `circulo/Noveno.java`. Para verlo: `nivel19a.txt` a `c`.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

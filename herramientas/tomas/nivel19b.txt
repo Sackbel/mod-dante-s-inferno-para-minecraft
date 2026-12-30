@@ -1,0 +1,43 @@
+# Nivel 19, primera parte: de la nave a la grieta.
+1: /nivel 19
+espera 100
+1: /zona 4
+espera 130
+1: /sala nave 0 -26 0
+2: /sala nave 5 -9 40
+espera 60
+foto b1
+espera 30
+1: /zona 5
+espera 110
+1: /sala canal 0 -14 0
+2: /sala canal 9 -13 30
+espera 60
+foto b2
+1: /sala canal -9 -9 -90
+espera 10
+1: pulsa key.attack 3
+espera 14
+foto b3
+espera 40
+1: /zona 6
+espera 130
+1: /sala camino 0 -32 0
+2: /sala camino -4 2 0
+espera 60
+foto b4
+espera 30
+1: /zona 7
+espera 100
+1: /sala umbral 0 -10 0
+2: /sala umbral 5 -3 -40
+espera 60
+foto b5
+espera 30
+1: /zona 8
+espera 100
+1: /sala grieta 0 -17 0
+2: /sala grieta 6 8 150
+espera 60
+foto b6
+espera 30

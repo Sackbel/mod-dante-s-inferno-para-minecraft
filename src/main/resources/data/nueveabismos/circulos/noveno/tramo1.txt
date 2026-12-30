@@ -1,0 +1,29 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 1. El silencio: la orilla, el lago que no aguanta a los dos y los que echaron a correr.
+sala orilla
+  en 0 0 0
+  forma irregular 18 18
+  tema lago
+  muro 0
+  altar -8 5
+  adorno orilla_helada
+  adorno banquisa
+
+sala lago
+  en 0 0 72
+  forma irregular 24 42
+  tema lago
+  muro 0
+  adorno hielo_fino
+  adorno banquisa
+
+sala desertores
+  en 0 0 148
+  forma redonda 21 21
+  tema lago
+  muro 0
+  adorno desertores
+  adorno banquisa
+
+union orilla lago sendero
+union lago desertores sendero

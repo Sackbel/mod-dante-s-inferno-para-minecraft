@@ -1,0 +1,46 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 2. El hielo claro: el suelo que se limpia, la nave partida en dos y el canal.
+sala claro
+  en 0 -8 212
+  forma redonda 24 24
+  tema caverna
+  muro 15
+  techo
+  pilares 0
+  adorno claro
+  adorno emparedados
+  adorno carambanos
+
+sala nave
+  en 0 -8 284
+  forma rectangular 14 30
+  tema caverna
+  muro 16
+  techo
+  pilares 0
+  adorno nave_hielo
+  adorno carambanos
+  palanca garfio 12 -6 4
+  brasero lumbre -5 2 2
+  compuerta tuyo_david -13 -1 -1 -1 7 hielo
+  compuerta tuyo_daniel 1 7 13 7 7 hielo
+  losa aliento_uno 5 24
+  losa aliento_dos -5 24
+
+sala canal
+  en 0 -8 348
+  forma rectangular 14 18
+  tema caverna
+  muro 12
+  techo
+  pilares 0
+  adorno canal
+  adorno emparedados
+  adorno carambanos
+
+union desertores claro pasillo
+  puerta costra muro medio
+union claro nave pasillo
+  puerta boca reja principio
+union nave canal pasillo
+  puerta aliento reja principio

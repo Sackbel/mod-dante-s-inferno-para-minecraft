@@ -1,0 +1,49 @@
+# Nivel 19, primera parte: segunda mirada.
+1: /nivel 19
+espera 160
+1: /zona 1
+espera 100
+1: /sala lago 0 -37 0
+2: /sala lago 7 -36 30
+espera 60
+foto c1
+espera 30
+1: /zona 2
+espera 100
+1: /sala desertores 0 -17 0
+2: /sala desertores 6 4 100
+espera 60
+foto c2
+espera 30
+1: /zona 3
+espera 120
+1: /sala claro 0 -19 0
+2: /sala claro 0 14 100
+1: /abre escarcha_0
+1: /abre escarcha_1
+1: /abre escarcha_2
+1: /abre escarcha_3
+espera 60
+foto c3
+espera 30
+1: /zona 5
+espera 110
+1: /sala canal 5 -13 0
+2: /sala canal 0 -14 0
+espera 60
+foto c4
+espera 30
+1: /zona 6
+espera 130
+1: /sala camino -6 -31 0
+2: /sala camino 4 2 20
+espera 60
+foto c5
+espera 30
+1: /zona 8
+espera 100
+1: /sala grieta 0 -17 0
+2: /sala grieta 6 8 150
+espera 60
+foto c6
+espera 30

@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.68.0
+
+- **El jefe del octavo círculo:** tres fases que cambian las reglas, no solo el daño, con modelo y animaciones propias.
+- **Pide hablar en voz alta:** hay momentos en los que cada pantalla enseña una cosa, y solo se sale bien contándoselo al hermano. También en la escena de botones.
+- **Entrada, final y cierre del círculo,** que cambian según lo que los dos hayan dicho y decidido hasta aquí.
+- Con esto, el octavo círculo está entero.
+
 ## 0.67.0
 
 - **La escena grande del octavo círculo:** empieza y acaba como una escena, pero lo de en medio se juega andando, cada uno por donde quiera.

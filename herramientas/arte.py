@@ -1698,3 +1698,83 @@ serpe=[c([3,9.6,6],[5,20,8],'o'),c([5,18,6],[11,20,8],'o'),c([9.4,13,6],[11.4,18
 estampa('instrumento',{'b':'barniz','p':'pauta','m':'roble_negro','f':'hierro_viejo','h':'hondon','s':'soga_t','o':'oro_viejo','l':'lino','e':'silla'},[
  [c([7.4,1,7.4],[8.6,17,8.6],'f'),c([3,0,7.2],[13,1,8.8],'f'),c([7.2,0,3],[8.8,1,13],'f'),girado(c([1.6,15,5.6],[14.4,24.6,6.2],'m'),'x',-22.5,(8,16,6)),hoja_(2.2,7.8),hoja_(8.2,13.8)],
  bajo_,timbal_,silla_+serpe])
+
+# --- 0.69.0: primera parte del noveno círculo ---------------------------------------------------
+def vetas(im,c,cuantas,largo=14):
+    """Rayas finas que se bifurcan, sin tocar los bordes para que no se repitan a la vista."""
+    for _ in range(cuantas):
+        x,y=random.randint(3,12),random.randint(2,7); dx=random.choice((-1,1))
+        for _ in range(largo):
+            if not(1<=x<=14 and 1<=y<=14): break
+            px(im,x,y,c); y+=random.random()<.7; x+=dx if random.random()<.55 else 0
+def helada(c,v,raya=None,cuantas=0):
+    def f(im):
+        for x in range(16):
+            for y in range(16): k=5*math.sin((x*.4+y*.8)*math.pi/8*2)+random.randint(-v,v); px(im,x,y,[q+k for q in c])
+        if raya: vetas(im,raya,cuantas)
+    return f
+def claro_(alfa,c,raya,cuantas):
+    def f(im):
+        noise(im,0,0,16,16,c,4,alfa)
+        for _ in range(cuantas):
+            x,y=random.randint(2,12),random.randint(2,12)
+            for k in range(random.randint(2,5)):
+                if x+k<15 and 0<y-k//2: im.putpixel((x+k,y-k//2),raya+(min(255,alfa+70),))
+    return f
+textura('hielo_negro',helada((30,42,58),4,(56,76,96),1)); textura('escarcha',helada((190,206,216),6)); textura('hielo_firme',helada((104,146,170),6,(172,208,222),2))
+# cada bloque sale vuelto de una manera, para que las vetas no hagan dibujo
+def vueltas(k): return {'':[{'model':f'nueveabismos:block/{k}','x':x_,'y':y_} for x_ in(0,180) for y_ in(0,90,180,270)]}
+for k in('hielo_negro','escarcha','hielo_firme'): bloque(k,{'parent':'minecraft:block/cube_all','textures':{'all':f'nueveabismos:block/{k}'}},vueltas(k))
+textura('hielo_claro',claro_(84,(150,200,220),(226,244,250),3)); textura('hielo_fino',claro_(120,(70,104,128),(150,186,204),2))
+def quebrado(im):
+    claro_(150,(86,120,144),(170,204,218),1)(im)
+    for p in(((8,8),(2,1)),((8,8),(14,3)),((8,8),(13,14)),((8,8),(3,13)),((5,5),(1,7)),((11,11),(9,15))):
+        (x0,y0),(x1,y1)=p; n_=max(abs(x1-x0),abs(y1-y0))
+        for k in range(n_+1): im.putpixel((round(x0+(x1-x0)*k/n_),round(y0+(y1-y0)*k/n_)),(236,248,255,255))
+textura('hielo_quebrado',quebrado)
+for k in('hielo_claro','hielo_fino','hielo_quebrado'): charca(k,16,0)
+# gente del hielo: piel azulada, pelo con escarcha, ropa tiesa
+textura('aterido',lambda im:noise(im,0,0,16,16,(146,172,188),6)); textura('ropa_helada',pano((82,100,122),9)); textura('pelo_helado',lambda im:[px(im,x,y,(176+k,192+k,202+k)) for x in range(16) for y in range(16) for k in ((14 if x%3 else -26)+random.randint(-6,6),)])
+textura('mella',lambda im:noise(im,0,0,16,16,(24,34,48),4))
+TEX_H={'p':'aterido','t':'ropa_helada','l':'pelo_helado','h':'mella','i':'hielo_firme','e':'escarcha','m':'roble_negro','f':'hierro_viejo','r':'jiron'}
+# tumbados bajo el hielo, de cara a quien pasa por encima (la cabeza hacia -z)
+def tendido(boca,ropa='t',pelo=False,manos=True,gira=0):
+    e=[c([5,8,-1],[11,13.4,5],'p'),c([6,13.2,1.4],[7.4,13.7,2.4],'h'),c([8.6,13.2,1.4],[10,13.7,2.4],'h'),c([7.6,13.2,2.2],[8.4,14.1,3.6],'p'),c([7-boca*.3,13.2,3.9],[9+boca*.3,13.6,4.3+boca],'h'),c([6.6,8,5],[9.4,11,6.4],'p'),c([3.6,6,6.4],[12.4,11.4,17],ropa),c([4,6,17],[7.4,9.6,29],ropa),c([8.6,6,17],[12,9.6,29],ropa),c([4.6,7.4,-2.2],[11.4,12.6,-.8],'l')]
+    if pelo: e+=[c([2,8,-5],[14,9.4,3],'l'),c([.6,8.4,-3],[3,9,5],'l'),c([13,8.4,-2],[15.4,9,6],'l')]
+    for l in(-1,1):
+        x=8+l*6
+        if manos: e+=[girado(c([x-1.2,9,5],[x+1.2,11,12],ropa),'x',-22.5 if l<0 else -45,(x,10,12)),c([x-1.5,14.6,2.6 if l<0 else 5],[x+1.5,15.6,6 if l<0 else 8.4],'p')]+[c([x-1.5+q*1.1,14.8,1 if l<0 else 3.4],[x-.7+q*1.1,15.5,2.6 if l<0 else 5],'p') for q in range(3)]
+        else: e+=[c([x-1.2,7,7],[x+1.2,9.6,17],ropa),c([x-1.2,7,17],[x+1.2,9,19.6],'p')]
+    return [girado(k,'y',gira) if gira and 'rotation' not in k else k for k in e]
+estampa('yacente',TEX_H,[tendido(1.6),tendido(0,manos=False),tendido(.6,'r',True),
+ # uno vuelto de espaldas, que no quiere que lo vean
+ [c([5,7,-1],[11,12.6,5],'l'),c([3.6,6,5],[12.4,11.8,17],'t'),c([4,6,17],[7.4,9.6,29],'t'),c([8.6,6,17],[12,9.6,29],'t'),girado(c([1,8,-2],[3.4,10,9],'t'),'y',22.5,(3,9,8)),girado(c([12.6,8,-2],[15,10,9],'t'),'y',-22.5,(13,9,8))]])
+cabeza_h=lambda y,boca=0:[c([5,y,5],[11,y+6.4,11],'p'),c([4.6,y+4.2,4.8],[11.4,y+7,11.6],'l'),c([4.7,y+1,7.4],[5.2,y+5,11.4],'l'),c([10.8,y+1,7.4],[11.3,y+5,11.4],'l'),c([6,y+2.8,4.7],[7.4,y+3.6,5.1],'h'),c([8.6,y+2.8,4.7],[10,y+3.6,5.1],'h'),c([7.6,y+1.8,4.4],[8.4,y+3.4,5.1],'p'),c([6.8,y+.7,4.7],[9.2,y+1.2+boca,5.1],'h')]
+collar=[c([2,0,2],[14,1.4,14],'i'),girado(c([1,0,5],[4,2.6,11],'e'),'y',22.5),girado(c([12,0,4],[15,2.2,10],'e'),'y',-22.5),c([5.6,0,5.6],[10.4,2,10.4],'p')]
+def mano(x,z,h,g=0): return [girado(k,'z',g,(x,0,z)) for k in [c([x-1.3,0,z-1.3],[x+1.3,h,z+1.3],'t'),c([x-1.8,h,z-1],[x+1.8,h+3.4,z+1],'p'),c([x-2.8,h+1,z-.7],[x-1.8,h+3.6,z+.7],'p')]+[c([x-1.7+q*1.25,h+3.4,z-.5],[x-.8+q*1.25,h+6-abs(q-1)*.6,z+.5],'p') for q in range(3)]]
+estampa('helado',TEX_H,[
+ # hasta el cuello; de cabeza, con las piernas al aire; dos manos que asoman; y uno de rodillas, entero, con la cara tapada
+ collar+cabeza_h(1.8,.4)+[c([6,1,4.4],[10,2.6,5.4],'l')],
+ collar[:3]+[girado(k,'x',g,(8,0,8)) for x,g in((4.8,-22.5),(8.4,22.5)) for k in(c([x,0,6.4],[x+2.8,15,9.6],'t'),c([x,15,5],[x+2.8,17.4,10],'m'))],
+ collar[:3]+mano(4.6,6,5,22.5)+mano(11,10,8,-22.5),
+ [c([4.4,0,6],[7.4,4,15],'t'),c([8.6,0,6],[11.6,4,15],'t'),girado(c([3.8,3,6],[12.2,15,11.4],'t'),'x',-22.5,(8,4,9)),c([5.2,13,1.6],[10.8,18.6,7.2],'l'),girado(c([2.4,9,1],[5,17,3.4],'t'),'z',-22.5,(4,10,2)),girado(c([11,9,1],[13.6,17,3.4],'t'),'z',22.5,(12,10,2)),c([5,14,.6],[11,18,2],'p'),c([3.4,14.4,6.4],[12.6,16,12],'e'),c([1,0,3],[15,1,16],'e')]])
+# los que echaron a correr: mirando atrás, tirando el pendón, tapándose y ya en el suelo; con su costra de nieve
+nieve_h=lambda *k:[c(*q,'e') for q in k]
+estampa('desertor',{'t':'ropa_helada','n':'malla','b':'aterido','f':'hierro_viejo','h':'mella','m':'roble_negro','r':'jiron','e':'escarcha','i':'hielo_firme'},[
+ soldado(-22.5,[girado(c([1,13,1.5],[3.6,16,10],'n'),'x',22.5,(2,15,8)),girado(c([12.4,14,6],[15,17,15],'n'),'x',22.5,(14,15,8))],False,22.5)+nieve_h(([1,0,1],[15,1.6,15])),
+ soldado(-22.5,[c([1.4,13,2],[4,16,9],'n'),girado(c([12.4,14,8],[15,17,17],'n'),'x',22.5,(14,15,8)),girado(c([13.2,5,16],[14.4,32,17.2],'m'),'x',45,(14,15,16)),girado(c([13.6,20,17],[14,32,27],'r'),'x',45,(14,15,16))],True,22.5)+nieve_h(([2,0,1],[14,1.4,15])),
+ soldado(0,[girado(c([2,16,2],[4.6,26,4.6],'n'),'z',-22.5,(3,18,3)),girado(c([11.4,16,2],[14,26,4.6],'n'),'z',22.5,(13,18,3)),c([5,23.4,3.4],[11,27.4,4.8],'b')],False,0)+nieve_h(([2.6,0,2],[13.4,3,14]),([3.4,22.4,6],[12.6,23.4,11])),
+ [c([3.4,0,2],[12.6,5,14],'t'),c([5.2,0,-4.4],[10.8,5.4,1.6],'f'),c([4,0,14],[7.4,3.8,26],'b'),c([8.6,0,14],[12,3.8,26],'b'),girado(c([0,.4,-7],[2.6,3,5],'n'),'y',22.5,(2,2,4)),c([3,4.6,3],[13,6.2,16],'e'),c([-2,0,-2],[4,1.4,20],'e')]])
+# carámbanos: colgando, tres juntos, clavado de abajo arriba y un trozo volcado
+punta=lambda x,z,y0,y1,g,arriba:[c([x-g*k,y0+(y1-y0)*a,z-g*k],[x+g*k,y0+(y1-y0)*b_,z+g*k],'i') for k,a,b_ in(((1,0,.35),(.66,.35,.7),(.34,.7,1)) if arriba else ((.34,0,.3),(.66,.3,.65),(1,.65,1)))]
+estampa('carambano',{'i':'hielo_firme','e':'escarcha'},[
+ punta(8,8,-10,16,3,False)+punta(3.4,11,4,16,1.6,False)+punta(12.4,5,1,16,1.8,False),
+ punta(4,4,3,16,2,False)+punta(11,6,-3,16,2.4,False)+punta(7,12,6,16,1.8,False),
+ [girado(k,'z',22.5,(8,0,8)) for k in punta(8,8,0,26,4,True)]+[girado(k,'x',-22.5,(4,0,11)) for k in punta(4,11,0,14,2.4,True)]+[c([1,0,1],[15,1.6,15],'e')],
+ [girado(c([1,-1,3],[15,9,13],'i'),'z',22.5),girado(c([3,0,9],[11,6,16],'i'),'y',22.5),c([0,0,1],[16,1.2,15],'e')]])
+# lo de quien se quedó a tres días: una pala clavada, un hito con su raya, una cruz torcida y un farolillo
+estampa('jornada',{'m':'roble_negro','f':'hierro_viejo','i':'hielo_firme','e':'escarcha','v':'candil_v','r':'jiron','h':'mella'},[
+ [girado(k,'z',22.5,(8,0,8)) for k in(c([7.3,6,7.3],[8.7,26,8.7],'m'),c([5.4,25.4,7.2],[10.6,26.8,8.8],'m'),c([5,-2,7.4],[11,7,8.6],'f'))]+[c([2,0,3],[14,2,13],'e'),c([4,2,5],[12,3.4,11],'e')],
+ [c([4,0,5],[12,20,11],'i'),c([5,20,5.6],[11,22,10.4],'e'),c([5,13,4.7],[11,14,5.1],'h'),c([2,0,3],[14,2,13],'e'),c([7.5,6,4.7],[8.5,11,5.1],'h')],
+ [girado(k,'z',-22.5,(8,0,8)) for k in(c([7,0,7],[9,24,9],'m'),c([1.6,15,7.2],[14.4,17.4,8.8],'m'),c([2,17.4,7.4],[14,18.2,8.8],'e'))]+[c([2,0,3],[14,2.4,13],'e'),girado(c([5,9,6.4],[11,16,7],'r'),'z',-22.5,(8,0,8))],
+ [c([7.2,0,7.2],[8.8,18,8.8],'m'),c([7.2,17,2],[8.8,18.6,8.8],'m'),c([5.6,9.4,1],[10.4,10.4,5.8],'f'),c([5.6,15.6,1],[10.4,16.6,5.8],'f'),brilla(c([6.4,10.4,1.8],[9.6,15.6,5],'v'),15),c([3,0,3],[13,1.6,13],'e')]])

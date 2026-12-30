@@ -528,6 +528,25 @@ public final class Registros {
     /** Lo de los músicos: atril con su partitura, contrabajo, timbal y serpentón apoyado en una silla. */
     public static final DeferredBlock<Estampa> INSTRUMENTO = BLOQUES.registerBlock("instrumento", p -> new Estampa(p, 22, 24, 14, 22), pieza(MapColor.COLOR_ORANGE).noOcclusion());
 
+    /** El hielo: negro y macizo, con escarcha, firme, transparente, el que no aguanta a dos y ese mismo a punto de partirse. */
+    public static final DeferredBlock<Block> HIELO_NEGRO = BLOQUES.registerBlock("hielo_negro", Block::new, pieza(MapColor.COLOR_BLACK).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> ESCARCHA = BLOQUES.registerBlock("escarcha", Block::new, pieza(MapColor.SNOW).sound(SoundType.SNOW));
+    public static final DeferredBlock<Block> HIELO_FIRME = BLOQUES.registerBlock("hielo_firme", Block::new, pieza(MapColor.ICE).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> HIELO_CLARO = BLOQUES.registerBlock("hielo_claro", com.nueveabismos.juego.Liquido::new, pieza(MapColor.ICE).noOcclusion().sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> HIELO_FINO = BLOQUES.registerBlock("hielo_fino", com.nueveabismos.juego.Liquido::new, pieza(MapColor.ICE).noOcclusion().sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> HIELO_QUEBRADO = BLOQUES.registerBlock("hielo_quebrado", com.nueveabismos.juego.Liquido::new, pieza(MapColor.ICE).noOcclusion().sound(SoundType.GLASS));
+    /** Quien está debajo, boca arriba: con las manos en el hielo, dormido, con el pelo suelto y de espaldas. */
+    public static final DeferredBlock<Estampa> YACENTE = BLOQUES.registerBlock("yacente", p -> new Estampa(p, 16), pieza(MapColor.ICE).noOcclusion());
+    /** Quien asoma: hasta el cuello, de cabeza, solo las manos y uno entero, de rodillas. */
+    public static final DeferredBlock<Estampa> HELADO = BLOQUES.registerBlock("helado", p -> new Estampa(p, 9, 17, 12, 18), pieza(MapColor.ICE).noOcclusion());
+    /** Los que echaron a correr: mirando atrás, con el pendón a rastras, tapándose la cara y ya en el suelo. */
+    public static final DeferredBlock<Estampa> DESERTOR = BLOQUES.registerBlock("desertor", p -> new Estampa(p, 24, 24, 24, 6), pieza(MapColor.ICE).noOcclusion());
+    /** Carámbanos: dos que cuelgan, uno clavado de abajo arriba y un trozo volcado. */
+    public static final DeferredBlock<Estampa> CARAMBANO = BLOQUES.registerBlock("carambano", p -> new Estampa(p, 16, 16, 24, 10), pieza(MapColor.ICE).noOcclusion());
+    /** A la vera del camino: una pala, un hito, una cruz y un farolillo. */
+    public static final DeferredBlock<Estampa> JORNADA = BLOQUES.registerBlock("jornada", p -> new Estampa(p, 24, 22, 24, 18),
+            pieza(MapColor.WOOD).noOcclusion().lightLevel(e -> e.getValue(Estampa.TIPO) == 3 ? 13 : 0));
+
     /** Pieza de hierro que golpeaba la campana del pueblo, usada como martillo a dos manos. */
     public static final DeferredItem<SwordItem> BADAJO =
             OBJETOS.register("badajo", () -> new SwordItem(Tiers.IRON, arma("badajo", 7, -3.1F)));

@@ -1,0 +1,33 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+tema lago
+  suelo na:hielo_negro*7 na:escarcha
+  hondo na:hielo_negro
+  muro na:hielo_negro*3 na:hielo_firme
+  pilar na:hielo_firme
+  remate na:escarcha
+  techo na:hielo_negro
+  luz sea_lantern
+  escalon deepslate_brick_slab
+  baranda deepslate_brick_wall
+
+tema caverna
+  suelo na:hielo_negro*5 na:hielo_firme
+  hondo na:hielo_negro
+  muro na:hielo_negro*9 na:hielo_firme
+  pilar na:hielo_firme
+  remate na:escarcha
+  techo na:hielo_negro
+  luz sea_lantern
+  escalon deepslate_brick_slab
+  baranda deepslate_brick_wall
+
+tema nevada
+  suelo na:escarcha
+  hondo na:hielo_negro
+  muro na:hielo_negro
+  pilar na:hielo_firme
+  remate na:escarcha
+  techo na:hielo_negro
+  luz sea_lantern
+  escalon deepslate_brick_slab
+  baranda deepslate_brick_wall

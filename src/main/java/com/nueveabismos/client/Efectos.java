@@ -1909,6 +1909,7 @@ public final class Efectos {
         else if (t == ParticleTypes.CLOUD && vx * vx + vz * vz > 0.1) mota(Mota.VIENTO, x, y, z, vx, vy, vz, 1);
         else if (t == ParticleTypes.CLOUD) mota(Mota.ALIENTO, x, y, z, 0, 0.004, 0.02, 1);
         else if (t == ParticleTypes.CHERRY_LEAVES) mota(Mota.PETALO, x, y, z, vx + azar(0.02F), vy - 0.01, vz + azar(0.02F), 1);
+        else if (t == ParticleTypes.SNOWFLAKE) mota(Mota.COPO, x, y, z, vx, vy, vz, 1);
         else if (t == ParticleTypes.END_ROD) mota(Mota.ORO, x, y, z, vx, vy, vz, 1);
         else if (t == ParticleTypes.FALLING_WATER) mota(Mota.LLUVIA, x, y, z, 0.03, -0.85, 0, 1);
         // un cuerpo que se deshace
@@ -1953,7 +1954,7 @@ public final class Efectos {
         TRAZOS.removeIf(t -> t.edad >= t.vida);
         for (Trazo.Mancha m : CHARCOS) m.edad++;
         while (!CHARCOS.isEmpty() && CHARCOS.peekFirst().edad >= CHARCOS.peekFirst().vida) CHARCOS.removeFirst();
-        boolean frio = Cielo.actual() == Ambiente.ALBA;
+        boolean frio = Cielo.actual() == Ambiente.ALBA || Cielo.actual() == Ambiente.SILENCIO || Cielo.actual() == Ambiente.HIELO || Cielo.actual() == Ambiente.VENTISCA;
         for (Entity e : mundo.entitiesForRendering()) {
             seguir(e);
             if (frio && (reloj + e.getId() * 17) % 58 < 5) aliento(e);

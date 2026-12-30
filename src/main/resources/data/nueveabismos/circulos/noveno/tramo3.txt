@@ -1,0 +1,37 @@
+# ALTO: este archivo destripa la historia. Si vas a jugar, ciérralo.
+# 3. Tres días de camino: los hitos, la puerta sin casa y la grieta.
+sala camino
+  en 0 -8 418
+  forma irregular 23 38
+  tema nevada
+  muro 0
+  pon hito 0 -30
+  pon hito 13 -9
+  pon hito -13 9
+  pon hito 0 30
+  adorno jornadas
+  adorno banquisa
+
+sala umbral
+  en 0 -8 486
+  forma redonda 15 15
+  tema nevada
+  muro 0
+  altar 9 -4
+  adorno puerta_sola
+  adorno banquisa
+
+sala grieta
+  en 0 -8 536
+  forma redonda 21 21
+  tema nevada
+  muro 0
+  adorno costillares
+  adorno banquisa
+
+union canal camino pasillo
+  puerta hielo_roto muro medio
+union camino umbral sendero
+  puerta nieve_uno roca medio
+union umbral grieta sendero
+  puerta nieve_dos roca principio

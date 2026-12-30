@@ -72,7 +72,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.67.0) | Círculo 8: la escena grande de la zona 1 (pieza propia) | Opus |
 | Sí (0.68.0) | Círculo 8: jefe | Opus |
 | Sí | Círculo 9: repartirlo en piezas | Sonnet |
-| | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
+| Sí (0.69.0) | Círculo 9: escenario y recorrido, primera parte (zonas 1 a 3) | Opus |
 | | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
 | | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
 | | Círculo 9: enemigos y peleas | Opus |
@@ -90,6 +90,10 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 ## Notas para la siguiente
 
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
+- Hecho del 9: `circulos/noveno/` (`tramo1` a `tramo3`, nueve zonas de archivo, de la 0 a la 8, para las tres primeras del guion), `circulo/Noveno.java` (adornos), `Quiebra` y `Arrastre`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `c`. Lleva al 20, que no existe.
+- Lo siguiente del 9 sigue desde `grieta` (0, -8, 536; redonda de 21, al raso, tema `nevada`), que hoy acaba en `salida`: quitarla, seguir en `tramo4.txt` y numerar los nombres desde `zona.19.9`.
+- Peleas del 9: hay sitio en `orilla`, `desertores`, `claro` (con el suelo ya limpio), `camino` y `grieta`. En `lago` y `canal`, no. En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar.
+- La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
 - `losGolpesNuncaLleganPegados…` (PruebasPeleas) se quedó una vez sin tiempo con todas las pruebas a la vez y pasa sola: si se repite, darle más margen.
@@ -286,6 +290,8 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
   sea ni evidente ni imposible, y que el tramo por separado no deje a uno esperando. Aquí, entre 21 y 53 fotogramas por segundo; lo más lento, la sala partida en dos.
 - El octavo círculo, tercera parte: con retraso de red, que dé tiempo a decirse lo que toca y a hacerlo (21 segundos cada cosa), que se reconozca cada sitio por lo que le cuentan a uno, que el que distrae no se canse de variar ni lo tenga
   demasiado fácil, que al que se cuela le dé tiempo a cruzar, y que las figuras que se vuelven avisen antes de que lo pillen. Aquí, entre 26 y 50 fotogramas por segundo; lo más lento, la sala más grande, como el resto del círculo.
+- El noveno círculo, primera parte: con retraso de red, que dé tiempo a separarse o a echar a andar desde que cruje (2,2 segundos), que seis bloques de distancia no sean demasiados, que se frene donde se quiere
+  (cada casilla dura 0,35 segundos), que lo que cruje se oiga antes de leerlo (aquí no hay sonido) y que la nieve no maree. Aquí, entre 30 y 54 fotogramas por segundo.
 - Los cierres del quinto, del sexto y del séptimo círculo juntan a más gente todavía: ver que no baje la fluidez.
 - Al salir de la partida con la máquina muy cargada, alguna vez el juego se queda cerrando el mundo sin acabar (visto aquí con dos parejas de juegos a la vez; es la descarga de trozos lejanos de Minecraft). Ver si pasa en un PC normal.
 - Al tirar de una palanca, el aviso de la tecla cambia un instante al de las raíces (`client/Gancho`). Es solo el texto.
