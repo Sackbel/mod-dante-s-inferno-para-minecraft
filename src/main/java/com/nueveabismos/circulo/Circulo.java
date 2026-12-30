@@ -2,6 +2,7 @@ package com.nueveabismos.circulo;
 
 import com.nueveabismos.Registros;
 import com.nueveabismos.combate.Caidos;
+import com.nueveabismos.combate.Combate;
 import com.nueveabismos.combate.Efecto;
 import com.nueveabismos.entidad.EnemigoAbismo;
 import com.nueveabismos.escena.Cita;
@@ -134,6 +135,7 @@ public final class Circulo extends Mapa {
     /** Lo que saca una escena, y la luz que pone: dura lo que ella. */
     private final List<Entity> utileria = new ArrayList<>();
     private Ambiente luz;
+    private boolean aPelo;
     /** Solo para las pruebas: la pelea se juega aunque lo decidido diga que no. */
     private boolean forzada;
     /** Se han atascado con un jefe y han pedido saltar: va derecho a su escena. */
@@ -188,6 +190,21 @@ public final class Circulo extends Mapa {
     Sala sala(String nombre) { return obra.salas.get(nombre); }
     /** La luz de la escena en marcha; null, la de la zona. */
     public void luz(Ambiente a) { luz = a; }
+    /** Quita a los dos todo lo que no sea su primera arma, o se lo devuelve. */
+    void aPelo(boolean si) {
+        if (si == aPelo) return;
+        aPelo = si;
+        for (ServerPlayer j : hermanos()) {
+            if (!si) {
+                com.nueveabismos.combate.Magia.restaurar(j);
+                continue;
+            }
+            Combate.detener(j);
+            Combate.apagarFuria(j);
+            com.nueveabismos.combate.Magia.vaciar(j);
+        }
+    }
+    @Override public boolean aPelo() { return aPelo; }
     /** Antes de llevar a los dos a otra parte: que haya suelo. */
     public void levantarCerca(String sala) {
         Sala s = obra.salas.get(sala);
@@ -566,6 +583,7 @@ public final class Circulo extends Mapa {
         compania.quitar();
         paisaje.quitar();
         forzada = rindiendo = false;
+        aPelo(false);
         tregua = 0;
         principal = new Hilo(zonaActual().ordenes, null);
         // lo que se quedó a medias: el agua acaba de irse y la columna vuelve a su sitio

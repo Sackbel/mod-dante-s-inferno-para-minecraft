@@ -82,7 +82,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.76.0) | Círculo 9: escenas y conversaciones | Opus |
 | Sí (0.77.0) | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
 | Sí (0.78.0) | Círculo 9: jefe, primera parte | Opus |
-| | Círculo 9: jefe, segunda parte | Opus |
+| Sí (0.79.0) | Círculo 9: jefe, segunda parte | Opus |
 | | Círculo 9: desenlace, primera parte | Opus |
 | | Círculo 9: desenlace, segunda parte | Opus |
 | | Círculo 9: desenlace, tercera parte, y créditos | Opus |
@@ -97,12 +97,11 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
 - Escenario del 9 completo: `circulos/noveno/` (`tramo1` a `tramo8`, 22 zonas de archivo, de la 0 a la 21, para las ocho del guion), `circulo/Noveno.java`, `Alas.java` y `Vigilia.java` (adornos), y las mecánicas `Quiebra`, `Arrastre`, `Grilletes`,
   `Reflejo`, `Cordada`, `Lumbre` y `Sogas`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `h`. Lleva al 20, que no existe.
-- Jefe del 9, primera parte hecha: `circulo/CaidoNoveno.java` (la pelea), `EscenasCaido.java` (escenas), `entidad/Caido.java` y `client/CaidoModelo.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes de la segunda parte**.
-  Para seguir: hoy la escena de la mitad es la cita final de `Pelea` (`seRinde` = `MITAD`) y al acabar se llama a `Caido.vencer`. Hay que pasarla a una cita suelta (`Cita.jefe(...)` con `alAcabar` que cambie de fase, desde `pelear`), añadir dos partes a `CAMBIOS`
-  y bajar `seRinde`; la vida que queda es la mitad (512, que aguantan como 1600: `Caido.dureza`). Y quitar de `zonas.txt` la salida provisional `salida fosa 0 -8`.
-- Sala `fosa` (radio 34): el cuerpo es de bloques, en (0, 19). Decorados: `ala_0` y `ala_1` (`_i` a +X, `_d`), `ala_2_i` y `pecho`, que abre un hueco a 15 bloques de alto con su sitio en (0, 16). `ala_2_d` ya no existe: es la que vencieron antes.
-  Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado.
-- Guiones: `peleas39.txt`, `peleas39b.txt`, `escenas39a.txt` y `b`. En ellos, `/bajar` una vez por par de alas, con 45 ticks entre una y otra.
+- Jefe del 9, entero: `circulo/CaidoNoveno.java` (la pelea), `Subida.java` (el camino de la tercera fase), `EscenasCaido.java` (escenas), `entidad/Caido.java` y `client/CaidoModelo.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes del desenlace**.
+  Tras la pelea, en `zonas.txt`, sigue la salida provisional `salida fosa 0 -8`: ahí van las citas del desenlace, y luego la salida de verdad.
+- Sala `fosa` (radio 34): el cuerpo es de bloques, en (0, 19). Decorados: `ala_0` y `ala_1` (`_i` a +X, `_d`), `ala_2_i`, `brazos` y `pecho`, que abre un hueco a 15 bloques de alto con su sitio en (0, 16). Al acabar la pelea quedan todos abiertos. Libre: |x| < 11 de z -30 a 8.
+- Para copiar: una escena a media pelea, `Pelea.conEscena(fase)`; quitarles todo menos la primera arma, `Circulo.aPelo` (se deshace solo al reiniciar); el ambiente `apagado`.
+- Guiones: `peleas39.txt`, `39b` y `39c`, y `escenas39a.txt` a `c`. Con `/salta 60` y `/solas`, la escena de la mitad se falla: poner `/salta 0` antes. `/bajar` una vez por par de alas y por costilla.
 - La escena grande del 9 está hecha, en dos citas (`noveno.vigilia` y `noveno.adioses`): `circulo/EscenasVigilia.java`; sus decisiones, al final de `guion/circulo-9.md`: **leerlo antes del jefe y del desenlace**.
   `Confesionario.dijo` y `EscenasVigilia.compartio` ya cuentan con lo que se diga ahí. `Memoria.vinculo()` da el Vínculo en un `cuando`. Guion: `escenas19d.txt`.
 - Peleas del 9: hechas, en `noveno/zonas.txt`. Jefes menores, en `circulo/JefesNoveno.java`: `java encadenados` (tercera pelea de `eras`) y `java ala` (segunda de `percha`). Qué dicen y para qué sirve luego, al final de `guion/circulo-9.md`.
@@ -113,7 +112,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Escenas del 9 en `circulo/EscenasNoveno.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes del jefe** (una de ellas deja una cuenta pendiente, y cambia quién puede hablar desde el Farol).
   Guiones: `escenas19a.txt` a `c`. `vigilia` es de calma, sin pelea.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
-- Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
+- Reparto del desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
 - `losGolpesNuncaLleganPegados…` (PruebasPeleas) se quedó una vez sin tiempo con todas las pruebas a la vez y pasa sola: si se repite, darle más margen.
 - Escenario del 4 completo (nivel 14, 12 zonas): `circulos/cuarto/`, `Cuarto.java` y `Hondura.java` (adornos), `Tren`, `Acarreo`, `Avenida` y `Prensas`. Diseño: `guion/circulo-4.md` (destripa).
@@ -340,5 +339,7 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - La escena grande del noveno círculo: si da tiempo a leer, si no se hace larga y si el rato de juego del medio se entiende, en dos PC de verdad.
 - La primera mitad del último jefe: si con retraso de red da tiempo a partir las dos cosas a la vez (9 segundos) y a ponerse en guardia (30 ticks de aviso); en la segunda fase, si 14 segundos bastan para hablarlo, y si los sonidos que oye uno solo se distinguen y se sabe de dónde
   vienen (aquí no hay sonido). La vida, el daño y lo que duran las dos fases. La escena de botones en dos PC de verdad.
+- La segunda mitad del último jefe: si en la tercera fase se ve bien adónde subir y qué toca a cada uno, si el latido (36 ticks de aviso) da tiempo a cubrirse con retraso de red y si caerse no cansa. En la cuarta, si a oscuras se distinguen los golpes, si cuesta demasiado a quien
+  no domine el parry, y si se echa en falta algo al volver las armas. La vida y lo que duran las dos. La escena de botones en dos PC de verdad.
 - **Vida de los jefes, para el pulido final:** Minecraft recorta a 1024 la vida de cualquiera, y casi todos los jefes tienen escrita más (de 1050 a 2400). Hasta ahora duran menos de lo previsto, y en las dificultades altas no ganan vida. Decidir si se arregla para todos
   (con lo que hace `Caido.dureza`, o subiendo el tope de `Attributes.MAX_HEALTH`), porque alarga combates ya hechos.

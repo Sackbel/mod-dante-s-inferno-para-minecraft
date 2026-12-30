@@ -30,9 +30,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** ALTO: destripa la historia. La entrada del último jefe y la escena de la mitad, en la que le arrancan la última ala. */
+/** ALTO: destripa la historia. La entrada del último jefe, la escena de la mitad, en la que le arrancan la última ala, y la del final, en la que lo sacan. */
 final class EscenasCaido {
-    static final String MITAD = "noveno.caido.mitad";
+    static final String MITAD = "noveno.caido.mitad", FIN = "noveno.caido.mano";
     /** Cuánto mayor es esta que la que ya vencieron. */
     private static final double TALLA = 1.6;
 
@@ -196,5 +196,103 @@ final class EscenasCaido {
         l.add(Paso.toma(36).con(Vista.de(dos)));
         l.add(toma(cerca, 26, "corazon.17.primero", "corazon.18.primero").negro(0, 10));
         return new Escena(MITAD, l);
+    }
+
+    // --- La mano -----------------------------------------------------------------------------------------------------
+
+    /** Otra vez arriba: apartan sus dos manos, abren el pecho y le tienden la suya. El último botón no es un golpe. */
+    static Escena laMano(Circulo c, Caido g, Caido otra, Vecino dentro, Subida subida) {
+        Plato s = new Plato(c, CaidoNoveno.SALA, 0, 8);
+        double y = Subida.ALTO[3];
+        Vec3 alPecho = s.p(0, y, 8);
+        Vista lejos = Vista.de(s.entre(-13, y + 1, -13, 0, y + 1, 4, -8, y + 2, -11, 0, y + 1.6, 4)), dos = Vista.de(s.entre(0.4, y + 2.6, -6.4, 0, y + 1.6, 5, 0.2, y + 2.4, -5.6, 0, y + 1.6, 5)),
+                laSuya = Vista.de(s.fijo(3.4, y + 2.6, -5, -4, y + 1.6, 1.4)), laOtra = Vista.de(s.fijo(-3.4, y + 2.6, -5, 4.6, y + 1.6, 1.4)), alHielo = Vista.de(s.entre(-2.6, y + 2.4, -3.6, 0, y + 1.8, 5, -2.2, y + 2.2, -2.6, 0, y + 1.8, 5)),
+                tienden = Vista.de(s.entre(0, y + 2.3, 0, 0, y + 1.3, 5.4, 0, y + 2.1, 0.7, 0, y + 1.3, 5.4));
+        Plano cerca = s.fijo(0.7, y + 1.7, 4.4, 0, y + 1.1, 8), aDaniel = s.fijo(0.5, y + 1.7, 5, -1.1, y + 1.45, 2.9), aDavid = s.fijo(-0.5, y + 1.8, 5, 1.1, y + 1.6, 2.9), fuera = s.entre(0, y + 2, 0.4, 0, y + 1.4, 5, 0, y + 1.9, -0.2, 0, y + 1.4, 5), silla = s.entre(0, y + 2, 4, 0, y + 0.8, 8, 0, y + 1.8, 4.8, 0, y + 0.8, 8);
+        Caido[] mano = new Caido[2];
+        // cada paso puede ser el primero, si se ha fallado el anterior: coloca todo lo que necesita
+        Consumer<Marcha> monta = m -> {
+            subida.entera(c);
+            g.ser(Caido.Papel.NADA, 180);
+            if (otra != null) otra.ser(Caido.Papel.NADA, 180);
+            for (int i = 0; i < 2; i++) if (mano[i] == null || mano[i].isRemoved()) {
+                float giro = i == 0 ? -90 : 90;
+                mano[i] = EscenasCuarto.actor(c, m, Registros.CAIDO.get(), s.p(i == 0 ? -6.2 : 8.2, y - 3, 1), giro);
+                mano[i].setNoGravity(true);
+                mano[i].ser(Caido.Papel.MANO, giro);
+            }
+        };
+        Consumer<Marcha> enLaRepisa = monta.andThen(m -> {
+            m.colocar(SEPULTURERO, s.p(-1.1, y, 1), alPecho);
+            m.colocar(CAMPANERO, s.p(1.4, y, 1), alPecho);
+        });
+        Consumer<Marcha> abierto = monta.andThen(m -> {
+            for (Caido x : mano) x.delatar();
+            if (!c.abierta("pecho")) c.abrir("pecho");
+            m.colocar(SEPULTURERO, s.p(-1.1, y, 2.9), alPecho);
+            m.colocar(CAMPANERO, s.p(1.1, y, 2.9), alPecho);
+        });
+        List<Paso> l = new ArrayList<>();
+        l.add(Paso.toma(60).negro(8, 0).con(lejos).alEmpezar(enLaRepisa).al(6, m -> sonarles(m, SoundEvents.WARDEN_HEARTBEAT, 2, 0.5F)).al(36, m -> sonarles(m, SoundEvents.WARDEN_HEARTBEAT, 2, 0.6F)));
+        l.add(toma(s.fijo(0.4, y + 2.6, -5.2, 0.2, y + 1.6, 3), 10, "corazon.34.david").alEmpezar(enLaRepisa));
+        // 1. Se plantan delante
+        l.add(Paso.aLaVez(Mando.pulsar(Boton.ACCION)).con(dos).alEmpezar(enLaRepisa));
+        // 2 y 3. Cada uno para una de sus manos
+        for (int i = 0; i < 2; i++) {
+            int k = i;
+            Vista v = i == 0 ? laSuya : laOtra;
+            Vec3 hacia = s.p(i == 0 ? -6 : 8, y, 1);
+            var quien = i == 0 ? SEPULTURERO : CAMPANERO;
+            Consumer<Marcha> encara = enLaRepisa.andThen(m -> m.colocar(quien, s.p(k == 0 ? -1.4 : 1.8, y, 1), hacia));
+            l.add(Paso.individual(quien, Mando.pulsar(Boton.GUARDIA)).con(v).alEmpezar(encara.andThen(m -> {
+                mano[k].posar(Accion.ATAQUE_IMPARABLE);
+                sonarles(m, SoundEvents.WARDEN_ROAR, 1.4F, 0.5F);
+            })));
+            l.add(Paso.toma(26).con(v).alEmpezar(encara.andThen(m -> {
+                m.representar(quien, Movimiento.PARRY);
+                mano[k].posar(Accion.TAMBALEO);
+                mano[k].delatar();
+                Efecto.en(m.mundo, Efecto.Clase.HIELO_ROTO, s.p(k == 0 ? -3.4 : 4, y + 1.6, 1), 1.4F);
+                sonarles(m, SoundEvents.ANVIL_LAND, 1.4F, 0.7F);
+            })));
+        }
+        l.add(toma(s.fijo(0.3, y + 2.4, -3.4, 0, y + 1.7, 8), 12, "corazon.35.primero").alEmpezar(enLaRepisa));
+        // 4. Abren el pecho
+        l.add(Paso.cadaUno(Mando.pulsar(Boton.GOLPE), Mando.pulsar(Boton.SALTO)).con(alHielo).alEmpezar(enLaRepisa.andThen(m -> {
+            for (Caido x : mano) x.delatar();
+        })));
+        l.add(Paso.toma(46).con(alHielo).alEmpezar(enLaRepisa.andThen(m -> {
+            m.representar(SEPULTURERO, Movimiento.PESADO);
+            m.representar(CAMPANERO, Movimiento.BADAJO3);
+        })).al(12, m -> {
+            c.abrir("pecho");
+            for (int i = 0; i < 3; i++) Efecto.en(m.mundo, Efecto.Clase.HIELO_ROTO, s.p(i * 1.6 - 1.6, y + 1 + i % 2 * 2, 4.6), 1.8F);
+            sonarles(m, SoundEvents.GLASS_BREAK, 2.4F, 0.4F);
+            sonarles(m, SoundEvents.WARDEN_HURT, 2, 0.4F);
+        }));
+        l.add(toma(cerca, 30, "corazon.36.primero").alEmpezar(abierto.andThen(m -> los(m, Movimiento.MANOS_VACIAS))));
+        l.add(toma(aDaniel, 12, "corazon.37.daniel"));
+        l.add(toma(cerca, 16, "corazon.38.primero"));
+        l.add(toma(aDavid, 14, "corazon.39.david"));
+        // 5. Le tienden la mano, y lo sacan
+        l.add(Paso.aLaVez(Mando.mantener(Boton.ACCION, 44)).con(tienden).alEmpezar(abierto.andThen(m -> {
+            los(m, Movimiento.DAR);
+            if (dentro == null) return;
+            dentro.setPos(s.p(0, y, 5.4));
+            dentro.encarar(s.p(0, y, 0));
+            dentro.postura(Vecino.Postura.OFRECIENDO);
+        })));
+        l.add(Paso.toma(60).con(Vista.de(fuera)).alEmpezar(abierto.andThen(m -> {
+            los(m, Movimiento.MANOS_VACIAS);
+            if (dentro == null) return;
+            dentro.postura(Vecino.Postura.DE_PIE);
+            dentro.andar(0.05, s.p(0, y, 3.4));
+        })).al(8, m -> sonarles(m, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.5F)));
+        l.add(toma(fuera, 26, "corazon.40.primero"));
+        // la silla, vacía, y un último latido
+        l.add(Paso.toma(80).con(Vista.de(silla)).al(20, m -> sonarles(m, SoundEvents.WARDEN_HEARTBEAT, 1.6F, 0.4F)).al(24, m -> {
+            for (Caido x : mano) x.hundirse();
+        }).negro(0, 24));
+        return new Escena(FIN, l);
     }
 }

@@ -109,6 +109,8 @@ public abstract class Mapa {
     public boolean segundaDe(Hermano h) { return segundasArmas(); }
     /** Si ya llevan sus armas; si no, en la mano va lo que diga {@link #enMano}. */
     public boolean armados() { return true; }
+    /** Si se ha apagado todo lo demás: solo las primeras armas, sin magia y sin Furia. */
+    public boolean aPelo() { return false; }
     public ItemStack enMano(Hermano h) { return ItemStack.EMPTY; }
     public Ambiente ambiente() { return Ambiente.HONDO; }
     /** Hacia dónde mira cada uno al aparecer en su punto de control. */

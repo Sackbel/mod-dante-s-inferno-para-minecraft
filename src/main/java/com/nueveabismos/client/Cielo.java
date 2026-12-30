@@ -81,6 +81,7 @@ final class Cielo extends DimensionSpecialEffects {
         LUCES.put(Ambiente.VENTISCA, new Luz(0xA8B6C6, 0x66727F, 1.4F, 0x5C6878, 12, 84, 0x1C2430, 0x465262, 0x76869A, 0, 5, 0, 0));
         LUCES.put(Ambiente.VIGILIA, new Luz(0x74809C, 0x4C5468, 1.65F, 0x0C1018, 22, 104, 0x020307, 0x0A0D16, 0x3A2C28, 0, 3, 0, 0));
         LUCES.put(Ambiente.FONDO, new Luz(0x8298B0, 0x586A80, 1.5F, 0x0C1620, 30, 124, 0x020305, 0x0A121C, 0x2A3C50, 0, 4, 0, 0));
+        LUCES.put(Ambiente.APAGADO, new Luz(0x566684, 0x3E4A60, 1.15F, 0x05080E, 12, 70, 0x010203, 0x04070C, 0x18222E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CERERIA, new Luz(0xA88C64, 0x78664E, 1.45F, 0x2A2014, 18, 96, 0x0A0705, 0x1C140C, 0x8A6A30, 0, 4, 0, 0));
         LUCES.put(Ambiente.CRIPTA, new Luz(0x6C7688, 0x545C6C, 1.5F, 0x12151E, 14, 84, 0x040508, 0x0A0D14, 0x26303E, 0, 4, 0, 0));
         LUCES.put(Ambiente.CENIZA, new Luz(0xB09A92, 0x86787A, 1.5F, 0x3A2C2A, 24, 116, 0x0C090B, 0x2C1E1E, 0xE0662A, 0, 3, 0, 0));

@@ -8,10 +8,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 
-/** ALTO: destripa. Lo que asoma del último jefe: el nudo que clava un ala, o una cara. El gesto de cada cara no es el mismo en las dos pantallas. */
+/** ALTO: destripa. Lo que asoma del último jefe: el nudo que clava un ala, una cara, una costilla o una mano. El gesto de cada cara no es el mismo en las dos pantallas. */
 final class CaidoModelo extends EnemigoModelo<Caido> {
-    private final ModelPart nudo, cana, luz, cabeza, cara, ojos, quijada;
-    private final ModelPart[] gestos, plumas, delNudo;
+    private final ModelPart nudo, cana, luz, cabeza, cara, ojos, quijada, costillar, mano, muneca, palma, llaga;
+    private final ModelPart[] gestos, plumas, delNudo, dedos, falanges;
 
     CaidoModelo(ResourceManager recursos) {
         super("caido", recursos);
@@ -22,7 +22,14 @@ final class CaidoModelo extends EnemigoModelo<Caido> {
         cara = hueso("cara");
         ojos = hueso("ojos");
         quijada = hueso("quijada");
+        costillar = hueso("costillar");
+        mano = hueso("mano");
+        muneca = hueso("muneca");
+        palma = hueso("palma");
+        llaga = hueso("llaga");
         gestos = serie("gesto");
+        dedos = serie("dedo");
+        falanges = serie("falange");
         delNudo = serie("plumaN");
         plumas = java.util.stream.IntStream.range(0, 9).mapToObj(i -> hueso("pluma" + i)).toArray(ModelPart[]::new);
         escala = 1.9F;
@@ -33,11 +40,16 @@ final class CaidoModelo extends EnemigoModelo<Caido> {
     public void setupAnim(Caido e, float paso, float fuerzaPaso, float edad, float giroCabeza, float inclinacion) {
         empezar();
         boolean esCara = e.papel() == Caido.Papel.CARA;
-        nudo.visible = !esCara;
+        boolean esMano = e.papel() == Caido.Papel.MANO, esCostilla = e.papel() == Caido.Papel.COSTILLA;
+        nudo.visible = !esCara && !esMano;
+        cana.visible = !esCostilla;
+        costillar.visible = esCostilla;
         cabeza.visible = esCara;
+        mano.visible = esMano;
         float t = e.tiempoAccion() + edad - e.tickCount, v = edad + desfase(e);
         float golpe = e.sacudida.isStarted() ? Math.max(0, 1 - e.sacudida.getAccumulatedTime() / 300F) : 0;
         if (esCara) cara(e, t, v, golpe);
+        else if (esMano) mano(e, t, v, golpe, Mth.lerp(edad - e.tickCount, e.palmaAntes, e.palma));
         else nudo(e, t, v, golpe);
     }
 
@@ -49,11 +61,64 @@ final class CaidoModelo extends EnemigoModelo<Caido> {
         cana.xRot = (tira + golpe * 5) * Mth.DEG_TO_RAD;
         cana.zRot = Mth.sin(v * 0.31F) * (e.cubierto(null) ? 5 : 1) * Mth.DEG_TO_RAD;
         for (int i = 0; i < delNudo.length; i++) delNudo[i].zRot += Mth.sin(v * (e.cubierto(null) ? 0.7F : 0.08F) + i) * (e.cubierto(null) ? 0.2F : 0.05F);
+        // la costilla sube y baja, como quien respira
+        float aire = 1 + Mth.sin(v * 0.12F) * 0.035F + golpe * 0.04F;
+        costillar.xScale = aire;
+        costillar.zScale = aire;
+        costillar.xRot = tira * 0.25F * Mth.DEG_TO_RAD;
         // la luz sale por donde se va rajando
         float k = e.rajado();
         luz.visible = k > 0.02F;
         luz.xScale = luz.zScale = 0.86F + 0.22F * k + (k >= 1 ? Mth.sin(v * 0.6F) * 0.05F : 0);
         luz.yScale = 0.3F + 0.9F * k;
+    }
+
+    /** Cerrada, un puño; con {@code abierta} a 1, vencida hacia atrás y con la palma al aire. */
+    private void mano(Caido e, float t, float v, float golpe, float abierta) {
+        Accion a = e.accion();
+        // cuánto se dobla hacia delante, cuánto gira, lo que sube y lo cerrados que van los dedos
+        float dobla = 6 + Mth.sin(v * 0.07F) * 4, gira = Mth.sin(v * 0.05F) * 6, sube = 0, cierra = 74 + Mth.sin(v * 0.09F) * 8;
+        switch (a) {
+            case ATAQUE -> {
+                dobla = curva(t, 0, 6, 12, -34, 22, -40, 26, 74, 32, 78, 48, 6);
+                cierra = curva(t, 0, 74, 10, 14, 26, 10, 34, 20, 48, 74);
+            }
+            case ATAQUE_DOBLE -> {
+                gira = curva(t, 0, 0, 16, -60, 20, -66, 26, 52, 36, 62, 40, 66, 47, -50, 66, 0);
+                dobla = curva(t, 0, 6, 16, 24, 50, 26, 66, 6);
+                cierra = curva(t, 0, 74, 12, 22, 50, 22, 66, 74);
+            }
+            case ATAQUE_IMPARABLE -> {
+                dobla = curva(t, 0, 6, 26, -44, 36, -50, 40, 84, 58, 84, 64, 60);
+                sube = curva(t, 0, 0, 26, 10, 36, 12, 40, 0);
+                cierra = 88;
+                gira = t < 38 ? Mth.sin(t * 1.3F) * 3 : 0;
+            }
+            case TAMBALEO -> dobla = curva(t, 0, 20, 4, -40, 14, -30);
+            case RENDIDO -> abierta = 1;
+            case ESCRIBIR -> {
+                float f = Mth.clamp(t / Caido.HUNDE, 0, 1);
+                sube = -f * f * 58;
+            }
+            default -> { }
+        }
+        dobla = Mth.lerp(abierta, dobla, -66 + Mth.sin(v * 0.11F) * 2);
+        cierra = Mth.lerp(abierta, cierra, 12 + Mth.sin(v * 0.23F) * 6);
+        gira = Mth.lerp(abierta, gira, 0);
+        muneca.y -= sube;
+        muneca.xRot = (dobla - golpe * 8) * Mth.DEG_TO_RAD;
+        muneca.yRot = gira * Mth.DEG_TO_RAD;
+        palma.xRot = dobla * 0.16F * Mth.DEG_TO_RAD;
+        llaga.visible = abierta > 0.3F;
+        llaga.xScale = llaga.yScale = 0.7F + 0.3F * abierta + Mth.sin(v * 0.4F) * 0.05F;
+        for (int i = 0; i < 4; i++) {
+            float k = (cierra + Mth.sin(v * 0.13F + i) * 4) * Mth.DEG_TO_RAD;
+            dedos[i].xRot = k;
+            dedos[i].zRot = (i - 1.5F) * 0.1F * (1 - cierra / 90);
+            falanges[i].xRot = k * 1.15F;
+        }
+        dedos[4].xRot += cierra * 0.5F * Mth.DEG_TO_RAD;
+        falanges[4].xRot = cierra * 0.6F * Mth.DEG_TO_RAD;
     }
 
     private void cara(Caido e, float t, float v, float golpe) {

@@ -39,7 +39,9 @@ public enum Ambiente {
     /** El lago: a oscuras, sin un ruido; donde el hielo es claro y la luz viene de abajo; y en un camino nevado. */
     SILENCIO, HIELO, VENTISCA,
     /** Una noche sin nada alrededor, para una hoguera; y el fondo de todo, con la luz por debajo del hielo. */
-    VIGILIA, FONDO;
+    VIGILIA, FONDO,
+    /** Ese mismo fondo, cuando se apaga lo poco que alumbraba. */
+    APAGADO;
 
     private static final Ambiente[] TODOS = values();
 

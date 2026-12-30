@@ -72,6 +72,13 @@ public final class Automata {
     public static com.nueveabismos.entidad.Caido nudo(Circulo c, int lado) { return c.mecanica(CaidoNoveno.class).nudo(lado); }
     public static com.nueveabismos.entidad.Caido[] caras(Circulo c) { return c.mecanica(CaidoNoveno.class).caras(); }
     public static com.nueveabismos.entidad.Caido callada(Circulo c) { return c.mecanica(CaidoNoveno.class).callada(); }
+    /** Al subirle por el cuerpo: si está puesto el camino, qué costilla toca, si hay paso, qué hay que tocar, dónde está, y si le está latiendo. */
+    public static boolean subida(Circulo c) { return c.mecanica(CaidoNoveno.class).subida().puesta(); }
+    public static int costilla(Circulo c) { return c.mecanica(CaidoNoveno.class).subida().piso(); }
+    public static boolean paso(Circulo c) { return c.mecanica(CaidoNoveno.class).subida().abierta(); }
+    public static BlockPos pasoQueToca(Circulo c) { return c.mecanica(CaidoNoveno.class).subida().toca(c); }
+    public static Vec3 repisa(Circulo c, int k) { return Subida.costilla(c, k).add(0, 0, -2); }
+    public static boolean late(Circulo c) { return c.mecanica(CaidoNoveno.class).late(); }
     public static String ronda(Circulo c) { return c.mecanica(CaidoNoveno.class).ronda().name(); }
 
     /** Alguien toca esa campana. */

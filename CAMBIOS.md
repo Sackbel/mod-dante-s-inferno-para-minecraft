@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.78.0
+
+- **La primera mitad del combate final** del noveno círculo: su entrada, dos fases con reglas propias y una escena de botones.
+- **Obliga a cooperar:** en una fase, cada hermano trabaja en un lado; en la otra, cada pantalla enseña algo distinto y hay que decírselo.
+- La otra mitad llegó en la versión siguiente.
+
 ## 0.77.0
 
 - **Una escena larga en dos partes,** con un rato de juego en medio, en un sitio tranquilo antes de lo último.

@@ -78,6 +78,7 @@ public final class Magia {
     public static float carga(ServerPlayer j) { return estado(j).carga; }
 
     static void ganar(ServerPlayer j, float cantidad) {
+        if (Partida.aPelo()) return;
         Estado e = estado(j);
         if (Bendicion.CALIZ.la(j) && Partida.peleando()) cantidad *= 2;
         e.carga = Math.min(1, e.carga + cantidad / maximo(Arbol.de(j)));
@@ -89,9 +90,17 @@ public final class Magia {
         informar(j, estado(j));
     }
 
+    /** Se queda sin nada, y lo que tuviera en marcha se apaga. */
+    public static void vaciar(ServerPlayer j) {
+        cesar(j);
+        Estado e = estado(j);
+        e.carga = 0;
+        informar(j, e);
+    }
+
     static boolean puede(ServerPlayer j, Don d) {
         Estado e = estado(j);
-        return d != null && d.en(j) > 0 && ahora(j) >= e.listo[d.ordinal()] && e.carga * maximo(Arbol.de(j)) >= coste(d) - 0.01F;
+        return d != null && !Partida.aPelo() && d.en(j) > 0 && ahora(j) >= e.listo[d.ordinal()] && e.carga * maximo(Arbol.de(j)) >= coste(d) - 0.01F;
     }
 
     private static void informar(ServerPlayer j, Estado e) {

@@ -362,9 +362,9 @@ public final class Partida {
         Arbol.aplicar(j);
         Inventory inv = j.getInventory();
         Hermano h = Hermano.de(j);
-        boolean armados = nivel == null || nivel.armados();
+        boolean armados = nivel == null || nivel.armados(), dos = j.getData(Registros.SEGUNDA) && !aPelo();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            Arma a = !armados ? null : i == 0 ? h.arma : i == 1 && j.getData(Registros.SEGUNDA) ? h.segunda : null;
+            Arma a = !armados ? null : i == 0 ? h.arma : i == 1 && dos ? h.segunda : null;
             if (a != null && !inv.getItem(i).is(a.objeto())) inv.setItem(i, a.objeto().getDefaultInstance());
             else if (a == null) {
                 ItemStack otra = i == 0 && !armados ? nivel.enMano(h) : ItemStack.EMPTY;
@@ -376,11 +376,14 @@ public final class Partida {
         var escalon = j.getAttribute(Attributes.STEP_HEIGHT);
         if (armados) escalon.removeModifier(ESCALON);
         else if (!escalon.hasModifier(ESCALON)) escalon.addTransientModifier(new AttributeModifier(ESCALON, 0.5, AttributeModifier.Operation.ADD_VALUE));
-        if (inv.selected > (h.segunda != null && j.getData(Registros.SEGUNDA) ? 1 : 0)) {
+        if (inv.selected > (h.segunda != null && dos ? 1 : 0)) {
             inv.selected = 0;
             j.connection.send(new ClientboundSetCarriedItemPacket(0));
         }
     }
+
+    /** Solo quedan las primeras armas. */
+    public static boolean aPelo() { return nivel != null && nivel.aPelo(); }
 
     public static boolean peleando() { return nivel != null && nivel.peleando(); }
 

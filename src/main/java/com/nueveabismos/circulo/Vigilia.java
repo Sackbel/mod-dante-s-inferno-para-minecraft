@@ -13,7 +13,9 @@ import static com.nueveabismos.circulo.Segundo.b;
 import static com.nueveabismos.circulo.Segundo.hueco;
 
 import com.nueveabismos.Registros;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -240,6 +242,8 @@ final class Vigilia {
         return v > 1.8 ? firme() : azar(x + y * 5, z, 1140, 7) == 0 ? b(Blocks.DEEPSLATE) : b(Blocks.BLACKSTONE);
     }
 
+    private static boolean esPiel(BlockState q) { return q.is(Blocks.BLACKSTONE) || q.is(Blocks.DEEPSLATE) || q.equals(firme()); }
+
     /** Un bulto de su cuerpo, con las tres medias medidas. */
     private static void bulto(Obra o, double x, double y, double z, double rx, double ry, double rz) {
         for (int a = (int) Math.floor(x - rx); a <= x + rx; a++) for (int c = (int) Math.floor(y - ry); c <= y + ry; c++) for (int d = (int) Math.floor(z - rz); d <= z + rz; d++)
@@ -284,20 +288,32 @@ final class Vigilia {
         bulto(o, cx, s.y + 1, cz, 10, 8, 7.5);
         bulto(o, cx, s.y + 12, cz, 9, 9, 6.6);
         bulto(o, cx, s.y + 21, cz, 12.5, 9.5, 7.6);
+        List<Long> brazos = new ArrayList<>();
         for (int l = -1; l <= 1; l += 2) {
             bulto(o, cx + l * 5, s.y + 23.5, cz - 4.4, 5, 4, 3.4);
             bulto(o, cx + l * 13, s.y + 26, cz, 5, 4.6, 4.8);
             double[] hombro = {cx + l * 14, s.y + 25, cz}, codo = {cx + l * 22, s.y + 13, cz - 6}, puno = {cx + l * 16, s.y + 3, cz - 15};
             miembro(o, hombro, codo, 3.8, 3);
+            List<Long> libres = new ArrayList<>();
+            for (int x = 9; x <= 28; x++) for (int y = 0; y <= 18; y++) for (int z = -30; z <= 4; z++) if (y == 0 || o.hay(cx + l * x, s.y + y, cz + z).isAir()) libres.add(BlockPos.asLong(cx + l * x, s.y + y, cz + z));
             miembro(o, codo, puno, 3, 2.3);
             // las manos, abiertas sobre el hielo
             bulto(o, puno[0], s.y + 1.4, puno[2] - 2, 3.4, 1.6, 3.6);
             for (int d = -2; d <= 2; d++) miembro(o, new double[] {puno[0] + d * 1.5, s.y + 1.6, puno[2] - 4}, new double[] {puno[0] + d * 2, s.y + 1, puno[2] - 8 + Math.abs(d)}, 0.9, 0.7);
+            for (long p : libres) if (esPiel(o.hay(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p)))) brazos.add(p);
         }
         miembro(o, new double[] {cx, s.y + 28, cz}, new double[] {cx, s.y + 32, cz - 1}, 4, 3.4);
         // escarcha en todo lo que mira hacia arriba
         for (int x = cx - 30; x <= cx + 30; x++) for (int z = cz - 26; z <= cz + 9; z++) for (int y = s.y + 2; y <= s.y + 45; y++)
             if (s.dentro(x, z) && !o.hay(x, y, z).isAir() && o.hay(x, y + 1, z).isAir() && azar(x, z, 1143, 5) != 0) o.bloque(x, y, z, nieve());
+        // al final los hunde: del codo abajo, en vez de apoyarse, atraviesan el hielo
+        Map<Long, BlockState> hunde = new LinkedHashMap<>();
+        for (long p : brazos) hunde.put(p, BlockPos.getY(p) == s.y ? firme() : b(Blocks.AIR));
+        for (int l = -1; l <= 1; l += 2) for (int y = 1; y <= 13; y++) for (int x = 18; x <= 27; x++) for (int z = -10; z <= -1; z++) {
+            double r = 2.9 - (13 - y) * 0.05;
+            if (Math.hypot(x - 22.5, z + 5.5) <= r) hunde.put(BlockPos.asLong(cx + l * x, s.y + y, cz + z), piel(cx + l * x, s.y + y, cz + z));
+        }
+        o.decorado("brazos", hunde);
         cara(o, s, cx, s.y + 37, cz - 1);
         pecho(o, s, cx, cz);
         for (int i = 0; i < 3; i++) for (int l = -1; l <= 1; l += 2) ala(o, s, cx, cz, i, l);

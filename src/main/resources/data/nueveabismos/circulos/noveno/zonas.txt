@@ -447,5 +447,5 @@ zona fosa segundas
   pelea fosa
     java caido
     oleada caido@0,-12
-  # provisional: a la mitad de la pelea se acaba lo que hay hecho
+  # provisional: aquí va lo que pasa después de la pelea
   salida fosa 0 -8

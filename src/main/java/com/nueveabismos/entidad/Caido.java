@@ -24,10 +24,10 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * ALTO: destripa. El último jefe. Su cuerpo es de bloques y no se mueve; esto son las partes de él que se pueden herir, con una sola vida: el nudo de hielo
- * que clava cada ala al suelo, y las tres caras que asoman del lago. Cuál es cada una, y cuándo, lo lleva {@code circulo/CaidoNoveno}.
+ * que clava cada ala al suelo, las tres caras que asoman del lago, las costillas que hay que partir al subirle por el cuerpo, y las manos. Cuál es cada una, y cuándo, lo lleva {@code circulo/CaidoNoveno}.
  */
 public class Caido extends JefeVarios {
-    public enum Papel { NADA, NUDO, CARA; private static final Papel[] TODOS = values(); }
+    public enum Papel { NADA, NUDO, CARA, COSTILLA, MANO; private static final Papel[] TODOS = values(); }
     public static final int CALLA = 0, LLORA = 1, RIE = 2;
     private static final EntityDataAccessor<Byte> PAPEL = SynchedEntityData.defineId(Caido.class, EntityDataSerializers.BYTE),
             GESTO = SynchedEntityData.defineId(Caido.class, EntityDataSerializers.BYTE);
@@ -36,6 +36,9 @@ public class Caido extends JefeVarios {
     private static final EntityDataAccessor<Float> RAJADO = SynchedEntityData.defineId(Caido.class, EntityDataSerializers.FLOAT);
     /** La parte de su vida que aguanta cada nudo, y lo que se tarda en volver a hundir una cara. */
     public static final float NUDO = 0.06F, A_TAPADO = 0.2F, A_ABIERTO = 1.6F;
+    /** Lo que dura una mano abierta tras un parry, y clavada tras fallar el puñetazo; y lo que le duele de más a la abierta si le pega el otro. */
+    public static final int PALMA = 110, CLAVADA = 55;
+    private static final float DEL_OTRO = 1.4F;
     public static final int HUNDE = 14;
     private static final double ANDA = 0.2;
     /** Minecraft no deja a nadie pasar de 1024 de vida, por mucho que se le ponga: para que aguante como si tuviera {@code VIDA}, se le resta a cada golpe. */
@@ -45,6 +48,10 @@ public class Caido extends JefeVarios {
     private boolean ataca, fingiendo, ventaja;
     private float mira, dureza = TOPE / VIDA;
     private ServerPlayer tocada;
+    private int abre;
+    private Player parador;
+    /** Solo cliente: de 0, cerrada, a 1, con la palma al aire. */
+    public float palma, palmaAntes;
 
     public Caido(EntityType<? extends Caido> tipo, Level nivel) { super(tipo, nivel); }
 
@@ -101,6 +108,9 @@ public class Caido extends JefeVarios {
         entityData.set(RAJADO, 0F);
         ataca = fingiendo = ventaja = false;
         tocada = null;
+        abre = 0;
+        parador = null;
+        if (p == Papel.MANO) tapar(true);
         mira = giro;
         andar(false);
         if (accion() != Accion.CAMBIAR && accion() != Accion.RENDIDO) iniciar(Accion.NINGUNA);
@@ -129,6 +139,53 @@ public class Caido extends JefeVarios {
     /** De 0, entero, a 1: a punto de partirse. */
     public float rajado() { return entityData.get(RAJADO); }
     public void rajar(float cuanto) { entityData.set(RAJADO, Math.clamp(cuanto, 0, 1)); }
+
+    // --- Las manos -----------------------------------------------------------------------------------------------
+
+    /** Con la palma al aire: solo se la abre un parry. */
+    public boolean palmaArriba() { return papel() == Papel.MANO && delatada(); }
+    /** Quién se la ha abierto, o null. */
+    public Player parador() { return palmaArriba() ? parador : null; }
+
+    private void abrir(int ticks, Player quien) {
+        abre = Math.max(abre, ticks);
+        tapar(false);
+        andar(false);
+        contenerse(ticks + 14);
+        if (quien == null) return;
+        parador = quien;
+        delatar();
+        playSound(SoundEvents.SHIELD_BREAK, 1.6F, 0.6F);
+        Efecto.sobre(this, Efecto.Clase.LUZ, 16);
+    }
+
+    /** Las dos a la vez: tardan más en cerrarse. */
+    public void prorrogar(int ticks) { if (palmaArriba()) abrir(abre + ticks, null); }
+
+    private void cerrar() {
+        abre = 0;
+        parador = null;
+        entityData.set(DELATADA, false);
+        tapar(true);
+        andar(ataca);
+        playSound(SoundEvents.GLASS_STEP, 1.6F, 0.4F);
+    }
+
+    @Override
+    public void sufrirParry(Player j) {
+        super.sufrirParry(j);
+        if (papel() != Papel.MANO) return;
+        iniciar(Accion.TAMBALEO);
+        abrir(PALMA, j);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) return;
+        palmaAntes = palma;
+        palma += ((palmaArriba() ? 1 : 0) - palma) * 0.3F;
+    }
 
     // --- Las caras ----------------------------------------------------------------------------------------------
 
@@ -178,12 +235,13 @@ public class Caido extends JefeVarios {
             playSound(SoundEvents.GLASS_HIT, 1, 0.6F);
             return false;
         }
-        boolean nudo = papel() == Papel.NUDO;
+        boolean nudo = papel() == Papel.NUDO || papel() == Papel.COSTILLA;
         dano *= dureza;
         if (cubierto(null)) {
             dano *= A_TAPADO;
             playSound(SoundEvents.GLASS_HIT, 1.2F, 0.5F);
         } else if (ventaja) dano *= A_ABIERTO;
+        else if (parador() != null && parador() != j) dano *= DEL_OTRO;
         float cabe = NUDO * getMaxHealth();
         if (nudo) {
             dano = Math.min(dano, (1 - rajado()) * cabe);
@@ -215,13 +273,17 @@ public class Caido extends JefeVarios {
     // --- Ataques -----------------------------------------------------------------------------------------------------
 
     @Override
-    protected void mirar(LivingEntity o, float maximo) { if (papel() == Papel.CARA) super.mirar(o, maximo); }
+    protected void mirar(LivingEntity o, float maximo) { if (suelta() && !palmaArriba()) super.mirar(o, maximo); }
+    /** De una pieza: puede ir detrás de alguien. */
+    private boolean suelta() { return papel() == Papel.CARA || papel() == Papel.MANO; }
 
     @Override
     public void aiStep() {
         super.aiStep();
-        // solo la cara que pelea sigue a alguien
-        if (!level().isClientSide && isAlive() && (papel() != Papel.CARA || !ataca)) encarar();
+        if (level().isClientSide || !isAlive()) return;
+        // solo la cara o la mano que pelea sigue a alguien
+        if (!suelta() || !ataca) encarar();
+        if (abre > 0 && --abre == 0 && papel() == Papel.MANO) cerrar();
     }
 
     @Override
@@ -237,20 +299,23 @@ public class Caido extends JefeVarios {
     @Override
     public Accion elegirAtaque(double distancia) {
         if (!ataca || distancia > 4.6) return null;
+        // en una repisa no hay adónde apartarse
+        if (papel() == Papel.COSTILLA) return Accion.ATAQUE;
+        if (palmaArriba()) return null;
         int d = random.nextInt(10);
-        return d < 3 ? Accion.ATAQUE_IMPARABLE : d < 6 && papel() == Papel.CARA ? Accion.ATAQUE_DOBLE : Accion.ATAQUE;
+        return d < 3 ? Accion.ATAQUE_IMPARABLE : d < 6 && suelta() ? Accion.ATAQUE_DOBLE : Accion.ATAQUE;
     }
 
     @Override
     protected void tickAtaque(Accion a, int t) {
-        boolean cara = papel() == Papel.CARA;
+        boolean cara = suelta();
         switch (a) {
             // la cara muerde; el nudo tira del hielo y salta en esquirlas
             case ATAQUE -> {
                 if (t == 6) playSound(cara ? SoundEvents.WARDEN_AMBIENT : SoundEvents.GLASS_STEP, 2, 0.5F);
                 if (t == ticksAviso(a) - 3 && cara) avanzar(0.5);
                 if (t != ticksAviso(a)) return;
-                playSound(cara ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.GLASS_BREAK, 1.8F, 0.6F);
+                playSound(papel() == Papel.MANO ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : cara ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.GLASS_BREAK, 1.8F, 0.6F);
                 golpear(cara ? 5 : 4.6F, cara ? 80 : 360, 1);
             }
             case ATAQUE_DOBLE -> {
@@ -266,6 +331,8 @@ public class Caido extends JefeVarios {
                 pisar(5.6F, 1.35F);
                 Efecto.sobre(this, Efecto.Clase.PISOTON, 1.8F);
                 Efecto.sobre(this, Efecto.Clase.HIELO_ROTO, 2);
+                // el puño se queda un momento metido en el hielo
+                if (papel() == Papel.MANO) abrir(CLAVADA, null);
             }
             default -> { }
         }
@@ -275,7 +342,7 @@ public class Caido extends JefeVarios {
     @Override protected SoundEvent rugido() { return SoundEvents.WARDEN_ROAR; }
     /** Cuál calla lo tienen que averiguar ellos: ninguna hace ruido por su cuenta. */
     @Override protected SoundEvent getAmbientSound() { return null; }
-    @Override protected SoundEvent getHurtSound(DamageSource fuente) { return papel() == Papel.CARA ? SoundEvents.WARDEN_HURT : SoundEvents.GLASS_BREAK; }
+    @Override protected SoundEvent getHurtSound(DamageSource fuente) { return suelta() ? SoundEvents.WARDEN_HURT : SoundEvents.GLASS_BREAK; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.WARDEN_DEATH; }
     @Override public float getVoicePitch() { return 0.5F; }
 }

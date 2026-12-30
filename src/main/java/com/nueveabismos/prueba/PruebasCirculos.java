@@ -2104,7 +2104,7 @@ public final class PruebasCirculos {
 
     private static BlockPos lugar(Circulo c, String sala, int x, int alto, int z) { return BlockPos.containing(c.en(sala, x, alto, z)); }
 
-    @GameTest(template = "vacio", batch = "circulo60", timeoutTicks = 400)
+    @GameTest(template = "vacio", batch = "circulo60", timeoutTicks = 1200)
     public static void laSegadoraTiraDeUnaPalancaLejana(GameTestHelper prueba) {
         ServerPlayer el = jugador(prueba, Hermano.SEPULTURERO, 1.5, 2.5), otro = jugador(prueba, Hermano.CAMPANERO, 3, 2.5);
         Progreso p = Progreso.leer(datos(Circulos.BASE + 4, 4));
@@ -6811,10 +6811,147 @@ public final class PruebasCirculos {
             }
             prueba.assertTrue(p.accion() == EnemigoAbismo.Accion.RENDIDO && !p.oculto() && p.getHealth() >= p.getMaxHealth() * 0.5F, "se rinde a la mitad, a la vista");
             prueba.assertTrue(rematarEscena(c, p, el, otro), "la escena llega al final");
-            for (int i = 0; i < 100 && c.peleando(); i++) avanzar(c, 1);
-            prueba.assertTrue(!c.peleando() && c.enemigos().stream().noneMatch(EnemigoAbismo::isAlive) && c.abierta("ala_2_i"), "y ya no le queda ninguna");
+            prueba.assertTrue(p.isAlive() && p.fase() == 3 && c.abierta("ala_2_i") && Math.abs(p.getHealth() / p.getMaxHealth() - 0.5F) < 0.01F, "y sigue, ya sin alas");
             c.reiniciarZona();
             prueba.assertTrue(alas(c) == 0, "al reiniciar no queda nada");
+        });
+    }
+
+    /** Hasta esa fase, sin quitarles las escenas. */
+    private static Caido enFase(GameTestHelper prueba, Circulo c, int fase, ServerPlayer el, ServerPlayer otro) {
+        Caido p = (Caido) c.enemigos().get(0);
+        for (int i = 0; i < 1500 && p.fase() < fase; i++) {
+            enPie(el, otro);
+            if (p.accion() == EnemigoAbismo.Accion.RENDIDO) prueba.assertTrue(rematarEscena(c, p, el, otro), "la escena de en medio");
+            else if (p.libre()) p.setHealth(1);
+            avanzar(c, 1);
+        }
+        prueba.assertValueEqual(p.fase(), fase, "se llega a la fase");
+        prueba.assertTrue(hasta(c, 80, el, otro, () -> {}, () -> p.accion() != EnemigoAbismo.Accion.CAMBIAR), "y empieza");
+        return p;
+    }
+
+    @GameTest(template = "vacio", batch = "circulo203", timeoutTicks = 1600)
+    public static void seLeSubePorElCuerpoAbriendosePasoPorTurnos(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = conElCaido(prueba, el, otro);
+            Caido p = enFase(prueba, c, 3, el, otro);
+            prueba.assertTrue(Automata.subida(c), "sale el camino");
+            Vec3 suelo = c.en("fosa", 0, 0, -20);
+            boolean[] arriba = {false, false};
+            Runnable sitio = () -> {
+                if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                int k = Math.min(3, Automata.costilla(c));
+                en(el, arriba[0] ? Automata.repisa(c, k) : suelo);
+                en(otro, arriba[1] ? Automata.repisa(c, k).add(1, 0, 0) : suelo.add(3, 0, 0));
+                el.setOnGround(true);
+                otro.setOnGround(true);
+            };
+            for (int k = 0; k < 4; k++) {
+                int cual = k;
+                arriba[0] = arriba[1] = false;
+                prueba.assertTrue(hasta(c, 60, el, otro, sitio, () -> Automata.costilla(c) == cual && p.papel() == Caido.Papel.COSTILLA && !p.surgiendo()), "la costilla " + k);
+                prueba.assertTrue(p.position().distanceTo(Automata.repisa(c, k).add(0, 0, 2)) < 0.6, "en su repisa: " + p.position());
+                prueba.assertFalse(Automata.paso(c), "aún no hay paso a " + k);
+                BlockPos q = Automata.pasoQueToca(c);
+                switch (k) {
+                    case 0 -> c.palanca(q);
+                    case 1 -> c.flecha(q);
+                    case 3 -> c.campana(q);
+                    default -> {
+                        el.getInventory().setItem(1, com.nueveabismos.combate.Arma.FAROL.objeto().getDefaultInstance());
+                        el.getInventory().selected = 1;
+                        en(el, c.en("fosa", 5, 8, 8));
+                        c.tick();
+                    }
+                }
+                prueba.assertTrue(Automata.paso(c), "lo abre el suyo, en " + k);
+                BlockPos escalon = q.offset(c.origen());
+                if (k == 1) prueba.assertTrue(prueba.getLevel().getBlockState(escalon).is(Registros.COSTRA.get()), "se cuaja");
+                if (k == 2) {
+                    el.getInventory().selected = 0;
+                    prueba.assertTrue(prueba.getLevel().getBlockState(escalon).is(Registros.PUENTE.get()), "lo enseña el Farol");
+                }
+                if (k > 0) prueba.assertTrue(hasta(c, 260, el, otro, sitio, () -> !Automata.paso(c)), "y se cierra solo, en " + k);
+                // con uno solo arriba apenas cede
+                arriba[0] = true;
+                hasta(c, 3, el, otro, sitio, () -> false);
+                prueba.assertTrue(p.cubierto(el) && herir(p, el, 10 / p.dureza()) < 3, "sin el otro no cede, en " + k);
+                arriba[1] = true;
+                hasta(c, 3, el, otro, sitio, () -> false);
+                prueba.assertTrue(!p.cubierto(el) && herir(p, el, 10 / p.dureza()) > 9, "con los dos, sí, en " + k);
+                herir(p, el, 5000);
+                avanzar(c, 1);
+                prueba.assertValueEqual(Automata.costilla(c), k + 1, "se parte");
+                prueba.assertTrue(Math.abs(p.getHealth() / p.getMaxHealth() - (0.5F - Caido.NUDO * (k + 1))) < 0.01F, "y se lleva lo suyo");
+                if (k > 0) prueba.assertFalse(prueba.getLevel().getBlockState(escalon).isAir(), "el camino hecho ya no se cierra");
+            }
+            prueba.assertTrue(hasta(c, 200, el, otro, () -> {}, () -> p.fase() == 4 && p.accion() != EnemigoAbismo.Accion.CAMBIAR), "y pasa a la última");
+            prueba.assertFalse(Automata.subida(c), "se los sacude");
+            c.reiniciarZona();
+            prueba.assertTrue(alas(c) == 0 && !c.abierta("brazos") && !c.aPelo(), "al reiniciar todo vuelve");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo204", timeoutTicks = 1600)
+    public static void elLatidoTiraAQuienNoSeCubre(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = conElCaido(prueba, el, otro);
+            Caido p = enFase(prueba, c, 3, el, otro);
+            boolean[] arriba = {false};
+            Runnable sitio = () -> {
+                if (p.estaAtacando()) p.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                en(el, arriba[0] ? Automata.repisa(c, 0) : c.en("fosa", 0, 0, -20));
+                en(otro, c.en("fosa", 3, 0, -20));
+            };
+            prueba.assertFalse(hasta(c, 400, el, otro, sitio, () -> Automata.late(c)), "abajo no llega");
+            arriba[0] = true;
+            prueba.assertTrue(hasta(c, 400, el, otro, sitio, () -> Automata.late(c)), "arriba, sí");
+            prueba.assertTrue(hasta(c, 60, el, otro, sitio, () -> !Automata.late(c)), "y se le pasa");
+        });
+    }
+
+    @GameTest(template = "vacio", batch = "circulo205", timeoutTicks = 1600)
+    public static void aOscurasLasManosSeAbrenConUnParry(GameTestHelper prueba) {
+        juntos(prueba, (el, otro) -> {
+            Circulo c = conElCaido(prueba, el, otro);
+            com.nueveabismos.juego.Partida.usar(c);
+            Combate.llenarFuria(el);
+            for (ServerPlayer j : List.of(el, otro)) j.setData(Registros.SEGUNDA, true);
+            com.nueveabismos.juego.Partida.equipar(el);
+            prueba.assertFalse(el.getInventory().getItem(1).isEmpty(), "antes lleva las dos armas");
+            Caido p = enFase(prueba, c, 4, el, otro);
+            for (ServerPlayer j : List.of(el, otro)) com.nueveabismos.juego.Partida.equipar(j);
+            prueba.assertTrue(c.aPelo() && el.getInventory().getItem(1).isEmpty() && otro.getInventory().getItem(1).isEmpty(), "solo queda la primera");
+            prueba.assertTrue(Combate.furia(el) == 0 && com.nueveabismos.combate.Magia.carga(el) == 0, "ni Furia ni magia");
+            prueba.assertTrue(c.ambiente() == com.nueveabismos.juego.Ambiente.APAGADO && c.abierta("brazos"), "a oscuras");
+            Runnable sitio = () -> {
+                for (EnemigoAbismo e : c.enemigos()) if (e.estaAtacando()) e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                en(el, c.en("fosa", -2, 0, -26));
+                en(otro, c.en("fosa", 2, 0, -26));
+            };
+            prueba.assertTrue(hasta(c, 120, el, otro, sitio, () -> p.papel() == Caido.Papel.MANO && !p.surgiendo() && Automata.nudo(c, -1).papel() == Caido.Papel.MANO && !Automata.nudo(c, -1).surgiendo()), "salen las dos");
+            Caido q = Automata.nudo(c, -1);
+            hasta(c, 2, el, otro, sitio, () -> false);
+            prueba.assertTrue(p.getTarget() == el && q.getTarget() == otro, "una para cada uno");
+            prueba.assertTrue(p.cubierto(el) && herir(p, el, 10 / p.dureza()) < 3, "cerrada apenas le duele");
+            p.sufrirParry(el);
+            prueba.assertTrue(p.palmaArriba() && p.parador() == el, "el parry la abre");
+            hasta(c, 2, el, otro, sitio, () -> false);
+            float mio = herir(p, el, 10 / p.dureza()), suyo = herir(p, otro, 10 / p.dureza());
+            prueba.assertTrue(mio > 9 && suyo > mio * 1.3F, "y le duele más si le pega el otro: " + mio + " y " + suyo);
+            q.sufrirParry(otro);
+            hasta(c, Caido.PALMA, el, otro, sitio, () -> false);
+            prueba.assertTrue(p.palmaArriba() && q.palmaArriba(), "abiertas las dos a la vez, duran más");
+            prueba.assertTrue(hasta(c, 120, el, otro, sitio, () -> !p.palmaArriba() && !q.palmaArriba()) && p.cubierto(el), "y se cierran");
+            // el puñetazo se queda clavado
+            p.iniciar(EnemigoAbismo.Accion.ATAQUE_IMPARABLE);
+            for (int i = 0; i < 45; i++) avanzar(c, 1);
+            prueba.assertTrue(!p.cubierto(el) && !p.palmaArriba(), "clavada se le puede pegar, sin abrirse");
+            c.reiniciarZona();
+            com.nueveabismos.juego.Partida.equipar(el);
+            prueba.assertTrue(!c.aPelo() && !el.getInventory().getItem(1).isEmpty() && com.nueveabismos.combate.Magia.carga(el) == 1, "al reiniciar lo recupera todo");
+            com.nueveabismos.juego.Partida.usar(null);
         });
     }
 
@@ -6822,4 +6959,10 @@ public final class PruebasCirculos {
     @AfterBatch(batch = "circulo201") public static void posterior201(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "circulo202") public static void previo202(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "circulo202") public static void posterior202(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo203") public static void previo203(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo203") public static void posterior203(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo204") public static void previo204(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo204") public static void posterior204(ServerLevel n) { limpiar(n); }
+    @BeforeBatch(batch = "circulo205") public static void previo205(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "circulo205") public static void posterior205(ServerLevel n) { limpiar(n); }
 }

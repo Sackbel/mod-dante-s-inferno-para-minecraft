@@ -15,12 +15,14 @@ import com.nueveabismos.entidad.Vecino;
 import com.nueveabismos.escena.Cita;
 import com.nueveabismos.escena.Escena;
 import com.nueveabismos.escena.Voces;
+import com.nueveabismos.juego.Ambiente;
 import com.nueveabismos.juego.Hermano;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -34,7 +36,9 @@ import static com.nueveabismos.circulo.JefesPrimero.pista;
  * ALTO: destripa. «java caido»: el último jefe, en «fosa».
  * Fase 1: dos pares de alas, un ala para cada hermano. Mientras bate la de uno no se le puede hacer nada, y si él para el viento en guardia, el otro hiere bien la
  * suya; las dos han de partirse casi a la vez. Fase 2: tres caras salen del hielo; solo ataca la que calla, David distingue a la que llora y Daniel a la que ríe:
- * tienen que decírselo para saber cuál es la otra. Al llegar a la mitad, la escena en la que arrancan la última ala. Lo demás está por hacer.
+ * tienen que decírselo para saber cuál es la otra. Al llegar a la mitad, la escena en la que arrancan la última ala.
+ * Fase 3: le suben por el cuerpo ({@link Subida}) y en cada repisa parten una costilla, que solo cede con los dos allí; él late, y tira a quien no se cubra.
+ * Fase 4: abajo y a oscuras, sin segundas armas, magia ni Furia, contra sus dos manos: van cerradas, y se abren con un parry. Al final, la escena en la que lo sacan.
  */
 final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     static final String PRESENTACION = "noveno.caido", SALA = "fosa", ULTIMA = "ala_2_i";
@@ -47,8 +51,11 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     /** Lo que se tienen para decidir cuál calla, lo que dura al descubierto y lo que dura su enfado. */
     static final int DUDA = 280, ABIERTA = 190, ENFADO = 150, ENTRE = 34;
     private static final double CORRO = 7.5, CENTRO = -12;
-    private static final float[] CAMBIOS = {1 - Caido.NUDO * 4};
-    static final float MITAD = 0.5F;
+    private static final float[] CAMBIOS = {1 - Caido.NUDO * 4, 0.5F, 0.5F - Caido.NUDO * 4};
+    static final float FINAL = 0.05F;
+    /** El latido: cada cuánto, con cuánto aviso y cuánto empuja. Y cada cuánto se cambian de presa las manos. */
+    static final int LATE = 210, AVISA = 36, EMPUJA = 24, RELEVO = 420;
+    private static final float FUERZA = 0.13F;
 
     enum Ronda { NADA, DUDA, ABIERTA, ENFADO }
 
@@ -57,6 +64,7 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     private final Caido[] copias = new Caido[2];
     private final EscenasCaido.Andamio andamio = new EscenasCaido.Andamio();
     private Vecino dentro;
+    private final Subida subida = new Subida();
     private boolean enEscena, puestos, rendida;
     private int pedidas, callado, plumas = 90;
 
@@ -69,11 +77,14 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     Ronda ronda() { return ronda; }
     Caido callada() { return callada; }
     Caido nudo(int l) { return l > 0 ? jefe : copias[0]; }
+    Subida subida() { return subida; }
+    boolean late() { return latido >= LATE + AVISA; }
     Caido[] caras() { return new Caido[] {jefe, copias[0], copias[1]}; }
 
     @Override protected boolean vale(Caido j) { return !j.esCopia(); }
     @Override protected float[] cambios() { return CAMBIOS; }
-    @Override protected float seRinde() { return MITAD; }
+    @Override protected float seRinde() { return FINAL; }
+    @Override protected boolean conEscena(int fase) { return fase == 2; }
 
     static Vec3 en(Circulo c, double x, double y, double z) { return c.en(SALA, x, y, z); }
     private static double lejos(Vec3 a, Vec3 b) { return a.subtract(b).horizontalDistance(); }
@@ -88,14 +99,24 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     @Override
     public boolean tick(Circulo c, List<ServerPlayer> todos) {
         if (enEscena) {
-            // han fallado un botón y se vuelve a pelear: el ala, otra vez arriba
             enEscena = false;
             andamio.quitar(c);
             c.recoger();
-            if (jefe != null && jefe.isAlive()) c.cerrar(ULTIMA);
+            // si han fallado un botón se vuelve a pelear: el ala, otra vez arriba, o ellos otra vez abajo
+            if (jefe != null && jefe.isAlive()) {
+                if (jefe.fase() <= 2) c.cerrar(ULTIMA);
+                if (jefe.fase() == 4) {
+                    subida.quitar(c);
+                    c.cerrar("pecho");
+                    abajo(c, todos);
+                }
+            }
         }
         if (jefe != null && !jefe.isAlive()) limpiar(c);
-        else if (dentro == null || dentro.isRemoved()) dentro = EscenasCaido.sentado(c);
+        // a la última escena también se llega a oscuras
+        if (jefe != null && jefe.isAlive() && jefe.fase() == 4 && c.aPelo()) c.luz(Ambiente.APAGADO);
+        if (jefe != null && !jefe.isAlive()) return super.tick(c, todos);
+        if (dentro == null || dentro.isRemoved()) dentro = EscenasCaido.sentado(c);
         return super.tick(c, todos);
     }
 
@@ -107,10 +128,14 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
             cambiar(c, todos);
             return;
         }
-        if (!reunidos(c, jefe.fase() == 1 ? 1 : 2)) return;
-        if (jefe.fase() == 1) alas(c, todos);
-        else caras(c, todos);
-        if (reloj % 10 == 0 && reloj >= callado) for (ServerPlayer j : todos) if (!Caidos.caido(j)) consejo(j, todos);
+        if (!reunidos(c, jefe.fase() == 2 ? 2 : 1)) return;
+        switch (jefe.fase()) {
+            case 1 -> alas(c, todos);
+            case 2 -> caras(c, todos);
+            case 3 -> costillas(c, todos);
+            default -> manos(c, todos);
+        }
+        if (reloj % 10 == 0 && reloj >= callado) for (ServerPlayer j : todos) if (!Caidos.caido(j)) consejo(c, j, todos);
     }
 
     /** Los demás cuerpos: salen escondidos, y cada fase los coloca. */
@@ -138,6 +163,8 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     private void cambiar(Circulo c, List<ServerPlayer> todos) {
         int t = jefe.tiempoAccion();
         if (t <= 2) {
+            // la última costilla se parte justo al cambiar
+            if (jefe.fase() == 4 && subida.puesta() && subida.piso() < Subida.ALTO.length) romper(c, todos, subida.piso());
             // las que queden, si se han saltado la pelea
             for (int i = 0; i < 2; i++) for (int l = -1; l <= 1; l += 2) if (!c.abierta(ala(i, l))) c.abrir(ala(i, l));
             for (Caido x : caras()) if (x != null) x.ser(Papel.NADA, 180);
@@ -145,7 +172,9 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
             pasar(Ronda.NADA);
             tarda = 60;
         }
-        if (t == 8) for (ServerPlayer j : todos) Voces.decir(j, "corazon.20.primero");
+        if (t == 8) for (ServerPlayer j : todos) Voces.decir(j, jefe.fase() == 2 ? "corazon.20.primero" : jefe.fase() == 3 ? "corazon.21.primero" : "corazon.30.primero");
+        if (jefe.fase() == 3 && t == 20) subida.poner(c);
+        if (jefe.fase() == 4 && t == 34) apagar(c, todos);
         if (t == 26) Efecto.en(c.mundo(), Efecto.Clase.LADEO, en(c, 0, 0, 0), 0, 1, 40);
     }
 
@@ -162,7 +191,8 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     // --- Lo que cae -------------------------------------------------------------------------------------------------------
 
     private void apuntar(Circulo c, Vec3 p, int tarda, float radio, float dano) {
-        Vec3 s = new Vec3(p.x, en(c, 0, 0, 0).y, p.z);
+        // sobre lo que pisa: puede estar en una repisa
+        Vec3 s = new Vec3(p.x, p.y, p.z);
         golpes.add(new Golpe(s, reloj + tarda, radio, dano));
         Efecto.en(c.mundo(), Efecto.Clase.SOMBRA, s, 0, radio, tarda);
     }
@@ -179,7 +209,12 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
     private void plumas(Circulo c, List<ServerPlayer> todos, int cada) {
         if (--plumas > 0) return;
         plumas = Math.round(cada * jefe.dificultad().espera);
-        for (ServerPlayer j : todos) if (!Caidos.caido(j)) apuntar(c, j.position(), 30, 2.1F, 5.5F);
+        double suelo = en(c, 0, 0, 0).y;
+        for (ServerPlayer j : todos) {
+            Vec3 p = j.position();
+            // a quien va por el aire se le apunta al hielo, o a nada si está más arriba
+            if (!Caidos.caido(j) && (j.onGround() || p.y < suelo + 2)) apuntar(c, j.onGround() ? p : new Vec3(p.x, suelo, p.z), 30, 2.1F, 5.5F);
+        }
     }
 
     // --- 1. Las alas ---------------------------------------------------------------------------------------------------------
@@ -407,9 +442,171 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
         pasar(Ronda.ENFADO);
     }
 
+    // --- 3. Por su cuerpo arriba --------------------------------------------------------------------------------------------------
+
+    private int latido, latidos, clavado = -1;
+    private boolean juntos;
+
+    private float queda(int k) { return jefe.getMaxHealth() * (CAMBIOS[1] - Caido.NUDO * (k + 1)); }
+
+    private void costillas(Circulo c, List<ServerPlayer> todos) {
+        int k = subida.piso();
+        // ya no quedan: está a punto de cambiar de fase
+        if (k >= Subida.ALTO.length) return;
+        subida.poner(c);
+        jefe.limitar(queda(k));
+        if (clavado != k) {
+            clavado = k;
+            Vec3 p = Subida.costilla(c, k);
+            copias[0].ser(Papel.NADA, 180);
+            jefe.ser(Papel.COSTILLA, 180);
+            jefe.teleportTo(p.x, p.y, p.z);
+            jefe.atacar(true);
+            jefe.contenerse(60);
+            jefe.surgir();
+        }
+        subida.tick(c, todos, reloj);
+        // saltada, o partida del todo
+        if (jefe.getHealth() <= queda(k) + 0.01F || jefe.rajado() >= 1) {
+            romper(c, todos, k);
+            return;
+        }
+        juntos = Reglas.enPie(todos) && todos.stream().allMatch(j -> Subida.en(c, j, k));
+        jefe.tapar(!juntos);
+        plumas(c, todos, 150);
+        latir(c, todos);
+    }
+
+    private void romper(Circulo c, List<ServerPlayer> todos, int k) {
+        jefe.setHealth(queda(k));
+        Vec3 p = jefe.position();
+        jefe.ser(Papel.NADA, 180);
+        for (int i = 0; i < 3; i++) Efecto.en(c.mundo(), Efecto.Clase.HIELO_ROTO, p.add(0, 1 + i * 1.6, 0), 1.6F);
+        Reglas.sonar(c, p, SoundEvents.BONE_BLOCK_BREAK, 4, 0.4F);
+        Reglas.sonar(c, en(c, 0, 20, 19), SoundEvents.WARDEN_HURT, 4, 0.4F);
+        subida.siguiente(c);
+        latido = 0;
+        if (k + 1 >= Subida.ALTO.length) return;
+        decir(todos, "costilla");
+        for (ServerPlayer j : todos) Voces.decir(j, "corazon." + (27 + k) + ".primero");
+    }
+
+    /** El corazón le late, y a quien esté subido lo echa abajo si no se cubre. Cada vez, pide perdón. */
+    private void latir(Circulo c, List<ServerPlayer> todos) {
+        double suelo = en(c, 0, 2, 0).y;
+        // abajo no llega: no empieza si no hay nadie subido
+        if (latido < LATE && todos.stream().noneMatch(j -> j.getY() > suelo && !Caidos.caido(j))) return;
+        latido++;
+        if (latido == LATE) {
+            Vec3 o = en(c, 0, 14, 12);
+            Reglas.sonar(c, o, SoundEvents.WARDEN_HEARTBEAT, 4, 0.5F);
+            for (ServerPlayer j : todos) Voces.decir(j, "corazon." + (22 + latidos % 5) + ".primero");
+            latidos++;
+        }
+        if (latido == LATE + AVISA / 2) Reglas.sonar(c, en(c, 0, 14, 12), SoundEvents.WARDEN_HEARTBEAT, 4, 0.7F);
+        if (latido == LATE + AVISA) {
+            Reglas.sonar(c, en(c, 0, 14, 12), SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 0.5F);
+            Efecto.en(c.mundo(), Efecto.Clase.LADEO, en(c, 0, 0, 0), 0, 1, EMPUJA);
+        }
+        if (latido < LATE) return;
+        for (ServerPlayer j : todos) {
+            if (j.getY() <= suelo || Caidos.caido(j)) continue;
+            Vec3 p = j.position();
+            for (int i = 0; i < (late() ? 4 : 1); i++) c.mundo().sendParticles(j, i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, false,
+                    p.x + c.azar().nextDouble() * 6 - 3, p.y + 0.4 + c.azar().nextDouble() * 2.4, p.z + 3, 0, 0, 0, -1, late() ? 0.8 : 0.2);
+            if (late() && Combate.movimiento(j) != Movimiento.BLOQUEO) Paquetes.enviar(j, new Paquetes.Empuje(0, -FUERZA));
+        }
+        if (latido >= LATE + AVISA + EMPUJA) latido = 0;
+    }
+
+    private void subiendo(Circulo c, ServerPlayer j, List<ServerPlayer> todos) {
+        int k = subida.piso();
+        if (k >= Subida.ALTO.length || !subida.puesta()) return;
+        String que;
+        if (!Reglas.enPie(todos)) que = "solo.subida";
+        else if (latido >= LATE && j.getY() > en(c, 0, 2, 0).y) que = "latido";
+        else if (juntos) que = "parte";
+        else if (Subida.en(c, j, k)) que = "espera.arriba";
+        else que = subida.pista(Hermano.de(j));
+        Reglas.decir(j, "regla.caido." + que, Component.keybind("key.nueveabismos.especial"));
+    }
+
+    // --- 4. Las manos ----------------------------------------------------------------------------------------------------------------
+
+    private boolean sacadas, aLaVez;
+    private int relevo, apagado;
+
+    /** Se los sacude, y con lo poco que alumbraba se apaga todo lo demás. */
+    private void apagar(Circulo c, List<ServerPlayer> todos) {
+        subida.quitar(c);
+        c.abrir("brazos");
+        c.aPelo(true);
+        c.luz(Ambiente.APAGADO);
+        apagado = reloj;
+        sacadas = false;
+        for (ServerPlayer j : todos) j.playNotifySound(SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 2, 0.5F);
+        Reglas.sonar(c, en(c, 0, 10, 10), SoundEvents.BONE_BLOCK_BREAK, 4, 0.3F);
+        for (int l = -1; l <= 1; l += 2) Efecto.en(c.mundo(), Efecto.Clase.HIELO_ROTO, en(c, 22.5 * l, 0, 13), 3);
+    }
+
+    /** Tras fallar arriba: los dos, otra vez en el hielo. */
+    private void abajo(Circulo c, List<ServerPlayer> todos) {
+        rendida = false;
+        sacadas = false;
+        for (ServerPlayer j : todos) if (j.getY() > en(c, 0, 2, 0).y) {
+            Vec3 p = en(c, Hermano.de(j) == Hermano.SEPULTURERO ? -1.2 : 1.2, 0, -18);
+            j.teleportTo(p.x, p.y, p.z);
+        }
+    }
+
+    private void manos(Circulo c, List<ServerPlayer> todos) {
+        // si se ha saltado el cambio
+        if (!c.aPelo()) apagar(c, todos);
+        int t = reloj - apagado;
+        if (t == 50) for (ServerPlayer j : todos) Voces.decir(j, "corazon.31.daniel");
+        if (t == 105) for (ServerPlayer j : todos) Voces.decir(j, "corazon.32.david");
+        if (t == 170) for (ServerPlayer j : todos) Voces.decir(j, "corazon.33.primero");
+        Caido[] dos = {jefe, copias[0]};
+        if (!sacadas) {
+            sacadas = true;
+            relevo = 0;
+            for (int i = 0; i < 2; i++) {
+                Vec3 p = en(c, i == 0 ? 6 : -6, 0, -9);
+                dos[i].ser(Papel.MANO, 180);
+                dos[i].teleportTo(p.x, p.y, p.z);
+                dos[i].atacar(true);
+                dos[i].andar(true);
+                dos[i].contenerse(50 + i * 25);
+                dos[i].surgir();
+            }
+        }
+        // cada una va a por uno, y de vez en cuando se los cambian
+        if (++relevo >= RELEVO * 2) relevo = 0;
+        for (int i = 0; i < 2; i++) {
+            ServerPlayer presa = null;
+            int cual = i ^ relevo / RELEVO;
+            for (ServerPlayer j : todos) if (!Caidos.caido(j) && (presa == null || (Hermano.de(j) == Hermano.SEPULTURERO ? 0 : 1) == cual)) presa = j;
+            if (presa != null && dos[i].getTarget() != presa) dos[i].setTarget(presa);
+        }
+        boolean ambas = dos[0].palmaArriba() && dos[1].palmaArriba();
+        if (ambas && !aLaVez) {
+            for (Caido x : dos) x.prorrogar(50);
+            Reglas.sonar(c, dos[0].position(), SoundEvents.BELL_BLOCK, 3, 0.8F);
+            decir(todos, "ambas");
+        }
+        aLaVez = ambas;
+    }
+
+    private String deManos(ServerPlayer j, boolean dos) {
+        Caido a = null;
+        for (Caido x : new Caido[] {jefe, copias[0]}) if (x.palmaArriba() && (a == null || x.parador() != j)) a = x;
+        if (a == null) return dos ? "mano" : "solo.mano";
+        return a.parador() == j ? "mano.mia" : "mano.tuya";
+    }
+
     // --- Lo que se dice --------------------------------------------------------------------------------------------------------------
 
-    private void consejo(ServerPlayer j, List<ServerPlayer> todos) {
+    private void consejo(Circulo c, ServerPlayer j, List<ServerPlayer> todos) {
         String que = null;
         boolean dos = Reglas.enPie(todos), david = Hermano.de(j) == Hermano.CAMPANERO;
         if (jefe.fase() == 1) {
@@ -423,7 +620,11 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
             else if (nudo(-mio).rajado() >= 1) que = "corre";
             else if (enRafaga()) que = nudo(mio).cubierto(j) ? "hielo" : "ahora";
             else que = "alas";
-        } else switch (ronda) {
+        } else if (jefe.fase() == 3) {
+            subiendo(c, j, todos);
+            return;
+        } else if (jefe.fase() == 4) que = deManos(j, dos);
+        else switch (ronda) {
             case DUDA -> que = !dos ? "solo.caras" : david ? "llora" : "rie";
             case ABIERTA -> que = "abierta";
             case ENFADO -> que = "enfado";
@@ -436,18 +637,34 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
 
     private void limpiar(Circulo c) {
         golpes.clear();
+        subida.quitar(c);
+        if (c.aPelo()) {
+            c.aPelo(false);
+            c.luz(null);
+        }
         if (dentro != null) dentro.discard();
         // también el que saliera tarde, cuando ya no hay de quién ser copia
         for (EnemigoAbismo e : List.copyOf(c.enemigos())) if (e instanceof Caido && e != jefe) e.discard();
     }
 
-    /** Espera en medio, con la cara que calla. */
+    /** Espera en medio: a la mitad, con la cara que calla; al final, con las manos abiertas. */
     @Override
     protected void rendido(Circulo c, List<ServerPlayer> todos) {
         if (rendida) return;
         rendida = true;
         golpes.clear();
         for (Caido x : copias) if (x != null) x.ser(Papel.NADA, 180);
+        if (jefe.fase() == 4) {
+            for (int i = 0; i < 2; i++) {
+                Caido x = i == 0 ? jefe : copias[0];
+                if (x == null) continue;
+                Vec3 p = en(c, i == 0 ? 2 : -2.4, 0, -6);
+                x.ser(Papel.MANO, 180);
+                x.delatar();
+                x.teleportTo(p.x, p.y, p.z);
+            }
+            return;
+        }
         jefe.ser(Papel.CARA, 180);
         jefe.gesto(Caido.CALLA);
         jefe.delatar();
@@ -464,9 +681,14 @@ final class CaidoNoveno extends JefesPrimero.Pelea<Caido> {
         limpiar(c);
     }
 
+    @Override public void palanca(Circulo c, BlockPos p) { subida.palanca(c, p); }
+    @Override public void flecha(Circulo c, BlockPos p) { subida.flecha(c, p); }
+    @Override public void campana(Circulo c, BlockPos p) { subida.campana(c, p); }
+
     @Override
     protected Escena escena(Circulo c, Caido jefe) {
         enEscena = true;
+        if (jefe.fase() == 4) return EscenasCaido.laMano(c, jefe, copias[0], dentro, subida);
         return EscenasCaido.ultimaAla(c, jefe, andamio);
     }
 }

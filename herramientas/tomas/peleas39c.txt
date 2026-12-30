@@ -1,0 +1,61 @@
+# Nivel 19: la última pelea, tercera regla (hacia arriba) y cuarta (a oscuras).
+1: /nivel 19
+espera 150
+1: /inmunes
+1: /solas
+2: /inmunes
+1: /salta 60
+1: /pelea fosa
+espera 420
+1: /salta 0
+1: /bajar
+espera 45
+1: /bajar
+espera 85
+1: /sala fosa -2 -8 0
+2: /sala fosa 2 -8 0
+1: /bajar
+espera 20
+1: /bajar
+espera 1150
+1: /sala fosa -2 -14 0
+2: /sala fosa 2 -9 0
+1: mira 0 -14
+2: mira -10 -14
+espera 30
+foto r1
+1: /bajar
+espera 50
+1: /sala fosa -3 7 90 4
+2: /sala fosa -8 7 0 4
+1: mira 60 8
+2: mira -60 -8
+espera 30
+foto r2
+1: /bajar
+espera 50
+1: /sala fosa 6 7 0 8
+2: /sala fosa 4 7 60 8
+1: mira 60 0
+2: mira 40 -4
+espera 30
+foto r3
+1: /bajar
+espera 40
+1: /sala fosa -7 7 0 12
+2: /sala fosa -5 7 -60 12
+1: mira -30 0
+2: mira -60 -10
+espera 30
+foto r4
+1: /bajar
+espera 60
+foto r5
+1: /sala fosa -2 -22 0
+2: /sala fosa 2 -22 0
+1: mira 0 -5
+2: mira 0 -5
+espera 70
+foto r6
+espera 60
+foto r7

@@ -2482,10 +2482,63 @@ public final class PruebasRelato {
             dicho = dichoAcertando(j);
             for (int i = 13; i <= 18; i++) prueba.assertTrue(dicho.contains("corazon." + i + "."), "dice la " + i);
             for (int i = 0; i < 5; i++) j.c.tick();
-            prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && barreras(j) == 0 && !ultimaArriba(j), "se acaba, sin el ala");
+            prueba.assertTrue(j.c.peleando() && !enemigosVivos(j).isEmpty() && barreras(j) == 0 && !ultimaArriba(j), "sigue, sin el ala");
         });
     }
 
+    /** Hasta la última escena, pasando por la de en medio. */
+    private static void hastaLaMano(Juego j) {
+        rendir(j, "fosa", com.nueveabismos.entidad.Caido.class, "noveno.caido.mitad");
+        dichoAcertando(j);
+        rendir(j, "fosa", com.nueveabismos.entidad.Caido.class, "noveno.caido.mano");
+    }
+
+    private static boolean limpio(Juego j) { return !j.c.abierta("pecho") && !Automata.subida(j.c); }
+
+    @GameTest(template = "vacio", batch = "relato177", timeoutTicks = 2400)
+    public static void loSacanDeLaManoYNoQuedaNada(GameTestHelper prueba) {
+        jugar(prueba, NOVENO, FOSA_NOVENA, j -> {
+            j.p.anotar(Map.of(), 0, "noveno.caido");
+            var quien = com.nueveabismos.entidad.Caido.class;
+            for (int paso : new int[] {1, 4, 8, 10, 14, 15, 17}) {
+                hastaLaMano(j);
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && !j.c.abierta("pecho") && !j.c.abierta("brazos") && !j.c.aPelo() && ultimaArriba(j), "nada al cortar en " + paso);
+                prueba.assertTrue(j.prueba.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(j.c.en("fosa", 0, 14.5, 8))).isAir(), "ni repisas, en " + paso);
+            }
+            for (int fallo = 1; fallo <= 5; fallo++) {
+                hastaLaMano(j);
+                for (int i = 0, bien = 0, n = -1; Escenas.activa(); i++) {
+                    boolean pide = !Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() || !Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty();
+                    if (pide && Escenas.marcha().numero() != n) {
+                        n = Escenas.marcha().numero();
+                        if (++bien >= fallo) break;
+                    }
+                    acertar(j, i);
+                }
+                for (int i = 0; i < 500 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                prueba.assertTrue(j.c.peleando() && limpio(j) && j.c.aPelo() && enemigosVivos(j).stream().allMatch(quien::isInstance), "se vuelve a pelear abajo, en " + fallo);
+                prueba.assertTrue(j.daniel.getY() < j.c.en("fosa", 0, 1, 0).y && j.david.getY() < j.c.en("fosa", 0, 1, 0).y, "los dos en el hielo, en " + fallo);
+                j.c.reiniciarZona();
+            }
+            hastaLaMano(j);
+            String dicho = dichoAcertando(j);
+            for (int i = 34; i <= 40; i++) prueba.assertTrue(dicho.contains("corazon." + i + "."), "dice la " + i);
+            for (int i = 0; i < 5; i++) j.c.tick();
+            prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && !j.c.aPelo() && j.c.abierta("pecho"), "se acaba, y vuelve todo lo suyo");
+        });
+    }
+
+    @BeforeBatch(batch = "relato177") public static void antes177(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato177") public static void tras177(ServerLevel n) { limpiar(n); }
     @BeforeBatch(batch = "relato176") public static void antes176(ServerLevel n) { limpiar(n); }
     @AfterBatch(batch = "relato176") public static void tras176(ServerLevel n) { limpiar(n); }
 }

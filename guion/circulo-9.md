@@ -159,3 +159,14 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
 - **Entrada, `noveno.caido`:** la del guion. Nadie sale por fin con su nombre, `NADIE` (voz `primero`), y se le ve sentado en el pecho durante toda la pelea.
 - **Mitad, `noveno.caido.mitad`:** tras arrancarle la última: «Gracias. Esa era la última.» «La guardaba por si algún día me dejaban volver.» «Ya no hace falta.» «Seguid, por favor. Yo tampoco sé parar.» Sirve para el entierro: ya ha renunciado a volver.
 - **Lo que dice en plena pelea** anima («Lo estáis haciendo muy bien») y avisa de verdad («Guardaos de la que calla»): sigue sin mentir. En la fase 3 toca que además se disculpe.
+
+## El Primer Caído, segunda parte (hecha en la 0.79.0)
+
+- **Código:** `CaidoNoveno` (fases 3 y 4), `circulo/Subida.java` (el camino por su cuerpo) y `EscenasCaido.laMano` (`noveno.caido.mano`). Aguanta 24 % en la fase 3 y 21 % en la 4; se rinde al 5 %.
+- **Fase 3:** cuatro repisas de hueso (a 4, 8, 12 y 15 bloques) y una costilla que partir en cada una, que solo cede con los dos allí. Abren el paso por turnos: Daniel tira de las raíces, David cuaja la sangre con una flecha,
+  el Farol enseña peldaños que no se ven y la campana sostiene los últimos un rato. A ratos le late el corazón y tira al hielo a quien no esté en guardia. Se disculpa cada vez: «Es el corazón, que no atiende a razones».
+- **Fase 4:** se los sacude, hunde los brazos en el hielo y se apaga el Farol. Sin segundas armas, magia ni Furia. Pelean sus dos manos, una contra cada hermano: cerradas apenas les duele; un parry les abre la palma, y entonces le duele más si pega el otro.
+- **Escena final:** la del guion. Arriba otra vez, apartan las dos manos («No hagáis caso a las manos. Ellas no quieren»), abren el pecho («Nadie había llegado hasta aquí», que es literal) y le tienden la mano: «¿Qué tengo que hacer?» «Cogerla. Es una mano.»
+  Se levanta de la silla: «Hacía mucho que no me levantaba.» Acaba con la silla vacía y el último latido.
+- **Para el entierro:** el cuerpo ya no late; él está de pie, fuera del pecho, y hay que bajarlo al hielo. **El Farol sigue apagado en la historia:** Urraca no ha podido decir nada desde la fase 4, y hay que encenderlo antes de que llore. Al acabar la pelea, las armas y la magia vuelven solas.
+  Quedan abiertos los decorados `pecho`, `brazos` y las alas; las repisas se quitan.

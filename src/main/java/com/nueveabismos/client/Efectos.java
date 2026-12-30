@@ -1985,7 +1985,7 @@ public final class Efectos {
         TRAZOS.removeIf(t -> t.edad >= t.vida);
         for (Trazo.Mancha m : CHARCOS) m.edad++;
         while (!CHARCOS.isEmpty() && CHARCOS.peekFirst().edad >= CHARCOS.peekFirst().vida) CHARCOS.removeFirst();
-        boolean frio = Cielo.actual() == Ambiente.ALBA || Cielo.actual() == Ambiente.SILENCIO || Cielo.actual() == Ambiente.HIELO || Cielo.actual() == Ambiente.VENTISCA || Cielo.actual() == Ambiente.VIGILIA || Cielo.actual() == Ambiente.FONDO;
+        boolean frio = Cielo.actual() == Ambiente.ALBA || Cielo.actual() == Ambiente.SILENCIO || Cielo.actual() == Ambiente.HIELO || Cielo.actual() == Ambiente.VENTISCA || Cielo.actual() == Ambiente.VIGILIA || Cielo.actual() == Ambiente.FONDO || Cielo.actual() == Ambiente.APAGADO;
         for (Entity e : mundo.entitiesForRendering()) {
             seguir(e);
             if (frio && (reloj + e.getId() * 17) % 58 < 5) aliento(e);

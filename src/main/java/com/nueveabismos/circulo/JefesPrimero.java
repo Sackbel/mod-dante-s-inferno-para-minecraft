@@ -53,6 +53,8 @@ final class JefesPrimero {
         protected J jefe;
         protected int reloj;
         private boolean citada;
+        /** La última fase cuya escena ya se ha preparado. */
+        private int media;
 
         Pelea(Class<J> clase) { this.clase = clase; }
 
@@ -60,6 +62,8 @@ final class JefesPrimero {
         /** Partes de la vida a las que pasa de una fase a otra, y aquella a la que se rinde. */
         protected float[] cambios() { return new float[] {CAMBIA}; }
         protected float seRinde() { return SE_RINDE; }
+        /** Si de esa fase se pasa a la siguiente con una escena de botones: la da {@link #escena}. */
+        protected boolean conEscena(int fase) { return false; }
         /** Lo primero, cuando ya ha salido del todo. */
         protected void presentar(Circulo c, List<ServerPlayer> todos) {}
         /** Tiempo que está hablando al empezar, si habla. */
@@ -83,7 +87,16 @@ final class JefesPrimero {
             // han pedido saltar: sin quitarles lo que dice ni la escena en la que cae
             if (c.rindiendo() && reloj > habla() && jefe.libre() && jefe.accion() != Accion.RENDIDO) jefe.setHealth(1);
             int f = jefe.fase();
-            if (f <= cambios.length && jefe.libre() && jefe.getHealth() <= jefe.getMaxHealth() * cambios[f - 1] + 0.01F) {
+            if (f <= cambios.length && conEscena(f)) {
+                if (media < f && jefe.accion() != Accion.CAMBIAR) {
+                    media = f;
+                    J j = jefe;
+                    c.cita(Cita.jefe(j, cambios[f - 1], () -> escena(c, j), () -> {
+                        if (f < cambios.length) j.limitar(j.getMaxHealth() * cambios[f]);
+                        j.cambiarDeFase();
+                    }));
+                }
+            } else if (f <= cambios.length && jefe.libre() && jefe.getHealth() <= jefe.getMaxHealth() * cambios[f - 1] + 0.01F) {
                 if (f < cambios.length) jefe.limitar(jefe.getMaxHealth() * cambios[f]);
                 jefe.cambiarDeFase();
             }

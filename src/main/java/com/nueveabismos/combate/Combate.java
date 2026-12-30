@@ -284,7 +284,7 @@ public final class Combate {
             }
             case ARMA1, ARMA2 -> cambiarArma(j, e, tipo == Tipo.ARMA2 ? 1 : 0);
             case FURIA -> {
-                if (e.enFuria || e.furia < FURIA_MAXIMA) return;
+                if (e.enFuria || e.furia < FURIA_MAXIMA || Partida.aPelo()) return;
                 e.enFuria = true;
                 e.invulnerableHasta = ahora(j) + Movimiento.FURIA.duracion;
                 iniciar(j, e, Movimiento.FURIA, 0);
@@ -319,7 +319,7 @@ public final class Combate {
 
     private static void ganarFuria(ServerPlayer j, float cantidad) {
         Estado e = estado(j);
-        if (e.enFuria || e.furia >= FURIA_MAXIMA) return;
+        if (e.enFuria || e.furia >= FURIA_MAXIMA || Partida.aPelo()) return;
         e.furia = Math.min(FURIA_MAXIMA, e.furia + cantidad * GANANCIA_FURIA * Arbol.ritmoFuria(j));
         if (e.furia >= FURIA_MAXIMA) sonar(j, SoundEvents.BELL_RESONATE, 0.8F, 1.2F);
         Paquetes.enviar(j, new Paquetes.Furia(e.furia / FURIA_MAXIMA, false));
@@ -330,6 +330,15 @@ public final class Combate {
         if (e.enFuria) return;
         e.furia = FURIA_MAXIMA;
         Paquetes.enviar(j, new Paquetes.Furia(1, false));
+    }
+
+    /** Se le va de golpe, la tuviera a medias o ya encendida. */
+    public static void apagarFuria(ServerPlayer j) {
+        Estado e = estado(j);
+        if (e.enFuria) Efecto.cesar(j, Clase.FURIA);
+        e.furia = 0;
+        e.enFuria = false;
+        Paquetes.enviar(j, new Paquetes.Furia(0, false));
     }
 
     private static void gastarFuria(ServerPlayer j, Estado e) {
