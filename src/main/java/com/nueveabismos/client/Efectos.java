@@ -337,6 +337,11 @@ public final class Efectos {
                 estallar(Mota.LLAMA_ALMA, 5, p, 0.09F, 0.02F, 0.9F);
                 trazo(new Trazo.Fogonazo(p, 4, 0.5F, 0xD8E8E0));
             }
+            case HIELO_ROTO -> {
+                estallar(Mota.HIELO, Math.round(18 * f), p, 0.18F, 0.12F, 1 + 0.3F * f);
+                nube(Mota.ALIENTO, Math.round(3 * f), p, 0.3F * f, 0.4F, 0.05F, 0.02F, 1.6F);
+                trazo(new Trazo.Fogonazo(p, 4, 0.7F * f, 0xD6F2FF));
+            }
             case NOMBRE_ROTO -> {
                 estallar(Mota.LLAMA_ALMA, 22, medio, 0.2F, 0.03F, 1.2F);
                 trazo(new Trazo.Fogonazo(medio, 6, 1.1F, VERDE));

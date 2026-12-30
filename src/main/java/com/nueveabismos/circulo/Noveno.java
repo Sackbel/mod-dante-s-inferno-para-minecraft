@@ -22,6 +22,7 @@ final class Noveno {
     static void apuntar() {
         Ganchos.accion("quiebra", Quiebra::new);
         Ganchos.accion("arrastre", Arrastre::new);
+        Ganchos.accion("espaldas", Espaldas::new);
         Alas.apuntar();
         Vigilia.apuntar();
         Ganchos.adorno("banquisa", Noveno::banquisa);

@@ -1,0 +1,45 @@
+# Los tres enemigos del nivel 19 de cerca, en sus golpes («/gesto»), y tres peleas.
+1: /nivel 19
+espera 150
+1: /inmunes
+2: /inmunes
+1: /sala claro 5 -6 0
+2: /sala claro -6 -5 0
+espera 20
+mira 0 12
+1: /gesto gelido nada
+2: /gesto gelido ataque_largo
+espera 23
+foto a1
+espera 5
+1: /gesto judas nada
+2: /gesto judas conjurar
+espera 26
+foto a2
+espera 5
+1: /gesto judas ataque_doble
+2: /gesto judas ataque_largo
+espera 20
+foto a3
+espera 5
+1: /gesto tempano nada
+2: /gesto tempano ataque_imparable
+espera 33
+foto a4
+espera 5
+1: /gesto tempano ataque
+2: /gesto tempano carga
+espera 38
+foto a5
+espera 5
+1: /pelea orilla
+espera 130
+foto b1
+espera 5
+1: /pelea desertores
+espera 150
+foto b2
+espera 5
+1: /pelea camino
+espera 225
+foto b3

@@ -186,3 +186,21 @@ faena.regla.lumbre.deja = Dejar la leña | Leave the wood
 faena.regla.lumbre.sopla = Soplar las brasas | Blow on the embers
 faena.regla.sogas.suelta = Soltar soga | Pay out rope
 faena.regla.sogas.destraba = Destrabar la soga | Free the rope
+
+# ---- Peleas ----
+pista.leccion.gelido = Un golpe fuerte les parte el hielo, y salta el de los que estén al lado | A heavy hit shatters their ice, and that of those standing close by
+pista.leccion.judas = Si se arrodilla, miente: que le pegue por la espalda el otro hermano | If he kneels, he lies: let the other brother strike him from behind
+pista.leccion.tempano = Lleva gente dentro: golpe fuerte por el lado en el que llamen | There are people inside: a heavy hit on the side they knock from
+pista.regla.judas = Te pide perdón. No le pegues tú, ni le des la espalda | He begs your pardon. Do not strike him, nor turn your back
+pista.regla.judas.otro = Le está mintiendo a tu hermano: pégale por la espalda | He is lying to your brother: strike him from behind
+pista.regla.judas.detras = ¡Detrás de ti! | Behind you!
+pista.regla.judas.detras.otro = ¡Va a apuñalar a tu hermano! | He is going to stab your brother!
+pista.regla.judas.bien = Se le ha caído el cuchillo que escondía | He dropped the knife he was hiding
+pista.regla.tempano = ¡Llaman desde dentro! Golpe fuerte por el lado que se enciende | Someone is knocking! A heavy hit on the side that lights up
+pista.regla.tempano.bien = Uno menos ahí dentro. Le falta un pedazo | One fewer in there. It lost a chunk
+pista.regla.tempano.nadie = Ya no queda nadie dentro: ahora le duele todo | No one is left inside: every hit counts now
+pista.regla.espaldas = ¡Ventisca! Júntense, espalda con espalda | Blizzard! Get together, back to back
+pista.regla.espaldas.vuelve = Dense la espalda: que cada uno mire a un lado | Turn your backs to each other: each looks his own way
+pista.regla.espaldas.aguanta = Así. Aguanten sin moverse | That's it. Hold still
+pista.regla.espaldas.bien = La ventisca se les ha vuelto en contra | The blizzard turned on them
+pista.regla.espaldas.mal = El frío los ha pillado por la espalda | The cold caught you from behind

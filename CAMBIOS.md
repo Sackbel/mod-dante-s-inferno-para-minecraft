@@ -2,6 +2,13 @@
 
 La última está en el [README](README.md).
 
+## 0.72.0
+
+- **El noveno círculo se puede recorrer entero:** cinco salas nuevas en cinco zonas, hasta la última.
+- **Dos mecánicas nuevas para dos:** en una, cada uno cuida de lo que hace el otro; en la otra, tienen que ir a la par. Y una sala que reúne las funciones de todas las armas.
+- Dos luces nuevas y atrezo propio.
+- Todavía no hay peleas, escenas ni jefe en este círculo: llegan en las próximas versiones.
+
 ## 0.71.0
 
 - **El noveno círculo sigue:** ocho salas nuevas en ocho zonas, cada una distinta de la anterior, con adornos y atrezo propios.

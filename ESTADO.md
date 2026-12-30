@@ -76,7 +76,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.70.0) | Saltar al siguiente punto de control, en el menú (pedido por el usuario) | Opus |
 | Sí (0.71.0) | Círculo 9: escenario y recorrido, segunda parte (zonas 4 a 6) | Opus |
 | Sí (0.72.0) | Círculo 9: escenario y recorrido, tercera parte (zonas 7 y 8) | Opus |
-| | Círculo 9: enemigos y peleas | Opus |
+| Sí (0.73.0) | Círculo 9: enemigos y peleas | Opus |
 | | Círculo 9: jefes menores | Opus |
 | | Círculo 9: escenas y conversaciones | Opus |
 | | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
@@ -98,8 +98,9 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Última sala del 9, `fosa` (radio 34, ambiente `fondo`): el cuerpo es de bloques, en (0, 19). Para el jefe ya hay decorados: `ala_0` a `ala_2`, cada una `_i` (a +X) y `_d`, que al abrirse dejan solo el muñón, y `pecho`, que abre un hueco a 15 bloques
   de alto con su sitio en (0, 16). Apoyos de las alas en z -15, -4 y 7, a x 24 o 26. Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado. `salida fosa 0 -8` es provisional.
 - La escena grande de la zona 7 del guion va en `vigilia`, tras `abrir hoguera` (el fuego, en (0, 0); tocones en (4, 4) y (-4, 4), mantas en (6, 5) y (-6, 5)): quitar entonces la `pausa 100`.
-- Peleas del 9: hay sitio en `orilla`, `desertores`, `claro` (con el suelo ya limpio), `camino` y `grieta`. En `lago` y `canal`, no. En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar.
-  De la segunda parte: `eras` (para el jefe menor de la zona 4; `java grilletes` sin datos encadena a los hermanos en plena pelea), `luna`, `plumas` y `percha` (para el de la zona 6). En `surcos`, `espejo`, `barranca` y `cornisa`, no caben. De la tercera: `espada` (sin borde: al vacío, y 9 a 18 de ancho), `restos` (centro despejado, radio 11) y `brocal` (por la mitad de -Z; al acabar, queda la tapa). `vigilia` es de calma: ahí, como mucho, una corta antes de la lumbre. La escena de la zona 5 va en `luna`, entre `pisar` y `abrir luna_rota`.
+- Peleas del 9: hechas, en `noveno/zonas.txt`. Jefes menores: el de la zona 4, en `eras`, tras la segunda pelea (encadenados: `java grilletes`) y antes de `abrir azogada`; el de la 6, en `percha`, tras la suya y antes de ir a (0, 18). Ya hay un `punto` en los dos sitios.
+  Enemigos en `entidad/`: `Gelido` (`partir`), `Judas` (`rogar`) y `Tempano` (`llamar`, `sacar`). Regla `java espaldas cada` (`Espaldas.java`). Fotos: `peleas19.txt` y `peleas19b.txt`.
+- En `umbral` va una escena, en (0, 2): ahí hay ahora una figura `na:helado` de tipo 0 que la escena tendrá que quitar o aprovechar. La de la zona 5 va en `luna`, tras la pelea, entre `pisar` y `abrir luna_rota`. `vigilia` es de calma, sin pelea.
 - La música de este círculo calla a propósito al principio: no llenarlo de charlas en las tres primeras zonas.
 - Reparto del guion: «jefe, primera parte», fases 1 y 2 y la primera escena de botones; «segunda», fases 3 y 4 y la otra. Desenlace: 1, «El entierro» (decisión final y condiciones) y final 1; 2, finales 2 a 6 (`guion/finales.md`); 3, cierre de la página 9, epílogo y créditos (`client/Creditos.java`).
 - Desde las escenas del 9: leer `guion/tablas.md` y los «Cómo ha quedado» de los círculos 6 a 8, y comprobar con grep que cada dato de las tablas se guarda de verdad.
@@ -314,3 +315,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - El noveno círculo, segunda parte: con retraso de red, que la cadena no dé tirones raros ni maree, que se vean bien los gestos del otro a través del hielo y den tiempo a repetirse (10 segundos), que al subir la pared no se note el salto, y que se entienda cómo
   aguantar el aletazo. El cruce con viento de después, si hay sitio de sobra. El sonido de las tres.
 - El noveno círculo, tercera parte: con retraso de red, que la bajada no dé tirones ni deje a nadie en el aire, y que 50 ticks basten para soltar a la par. En la lumbre, si se ve por dónde viene el viento y si da tiempo a cambiar de lado (40 ticks de aviso). El sonido de las dos.
+- Las peleas del noveno círculo: dificultad con dieciséis enemigos a la vez y a solas en el tramo separado. Que se entienda a la primera qué hacer con el élite y con el pesado, y a cuál de los dos le toca; con retraso de red, que dé tiempo a volverse
+  (24 ticks) y que se vea a tiempo por qué lado hay que pegar (80 ticks). Que la regla nueva deje sitio y tiempo para colocarse (9 segundos). El sonido de los tres enemigos.
