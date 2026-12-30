@@ -66,6 +66,14 @@ public final class Automata {
     public static Vec3 bueno(Circulo c, Hermano h) { return c.mecanica(SierpeOctavo.class).bueno(h); }
     public static Vec3 falso(Circulo c, Hermano h) { return c.mecanica(SierpeOctavo.class).falso(h); }
 
+    /** En la última pelea del noveno: qué par de alas toca, qué lado bate, el nudo de un lado, las tres caras, la que calla y en qué están. */
+    public static int par(Circulo c) { return c.mecanica(CaidoNoveno.class).par(); }
+    public static int sopla(Circulo c) { return c.mecanica(CaidoNoveno.class).sopla(); }
+    public static com.nueveabismos.entidad.Caido nudo(Circulo c, int lado) { return c.mecanica(CaidoNoveno.class).nudo(lado); }
+    public static com.nueveabismos.entidad.Caido[] caras(Circulo c) { return c.mecanica(CaidoNoveno.class).caras(); }
+    public static com.nueveabismos.entidad.Caido callada(Circulo c) { return c.mecanica(CaidoNoveno.class).callada(); }
+    public static String ronda(Circulo c) { return c.mecanica(CaidoNoveno.class).ronda().name(); }
+
     /** Alguien toca esa campana. */
     public static void campana(Circulo c, String cual) { c.campana(c.obra().campanas.get(cual)); }
 

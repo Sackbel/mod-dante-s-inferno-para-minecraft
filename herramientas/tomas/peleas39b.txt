@@ -1,0 +1,30 @@
+# Nivel 19: la última pelea, segunda regla: cada pantalla enseña algo distinto.
+1: /nivel 19
+espera 150
+1: /inmunes
+2: /inmunes
+1: /salta 60
+1: /pelea fosa
+espera 420
+1: /salta 0
+1: /bajar
+espera 45
+1: /bajar
+espera 25
+1: /bajar
+1: /sala fosa -1 -24 0
+2: /sala fosa 1 -24 0
+1: mira 0 -8
+2: mira 0 -8
+espera 190
+foto q1
+espera 40
+foto q2
+1: /sala fosa -1 -12 0
+2: /sala fosa 1 -14 0
+espera 20
+foto q3
+espera 210
+foto q4
+espera 30
+foto q5

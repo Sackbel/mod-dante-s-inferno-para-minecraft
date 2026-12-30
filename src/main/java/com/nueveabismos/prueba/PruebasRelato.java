@@ -2421,4 +2421,71 @@ public final class PruebasRelato {
             }
         });
     }
+
+    // --- El último jefe -----------------------------------------------------------------------------------
+
+    private static final int FOSA_NOVENA = 21;
+
+    private static boolean ultimaArriba(Juego j) { return !j.c.abierta("ala_2_i"); }
+    /** Barreras de la escena que se hayan quedado puestas. */
+    private static int barreras(Juego j) {
+        int n = 0;
+        for (int x = -6; x <= 3; x++) for (int z = -15; z <= -7; z++) for (int y = 5; y <= 12; y++) if (j.prueba.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(j.c.en("fosa", x, y, z))).is(net.minecraft.world.level.block.Blocks.BARRIER)) n++;
+        return n;
+    }
+
+    @GameTest(template = "vacio", batch = "relato176", timeoutTicks = 2400)
+    public static void laUltimaAlaSeArrancaYNoDejaNada(GameTestHelper prueba) {
+        jugar(prueba, NOVENO, FOSA_NOVENA, j -> {
+            for (int i = 0; i < 3000 && !(j.c.peleando() && Automata.campo(j.c).equals("fosa")); i++) j.a.tick();
+            for (int i = 0; i < 600 && !Escenas.activa(); i++) {
+                j.daniel.moveTo(j.c.en("fosa", -1, 0, -16));
+                j.david.moveTo(j.c.en("fosa", 1, 0, -16));
+                for (EnemigoAbismo e : j.c.enemigos()) if (e.surgiendo()) e.iniciar(EnemigoAbismo.Accion.NINGUNA);
+                j.c.tick();
+            }
+            prueba.assertTrue(Escenas.activa() && Escenas.marcha().escena.id().equals("noveno.caido"), "se presenta");
+            prueba.assertValueEqual(j.vecinos().size(), 1, "y se le ve dentro");
+            String dicho = dichoAcertando(j);
+            for (int i = 1; i <= 12; i++) prueba.assertTrue(dicho.contains("corazon." + i + "."), "dice la " + i);
+            j.a.salta = true;
+            var quien = com.nueveabismos.entidad.Caido.class;
+            for (int paso : new int[] {1, 3, 5, 6, 7, 8, 9, 10, 12}) {
+                rendir(j, "fosa", quien, "noveno.caido.mitad");
+                j.a.salta = false;
+                for (int i = 0; Escenas.activa() && Escenas.marcha().indice() < paso; i++) acertar(j, i);
+                prueba.assertTrue(Escenas.activa(), "se llega al paso " + paso);
+                Escenas.cortar();
+                j.c.reiniciarZona();
+                j.a.salta = true;
+                prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && barreras(j) == 0 && ultimaArriba(j), "nada al cortar en " + paso);
+            }
+            for (int fallo = 1; fallo <= 5; fallo++) {
+                rendir(j, "fosa", quien, "noveno.caido.mitad");
+                for (int i = 0, bien = 1, n = -1; Escenas.activa(); i++) {
+                    boolean pide = !Escenas.marcha().cuadro(Hermano.SEPULTURERO).teclas().isEmpty() || !Escenas.marcha().cuadro(Hermano.CAMPANERO).teclas().isEmpty();
+                    if (pide && Escenas.marcha().numero() != n) {
+                        n = Escenas.marcha().numero();
+                        if (bien++ >= (fallo == 1 ? 1 : 2)) break;
+                    }
+                    acertar(j, i);
+                }
+                for (int i = 0; i < 500 && Escenas.activa(); i++) {
+                    for (ServerPlayer x : List.of(j.daniel, j.david)) Escenas.latido(x);
+                    Escenas.tick();
+                }
+                prueba.assertFalse(Escenas.activa(), "se falla el " + fallo);
+                for (int i = 0; i < 3; i++) j.c.tick();
+                prueba.assertTrue(j.c.peleando() && barreras(j) == 0 && ultimaArriba(j) && enemigosVivos(j).stream().allMatch(quien::isInstance), "y se vuelve a pelear, con el ala en su sitio, en " + fallo);
+            }
+            rendir(j, "fosa", quien, "noveno.caido.mitad");
+            dicho = dichoAcertando(j);
+            for (int i = 13; i <= 18; i++) prueba.assertTrue(dicho.contains("corazon." + i + "."), "dice la " + i);
+            for (int i = 0; i < 5; i++) j.c.tick();
+            prueba.assertTrue(enemigosVivos(j).isEmpty() && j.vecinos().isEmpty() && barreras(j) == 0 && !ultimaArriba(j), "se acaba, sin el ala");
+        });
+    }
+
+    @BeforeBatch(batch = "relato176") public static void antes176(ServerLevel n) { limpiar(n); }
+    @AfterBatch(batch = "relato176") public static void tras176(ServerLevel n) { limpiar(n); }
 }

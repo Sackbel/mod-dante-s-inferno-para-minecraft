@@ -203,7 +203,8 @@ ante quien le pega; de frente no sirve y lo apuñala por detrás; por la espalda
 también resbala en línea recta y parte el hielo de los suyos). Para verlos: `peleas19.txt` y `peleas19b.txt`; `/gesto x abierto` los enseña por detrás o sin hielo.
 Jefes menores del noveno (`circulo/JefesNoveno.java`): `java encadenados` con dos `encadenado`, junto a `java grilletes` (una vida para los dos; de pie casi no les duele: uno arroja al otro y, con su cadena tendida, los hermanos cruzan la suya, tirante, y se caen;
 en la segunda fase corren con ella entre ambos, y se para juntos y en guardia) y `java ala` con una `ala` (se alza y se clava: uno sujeta la punta pulsando y el otro le pega en la raíz; en la segunda fase bate tres veces, y solo se está a salvo tras la pluma que suelta).
-Para verlos: `peleas29.txt` a `peleas29c.txt`. Un jefe con golpes largos ha de dejarlos si ya le toca cambiar de fase (`cambia`): si no, al curarse se le pasa.
+Para verlos: `peleas29.txt` a `peleas29c.txt`. El jefe, `java caido` con un `caido` en `fosa` (`circulo/CaidoNoveno.java`; saca él los otros dos cuerpos; lo que hace cada fase, al principio de la clase): `peleas39.txt`, `39b`, `escenas39a.txt` y `b`.
+Un sonido en un sitio y para uno solo: `CaidoNoveno.soloPara`. Un actor más grande que los de su clase: el atributo `SCALE` (`EscenasCaido`). Un jefe con golpes largos ha de dejarlos si ya le toca cambiar de fase (`cambia`): si no, al curarse se le pasa.
 Dentro del juego no se dibuja ninguna partícula de Minecraft que no esté en `Efectos.sustituir`: antes de usar una, mirar ahí. Para señalar un sitio a uno solo, `Efecto.Clase.SALIDA` con `Paquetes.enviar`.
 
 Debajo de cualquiera, `pista clave` o `pista campanero clave`: lo que se lee mientras no se cumple. `charla sala x z radio frases...` salta una vez al pasar los dos cerca.

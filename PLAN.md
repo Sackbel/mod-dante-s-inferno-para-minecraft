@@ -240,7 +240,7 @@ Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.61.0; 
 
 ## Fase 13: noveno círculo
 
-Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.69.0; la segunda, en la 0.71.0; la tercera, en la 0.72.0), enemigos y peleas (hecha en la 0.73.0), jefes menores (hecho en la 0.75.0), escenas y conversaciones (hecho en la 0.76.0), la escena grande de la zona 7 (hecha en la 0.77.0), jefe en dos partes, y desenlace en tres.
+Entregas: escenario y recorrido en tres partes (la primera, hecha en la 0.69.0; la segunda, en la 0.71.0; la tercera, en la 0.72.0), enemigos y peleas (hecha en la 0.73.0), jefes menores (hecho en la 0.75.0), escenas y conversaciones (hecho en la 0.76.0), la escena grande de la zona 7 (hecha en la 0.77.0), jefe en dos partes (la primera, hecha en la 0.78.0), y desenlace en tres.
 
 ## Reglas cooperativas
 

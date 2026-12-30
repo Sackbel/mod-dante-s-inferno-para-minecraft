@@ -81,7 +81,7 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 | Sí (0.75.0) | Círculo 9: jefes menores | Opus |
 | Sí (0.76.0) | Círculo 9: escenas y conversaciones | Opus |
 | Sí (0.77.0) | Círculo 9: la escena grande de la zona 7 (pieza propia) | Opus |
-| | Círculo 9: jefe, primera parte | Opus |
+| Sí (0.78.0) | Círculo 9: jefe, primera parte | Opus |
 | | Círculo 9: jefe, segunda parte | Opus |
 | | Círculo 9: desenlace, primera parte | Opus |
 | | Círculo 9: desenlace, segunda parte | Opus |
@@ -97,8 +97,12 @@ Siguiente. Tienes permiso para todo, incluido subirlo a main.
 - Círculo 9 (nivel 19, `circulos/noveno/`): diseño en `guion/circulo-9.md` (destripa); 8 zonas y 20 peleas, con oleadas que llenen los 16 vivos. Para el escenario basta con su «Recorrido». No trae mejora de arma.
 - Escenario del 9 completo: `circulos/noveno/` (`tramo1` a `tramo8`, 22 zonas de archivo, de la 0 a la 21, para las ocho del guion), `circulo/Noveno.java`, `Alas.java` y `Vigilia.java` (adornos), y las mecánicas `Quiebra`, `Arrastre`, `Grilletes`,
   `Reflejo`, `Cordada`, `Lumbre` y `Sogas`; ver `circulos/LEEME.md`, «Del noveno círculo». Guiones: `nivel19a.txt` a `h`. Lleva al 20, que no existe.
-- Última sala del 9, `fosa` (radio 34, ambiente `fondo`): el cuerpo es de bloques, en (0, 19). Para el jefe ya hay decorados: `ala_0` a `ala_2`, cada una `_i` (a +X) y `_d`, que al abrirse dejan solo el muñón, y `pecho`, que abre un hueco a 15 bloques
-  de alto con su sitio en (0, 16). Apoyos de las alas en z -15, -4 y 7, a x 24 o 26. Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado. `salida fosa 0 -8` es provisional.
+- Jefe del 9, primera parte hecha: `circulo/CaidoNoveno.java` (la pelea), `EscenasCaido.java` (escenas), `entidad/Caido.java` y `client/CaidoModelo.java`; decisiones, al final de `guion/circulo-9.md`: **leerlo antes de la segunda parte**.
+  Para seguir: hoy la escena de la mitad es la cita final de `Pelea` (`seRinde` = `MITAD`) y al acabar se llama a `Caido.vencer`. Hay que pasarla a una cita suelta (`Cita.jefe(...)` con `alAcabar` que cambie de fase, desde `pelear`), añadir dos partes a `CAMBIOS`
+  y bajar `seRinde`; la vida que queda es la mitad (1600). Y quitar de `zonas.txt` la salida provisional `salida fosa 0 -8`.
+- Sala `fosa` (radio 34): el cuerpo es de bloques, en (0, 19). Decorados: `ala_0` y `ala_1` (`_i` a +X, `_d`), `ala_2_i` y `pecho`, que abre un hueco a 15 bloques de alto con su sitio en (0, 16). `ala_2_d` ya no existe: es la que vencieron antes.
+  Libre para pelear: |x| < 11 de z -30 a 8, y los lados por delante de z -10. La subida al pecho (fase 3) no está hecha: ponerla como decorado.
+- Guiones: `peleas39.txt`, `peleas39b.txt`, `escenas39a.txt` y `b`. En ellos, `/bajar` una vez por par de alas, con 45 ticks entre una y otra.
 - La escena grande del 9 está hecha, en dos citas (`noveno.vigilia` y `noveno.adioses`): `circulo/EscenasVigilia.java`; sus decisiones, al final de `guion/circulo-9.md`: **leerlo antes del jefe y del desenlace**.
   `Confesionario.dijo` y `EscenasVigilia.compartio` ya cuentan con lo que se diga ahí. `Memoria.vinculo()` da el Vínculo en un `cuando`. Guion: `escenas19d.txt`.
 - Peleas del 9: hechas, en `noveno/zonas.txt`. Jefes menores, en `circulo/JefesNoveno.java`: `java encadenados` (tercera pelea de `eras`) y `java ala` (segunda de `percha`). Qué dicen y para qué sirve luego, al final de `guion/circulo-9.md`.
@@ -334,3 +338,5 @@ El usuario jugará cuando el mod esté terminado, así que nadie lo prueba a man
 - Las escenas del noveno círculo: si da tiempo a leer, si las conversaciones de camino se cruzan con las tareas y las peleas, si el principio callado se hace largo, y la escena con una pantalla distinta para cada uno, en dos PC de verdad. El sonido de todas,
   sobre todo el de la tercera, que se tiene que oír lejos.
 - La escena grande del noveno círculo: si da tiempo a leer, si no se hace larga y si el rato de juego del medio se entiende, en dos PC de verdad.
+- La primera mitad del último jefe: si con retraso de red da tiempo a partir las dos cosas a la vez (9 segundos) y a ponerse en guardia (30 ticks de aviso); en la segunda fase, si 14 segundos bastan para hablarlo, y si los sonidos que oye uno solo se distinguen y se sabe de dónde
+  vienen (aquí no hay sonido). La vida, el daño y lo que duran las dos fases. La escena de botones en dos PC de verdad.

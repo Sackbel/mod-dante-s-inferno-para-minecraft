@@ -1,0 +1,30 @@
+# Nivel 19: cómo empieza la última pelea.
+1: /nivel 19
+espera 150
+1: /solas
+1: /pelea fosa
+espera 60
+1: /sala fosa -1 -16 0
+2: /sala fosa 1 -16 0
+toma 30
+foto n01
+toma 30
+foto n02
+toma 30
+foto n03
+toma 30
+foto n04
+toma 30
+foto n05
+toma 30
+foto n06
+toma 30
+foto n07
+toma 30
+foto n08
+toma 30
+foto n09
+toma 30
+foto n10
+toma 30
+foto n11

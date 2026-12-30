@@ -555,6 +555,8 @@ en.update({'entity.nueveabismos.comico':'The Company','entity.nueveabismos.madre
 # --- 0.75.0 ----------------------------------------------------------------------------------
 es.update({'entity.nueveabismos.encadenado':'Los Dos Hermanos','entity.nueveabismos.ala':'El Ala'})
 en.update({'entity.nueveabismos.encadenado':'The Two Brothers','entity.nueveabismos.ala':'The Wing'})
+# --- 0.78.0 ----------------------------------------------------------------------------------
+es['entity.nueveabismos.caido']='El Primer Caído'; en['entity.nueveabismos.caido']='The First Fallen'
 from pathlib import Path
 for t in sorted(Path(R+'/data/nueveabismos/circulos').glob('*/textos.txt')):
     for i,l in enumerate(t.read_text(encoding='utf-8').splitlines(),1):

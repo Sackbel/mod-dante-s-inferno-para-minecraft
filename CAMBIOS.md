@@ -2,6 +2,12 @@
 
 La última está en el [README](README.md).
 
+## 0.77.0
+
+- **Una escena larga en dos partes,** con un rato de juego en medio, en un sitio tranquilo antes de lo último.
+- **Recoge lo decidido en toda la partida:** cada pareja de jugadores verá una versión distinta, y puede traer hasta dos preguntas para cada hermano.
+- Todavía sin el jefe de este círculo: llega en las próximas versiones.
+
 ## 0.76.0
 
 - **Seis escenas nuevas** en el noveno círculo y varias conversaciones de camino, con subtítulos.

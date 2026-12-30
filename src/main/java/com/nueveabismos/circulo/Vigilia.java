@@ -362,7 +362,7 @@ final class Vigilia {
         o.decorado("pecho", abre);
     }
 
-    /** Un ala rota, de la espalda al hielo; con «abrir ala_N_i» (o d, la de la derecha) solo queda el muñón. */
+    /** Un ala rota, de la espalda al hielo; con «abrir ala_N_i» (o d, la de la derecha) solo queda el muñón. La sexta ya falta. */
     private static void ala(Obra o, Sala s, int cx, int cz, int i, int l) {
         Map<Long, BlockState> cae = new LinkedHashMap<>();
         double[][] p = {{7, 24 + i * 2, 5}, {17 + i * 2, 46 - i * 3, 4 - i}, {33, 34 - i * 5, PUNTAS[i] - CUERPO + 6}, {i == 2 ? 26 : 24, 1, PUNTAS[i] - CUERPO}};
@@ -379,7 +379,9 @@ final class Vigilia {
             int largo = (int) ((6 + 9 * Math.sin((t - 0.18) / 0.68 * Math.PI)) * (0.55 + 0.45 * azar(k / 9, i + l, 1151, 10) / 10.0));
             for (int q = 1; q <= largo && py - q > s.y + 5; q++) pluma(o, s, cae, t, px + (q > largo * 0.6 ? l : 0), py - q, pz, q == largo || k % 9 == 4 ? firme() : nieve());
         }
-        o.decorado("ala_" + i + (l > 0 ? "_i" : "_d"), cae);
+        // la que se les echó encima más arriba: aquí ya solo está el muñón
+        if (i == 2 && l < 0) cae.forEach((p2, q) -> o.bloque(BlockPos.getX(p2), BlockPos.getY(p2), BlockPos.getZ(p2), q));
+        else o.decorado("ala_" + i + (l > 0 ? "_i" : "_d"), cae);
     }
 
     private static void pluma(Obra o, Sala s, Map<Long, BlockState> cae, double t, int x, int y, int z, BlockState que) {

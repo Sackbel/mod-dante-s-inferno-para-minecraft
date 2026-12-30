@@ -149,3 +149,13 @@ lo atrapa · `[A la vez]` machacar `E`, arrancan la última.
   Urraca habla con `seguir` y con `desacuerdo`. Con `quedarse`, se acuerdan de ella.
 - Con un Vínculo de 70 o más, «Volvería a firmar».
 - **Mientras duermen, Nadie los mira desde su silla.** Los hermanos no lo ven: «¿Ha venido alguien?» «Nadie.» «Eso me parecía.» La mentira del espejo sigue sin cobrarse: es para cuando se vean los contratos.
+
+## El Primer Caído, primera parte (hecha en la 0.78.0)
+
+- **Código:** `circulo/CaidoNoveno.java` (`java caido`), `EscenasCaido.java` y `entidad/Caido.java`. El gigante es de bloques; lo que se hiere son partes suyas con una sola vida: los nudos de hielo de las alas y las tres caras. 3200 de vida: 24 % en la fase 1, 26 % en la 2.
+- **Alas:** son cinco. La sexta es El Ala, vencida más arriba: ya solo está el muñón. En la fase 1 caen cuatro, de dos en dos, y la última en la escena.
+- **Fase 1:** un ala para cada hermano. Baten por turnos: mientras bate la de uno, se pone en guardia junto a ella y para el viento, y entonces el otro hiere más la suya. Si nadie lo para, se hielan las dos. Han de quedar rajadas con menos de nueve segundos.
+- **Fase 2:** salen tres caras. David ve y oye a la que llora; Daniel, a la que ríe; la que no distingue le parece callada. El primer golpe señala: si es la que calla, se queda sola y le duele; si no, ataca ella y apenas le duele. Repite lo de LUZ y BEL: cada uno tiene media verdad.
+- **Entrada, `noveno.caido`:** la del guion. Nadie sale por fin con su nombre, `NADIE` (voz `primero`), y se le ve sentado en el pecho durante toda la pelea.
+- **Mitad, `noveno.caido.mitad`:** tras arrancarle la última: «Gracias. Esa era la última.» «La guardaba por si algún día me dejaban volver.» «Ya no hace falta.» «Seguid, por favor. Yo tampoco sé parar.» Sirve para el entierro: ya ha renunciado a volver.
+- **Lo que dice en plena pelea** anima («Lo estáis haciendo muy bien») y avisa de verdad («Guardaos de la que calla»): sigue sin mentir. En la fase 3 toca que además se disculpe.

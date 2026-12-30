@@ -441,4 +441,11 @@ zona fosa segundas
   punto fosa 0 -26 0
   ambiente fondo
   titulo noveno.fosa
+  llegar fosa 0 -16 6
+    pista noveno.fosa
+  punto fosa 0 -18 0
+  pelea fosa
+    java caido
+    oleada caido@0,-12
+  # provisional: a la mitad de la pelea se acaba lo que hay hecho
   salida fosa 0 -8

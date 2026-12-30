@@ -1,0 +1,39 @@
+# Nivel 19: la escena de la mitad de la última pelea.
+1: /nivel 19
+espera 150
+1: /inmunes
+1: /solas
+2: /inmunes
+1: /salta 60
+1: /pelea fosa
+espera 420
+1: /salta 0
+1: /bajar
+espera 45
+1: /bajar
+espera 25
+1: /bajar
+espera 110
+1: /bajar
+espera 20
+1: /sala fosa -2 -8 0
+2: /sala fosa 2 -8 0
+espera 20
+toma 6
+foto m01
+toma 6
+foto m02
+toma 6
+foto m03
+toma 6
+foto m04
+toma 6
+foto m05
+toma 6
+foto m06
+toma 6
+foto m07
+toma 6
+foto m08
+toma 6
+foto m09

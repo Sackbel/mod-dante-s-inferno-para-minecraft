@@ -45,6 +45,7 @@ public final class JefesNoveno {
     static void apuntar() {
         Ganchos.accion("encadenados", Cadena::new);
         Ganchos.accion("ala", Vuelo::new);
+        Ganchos.accion("caido", CaidoNoveno::new);
     }
 
     private static double lejos(Vec3 a, Vec3 b) { return a.subtract(b).horizontalDistance(); }

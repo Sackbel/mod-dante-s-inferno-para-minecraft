@@ -60,6 +60,7 @@ public final class Cliente {
             e.registerEntityRenderer(Registros.PRETENDIENTE.get(), c -> new EnemigoRenderer<>(c, new PretendienteModelo(c.getResourceManager()), 0.7F));
             e.registerEntityRenderer(Registros.COLOSO.get(), c -> new EnemigoRenderer<>(c, new ColosoModelo(c.getResourceManager()), 2.6F));
             e.registerEntityRenderer(Registros.BARQUERO.get(), c -> new EnemigoRenderer<>(c, new BarqueroModelo(c.getResourceManager()), 0));
+            e.registerEntityRenderer(Registros.CAIDO.get(), c -> new EnemigoRenderer<>(c, new CaidoModelo(c.getResourceManager()), 1.6F));
             e.registerEntityRenderer(Registros.SIERPE.get(), c -> new EnemigoRenderer<>(c, new SierpeModelo(c.getResourceManager()), 1.8F));
             e.registerEntityRenderer(Registros.PAPA.get(), c -> new EnemigoRenderer<>(c, new PapaModelo(c.getResourceManager()), 1.5F));
             e.registerEntityRenderer(Registros.GARGANTA.get(), c -> new EnemigoRenderer<>(c, new GargantaModelo(c.getResourceManager()), 1.8F));

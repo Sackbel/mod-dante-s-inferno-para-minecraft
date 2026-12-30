@@ -1,0 +1,42 @@
+# Nivel 19: la última pelea, primera mitad: sus reglas y lo que ve cada uno.
+1: /nivel 19
+espera 150
+1: /inmunes
+2: /inmunes
+1: /salta 60
+1: /pelea fosa
+espera 420
+1: /salta 0
+1: /sala fosa 15 -15 -90
+2: /sala fosa -15 -15 90
+1: mira -90 5
+2: mira 90 5
+espera 30
+foto p1
+2: pulsa key.use 200
+1: /sala fosa 16 -18 -60
+espera 50
+1: mira -50 -4
+foto p2
+espera 40
+foto p3
+1: /bajar
+espera 20
+1: /sala fosa 0 -28 0
+2: /sala fosa 0 -26 0
+1: mira 0 -12
+2: mira 0 -4
+espera 40
+foto p4
+1: /sala fosa 1 -26 0
+2: /sala fosa -1 -26 0
+1: mira 0 -2
+2: mira 0 -2
+espera 90
+foto p5
+espera 60
+foto p6
+espera 200
+foto p7
+espera 45
+foto p8

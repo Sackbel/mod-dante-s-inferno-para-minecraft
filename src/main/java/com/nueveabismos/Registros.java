@@ -30,6 +30,7 @@ import com.nueveabismos.entidad.Tempano;
 import com.nueveabismos.entidad.Arca;
 import com.nueveabismos.entidad.Atizador;
 import com.nueveabismos.entidad.Furioso;
+import com.nueveabismos.entidad.Caido;
 import com.nueveabismos.entidad.Calderilla;
 import com.nueveabismos.entidad.Tasador;
 import com.nueveabismos.entidad.Boca;
@@ -330,6 +331,9 @@ public final class Registros {
     public static final DeferredHolder<EntityType<?>, EntityType<Sierpe>> SIERPE =
             ENTIDADES.register("sierpe", () -> EntityType.Builder.of(Sierpe::new, MobCategory.MONSTER)
                     .sized(2.4F, 6.6F).eyeHeight(5.8F).clientTrackingRange(10).fireImmune().build("sierpe"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Caido>> CAIDO =
+            ENTIDADES.register("caido", () -> EntityType.Builder.of(Caido::new, MobCategory.MONSTER)
+                    .sized(2.8F, 5.2F).eyeHeight(4.2F).clientTrackingRange(10).fireImmune().build("caido"));
     public static final DeferredHolder<EntityType<?>, EntityType<Tome>> TOME =
             ENTIDADES.register("tome", () -> EntityType.Builder.of(Tome::new, MobCategory.MONSTER)
                     .sized(1.05F, 2.95F).eyeHeight(2.6F).clientTrackingRange(10).fireImmune().build("tome"));
@@ -775,7 +779,7 @@ public final class Registros {
                 || t == PARTERA.get() || t == ALGUACIL.get() || t == JUEZ.get() || t == PRETENDIENTE.get() || t == NOVIAS.get()
                 || t == MAESTRESALA.get() || t == TENIA.get() || t == TUERTO.get() || t == YELMO.get()
                 || t == VIEJOS.get() || t == MANOJO.get() || t == INQUISIDOR.get() || t == MINOTAURO.get() || t == VERDUGO.get() || t == VOZ.get() || t == ENCADENADO.get() || t == ALA.get() || t == COMICO.get() || t == MADRE.get()
-                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get() || t == TOME.get() || t == SIERPE.get();
+                || t == REINA.get() || t == CONSORTE.get() || t == GARGANTA.get() || t == COLOSO.get() || t == BARQUERO.get() || t == PAPA.get() || t == TOME.get() || t == SIERPE.get() || t == CAIDO.get();
     }
 
     private static BlockBehaviour.Properties pieza(MapColor color) {
@@ -851,6 +855,7 @@ public final class Registros {
             e.put(MANOJO.get(), Manojo.crearAtributos().build());
             e.put(YELMO.get(), Yelmo.crearAtributos().build());
             e.put(SIERPE.get(), Sierpe.crearAtributos().build());
+            e.put(CAIDO.get(), Caido.crearAtributos().build());
             e.put(TOME.get(), Tome.crearAtributos().build());
             e.put(TENIA.get(), Tenia.crearAtributos().build());
             e.put(REINA.get(), Inseparable.crearAtributos().build());
